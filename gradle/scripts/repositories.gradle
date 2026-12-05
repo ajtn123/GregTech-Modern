@@ -87,10 +87,7 @@ repositories {
             includeGroup("dev.architectury")
         }
     }
-    exclusiveContent { // tterrag - registrate
-        forRepository { maven { url = "https://mvn.devos.one/snapshots/" } }
-        filter { includeGroup("com.tterrag.registrate") }
-    }
+    // Registrate for 26.1 is built from source and published to mavenLocal, which is listed first.
     exclusiveContent { // Curios
         forRepository { maven { url = "https://maven.theillusivec4.top/" } }
         filter { includeGroup('top.theillusivec4.curios')}

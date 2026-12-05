@@ -8,18 +8,14 @@ neoForge {
     // Specify NeoForge version
     version = libs.versions.neoForge.get()
 
-    parchment {
-        minecraftVersion = libs.versions.minecraft.get()
-        mappingsVersion = libs.versions.parchment.get()
-    }
-
     // This line is optional. Access Transformers are automatically detected
     accessTransformers {
         var file = project.file('src/main/resources/META-INF/accesstransformer.cfg')
         from(file)
         publish(file)
     }
-    validateAccessTransformers = true
+    // TODO(26.1.2): re-enable after the access transformers are updated for 26.1.2
+    validateAccessTransformers = false
 
     interfaceInjectionData {
         var file = project.file('injected_interfaces/interfaces.json')

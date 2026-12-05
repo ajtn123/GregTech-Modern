@@ -23,26 +23,8 @@ enumExtensions = "META-INF/enum_extensions.json"
     config = "mixin_configs/${mod_id}-neoforge.mixins.json"
     requiredMods = ["neoforge"]
 [[mixins]]
-    config = "mixin_configs/${mod_id}-ldlib.mixins.json"
-    requiredMods = ["ldlib"]
-[[mixins]]
-    config = "mixin_configs/${mod_id}-sodium.mixins.json"
-    requiredMods = ["sodium"]
-[[mixins]]
-    config = "mixin_configs/${mod_id}-embeddium.mixins.json"
-    requiredMods = ["embeddium"]
-[[mixins]]
-    config = "mixin_configs/${mod_id}-iris.mixins.json"
-    requiredMods = ["iris"]
-[[mixins]]
-    config = "mixin_configs/${mod_id}-emi.mixins.json"
-    requiredMods = ["emi"]
-[[mixins]]
     config = "mixin_configs/${mod_id}-jei.mixins.json"
     requiredMods = ["jei"]
-[[mixins]]
-    config = "mixin_configs/${mod_id}-rei.mixins.json"
-    requiredMods = ["roughlyenoughitems"]
 [[mixins]]
     config = "mixin_configs/${mod_id}-ftbchunks.mixins.json"
     requiredMods = ["ftbchunks"]
@@ -52,10 +34,6 @@ enumExtensions = "META-INF/enum_extensions.json"
 [[mixins]]
     config = "mixin_configs/${mod_id}-xaeroworldmap.mixins.json"
     requiredMods = ["xaeroworldmap"]
-[[mixins]]
-    config = "mixin_configs/${mod_id}-sable.mixins.json"
-    requiredMods = ["sable"]
-
 [[accessTransformers]]
     file = "META-INF/accesstransformer.cfg"
 
@@ -76,7 +54,6 @@ enumExtensions = "META-INF/enum_extensions.json"
 [[dependencies.${mod_id}]]
     modId = "configuration"
     type = "required"
-    embedded = true
     versionRange = "[${configuration_version},)"
     ordering = "AFTER"
     side = "BOTH"
@@ -100,39 +77,11 @@ enumExtensions = "META-INF/enum_extensions.json"
     side = "BOTH"
 
 [[dependencies.${mod_id}]]
-    modId = "emi"
-    type = "optional"
-    versionRange = "[${emi_version},)"
-    ordering = "AFTER"
-    side = "BOTH"
-
-[[dependencies.${mod_id}]]
     modId = "jade"
     type = "optional"
     versionRange = "[${jade_version},)"
     ordering = "NONE"
     side = "BOTH"
-
-[[dependencies.${mod_id}]]
-    modId = "sable"
-    type = "optional"
-    versionRange = "[${sable_version},)"
-    ordering = "NONE"
-    side = "BOTH"
-
-[[dependencies.${mod_id}]]
-    modId = "sodium"
-    type = "optional"
-    versionRange = "[${sodium_version},0.9)"
-    ordering = "NONE"
-    side = "CLIENT"
-
-[[dependencies.${mod_id}]]
-    modId = "embeddium"
-    type = "optional"
-    versionRange = "[${embeddium_version},1.1)"
-    ordering = "NONE"
-    side = "CLIENT"
 
 
 #[features.${mod_id}]
