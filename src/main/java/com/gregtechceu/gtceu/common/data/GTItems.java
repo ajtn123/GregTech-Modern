@@ -47,7 +47,7 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.item.ItemPropertyFunction;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.ItemInteractionResult;
@@ -2247,7 +2247,7 @@ public class GTItems {
         return item -> item.attachComponents(components);
     }
 
-    public static <T extends Item> NonNullConsumer<T> modelPredicate(ResourceLocation predicate,
+    public static <T extends Item> NonNullConsumer<T> modelPredicate(Identifier predicate,
                                                                      StackProperty property) {
         return item -> {
             if (GTCEu.isClientSide()) {
@@ -2257,7 +2257,7 @@ public class GTItems {
     }
 
     @SuppressWarnings("deprecation")
-    public static <T extends Item> NonNullConsumer<T> modelPredicate(ResourceLocation predicate,
+    public static <T extends Item> NonNullConsumer<T> modelPredicate(Identifier predicate,
                                                                      Supplier<Supplier<ItemPropertyFunction>> property) {
         return item -> {
             if (GTCEu.isClientSide()) {

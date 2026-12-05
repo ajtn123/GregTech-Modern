@@ -3,7 +3,7 @@ package com.gregtechceu.gtceu.client.renderer;
 import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 
 import net.minecraft.CrashReport;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;

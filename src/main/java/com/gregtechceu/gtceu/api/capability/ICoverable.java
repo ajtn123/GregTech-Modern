@@ -17,7 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -317,7 +317,7 @@ public interface ICoverable extends ITickSubscription, ISyncManaged, ICopyable {
     private void applyCoverConfigTag(ServerPlayer player, Direction dir, CompoundTag tag) {
         if (tag.isEmpty()) return;
         var def = getLevel().registryAccess()
-                .holder(ResourceKey.create(GTRegistries.Keys.COVER, ResourceLocation.parse(tag.getString("id"))));
+                .holder(ResourceKey.create(GTRegistries.Keys.COVER, Identifier.parse(tag.getString("id"))));
         ItemStack stack = ItemStack.parseOptional(getLevel().registryAccess(), tag.getCompound("item"));
         if (def.isEmpty()) return;
 

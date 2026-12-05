@@ -29,7 +29,7 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -86,7 +86,7 @@ public class ClientEventListener {
         FacadeCoverRenderer.clearItemModelCache();
     }
 
-    private static final Map<UUID, ResourceLocation> DEFAULT_CAPES = new Object2ObjectOpenHashMap<>();
+    private static final Map<UUID, Identifier> DEFAULT_CAPES = new Object2ObjectOpenHashMap<>();
 
     @SubscribeEvent
     public static void onPlayerRender(RenderPlayerEvent.Pre event) {
@@ -96,14 +96,14 @@ public class ClientEventListener {
             PlayerSkin playerSkin = clientPlayer.gtceu$getPlayerInfo().getSkin();
 
             UUID uuid = player.getUUID();
-            ResourceLocation defaultPlayerCape;
+            Identifier defaultPlayerCape;
             if (!DEFAULT_CAPES.containsKey(uuid)) {
                 defaultPlayerCape = playerSkin.capeTexture();
                 DEFAULT_CAPES.put(uuid, defaultPlayerCape);
             } else {
                 defaultPlayerCape = DEFAULT_CAPES.get(uuid);
             }
-            ResourceLocation cape = CapeRegistry.getPlayerCapeTexture(uuid);
+            Identifier cape = CapeRegistry.getPlayerCapeTexture(uuid);
             ((PlayerSkinAccessor) (Object) playerSkin).gtceu$setCapeTexture(cape == null ? defaultPlayerCape : cape);
         }
     }

@@ -14,7 +14,7 @@ import com.gregtechceu.gtceu.integration.kjs.helpers.GTResourceLocation;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -49,7 +49,7 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
 
     private @Nullable String langValue;
 
-    public MachineBuilderJS(ResourceLocation id, MachineBuilder<?, ?, ?> internal) {
+    public MachineBuilderJS(Identifier id, MachineBuilder<?, ?, ?> internal) {
         super(id);
         this.internal = internal;
         this.dummyBuilder = true;
@@ -169,7 +169,7 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
         return getThis();
     }
 
-    public S simpleModel(ResourceLocation modelName) {
+    public S simpleModel(Identifier modelName) {
         internal.simpleModel(modelName);
         return getThis();
     }
@@ -179,7 +179,7 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
         return getThis();
     }
 
-    public S tieredHullModel(ResourceLocation model) {
+    public S tieredHullModel(Identifier model) {
         internal.tieredHullModel(model);
         return getThis();
     }
@@ -189,7 +189,7 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
         return getThis();
     }
 
-    public S overlayTieredHullModel(ResourceLocation overlayModel) {
+    public S overlayTieredHullModel(Identifier overlayModel) {
         internal.overlayTieredHullModel(overlayModel);
         return getThis();
     }
@@ -206,14 +206,14 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
         return getThis();
     }
 
-    public S colorOverlayTieredHullModel(ResourceLocation overlay) {
+    public S colorOverlayTieredHullModel(Identifier overlay) {
         internal.colorOverlayTieredHullModel(overlay);
         return getThis();
     }
 
-    public S colorOverlayTieredHullModel(ResourceLocation overlay,
-                                         @Nullable ResourceLocation pipeOverlay,
-                                         @Nullable ResourceLocation emissiveOverlay) {
+    public S colorOverlayTieredHullModel(Identifier overlay,
+                                         @Nullable Identifier pipeOverlay,
+                                         @Nullable Identifier emissiveOverlay) {
         internal.colorOverlayTieredHullModel(overlay, pipeOverlay, emissiveOverlay);
         return getThis();
     }
@@ -223,7 +223,7 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
         return getThis();
     }
 
-    public S overlaySteamHullModel(ResourceLocation overlayModel) {
+    public S overlaySteamHullModel(Identifier overlayModel) {
         internal.overlaySteamHullModel(overlayModel);
         return getThis();
     }
@@ -240,51 +240,51 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
     }
 
     public S colorOverlaySteamHullModel(String overlay,
-                                        @Nullable ResourceLocation pipeOverlay,
+                                        @Nullable Identifier pipeOverlay,
                                         @Nullable String emissiveOverlay) {
         internal.colorOverlaySteamHullModel(overlay, pipeOverlay, emissiveOverlay);
         return getThis();
     }
 
-    public S colorOverlaySteamHullModel(ResourceLocation overlay) {
+    public S colorOverlaySteamHullModel(Identifier overlay) {
         return colorOverlaySteamHullModel(overlay, null, null);
     }
 
-    public S colorOverlaySteamHullModel(ResourceLocation overlay,
-                                        @Nullable ResourceLocation pipeOverlay,
-                                        @Nullable ResourceLocation emissiveOverlay) {
+    public S colorOverlaySteamHullModel(Identifier overlay,
+                                        @Nullable Identifier pipeOverlay,
+                                        @Nullable Identifier emissiveOverlay) {
         internal.colorOverlaySteamHullModel(overlay, pipeOverlay, emissiveOverlay);
         return getThis();
     }
 
-    public S workableTieredHullModel(ResourceLocation workableModel) {
+    public S workableTieredHullModel(Identifier workableModel) {
         internal.workableTieredHullModel(workableModel);
         return getThis();
     }
 
-    public S simpleGeneratorModel(ResourceLocation workableModel) {
+    public S simpleGeneratorModel(Identifier workableModel) {
         internal.simpleGeneratorModel(workableModel);
         return getThis();
     }
 
-    public S workableSteamHullModel(boolean isHighPressure, ResourceLocation workableModel) {
+    public S workableSteamHullModel(boolean isHighPressure, Identifier workableModel) {
         internal.workableSteamHullModel(isHighPressure, workableModel);
         return getThis();
     }
 
-    public S workableCasingModel(ResourceLocation baseCasing, ResourceLocation workableModel) {
+    public S workableCasingModel(Identifier baseCasing, Identifier workableModel) {
         internal.workableCasingModel(baseCasing, workableModel);
         return getThis();
     }
 
-    public S sidedOverlayCasingModel(ResourceLocation baseCasing,
-                                     ResourceLocation workableModel) {
+    public S sidedOverlayCasingModel(Identifier baseCasing,
+                                     Identifier workableModel) {
         internal.sidedOverlayCasingModel(baseCasing, workableModel);
         return getThis();
     }
 
-    public S sidedWorkableCasingModel(ResourceLocation baseCasing,
-                                      ResourceLocation workableModel) {
+    public S sidedWorkableCasingModel(Identifier baseCasing,
+                                      Identifier workableModel) {
         internal.sidedWorkableCasingModel(baseCasing, workableModel);
         return getThis();
     }
@@ -382,7 +382,7 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
 
     @Override
     public void generateAssets(KubeAssetGenerator generator) {
-        final ResourceLocation id = this.id;
+        final Identifier id = this.id;
         generator.itemModel(id, gen -> gen.parent(id.withPrefix("block/machine/")));
     }
 

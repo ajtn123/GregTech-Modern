@@ -2,7 +2,7 @@ package com.gregtechceu.gtceu.core.mixins.client.customchunk.embeddium;
 
 import com.gregtechceu.gtceu.integration.embeddium.GTEmbeddiumCompat;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import org.embeddedt.embeddium.impl.render.EmbeddiumWorldRenderer;

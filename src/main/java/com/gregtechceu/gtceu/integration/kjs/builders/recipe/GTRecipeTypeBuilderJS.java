@@ -9,7 +9,7 @@ import com.gregtechceu.gtceu.api.sound.SoundEntry;
 
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import brachy.modularui.api.drawable.IDrawable;
@@ -28,7 +28,7 @@ public class GTRecipeTypeBuilderJS extends BuilderBase<GTRecipeType> {
 
     public transient GTRecipeType.Properties properties;
 
-    public GTRecipeTypeBuilderJS(ResourceLocation id) {
+    public GTRecipeTypeBuilderJS(Identifier id) {
         super(id);
         this.properties = new GTRecipeType.Properties("custom");
     }

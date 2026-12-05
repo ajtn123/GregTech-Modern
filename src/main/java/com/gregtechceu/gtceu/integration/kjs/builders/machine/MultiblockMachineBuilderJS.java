@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.MultiblockMachineBuilder;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
@@ -15,7 +15,7 @@ import java.util.function.*;
 @SuppressWarnings("unused")
 public class MultiblockMachineBuilderJS extends MachineBuilderJS<MultiblockMachineBuilderJS> {
 
-    public MultiblockMachineBuilderJS(ResourceLocation id,
+    public MultiblockMachineBuilderJS(Identifier id,
                                       MultiblockMachineBuilder<?> internal) {
         super(id, internal);
     }
@@ -86,13 +86,13 @@ public class MultiblockMachineBuilderJS extends MachineBuilderJS<MultiblockMachi
         return getThis();
     }
 
-    public static MultiblockMachineBuilderJS createKJSMulti(ResourceLocation id) {
+    public static MultiblockMachineBuilderJS createKJSMulti(Identifier id) {
         var baseBuilder = GTRegistrate.createIgnoringListenerErrors(id.getNamespace())
                 .multiblock(id.getPath(), WorkableElectricMultiblockMachine::new);
         return new MultiblockMachineBuilderJS(id, baseBuilder);
     }
 
-    public static MultiblockMachineBuilderJS createKJSMulti(ResourceLocation id,
+    public static MultiblockMachineBuilderJS createKJSMulti(Identifier id,
                                                             MachineInstanceFactory<? extends MultiblockControllerMachine> machine) {
         var baseBuilder = GTRegistrate.createIgnoringListenerErrors(id.getNamespace())
                 .multiblock(id.getPath(), machine);

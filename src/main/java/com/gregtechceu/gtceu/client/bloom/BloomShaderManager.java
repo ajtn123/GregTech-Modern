@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -86,7 +86,7 @@ public class BloomShaderManager {
 
         if (!isBloomAvailable()) return false;
 
-        ResourceLocation id = null;
+        Identifier id = null;
 
         switch (ConfigHolder.INSTANCE.client.bloom.type) {
             case UNITY -> id = GTCEu.id("shaders/post/bloom_unity.json");

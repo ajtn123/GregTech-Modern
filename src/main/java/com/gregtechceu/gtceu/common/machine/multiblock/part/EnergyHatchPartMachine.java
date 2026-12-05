@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.common.machine.multiblock.part;
 
+import org.jspecify.annotations.NullMarked;
+
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -8,14 +10,13 @@ import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableEnergyContai
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.machine.trait.EnvironmentalExplosionTrait;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 
 import lombok.Getter;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
+@NullMarked
 public class EnergyHatchPartMachine extends TieredIOPartMachine {
 
     @SaveField

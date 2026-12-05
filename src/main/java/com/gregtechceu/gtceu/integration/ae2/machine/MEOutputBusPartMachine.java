@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.integration.ae2.machine;
 
+import org.jspecify.annotations.NullMarked;
+
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
@@ -11,7 +13,6 @@ import com.gregtechceu.gtceu.integration.ae2.gui.ScrollPreservingGrid;
 import com.gregtechceu.gtceu.integration.ae2.utils.KeyStorage;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -44,7 +45,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 /**
  * The Output Bus that can directly send its contents to ME storage network.
  */
-@MethodsReturnNonnullByDefault
+@NullMarked
 @ParametersAreNonnullByDefault
 public class MEOutputBusPartMachine extends MEBusPartMachine {
 

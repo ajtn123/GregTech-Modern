@@ -7,7 +7,7 @@ import com.gregtechceu.gtceu.client.TooltipsHandler;
 import com.gregtechceu.gtceu.utils.GTMath;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.world.item.Item;
@@ -41,7 +41,7 @@ public abstract class FluidEmiStackMixin extends EmiStack {
     public abstract DataComponentPatch getComponentChanges();
 
     @Inject(method = "render", at = @At("TAIL"), remap = false)
-    private void gtceu$drawFreezingIndicator(GuiGraphics graphics, int x, int y, float delta, int flags,
+    private void gtceu$drawFreezingIndicator(GuiGraphicsExtractor graphics, int x, int y, float delta, int flags,
                                              CallbackInfo ci) {
         if ((flags & EmiStack.RENDER_ICON) == 0) return;
         var material = ChemicalHelper.getMaterial(fluid);

@@ -4,7 +4,7 @@ import com.gregtechceu.gtceu.api.data.DimensionMarker;
 import com.gregtechceu.gtceu.integration.kjs.Validator;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
 import dev.latvian.mods.kubejs.registry.BuilderBase;
@@ -23,7 +23,7 @@ public class DimensionMarkerBuilderJS extends BuilderBase<DimensionMarker> {
     @Nullable
     private Component overrideName;
 
-    public DimensionMarkerBuilderJS(ResourceLocation id) {
+    public DimensionMarkerBuilderJS(Identifier id) {
         super(id);
     }
 

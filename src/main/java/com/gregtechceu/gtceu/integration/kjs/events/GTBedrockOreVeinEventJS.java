@@ -8,7 +8,7 @@ import com.gregtechceu.gtceu.integration.kjs.builders.worldgen.BedrockOreDefinit
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import dev.latvian.mods.kubejs.error.KubeRuntimeException;
 import dev.latvian.mods.kubejs.event.KubeEvent;
@@ -29,17 +29,17 @@ public class GTBedrockOreVeinEventJS implements KubeEvent {
         this.registry = registry;
     }
 
-    public void add(Context cx, ResourceLocation id, Consumer<BedrockOreDefinitionBuilderJS> consumer) {
+    public void add(Context cx, Identifier id, Consumer<BedrockOreDefinitionBuilderJS> consumer) {
         BedrockOreDefinitionBuilderJS builder = new BedrockOreDefinitionBuilderJS(id);
         consumer.accept(builder);
         register(id, builder.createTransformedObject());
     }
 
-    private void register(ResourceLocation id, BedrockOreDefinition def) {
+    private void register(Identifier id, BedrockOreDefinition def) {
         registry.register(createKey(id), def, RegistrationInfo.BUILT_IN);
     }
 
-    public void modify(Context cx, ResourceLocation id, Consumer<BedrockOreDefinitionBuilderJS> consumer) {
+    public void modify(Context cx, Identifier id, Consumer<BedrockOreDefinitionBuilderJS> consumer) {
         var vein = registry.get(id);
         if (vein == null) throw new IllegalArgumentException("Bedrock ore vein doesn't exist: " + id);
         var builder = BedrockOreDefinitionBuilderJS.from(vein, id);
@@ -47,8 +47,8 @@ public class GTBedrockOreVeinEventJS implements KubeEvent {
         register(id, builder.createTransformedObject());
     }
 
-    public void modifyAll(Context cx, BiConsumer<ResourceLocation, BedrockOreDefinitionBuilderJS> consumer) {
-        Set<ResourceLocation> keys = registry.keySet();
+    public void modifyAll(Context cx, BiConsumer<Identifier, BedrockOreDefinitionBuilderJS> consumer) {
+        Set<Identifier> keys = registry.keySet();
         keys.forEach(id -> {
             var vein = registry.get(id);
             if (vein == null) throw new IllegalArgumentException("Bedrock ore vein doesn't exist: " + id);
@@ -59,18 +59,18 @@ public class GTBedrockOreVeinEventJS implements KubeEvent {
     }
 
     public void removeAll(Context cx) {
-        Set<ResourceLocation> keys = Set.copyOf(registry.keySet());
+        Set<Identifier> keys = Set.copyOf(registry.keySet());
         keys.forEach(key -> remove(cx, key));
     }
 
-    public void removeAll(Context cx, BiPredicate<ResourceLocation, BedrockOreDefinition> predicate) {
-        Set<ResourceLocation> keys = Set.copyOf(registry.keySet());
+    public void removeAll(Context cx, BiPredicate<Identifier, BedrockOreDefinition> predicate) {
+        Set<Identifier> keys = Set.copyOf(registry.keySet());
         keys.stream()
                 .filter(key -> predicate.test(key, registry.get(key)))
                 .forEach(key -> remove(cx, key));
     }
 
-    public void remove(Context cx, ResourceLocation id) {
+    public void remove(Context cx, Identifier id) {
         if (!registry.containsKey(id)) {
             ConsoleJS.SERVER.error("", new KubeRuntimeException("Trying to remove nonexistent bedrock ore vein " + id)
                     .source(SourceLine.of(cx)));
@@ -82,7 +82,7 @@ public class GTBedrockOreVeinEventJS implements KubeEvent {
         holder.value().weight(0);
     }
 
-    public static ResourceKey<BedrockOreDefinition> createKey(ResourceLocation id) {
+    public static ResourceKey<BedrockOreDefinition> createKey(Identifier id) {
         return ResourceKey.create(GTRegistries.Keys.BEDROCK_ORE, id);
     }
 }

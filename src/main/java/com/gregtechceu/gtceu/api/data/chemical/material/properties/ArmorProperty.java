@@ -7,10 +7,10 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
@@ -60,7 +60,7 @@ public class ArmorProperty implements IMaterialProperty {
     private boolean noRepair;
 
     @Setter
-    private ResourceLocation textureName = GTCEu.id("metal");
+    private Identifier textureName = GTCEu.id("metal");
     @Getter
     @Setter
     private CustomTextureGetter customTextureGetter = (stack, entity, slot, overlay) -> null;
@@ -241,7 +241,7 @@ public class ArmorProperty implements IMaterialProperty {
     @FunctionalInterface
     public interface CustomTextureGetter {
 
-        ResourceLocation getCustomTexture(ItemStack stack, Entity entity, EquipmentSlot slot,
+        Identifier getCustomTexture(ItemStack stack, Entity entity, EquipmentSlot slot,
                                           ArmorMaterial.Layer layer);
     }
 }

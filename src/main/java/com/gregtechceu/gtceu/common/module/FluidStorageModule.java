@@ -9,7 +9,7 @@ import com.gregtechceu.gtceu.api.misc.forge.ThermalFluidHandlerItemStack;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -26,7 +26,7 @@ import java.util.List;
 
 public class FluidStorageModule extends CapabilityProviderItemModule<IFluidHandlerItem> {
 
-    public FluidStorageModule(ResourceLocation id) {
+    public FluidStorageModule(Identifier id) {
         super(id);
     }
 

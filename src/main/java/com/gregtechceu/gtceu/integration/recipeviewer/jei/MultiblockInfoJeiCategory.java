@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.jei;
 
+import org.jspecify.annotations.NullMarked;
+
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
@@ -8,9 +10,8 @@ import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.core.mixins.mui.ModularUIJeiRecipeAccessor;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockPreviewWidget;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import brachy.modularui.api.widget.IWidget;
@@ -33,7 +34,7 @@ import java.util.function.Function;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-@MethodsReturnNonnullByDefault
+@NullMarked
 @ParametersAreNonnullByDefault
 public class MultiblockInfoJeiCategory extends
                                        ModularUIJeiCategory<MultiblockMachineDefinition> {
@@ -87,7 +88,7 @@ public class MultiblockInfoJeiCategory extends
     }
 
     @Override
-    public @Nullable ResourceLocation getRegistryName(MultiblockMachineDefinition recipe) {
+    public @Nullable Identifier getRegistryName(MultiblockMachineDefinition recipe) {
         return recipe.getId();
     }
 

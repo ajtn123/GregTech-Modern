@@ -11,7 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -176,7 +176,7 @@ public class BlockSpoilTicker {
         @Override
         public LevelChunkTicks<Block> read(IAttachmentHolder holder, ListTag tag, HolderLookup.Provider provider) {
             if (!(holder instanceof LevelChunk chunk)) return new LevelChunkTicks<>();
-            return LevelChunkTicks.load(tag, v -> BuiltInRegistries.BLOCK.getOptional(ResourceLocation.tryParse(v)), chunk.getPos());
+            return LevelChunkTicks.load(tag, v -> BuiltInRegistries.BLOCK.getOptional(Identifier.tryParse(v)), chunk.getPos());
         }
 
         @Override

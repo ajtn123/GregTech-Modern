@@ -4,7 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.block.ActiveBlock;
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 
 import dev.latvian.mods.kubejs.block.BlockBuilder;
@@ -23,9 +23,9 @@ public class ActiveBlockBuilder extends BlockBuilder {
     public static final UnaryOperator<String> ACTIVE = s -> s + "_active";
     public static final UnaryOperator<String> BLOOM = s -> s + "_bloom";
     public static final UnaryOperator<String> ACTIVE_BLOCK = ID.BLOCK.andThen(ACTIVE)::apply;
-    public static final ResourceLocation CUBE_2_LAYER_ALL_MODEL = GTCEu.id("block/cube_2_layer/all");
-    public static final ResourceLocation CUBE_BOTTOM_TOP_MODEL = ResourceLocation.withDefaultNamespace("block/cube_bottom_top");
-    public static final ResourceLocation FIRE_BOX_ACTIVE_MODEL = GTCEu.id("block/fire_box_active");
+    public static final Identifier CUBE_2_LAYER_ALL_MODEL = GTCEu.id("block/cube_2_layer/all");
+    public static final Identifier CUBE_BOTTOM_TOP_MODEL = Identifier.withDefaultNamespace("block/cube_bottom_top");
+    public static final Identifier FIRE_BOX_ACTIVE_MODEL = GTCEu.id("block/fire_box_active");
     // spotless:on
 
     public enum Type {
@@ -38,7 +38,7 @@ public class ActiveBlockBuilder extends BlockBuilder {
     public transient Type type = Type.CUSTOM;
     public transient String activeTexture;
 
-    public ActiveBlockBuilder(ResourceLocation id) {
+    public ActiveBlockBuilder(Identifier id) {
         super(id);
         property(GTBlockStateProperties.ACTIVE);
         renderType(BlockRenderType.CUTOUT_MIPPED);

@@ -2,7 +2,7 @@ package com.gregtechceu.gtceu.core.mixins;
 
 import com.gregtechceu.gtceu.common.data.GTRecipes;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -20,7 +20,7 @@ public abstract class RecipeManagerEarlyMixin {
 
     @Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
             at = @At("HEAD"))
-    private void gtceu$removeRecipes(Map<ResourceLocation, JsonElement> map, ResourceManager pResourceManager,
+    private void gtceu$removeRecipes(Map<Identifier, JsonElement> map, ResourceManager pResourceManager,
                                      ProfilerFiller pProfiler, CallbackInfo ci) {
         GTRecipes.recipeRemoval(map::remove);
     }

@@ -7,7 +7,7 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.ModelState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,11 +29,11 @@ public abstract class ModelBakerImplMixin {
     private Function<Material, TextureAtlasSprite> modelTextureGetter;
 
     @ModifyVariable(at = @At("HEAD"),
-                    method = "bake(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/resources/model/ModelState;Ljava/util/function/Function;)Lnet/minecraft/client/resources/model/BakedModel;",
+                    method = "bake(Lnet/minecraft/resources/Identifier;Lnet/minecraft/client/resources/model/ModelState;Ljava/util/function/Function;)Lnet/minecraft/client/resources/model/BakedModel;",
                     argsOnly = true,
                     remap = false)
     private Function<Material, TextureAtlasSprite> gtceu$injectTextureScraper(Function<Material, TextureAtlasSprite> spriteGetter,
-                                                                              ResourceLocation modelLocation,
+                                                                              Identifier modelLocation,
                                                                               ModelState transform) {
         return new SpriteFunctionWrapper(spriteGetter, modelLocation);
     }

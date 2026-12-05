@@ -12,7 +12,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import dev.latvian.mods.kubejs.error.KubeRuntimeException;
 import dev.latvian.mods.kubejs.event.KubeEvent;
@@ -35,7 +35,7 @@ public class GTOreVeinEventJS implements KubeEvent {
         this.registry = registry;
     }
 
-    public void add(Context cx, ResourceLocation id, Consumer<OreVeinDefinitionBuilderJS> consumer) {
+    public void add(Context cx, Identifier id, Consumer<OreVeinDefinitionBuilderJS> consumer) {
         RegistryAccessContainer registries = RegistryAccessContainer.of(cx);
         var biomes = registries.access().lookupOrThrow(Registries.BIOME);
 
@@ -44,11 +44,11 @@ public class GTOreVeinEventJS implements KubeEvent {
         register(id, builder.createObject());
     }
 
-    private void register(ResourceLocation id, GTOreDefinition def) {
+    private void register(Identifier id, GTOreDefinition def) {
         registry.register(createKey(id), def, RegistrationInfo.BUILT_IN);
     }
 
-    public void modify(Context cx, ResourceLocation id, Consumer<GTOreDefinition> consumer) {
+    public void modify(Context cx, Identifier id, Consumer<GTOreDefinition> consumer) {
         RegistryAccessContainer registries = RegistryAccessContainer.of(cx);
         var registry = registries.access().registryOrThrow(GTRegistries.Keys.ORE_VEIN);
         var biomes = registries.access().lookupOrThrow(Registries.BIOME);
@@ -60,12 +60,12 @@ public class GTOreVeinEventJS implements KubeEvent {
         consumer.accept(vein);
     }
 
-    public void modifyAll(Context cx, BiConsumer<ResourceLocation, GTOreDefinition> consumer) {
+    public void modifyAll(Context cx, BiConsumer<Identifier, GTOreDefinition> consumer) {
         RegistryAccessContainer registries = RegistryAccessContainer.of(cx);
         var registry = registries.access().registryOrThrow(GTRegistries.Keys.ORE_VEIN);
         var biomes = registries.access().lookupOrThrow(Registries.BIOME);
 
-        Set<ResourceLocation> keys = registry.keySet();
+        Set<Identifier> keys = registry.keySet();
         keys.forEach(id -> {
             var vein = registry.get(id);
             if (vein == null) throw new IllegalArgumentException("Ore vein doesn't exist: " + id);
@@ -74,7 +74,7 @@ public class GTOreVeinEventJS implements KubeEvent {
         });
     }
 
-    public void remove(Context cx, ResourceLocation id) {
+    public void remove(Context cx, Identifier id) {
         RegistryAccessContainer registries = RegistryAccessContainer.of(cx);
         var registry = registries.access().registryOrThrow(GTRegistries.Keys.ORE_VEIN);
         remove(cx, registry, id);
@@ -84,21 +84,21 @@ public class GTOreVeinEventJS implements KubeEvent {
         RegistryAccessContainer registries = RegistryAccessContainer.of(cx);
         var registry = registries.access().registryOrThrow(GTRegistries.Keys.ORE_VEIN);
 
-        Set<ResourceLocation> keys = Set.copyOf(registry.keySet());
+        Set<Identifier> keys = Set.copyOf(registry.keySet());
         keys.forEach(key -> remove(cx, registry, key));
     }
 
-    public void removeAll(Context cx, BiPredicate<ResourceLocation, GTOreDefinition> predicate) {
+    public void removeAll(Context cx, BiPredicate<Identifier, GTOreDefinition> predicate) {
         RegistryAccessContainer registries = RegistryAccessContainer.of(cx);
         var registry = registries.access().registryOrThrow(GTRegistries.Keys.ORE_VEIN);
 
-        Set<ResourceLocation> keys = Set.copyOf(registry.keySet());
+        Set<Identifier> keys = Set.copyOf(registry.keySet());
         keys.stream()
                 .filter(key -> predicate.test(key, registry.get(key)))
                 .forEach(key -> remove(cx, registry, key));
     }
 
-    private void remove(Context cx, Registry<GTOreDefinition> registry, ResourceLocation id) {
+    private void remove(Context cx, Registry<GTOreDefinition> registry, Identifier id) {
         if (!registry.containsKey(id)) {
             ConsoleJS.SERVER.error("", new KubeRuntimeException("Trying to remove nonexistent bedrock ore vein " + id)
                     .source(SourceLine.of(cx)));
@@ -111,7 +111,7 @@ public class GTOreVeinEventJS implements KubeEvent {
         holder.value().weight(0);
     }
 
-    public static ResourceKey<GTOreDefinition> createKey(ResourceLocation id) {
+    public static ResourceKey<GTOreDefinition> createKey(Identifier id) {
         return ResourceKey.create(GTRegistries.Keys.ORE_VEIN, id);
     }
 }

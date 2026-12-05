@@ -7,7 +7,7 @@ import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.WeightedMaterial;
 
 import net.minecraft.core.HolderSet;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.Level;
@@ -39,11 +39,11 @@ public class BedrockOreDefinitionBuilderJS extends BuilderBase<BedrockOreDefinit
     private final transient Set<ResourceKey<Level>> dimensions = new HashSet<>();
     private final List<BiomeWeightModifier> biomes = new LinkedList<>();
 
-    public BedrockOreDefinitionBuilderJS(ResourceLocation id) {
+    public BedrockOreDefinitionBuilderJS(Identifier id) {
         super(id);
     }
 
-    public static BedrockOreDefinitionBuilderJS from(BedrockOreDefinition definition, ResourceLocation id) {
+    public static BedrockOreDefinitionBuilderJS from(BedrockOreDefinition definition, Identifier id) {
         var builder = new BedrockOreDefinitionBuilderJS(id);
         builder.weight(definition.weight());
         builder.yield(definition.yield());

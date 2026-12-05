@@ -1,9 +1,8 @@
 @ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
-@FieldsAreNonnullByDefault
+@NullMarked
 package com.gregtechceu.gtceu.api.recipe.ingredient;
 
-import net.minecraft.FieldsAreNonnullByDefault;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import org.jspecify.annotations.NullMarked;
+
 
 import javax.annotation.ParametersAreNonnullByDefault;

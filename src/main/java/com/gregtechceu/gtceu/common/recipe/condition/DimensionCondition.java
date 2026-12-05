@@ -13,7 +13,7 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -108,7 +108,7 @@ public class DimensionCondition extends RecipeCondition<DimensionCondition> {
         return getDimensionName(dimension.location());
     }
 
-    public static Component getDimensionName(ResourceLocation dimension) {
+    public static Component getDimensionName(Identifier dimension) {
         return Component.translatableWithFallback(dimension.toLanguageKey(Level.TRANSLATION_PREFIX),
                 dimension.toString());
     }

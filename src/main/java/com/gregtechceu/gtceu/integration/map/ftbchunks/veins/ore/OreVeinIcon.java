@@ -10,10 +10,10 @@ import com.gregtechceu.gtceu.integration.map.ftbchunks.FTBChunksOptions;
 import com.gregtechceu.gtceu.integration.map.layer.builtin.OreRenderLayer;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.Vec3;
 
@@ -152,7 +152,7 @@ public class OreVeinIcon implements MapIcon {
     }
 
     @Override
-    public void draw(MapType mapType, GuiGraphics graphics, int x, int y, int w, int h,
+    public void draw(MapType mapType, GuiGraphicsExtractor graphics, int x, int y, int w, int h,
                      boolean outsideVisibleArea, int iconAlpha) {
         if (outsideVisibleArea || !isEnabled()) {
             return;
@@ -165,7 +165,7 @@ public class OreVeinIcon implements MapIcon {
         RenderSystem.setShaderColor(1, 1, 1, 1);
 
         MaterialIconSet iconSet = material == null ? MaterialIconSet.METALLIC.value() : material.getMaterialIconSet();
-        ResourceLocation oreTexture = MaterialIconType.rawOre.getItemTexturePath(iconSet, true);
+        Identifier oreTexture = MaterialIconType.rawOre.getItemTexturePath(iconSet, true);
         if (oreTexture != null) {
             var oreSprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
                     .apply(oreTexture);

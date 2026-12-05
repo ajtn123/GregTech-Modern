@@ -11,7 +11,7 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.crafting.Recipe;
@@ -41,17 +41,17 @@ public abstract class RecipeManagerLateMixin {
     private Multimap<RecipeType<?>, RecipeHolder<?>> byType;
 
     @Shadow
-    private Map<ResourceLocation, RecipeHolder<?>> byName;
+    private Map<Identifier, RecipeHolder<?>> byName;
 
     @Shadow
     public abstract void replaceRecipes(Iterable<RecipeHolder<?>> recipes);
 
     @Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
             at = @At(value = "TAIL"))
-    private void gtceu$cloneVanillaRecipes(Map<ResourceLocation, JsonElement> map, ResourceManager resourceManager,
+    private void gtceu$cloneVanillaRecipes(Map<Identifier, JsonElement> map, ResourceManager resourceManager,
                                            ProfilerFiller profiler, CallbackInfo ci) {
         // use a linked hash map to keep the immutable map's order
-        Map<ResourceLocation, RecipeHolder<?>> recipesByName = new LinkedHashMap<>(byName);
+        Map<Identifier, RecipeHolder<?>> recipesByName = new LinkedHashMap<>(byName);
         // regenerate child recipes
         byName.values().forEach(holder -> {
             if (holder.value() instanceof GTRecipe gtRecipe) {
@@ -68,7 +68,7 @@ public abstract class RecipeManagerLateMixin {
                             }
 
                             @Override
-                            public void accept(@NotNull ResourceLocation id, @NotNull Recipe<?> recipe,
+                            public void accept(@NotNull Identifier id, @NotNull Recipe<?> recipe,
                                                @Nullable AdvancementHolder advancement,
                                                ICondition @NotNull... conditions) {
                                 recipesByName.put(id, new RecipeHolder<>(id, recipe));

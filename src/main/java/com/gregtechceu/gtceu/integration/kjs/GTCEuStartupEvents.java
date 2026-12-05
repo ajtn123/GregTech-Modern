@@ -5,7 +5,7 @@ import com.gregtechceu.gtceu.integration.kjs.events.*;
 
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import dev.latvian.mods.kubejs.event.EventGroup;
 import dev.latvian.mods.kubejs.event.EventHandler;
@@ -40,7 +40,7 @@ public interface GTCEuStartupEvents {
         return switch (object) {
             case null -> null;
             case ResourceKey rl -> rl;
-            case ResourceLocation rl -> ResourceKey.createRegistryKey(rl);
+            case Identifier rl -> ResourceKey.createRegistryKey(rl);
             default -> {
                 String s = object.toString();
                 yield s.isBlank() ? null : ResourceKey.createRegistryKey(GTCEu.id(s));

@@ -14,7 +14,7 @@ import com.gregtechceu.gtceu.common.block.MaterialFluidBlock;
 import com.gregtechceu.gtceu.common.item.GTBucketItem;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
@@ -78,11 +78,11 @@ public class FluidBuilder {
     @Getter
     @Setter(onMethod_ = @ApiStatus.Internal)
     @Nullable
-    private ResourceLocation still = null;
+    private Identifier still = null;
     @Getter
     @Setter(onMethod_ = @ApiStatus.Internal)
     @Nullable
-    private ResourceLocation flowing = null;
+    private Identifier flowing = null;
     @Getter
     private boolean hasCustomStill = false;
     @Getter
@@ -334,7 +334,7 @@ public class FluidBuilder {
     @ApiStatus.Internal
     public void determineTextures(Material material, FluidStorageKey key) {
         if (hasCustomStill) {
-            still = ResourceLocation.fromNamespaceAndPath(material.getModid(), "block/fluids/fluid." + name);
+            still = Identifier.fromNamespaceAndPath(material.getModid(), "block/fluids/fluid." + name);
         } else {
             MaterialIconType icon = key == FluidStorageKeys.LIQUID && material.requiresMetalFreezing() ?
                     MaterialIconType.molten : key.getIconType();
@@ -342,7 +342,7 @@ public class FluidBuilder {
         }
 
         if (hasCustomFlowing) {
-            flowing = ResourceLocation.fromNamespaceAndPath(material.getModid(),
+            flowing = Identifier.fromNamespaceAndPath(material.getModid(),
                     "block/fluids/fluid." + name + "_flow");
         } else {
             // FIXME this is actually wrong, flowing fluids should have 32x32 textures (double the size of still ones).

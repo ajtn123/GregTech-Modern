@@ -1,9 +1,10 @@
 package com.gregtechceu.gtceu.api.cover.filter;
 
+import org.jspecify.annotations.NullMarked;
+
 import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import brachy.modularui.factory.GuiData;
@@ -26,7 +27,7 @@ import java.util.List;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
+@NullMarked
 public class SimpleFluidFilter extends Filter<FluidStack> {
 
     // spotless:off

@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.integration.ae2;
 
+import org.jspecify.annotations.NullMarked;
+
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.cover.filter.Filters;
 import com.gregtechceu.gtceu.api.placeholder.*;
@@ -8,11 +10,10 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.registry.GTRegistration;
 import com.gregtechceu.gtceu.utils.GTStringUtils;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -38,7 +39,7 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-@MethodsReturnNonnullByDefault
+@NullMarked
 @ParametersAreNonnullByDefault
 public class GTAEPlaceholders {
 
@@ -61,7 +62,7 @@ public class GTAEPlaceholders {
     }
 
     private static long countItems(String id, IGrid grid) {
-        var key = ResourceLocation.parse(id);
+        var key = Identifier.parse(id);
         if (key == null) return 0;
         if (!BuiltInRegistries.ITEM.containsKey(key)) return 0;
         Item item = BuiltInRegistries.ITEM.get(key);
@@ -90,7 +91,7 @@ public class GTAEPlaceholders {
             }
             return count;
         }
-        var fluidId = ResourceLocation.parse(id);
+        var fluidId = Identifier.parse(id);
         if (!BuiltInRegistries.FLUID.containsKey(fluidId)) return 0;
         Fluid fluid = BuiltInRegistries.FLUID.get(fluidId);
         GenericStack stack = GenericStack.fromFluidStack(new FluidStack(fluid, 1));

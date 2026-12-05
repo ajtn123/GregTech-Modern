@@ -35,7 +35,7 @@ import com.gregtechceu.gtceu.utils.ResearchManager;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -95,7 +95,7 @@ public interface GTRecipeSchema {
         @Setter
         public int maxChance = ChanceLogic.getMaxChancedValue();
         @Getter
-        private ResourceLocation idWithoutType;
+        private Identifier idWithoutType;
         @Setter
         public Consumer<GTKubeRecipe> onSave;
         @Getter
@@ -120,7 +120,7 @@ public interface GTRecipeSchema {
             if (namespace.equals("kubejs")) {
                 namespace = this.type.id.getNamespace();
             }
-            this.idWithoutType = ResourceLocation.fromNamespaceAndPath(namespace, _id.wrapped().getPath());
+            this.idWithoutType = Identifier.fromNamespaceAndPath(namespace, _id.wrapped().getPath());
             this.id = idWithoutType.withPrefix(this.type.id.getPath() + "/");
             return this;
         }
@@ -1168,7 +1168,7 @@ public interface GTRecipeSchema {
          */
 
         @Override
-        public ResourceLocation getOrCreateId() {
+        public Identifier getOrCreateId() {
             boolean wasNull = id == null;
 
             super.getOrCreateId();
@@ -1190,11 +1190,11 @@ public interface GTRecipeSchema {
     // spotless:off
     KubeRecipeFactory RECIPE_FACTORY = new KubeRecipeFactory(GTCEu.id("machine"), GTKubeRecipe.class, GTKubeRecipe::new);
 
-    RecipeKey<ResourceLocation> ID = GTRecipeComponents.RESOURCE_LOCATION.key("id", ComponentRole.OTHER);
+    RecipeKey<Identifier> ID = GTRecipeComponents.RESOURCE_LOCATION.key("id", ComponentRole.OTHER);
     RecipeKey<TickDuration> DURATION = TimeComponent.TICKS.key("duration", ComponentRole.OTHER).optional(new TickDuration(100));
     RecipeKey<CompoundTag> DATA = GTRecipeComponents.NBT_TAG.key("data", ComponentRole.OTHER).optional(r -> new CompoundTag());
     RecipeKey<List<RecipeCondition<?>>> CONDITIONS = GTRecipeComponents.RECIPE_CONDITION.asList().key("recipeConditions", ComponentRole.OTHER).defaultOptional();
-    RecipeKey<ResourceLocation> CATEGORY = GTRecipeComponents.RESOURCE_LOCATION.key("category", ComponentRole.OTHER).defaultOptional();
+    RecipeKey<Identifier> CATEGORY = GTRecipeComponents.RESOURCE_LOCATION.key("category", ComponentRole.OTHER).defaultOptional();
 
     RecipeKey<CapabilityMap> ALL_INPUTS = CapabilityMapComponent.INSTANCE.key("inputs", ComponentRole.INPUT).defaultOptional();
     RecipeKey<CapabilityMap> ALL_TICK_INPUTS = CapabilityMapComponent.INSTANCE.key("tickInputs", ComponentRole.INPUT).defaultOptional();

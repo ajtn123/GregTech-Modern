@@ -9,9 +9,9 @@ import com.gregtechceu.gtceu.api.data.tag.TagType;
 import com.gregtechceu.gtceu.api.item.MaterialBlockItem;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
@@ -96,7 +96,7 @@ public class TagPrefixBuilderJS extends BuilderBase<TagPrefix> {
     protected final Set<TagKey<Block>> miningToolTag = new HashSet<>();
     protected final List<TagType> tags = new ArrayList<>();
 
-    public TagPrefixBuilderJS(ResourceLocation id) {
+    public TagPrefixBuilderJS(Identifier id) {
         super(id);
         this.idPattern = "%s_" + id.getPath();
     }
@@ -164,7 +164,7 @@ public class TagPrefixBuilderJS extends BuilderBase<TagPrefix> {
         return this.blockProperties(new TagPrefix.BlockProperties(renderType, properties));
     }
 
-    public TagPrefix create(ResourceLocation id) {
+    public TagPrefix create(Identifier id) {
         return new TagPrefix(id)
                 .idPattern(idPattern)
                 .materialAmount(materialAmount)

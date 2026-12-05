@@ -3,7 +3,7 @@ package com.gregtechceu.gtceu.integration.kjs.builders.material;
 import com.gregtechceu.gtceu.api.data.chemical.Element;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import dev.latvian.mods.kubejs.registry.BuilderBase;
 import lombok.Setter;
@@ -14,7 +14,7 @@ public class ElementBuilderJS extends BuilderBase<Element> {
 
     public transient final String name;
 
-    public transient final ResourceLocation id;
+    public transient final Identifier id;
 
     @Setter
     public transient Component translatableName;
@@ -27,7 +27,7 @@ public class ElementBuilderJS extends BuilderBase<Element> {
     @Setter
     public transient boolean isIsotope;
 
-    public ElementBuilderJS(ResourceLocation id) {
+    public ElementBuilderJS(Identifier id) {
         super(id);
         this.id = id;
         name = id.getPath();

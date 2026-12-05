@@ -7,7 +7,7 @@ import com.gregtechceu.gtceu.common.machine.multiblock.electric.monitor.MonitorG
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import brachy.modularui.utils.MUIRenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -32,7 +32,7 @@ public class MonitorImageRenderer implements IMonitorRenderer {
 
         poseStack.translate(rel.getX(), rel.getY(), rel.getZ());
 
-        ResourceLocation textureId = ClientImageCache.getOrLoadTexture(url);
+        Identifier textureId = ClientImageCache.getOrLoadTexture(url);
         if (textureId == null) return;
 
         VertexConsumer consumer = buffer.getBuffer(MUIRenderTypes.guiTexture(textureId));

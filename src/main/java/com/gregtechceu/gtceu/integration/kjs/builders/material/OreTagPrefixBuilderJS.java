@@ -7,7 +7,7 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTOreByProduct;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -27,7 +27,7 @@ public class OreTagPrefixBuilderJS extends TagPrefixBuilderJS {
     @Setter
     public transient Supplier<Material> materialSupplier;
     @Setter
-    public transient ResourceLocation baseModelLocation;
+    public transient Identifier baseModelLocation;
     @Setter
     public transient Supplier<BlockBehaviour.Properties> templateProperties;
     @Setter
@@ -37,7 +37,7 @@ public class OreTagPrefixBuilderJS extends TagPrefixBuilderJS {
     @Setter
     public transient boolean shouldDropAsItem = false;
 
-    public OreTagPrefixBuilderJS(ResourceLocation id) {
+    public OreTagPrefixBuilderJS(Identifier id) {
         super(id);
 
         defaultTagPath("ores/%s");
@@ -46,7 +46,7 @@ public class OreTagPrefixBuilderJS extends TagPrefixBuilderJS {
     }
 
     @Override
-    public TagPrefix create(ResourceLocation id) {
+    public TagPrefix create(Identifier id) {
         materialIconType(MaterialIconType.ore);
         unificationEnabled(true);
         blockConstructor(OreBlock::new);

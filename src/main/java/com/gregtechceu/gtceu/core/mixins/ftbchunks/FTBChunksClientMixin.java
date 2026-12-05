@@ -3,7 +3,7 @@ package com.gregtechceu.gtceu.core.mixins.ftbchunks;
 import com.gregtechceu.gtceu.integration.map.ftbchunks.veins.fluid.FluidVeinIcon;
 
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -37,8 +37,8 @@ public class FTBChunksClientMixin {
             slice = @Slice(from = @At(value = "INVOKE",
                                       target = "Ldev/ftb/mods/ftbchunks/api/client/icon/MapIcon;getPos(F)Lnet/minecraft/world/phys/Vec3;"),
                            to = @At(value = "INVOKE",
-                                    target = "Ldev/ftb/mods/ftbchunks/api/client/icon/MapIcon;draw(Ldev/ftb/mods/ftbchunks/api/client/icon/MapType;Lnet/minecraft/client/gui/GuiGraphics;IIIIZI)V")))
-    private void gtceu$injectRenderHud(GuiGraphics graphics, DeltaTracker tickDelta, CallbackInfo ci,
+                                    target = "Ldev/ftb/mods/ftbchunks/api/client/icon/MapIcon;draw(Ldev/ftb/mods/ftbchunks/api/client/icon/MapType;Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIZI)V")))
+    private void gtceu$injectRenderHud(GuiGraphicsExtractor graphics, DeltaTracker tickDelta, CallbackInfo ci,
                                        @Local MapIcon icon) {
         if (gtceu$iconCheck) {
             RenderSystem.enableDepthTest();
@@ -54,7 +54,7 @@ public class FTBChunksClientMixin {
                      target = "Ldev/ftb/mods/ftbchunks/api/client/icon/MapIcon;isVisible(Ldev/ftb/mods/ftbchunks/api/client/icon/MapType;DZ)Z",
                      shift = At.Shift.AFTER),
             remap = false)
-    private void gtceu$saveLocals(GuiGraphics graphics, DeltaTracker tickDelta, CallbackInfo ci,
+    private void gtceu$saveLocals(GuiGraphicsExtractor graphics, DeltaTracker tickDelta, CallbackInfo ci,
                                   @Local(name = "icon") MapIcon icon,
                                   @Local(ordinal = 6, name = "minimapRotation") float minimapRotation,
                                   @Local(ordinal = 1, name = "d") double d) {
@@ -80,10 +80,10 @@ public class FTBChunksClientMixin {
 
     @Inject(method = "renderHud",
             at = @At(value = "INVOKE",
-                     target = "Ldev/ftb/mods/ftbchunks/api/client/icon/MapIcon;draw(Ldev/ftb/mods/ftbchunks/api/client/icon/MapType;Lnet/minecraft/client/gui/GuiGraphics;IIIIZI)V",
+                     target = "Ldev/ftb/mods/ftbchunks/api/client/icon/MapIcon;draw(Ldev/ftb/mods/ftbchunks/api/client/icon/MapType;Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIZI)V",
                      shift = At.Shift.AFTER),
             remap = false)
-    private void gtceu$injectRenderHudPost(GuiGraphics graphics, DeltaTracker tickDelta, CallbackInfo ci,
+    private void gtceu$injectRenderHudPost(GuiGraphicsExtractor graphics, DeltaTracker tickDelta, CallbackInfo ci,
                                            @Local MapIcon icon) {
         if (gtceu$iconCheck) {
             RenderSystem.disableDepthTest();

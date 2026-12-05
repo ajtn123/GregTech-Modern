@@ -4,7 +4,7 @@ import com.gregtechceu.gtceu.client.renderer.CustomChunkRenderPass;
 import com.gregtechceu.gtceu.client.renderer.CustomChunkRenderPassRegistry;
 import com.gregtechceu.gtceu.client.renderer.GTRenderTypes;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 
 import lombok.Getter;
 import org.embeddedt.embeddium.impl.render.chunk.terrain.TerrainRenderPass;

@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.integration.recipeviewer.CategoryIcon;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import dev.latvian.mods.kubejs.client.LangKubeEvent;
@@ -29,7 +29,7 @@ public class GTRecipeCategoryBuilderJS extends BuilderBase<GTRecipeCategory> {
     @Nullable
     private transient String langValue;
 
-    public GTRecipeCategoryBuilderJS(ResourceLocation id) {
+    public GTRecipeCategoryBuilderJS(Identifier id) {
         super(id);
         recipeType = GTRecipeTypes.DUMMY_RECIPES;
         icon = null;
@@ -46,7 +46,7 @@ public class GTRecipeCategoryBuilderJS extends BuilderBase<GTRecipeCategory> {
         return setRecipeType(() -> recipeType);
     }
 
-    public GTRecipeCategoryBuilderJS setCustomIcon(ResourceLocation location) {
+    public GTRecipeCategoryBuilderJS setCustomIcon(Identifier location) {
         this.icon = new CategoryIcon(location);
         return this;
     }

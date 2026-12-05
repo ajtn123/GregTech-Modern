@@ -11,7 +11,7 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.Level;
@@ -63,7 +63,7 @@ public class OreVeinDefinitionBuilderJS extends BuilderBase<GTOreDefinition> {
     @Setter
     private List<IndicatorGenerator> indicatorGenerators = new ArrayList<>();
 
-    public OreVeinDefinitionBuilderJS(ResourceLocation id) {
+    public OreVeinDefinitionBuilderJS(Identifier id) {
         super(id);
     }
 
@@ -93,8 +93,8 @@ public class OreVeinDefinitionBuilderJS extends BuilderBase<GTOreDefinition> {
     @SuppressWarnings("unchecked")
     private static ResourceKey<Level> wrapDimension(Object dim) {
         if (dim instanceof ResourceKey<?> key) return (ResourceKey<Level>) key;
-        if (dim instanceof ResourceLocation rl) return ResourceKey.create(Registries.DIMENSION, rl);
-        return ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(dim.toString()));
+        if (dim instanceof Identifier rl) return ResourceKey.create(Registries.DIMENSION, rl);
+        return ResourceKey.create(Registries.DIMENSION, Identifier.parse(dim.toString()));
     }
 
     public OreVeinDefinitionBuilderJS heightRangeUniform(int min, int max) {
@@ -187,7 +187,7 @@ public class OreVeinDefinitionBuilderJS extends BuilderBase<GTOreDefinition> {
     @Tolerate
     @Nullable
     @RemapForJS("customVeinGenerator")
-    public VeinGenerator veinGenerator(ResourceLocation id) {
+    public VeinGenerator veinGenerator(Identifier id) {
         if (veinGenerator == null) {
             VeinGenerator.VeinGeneratorType<?> type = GTRegistries.VEIN_GENERATORS.get(id);
             veinGenerator = type == null ? null : type.defaultInstance().get();

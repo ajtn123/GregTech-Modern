@@ -8,7 +8,7 @@ import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.MultiblockMachineBuilder;
 import com.gregtechceu.gtceu.common.data.machines.GTMachineUtils;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.google.common.base.Preconditions;
 import dev.latvian.mods.kubejs.registry.AdditionalObjectRegistry;
@@ -29,7 +29,7 @@ public class KJSTieredMultiblockBuilder extends BuilderBase<MultiblockMachineDef
     @Setter
     public transient DefinitionFunction definition = (tier, def) -> def.tier(tier);
 
-    public KJSTieredMultiblockBuilder(ResourceLocation id) {
+    public KJSTieredMultiblockBuilder(Identifier id) {
         super(id);
         this.dummyBuilder = true;
     }

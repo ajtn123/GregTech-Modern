@@ -1,9 +1,8 @@
 @ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
-@FieldsAreNonnullByDefault
+@NullMarked
 package com.gregtechceu.gtceu.integration.kjs.builders.machine;
 
-import net.minecraft.FieldsAreNonnullByDefault;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import org.jspecify.annotations.NullMarked;
+
 
 import javax.annotation.ParametersAreNonnullByDefault;

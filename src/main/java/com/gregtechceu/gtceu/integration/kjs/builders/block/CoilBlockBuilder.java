@@ -7,7 +7,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.block.CoilBlock;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 
 import dev.latvian.mods.kubejs.block.BlockRenderType;
@@ -28,7 +28,7 @@ public class CoilBlockBuilder extends ActiveBlockBuilder {
     @Setter
     public transient String texture = "minecraft:missingno";
 
-    public CoilBlockBuilder(ResourceLocation id) {
+    public CoilBlockBuilder(Identifier id) {
         super(id);
         property(GTBlockStateProperties.ACTIVE);
         renderType(BlockRenderType.CUTOUT_MIPPED);
@@ -75,7 +75,7 @@ public class CoilBlockBuilder extends ActiveBlockBuilder {
     public Block createObject() {
         SimpleCoilType coilType = new SimpleCoilType(this.id.getPath(),
                 temperature, level, energyDiscount, tier,
-                GTRegistries.MATERIALS.wrapAsHolder(material.get()), ResourceLocation.parse(texture));
+                GTRegistries.MATERIALS.wrapAsHolder(material.get()), Identifier.parse(texture));
         CoilBlock result = new CoilBlock(this.createProperties(), coilType);
         GTCEuAPI.HEATING_COILS.put(coilType, () -> result);
         return result;

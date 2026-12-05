@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.api.item.module.ui.ItemModuleSettingsBuilder;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -33,9 +33,9 @@ import java.util.List;
 public abstract class ItemModule {
 
     @Getter
-    private final ResourceLocation id;
+    private final Identifier id;
 
-    public ItemModule(ResourceLocation id) {
+    public ItemModule(Identifier id) {
         this.id = id;
     }
 
@@ -196,7 +196,7 @@ public abstract class ItemModule {
     }
 
     // Allows a custom armour texture to be used.
-    public @Nullable ResourceLocation getArmorTexture(ModuleContext context, Entity entity, EquipmentSlot slot,
+    public @Nullable Identifier getArmorTexture(ModuleContext context, Entity entity, EquipmentSlot slot,
                                                       ArmorMaterial.Layer layer, boolean innerModel) {
         return null;
     }

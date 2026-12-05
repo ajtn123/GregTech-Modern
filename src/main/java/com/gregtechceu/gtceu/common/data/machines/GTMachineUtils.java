@@ -62,7 +62,7 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
@@ -497,7 +497,7 @@ public class GTMachineUtils {
                                                                                    Supplier<Block> casing,
                                                                                    MachineEntry<MachineDefinition> valve,
                                                                                    @Nullable PropertyFluidFilter filter,
-                                                                                   BiConsumer<MultiblockMachineBuilder<?>, ResourceLocation> rendererSetup) {
+                                                                                   BiConsumer<MultiblockMachineBuilder<?>, Identifier> rendererSetup) {
         MultiblockMachineBuilder<?> builder = registrate
                 .multiblock(name, holder -> new MultiblockTankMachine(holder, capacity, filter))
                 .langValue(displayName)
@@ -525,7 +525,7 @@ public class GTMachineUtils {
     public static MachineEntry<MachineDefinition> registerTankValve(GTRegistrate registrate, String name,
                                                                     String displayName,
                                                                     boolean isMetal,
-                                                                    BiConsumer<MachineBuilder<?, ?, ?>, ResourceLocation> rendererSetup) {
+                                                                    BiConsumer<MachineBuilder<?, ?, ?>, Identifier> rendererSetup) {
         MachineBuilder<MachineDefinition, ?, ?> builder = registrate
                 .machine(name, holder -> new TankValvePartMachine(holder, isMetal))
                 .langValue(displayName)
@@ -558,7 +558,7 @@ public class GTMachineUtils {
                                                                                 Supplier<? extends Block> casing,
                                                                                 Supplier<? extends Block> pipe,
                                                                                 Supplier<? extends Block> fireBox,
-                                                                                ResourceLocation texture,
+                                                                                Identifier texture,
                                                                                 BoilerFireboxType firebox,
                                                                                 int maxTemperature, int heatSpeed) {
         // spotless:off
@@ -621,8 +621,8 @@ public class GTMachineUtils {
                                                                                           Supplier<? extends Block> casing,
                                                                                           Supplier<? extends Block> gear,
                                                                                           Supplier<? extends Block> intake,
-                                                                                          ResourceLocation casingTexture,
-                                                                                          ResourceLocation overlayModel) {
+                                                                                          Identifier casingTexture,
+                                                                                          Identifier overlayModel) {
         return registrate.multiblock(name, holder -> new LargeCombustionEngineMachine(holder, tier))
                 .rotationState(RotationState.ALL)
                 .recipeType(GTRecipeTypes.COMBUSTION_GENERATOR_FUELS)
@@ -672,8 +672,8 @@ public class GTMachineUtils {
                                                                                  DeferredHolder<RecipeType<?>, GTRecipeType> recipeType,
                                                                                  Supplier<? extends Block> casing,
                                                                                  Supplier<? extends Block> gear,
-                                                                                 ResourceLocation casingTexture,
-                                                                                 ResourceLocation overlayModel) {
+                                                                                 Identifier casingTexture,
+                                                                                 Identifier overlayModel) {
         return registerLargeTurbine(registrate, name, tier, recipeType, casing, gear, casingTexture, overlayModel,
                 true);
     }
@@ -683,8 +683,8 @@ public class GTMachineUtils {
                                                                                  DeferredHolder<RecipeType<?>, GTRecipeType> recipeType,
                                                                                  Supplier<? extends Block> casing,
                                                                                  Supplier<? extends Block> gear,
-                                                                                 ResourceLocation casingTexture,
-                                                                                 ResourceLocation overlayModel,
+                                                                                 Identifier casingTexture,
+                                                                                 Identifier overlayModel,
                                                                                  boolean needsMuffler) {
         return registrate.multiblock(name, holder -> new LargeTurbineMachine(holder, tier))
                 .rotationState(RotationState.ALL)

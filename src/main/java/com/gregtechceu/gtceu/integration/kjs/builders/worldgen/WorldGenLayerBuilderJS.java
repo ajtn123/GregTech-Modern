@@ -4,7 +4,7 @@ import com.gregtechceu.gtceu.api.data.worldgen.IWorldGenLayer;
 import com.gregtechceu.gtceu.api.data.worldgen.SimpleWorldGenLayer;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 
 import dev.latvian.mods.kubejs.level.ruletest.AnyMatchRuleTest;
@@ -22,7 +22,7 @@ public class WorldGenLayerBuilderJS extends BuilderBase<IWorldGenLayer> {
     public transient List<IWorldGenLayer.RuleTestSupplier> targets = new ObjectArrayList<>();
     public transient List<ResourceKey<Level>> dimensions = new ObjectArrayList<>();
 
-    public WorldGenLayerBuilderJS(ResourceLocation id) {
+    public WorldGenLayerBuilderJS(Identifier id) {
         super(id);
     }
 

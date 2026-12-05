@@ -5,7 +5,7 @@ import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidDefiniti
 
 import net.minecraft.core.*;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.material.Fluid;
@@ -35,11 +35,11 @@ public class BedrockFluidDefinitionBuilderJS extends BuilderBase<BedrockFluidDef
 
     private final transient Set<ResourceKey<Level>> dimensions = new HashSet<>();
 
-    public BedrockFluidDefinitionBuilderJS(ResourceLocation id) {
+    public BedrockFluidDefinitionBuilderJS(Identifier id) {
         super(id);
     }
 
-    public static BedrockFluidDefinitionBuilderJS from(BedrockFluidDefinition definition, ResourceLocation id) {
+    public static BedrockFluidDefinitionBuilderJS from(BedrockFluidDefinition definition, Identifier id) {
         var builder = new BedrockFluidDefinitionBuilderJS(id);
         builder.weight(definition.getWeight());
         builder.minimumYield(definition.getMinimumYield()).maximumYield(definition.getMaximumYield());

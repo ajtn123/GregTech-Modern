@@ -16,7 +16,7 @@ import com.gregtechceu.gtceu.core.mixins.ServerGamePacketListenerImplAccessor;
 import com.gregtechceu.gtceu.utils.input.SyncedKeyMappings;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
@@ -352,7 +352,7 @@ public class ArmorUtils {
             this.stringList.add(new HudLine(columnWidth, separator, columns));
         }
 
-        public void draw(GuiGraphics guiGraphics) {
+        public void draw(GuiGraphicsExtractor guiGraphics) {
             for (int i = 0; i < stringAmount; i++) {
                 HudLine line = stringList.get(i);
                 int separatorWidth = mc.font.width(line.separator());

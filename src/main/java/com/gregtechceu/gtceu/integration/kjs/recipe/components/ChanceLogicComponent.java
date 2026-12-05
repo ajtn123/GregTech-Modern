@@ -4,7 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.mojang.serialization.Codec;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
@@ -25,7 +25,7 @@ public class ChanceLogicComponent implements RecipeComponent<ChanceLogic> {
     @Override
     public TypeInfo typeInfo() {
         return TypeInfo.of(ChanceLogic.class)
-                .or(TypeInfo.of(ResourceLocation.class))
+                .or(TypeInfo.of(Identifier.class))
                 .or(TypeInfo.of(String.class));
     }
 

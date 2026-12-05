@@ -16,7 +16,7 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import dev.latvian.mods.kubejs.client.LangKubeEvent;
 import dev.latvian.mods.kubejs.registry.BuilderBase;
@@ -34,7 +34,7 @@ public class MaterialBuilderJS extends BuilderBase<Material> {
     private final MaterialBuilder internal;
     private @Nullable String langValue = null;
 
-    public MaterialBuilderJS(ResourceLocation id) {
+    public MaterialBuilderJS(Identifier id) {
         super(id);
         this.internal = new MaterialBuilder(id);
     }

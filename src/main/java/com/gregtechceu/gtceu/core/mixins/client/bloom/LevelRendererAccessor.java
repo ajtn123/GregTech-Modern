@@ -1,7 +1,7 @@
 package com.gregtechceu.gtceu.core.mixins.client.bloom;
 
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;

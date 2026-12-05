@@ -6,7 +6,7 @@ import net.minecraft.ResourceLocationException;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.Codec;
@@ -17,18 +17,18 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.UnaryOperator;
 
 /**
- * Exists to indicate that a ResourceLocation would use gtceu: namespace by default when written as plain string. Should
+ * Exists to indicate that a Identifier would use gtceu: namespace by default when written as plain string. Should
  * only be used as an argument in gt's registry methods
  */
-public record GTResourceLocation(ResourceLocation wrapped) {
+public record GTResourceLocation(Identifier wrapped) {
 
     public static final Codec<GTResourceLocation> CODEC = GTCEu.GTCEU_ID.xmap(GTResourceLocation::new,
             GTResourceLocation::wrapped);
 
     public static @Nullable GTResourceLocation wrap(@Nullable Object o) {
-        ResourceLocation inner = switch (o) {
+        Identifier inner = switch (o) {
             case null -> null;
-            case ResourceLocation id -> id;
+            case Identifier id -> id;
             case ResourceKey<?> key -> key.location();
             case Holder<?> holder -> holder.getKey() == null ? null : holder.getKey().location();
             case RegistryObjectKJS<?> key -> key.kjs$getIdLocation();
@@ -37,7 +37,7 @@ public record GTResourceLocation(ResourceLocation wrapped) {
                 s = GTCEu.appendIdString(s);
 
                 try {
-                    yield ResourceLocation.parse(s);
+                    yield Identifier.parse(s);
                 } catch (ResourceLocationException ex) {
                     throw new KubeRuntimeException("Could not create ID from '%s'!".formatted(s));
                 }

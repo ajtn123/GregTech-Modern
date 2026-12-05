@@ -8,7 +8,7 @@ import com.gregtechceu.gtceu.integration.kjs.builders.worldgen.BedrockFluidDefin
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import dev.latvian.mods.kubejs.error.KubeRuntimeException;
 import dev.latvian.mods.kubejs.event.KubeEvent;
@@ -30,17 +30,17 @@ public class GTBedrockFluidVeinEventJS implements KubeEvent {
         this.registry = registry;
     }
 
-    public void add(Context cx, ResourceLocation id, Consumer<BedrockFluidDefinitionBuilderJS> consumer) {
+    public void add(Context cx, Identifier id, Consumer<BedrockFluidDefinitionBuilderJS> consumer) {
         BedrockFluidDefinitionBuilderJS builder = new BedrockFluidDefinitionBuilderJS(id);
         consumer.accept(builder);
         register(id, builder.createTransformedObject());
     }
 
-    private void register(ResourceLocation id, BedrockFluidDefinition def) {
+    private void register(Identifier id, BedrockFluidDefinition def) {
         registry.register(createKey(id), def, RegistrationInfo.BUILT_IN);
     }
 
-    public void modify(Context cx, ResourceLocation id, Consumer<BedrockFluidDefinitionBuilderJS> consumer) {
+    public void modify(Context cx, Identifier id, Consumer<BedrockFluidDefinitionBuilderJS> consumer) {
         var vein = registry.get(id);
         if (vein == null) throw new IllegalArgumentException("Fluid vein doesn't exist: " + id);
         var builder = BedrockFluidDefinitionBuilderJS.from(vein, id);
@@ -48,8 +48,8 @@ public class GTBedrockFluidVeinEventJS implements KubeEvent {
         register(id, builder.createTransformedObject());
     }
 
-    public void modifyAll(Context cx, BiConsumer<ResourceLocation, BedrockFluidDefinitionBuilderJS> consumer) {
-        Set<ResourceLocation> keys = Set.copyOf(registry.keySet());
+    public void modifyAll(Context cx, BiConsumer<Identifier, BedrockFluidDefinitionBuilderJS> consumer) {
+        Set<Identifier> keys = Set.copyOf(registry.keySet());
         keys.forEach(id -> {
             var vein = registry.get(id);
             if (vein == null) throw new IllegalArgumentException("Fluid vein doesn't exist: " + id);
@@ -60,18 +60,18 @@ public class GTBedrockFluidVeinEventJS implements KubeEvent {
     }
 
     public void removeAll(Context cx) {
-        Set<ResourceLocation> keys = Set.copyOf(registry.keySet());
+        Set<Identifier> keys = Set.copyOf(registry.keySet());
         keys.forEach(key -> remove(cx, key));
     }
 
-    public void removeAll(Context cx, BiPredicate<ResourceLocation, BedrockFluidDefinition> predicate) {
-        Set<ResourceLocation> keys = Set.copyOf(registry.keySet());
+    public void removeAll(Context cx, BiPredicate<Identifier, BedrockFluidDefinition> predicate) {
+        Set<Identifier> keys = Set.copyOf(registry.keySet());
         keys.stream()
                 .filter(key -> predicate.test(key, registry.get(key)))
                 .forEach(key -> remove(cx, key));
     }
 
-    public void remove(Context cx, ResourceLocation id) {
+    public void remove(Context cx, Identifier id) {
         if (!registry.containsKey(id)) {
             ConsoleJS.SERVER.error("", new KubeRuntimeException("Trying to remove nonexistent bedrock ore vein " + id)
                     .source(SourceLine.of(cx)));
@@ -83,7 +83,7 @@ public class GTBedrockFluidVeinEventJS implements KubeEvent {
         holder.value().setWeight(0);
     }
 
-    public static ResourceKey<BedrockFluidDefinition> createKey(ResourceLocation id) {
+    public static ResourceKey<BedrockFluidDefinition> createKey(Identifier id) {
         return ResourceKey.create(GTRegistries.Keys.BEDROCK_FLUID, id);
     }
 }

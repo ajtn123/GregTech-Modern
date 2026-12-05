@@ -8,7 +8,7 @@ import com.gregtechceu.gtceu.data.recipe.CraftingComponent;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -144,7 +144,7 @@ public class CraftingComponentsEventJS implements KubeStartupEvent {
     @SuppressWarnings("unchecked")
     private static @Nullable TagKey<Item> parseTag(Object o) {
         if (o instanceof TagKey<?> key && key.isFor(Registries.ITEM)) return (TagKey<Item>) key;
-        ResourceLocation rl = ID.mc(o);
+        Identifier rl = ID.mc(o);
         if (rl != null) return TagKey.create(Registries.ITEM, rl);
         return null;
     }
@@ -210,7 +210,7 @@ public class CraftingComponentsEventJS implements KubeStartupEvent {
             return add(tier, stack);
         }
 
-        public ComponentWrapper addTag(int tier, ResourceLocation tag) {
+        public ComponentWrapper addTag(int tier, Identifier tag) {
             return add(tier, TagKey.create(Registries.ITEM, tag));
         }
 

@@ -29,7 +29,7 @@ import com.gregtechceu.gtceu.api.sound.SoundEntry;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.RegistryBuilder;
 
 import com.mojang.serialization.MapCodec;
@@ -41,7 +41,7 @@ import java.util.*;
 @SuppressWarnings("unused")
 public final class GTRegistries {
 
-    private static final SequencedSet<ResourceLocation> LOAD_ORDER = new LinkedHashSet<>();
+    private static final SequencedSet<Identifier> LOAD_ORDER = new LinkedHashSet<>();
     private static final LinkedHashMap<ResourceKey<Registry<?>>, Registry<?>> REGISTRIES = new LinkedHashMap<>();
 
     private GTRegistries() {}
@@ -88,7 +88,7 @@ public final class GTRegistries {
         public static final ResourceKey<Registry<PatternErrorType>> PATTERN_ERROR_TYPE = makeRegistryKey(GTCEu.id("pattern_error_type"));
         public static final ResourceKey<Registry<Placeholder>> PLACEHOLDER = makeRegistryKey(GTCEu.id("placeholder"));
         public static final ResourceKey<Registry<ItemModule>> ITEM_MODULE = makeRegistryKey(GTCEu.id("item_module"));
-        private static <T> ResourceKey<Registry<T>> makeRegistryKey(ResourceLocation registryId) {
+        private static <T> ResourceKey<Registry<T>> makeRegistryKey(Identifier registryId) {
             return ResourceKey.createRegistryKey(registryId);
         }
     }
@@ -152,7 +152,7 @@ public final class GTRegistries {
     }
 
     @UnmodifiableView
-    public static SequencedSet<ResourceLocation> getRegistryOrder() {
+    public static SequencedSet<Identifier> getRegistryOrder() {
         return Collections.unmodifiableSequencedSet(LOAD_ORDER);
     }
 

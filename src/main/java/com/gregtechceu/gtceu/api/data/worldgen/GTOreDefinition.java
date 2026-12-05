@@ -17,7 +17,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.RegistryFixedCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -290,7 +290,7 @@ public class GTOreDefinition {
 
     @Tolerate
     @Nullable
-    public VeinGenerator veinGenerator(ResourceLocation id) {
+    public VeinGenerator veinGenerator(Identifier id) {
         if (veinGenerator == null) {
             VeinGenerator.VeinGeneratorType<?> type = GTRegistries.VEIN_GENERATORS.get(id);
             veinGenerator = type == null ? null : type.defaultInstance().get();

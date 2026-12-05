@@ -7,7 +7,7 @@ import com.gregtechceu.gtceu.api.item.module.ItemModule;
 import com.gregtechceu.gtceu.api.item.module.ModuleContext;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,7 +23,7 @@ public class AutoEatModule extends ItemModule {
 
     private static final long ENERGY_PER_USE = 512;
 
-    public AutoEatModule(ResourceLocation id) {
+    public AutoEatModule(Identifier id) {
         super(id);
     }
 

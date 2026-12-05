@@ -5,7 +5,7 @@ import com.gregtechceu.gtceu.common.mui.widgets.textfield.TextEditorWidget;
 import com.gregtechceu.gtceu.data.lang.LangHandler;
 import com.gregtechceu.gtceu.utils.TagExprFilter;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 
 import brachy.modularui.factory.GuiData;
@@ -73,7 +73,7 @@ public class TagFilter<T, S> extends Filter<T> {
     private boolean testTagExpr(T t) {
         Set<String> tags = tagsSupplier.apply(t)
                 .map(TagKey::location)
-                .map(ResourceLocation::toString)
+                .map(Identifier::toString)
                 .collect(Collectors.toSet());
 
         if (matchExpr == null && !filterString.isEmpty()) {

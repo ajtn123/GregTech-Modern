@@ -3,7 +3,7 @@ package com.gregtechceu.gtceu.core.mixins.client.customchunk.iris;
 import com.gregtechceu.gtceu.client.renderer.CustomChunkRenderPassRegistry;
 
 import net.irisshaders.iris.pipeline.WorldRenderingPhase;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

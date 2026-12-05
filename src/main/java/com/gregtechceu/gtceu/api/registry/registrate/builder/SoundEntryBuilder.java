@@ -12,7 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 
@@ -66,7 +66,7 @@ public class SoundEntryBuilder<P> extends AbstractBuilder<SoundEntry, SoundEntry
     protected String subtitle = "unregistered";
     protected SoundSource category = SoundSource.BLOCKS;
     protected List<ConfiguredSoundEvent> wrappedEvents;
-    protected List<ResourceLocation> variants;
+    protected List<Identifier> variants;
     protected int attenuationDistance;
 
     public SoundEntryBuilder(AbstractRegistrate<?> owner, P parent, String name, BuilderCallback callback) {
@@ -99,7 +99,7 @@ public class SoundEntryBuilder<P> extends AbstractBuilder<SoundEntry, SoundEntry
         return addVariant(GTCEu.id(name));
     }
 
-    public SoundEntryBuilder<P> addVariant(ResourceLocation id) {
+    public SoundEntryBuilder<P> addVariant(Identifier id) {
         variants.add(id);
         return this;
     }
@@ -120,9 +120,9 @@ public class SoundEntryBuilder<P> extends AbstractBuilder<SoundEntry, SoundEntry
     @Override
     protected SoundEntry createEntry() {
         SoundEntry entry = wrappedEvents.isEmpty() ?
-                new CustomSoundEntry(ResourceLocation.fromNamespaceAndPath(getOwner().getModid(), getName()), variants,
+                new CustomSoundEntry(Identifier.fromNamespaceAndPath(getOwner().getModid(), getName()), variants,
                         subtitle, category, attenuationDistance) :
-                new WrappedSoundEntry(ResourceLocation.fromNamespaceAndPath(getOwner().getModid(), getName()), subtitle,
+                new WrappedSoundEntry(Identifier.fromNamespaceAndPath(getOwner().getModid(), getName()), subtitle,
                         wrappedEvents, category, attenuationDistance);
         entry.prepare();
         entry.register(

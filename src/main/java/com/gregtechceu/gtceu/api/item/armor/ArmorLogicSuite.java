@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.api.item.component.ElectricStats;
 import com.gregtechceu.gtceu.api.item.component.IItemHUDProvider;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
@@ -61,7 +61,7 @@ public abstract class ArmorLogicSuite implements IArmorLogic, IItemHUDProvider {
     public List<ItemAttributeModifiers.Entry> getDefaultAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
         if (slot != this.type.getSlot()) return Collections.emptyList();
         IElectricItem item = GTCapabilityHelper.getElectricItem(stack);
-        ResourceLocation id = ResourceLocation.withDefaultNamespace("armor." + type.getName());
+        Identifier id = Identifier.withDefaultNamespace("armor." + type.getName());
         if (item == null) return Collections.emptyList();
         if (item.getCharge() >= energyPerUse) {
             return ItemAttributeModifiers.builder().add(
@@ -116,7 +116,7 @@ public abstract class ArmorLogicSuite implements IArmorLogic, IItemHUDProvider {
 
     @Nullable
     @Override
-    public ResourceLocation getArmorTexture(ItemStack stack, Entity entity,
+    public Identifier getArmorTexture(ItemStack stack, Entity entity,
                                             EquipmentSlot slot, ArmorMaterial.Layer layer) {
         return null;
     }
