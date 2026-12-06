@@ -1,9 +1,11 @@
 package com.gregtechceu.gtceu.integration.kjs.recipe.components;
 
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 
 import com.mojang.serialization.Codec;
 import dev.latvian.mods.kubejs.recipe.RecipeScriptContext;
@@ -23,7 +25,8 @@ public record CapabilityMapComponent() implements RecipeComponent<CapabilityMap>
     public static final Codec<CapabilityMap> CODEC = RecipeCapability.CODEC
             .xmap(CapabilityMap::new, Function.identity());
     public static final CapabilityMapComponent INSTANCE = new CapabilityMapComponent();
-    public static final RecipeComponentType<CapabilityMap> CAPABILITY_MAP = RecipeComponentType.unit(Identifier.parse("capability_map"), INSTANCE);
+    public static final ResourceKey<RecipeComponentType<?>> TYPE = RecipeComponentType.key(GTCEu.id("capability_map"));
+    public static final CapabilityMapComponent CAPABILITY_MAP = INSTANCE;
     // spotless:on
 
     @Override
@@ -97,7 +100,7 @@ public record CapabilityMapComponent() implements RecipeComponent<CapabilityMap>
         return replacement;
     }
 
-    public @Override RecipeComponentType<CapabilityMap> type() {
-        return CAPABILITY_MAP;
+    public @Override ResourceKey<RecipeComponentType<?>> type() {
+        return TYPE;
     }
 }

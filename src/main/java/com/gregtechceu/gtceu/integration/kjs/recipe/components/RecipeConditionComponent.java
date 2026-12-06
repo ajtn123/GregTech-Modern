@@ -3,6 +3,8 @@ package com.gregtechceu.gtceu.integration.kjs.recipe.components;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.recipe.RecipeCondition;
 
+import net.minecraft.resources.ResourceKey;
+
 import com.mojang.serialization.Codec;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponentType;
@@ -11,7 +13,8 @@ import dev.latvian.mods.rhino.type.TypeInfo;
 public class RecipeConditionComponent implements RecipeComponent<RecipeCondition<?>> {
 
     // spotless:off
-    public static final RecipeComponentType<RecipeCondition<?>> RECIPE_CONDITION = RecipeComponentType.unit(GTCEu.id("recipe_condition"), new RecipeConditionComponent());
+    public static final ResourceKey<RecipeComponentType<?>> TYPE = RecipeComponentType.key(GTCEu.id("recipe_condition"));
+    public static final RecipeConditionComponent RECIPE_CONDITION = new RecipeConditionComponent();
     // spotless:on
 
     @Override
@@ -30,7 +33,7 @@ public class RecipeConditionComponent implements RecipeComponent<RecipeCondition
     }
 
     @Override
-    public RecipeComponentType<RecipeCondition<?>> type() {
-        return RECIPE_CONDITION;
+    public ResourceKey<RecipeComponentType<?>> type() {
+        return TYPE;
     }
 }

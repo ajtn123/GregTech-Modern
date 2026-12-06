@@ -226,16 +226,16 @@ public class GregTechKubeJSPlugin implements KubeJSPlugin {
 
     @Override
     public void registerRecipeComponents(RecipeComponentTypeRegistry registry) {
-        registry.register(NbtTagComponent.NBT_TAG);
-        registry.register(RecipeConditionComponent.RECIPE_CONDITION);
-        registry.register(ResourceLocationComponent.RESOURCE_LOCATION);
-        registry.register(RecipeCapabilityComponent.RECIPE_CAPABILITY);
-        registry.register(GTRecipeComponents.CHANCE_LOGIC.type());
-        registry.register(CapabilityMapComponent.CAPABILITY_MAP);
+        registry.unit(NbtTagComponent.NBT_TAG);
+        registry.unit(RecipeConditionComponent.RECIPE_CONDITION);
+        registry.unit(ResourceLocationComponent.RESOURCE_LOCATION);
+        registry.unit(RecipeCapabilityComponent.RECIPE_CAPABILITY);
+        registry.unit(ChanceLogicComponent.CHANCE_LOGIC);
+        registry.unit(EnergyStackComponent.ENERGY_STACK);
+        registry.unit(CapabilityMapComponent.CAPABILITY_MAP);
 
-        registry.register(GTRecipeComponents.ITEM.type());
-        registry.register(GTRecipeComponents.FLUID.type());
-        registry.register(GTRecipeComponents.EU.type());
+        registry.register(ContentJS.TYPE, ContentJS.MAP_CODEC);
+        registry.register(JavaMapRecipeComponent.TYPE, JavaMapRecipeComponent.MAP_CODEC);
     }
 
     @Override
@@ -333,8 +333,7 @@ public class GregTechKubeJSPlugin implements KubeJSPlugin {
             if (clazz.isInstance(o)) return clazz.cast(o);
             GTResourceLocation wrapper = GTResourceLocation.wrap(o);
             if (wrapper == null) return null;
-            return registries.access().registryOrThrow(registry)
-                    .get(wrapper.wrapped());
+            return registries.lookupOrThrow(registry).getValue(wrapper.wrapped());
         });
     }
 
@@ -349,7 +348,7 @@ public class GregTechKubeJSPlugin implements KubeJSPlugin {
 
             GTResourceLocation wrapper = GTResourceLocation.wrap(o);
             if (wrapper != null) {
-                var recipeType = registries.access().holderOrThrow(wrapper.asResourceKey(Registries.RECIPE_TYPE))
+                var recipeType = registries.getOrThrow(wrapper.asResourceKey(Registries.RECIPE_TYPE))
                         .value();
                 if (recipeType instanceof GTRecipeType gtRecipeType) return gtRecipeType;
                 throw new KubeRuntimeException("Error getting GTRecipeType: recipe type %s is not a GTRecipeType"
@@ -381,7 +380,7 @@ public class GregTechKubeJSPlugin implements KubeJSPlugin {
             if (o instanceof VeinGenerator veinGenerator) return veinGenerator;
             GTResourceLocation wrapper = GTResourceLocation.wrap(o);
             if (wrapper != null) {
-                return registries.access().holderOrThrow(wrapper.asResourceKey(GTRegistries.Keys.VEIN_GENERATOR))
+                return registries.getOrThrow(wrapper.asResourceKey(GTRegistries.Keys.VEIN_GENERATOR))
                         .value().defaultInstance().get();
             }
             return null;

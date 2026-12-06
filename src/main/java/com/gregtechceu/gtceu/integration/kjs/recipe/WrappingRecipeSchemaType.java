@@ -7,13 +7,11 @@ import dev.latvian.mods.kubejs.recipe.schema.RecipeNamespace;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchemaType;
 
-import java.util.Optional;
 
 public class WrappingRecipeSchemaType extends RecipeSchemaType {
 
     public WrappingRecipeSchemaType(RecipeNamespace namespace, Identifier id, RecipeSchema schema,
                                     RecipeSerializer<?> serializer) {
-        super(namespace, id, schema);
-        this.serializer = Optional.ofNullable(serializer);
+        super(namespace, id, schema, serializer);
     }
 }

@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.integration.kjs.recipe.components;
 import com.gregtechceu.gtceu.GTCEu;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 
 import com.mojang.serialization.Codec;
 import dev.latvian.mods.kubejs.recipe.RecipeScriptContext;
@@ -14,7 +15,8 @@ import dev.latvian.mods.rhino.type.TypeInfo;
 public class ResourceLocationComponent implements RecipeComponent<Identifier> {
 
     // spotless:off
-    public static final RecipeComponentType<Identifier> RESOURCE_LOCATION = RecipeComponentType.unit(GTCEu.id("tag"), new ResourceLocationComponent());
+    public static final ResourceKey<RecipeComponentType<?>> TYPE = RecipeComponentType.key(GTCEu.id("tag"));
+    public static final ResourceLocationComponent RESOURCE_LOCATION = new ResourceLocationComponent();
     // spotless:on
 
     @Override
@@ -38,7 +40,7 @@ public class ResourceLocationComponent implements RecipeComponent<Identifier> {
     }
 
     @Override
-    public RecipeComponentType<Identifier> type() {
-        return RESOURCE_LOCATION;
+    public ResourceKey<RecipeComponentType<?>> type() {
+        return TYPE;
     }
 }

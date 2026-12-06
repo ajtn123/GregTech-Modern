@@ -31,7 +31,7 @@ public class CoilBlockBuilder extends ActiveBlockBuilder {
     public CoilBlockBuilder(Identifier id) {
         super(id);
         property(GTBlockStateProperties.ACTIVE);
-        renderType(BlockRenderType.CUTOUT_MIPPED);
+        renderType(BlockRenderType.CUTOUT);
         noValidSpawns(true);
         type = Type.CUSTOM;
     }

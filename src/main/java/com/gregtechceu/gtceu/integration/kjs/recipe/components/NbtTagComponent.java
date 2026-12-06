@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.integration.kjs.recipe.components;
 import com.gregtechceu.gtceu.GTCEu;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 
 import com.mojang.serialization.Codec;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
@@ -12,7 +13,8 @@ import dev.latvian.mods.rhino.type.TypeInfo;
 public class NbtTagComponent implements RecipeComponent<CompoundTag> {
 
     // spotless:off
-    public static final RecipeComponentType<CompoundTag> NBT_TAG = RecipeComponentType.unit(GTCEu.id("nbt_tag"), new NbtTagComponent());
+    public static final ResourceKey<RecipeComponentType<?>> TYPE = RecipeComponentType.key(GTCEu.id("nbt_tag"));
+    public static final NbtTagComponent NBT_TAG = new NbtTagComponent();
     // spotless:on
 
     @Override
@@ -31,7 +33,7 @@ public class NbtTagComponent implements RecipeComponent<CompoundTag> {
     }
 
     @Override
-    public RecipeComponentType<CompoundTag> type() {
-        return NBT_TAG;
+    public ResourceKey<RecipeComponentType<?>> type() {
+        return TYPE;
     }
 }

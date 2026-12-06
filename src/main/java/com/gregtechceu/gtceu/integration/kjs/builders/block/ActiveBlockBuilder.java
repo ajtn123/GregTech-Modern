@@ -41,7 +41,7 @@ public class ActiveBlockBuilder extends BlockBuilder {
     public ActiveBlockBuilder(Identifier id) {
         super(id);
         property(GTBlockStateProperties.ACTIVE);
-        renderType(BlockRenderType.CUTOUT_MIPPED);
+        renderType(BlockRenderType.CUTOUT);
         activeTexture = ACTIVE.apply(baseTexture);
     }
 

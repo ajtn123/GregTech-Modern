@@ -37,7 +37,7 @@ public class GTOreVeinEventJS implements KubeEvent {
 
     public void add(Context cx, Identifier id, Consumer<OreVeinDefinitionBuilderJS> consumer) {
         RegistryAccessContainer registries = RegistryAccessContainer.of(cx);
-        var biomes = registries.access().lookupOrThrow(Registries.BIOME);
+        var biomes = registries.lookupOrThrow(Registries.BIOME);
 
         OreVeinDefinitionBuilderJS builder = new OreVeinDefinitionBuilderJS(id);
         consumer.accept(builder);
@@ -50,10 +50,10 @@ public class GTOreVeinEventJS implements KubeEvent {
 
     public void modify(Context cx, Identifier id, Consumer<GTOreDefinition> consumer) {
         RegistryAccessContainer registries = RegistryAccessContainer.of(cx);
-        var registry = registries.access().registryOrThrow(GTRegistries.Keys.ORE_VEIN);
-        var biomes = registries.access().lookupOrThrow(Registries.BIOME);
+        var registry = registries.lookupOrThrow(GTRegistries.Keys.ORE_VEIN);
+        var biomes = registries.lookupOrThrow(Registries.BIOME);
 
-        var vein = registry.get(id);
+        var vein = registry.getValue(id);
         if (vein == null) throw new IllegalArgumentException("Ore vein doesn't exist: " + id);
 
         vein.biomeLookup(biomes);
@@ -62,12 +62,12 @@ public class GTOreVeinEventJS implements KubeEvent {
 
     public void modifyAll(Context cx, BiConsumer<Identifier, GTOreDefinition> consumer) {
         RegistryAccessContainer registries = RegistryAccessContainer.of(cx);
-        var registry = registries.access().registryOrThrow(GTRegistries.Keys.ORE_VEIN);
-        var biomes = registries.access().lookupOrThrow(Registries.BIOME);
+        var registry = registries.lookupOrThrow(GTRegistries.Keys.ORE_VEIN);
+        var biomes = registries.lookupOrThrow(Registries.BIOME);
 
         Set<Identifier> keys = registry.keySet();
         keys.forEach(id -> {
-            var vein = registry.get(id);
+            var vein = registry.getValue(id);
             if (vein == null) throw new IllegalArgumentException("Ore vein doesn't exist: " + id);
             vein.biomeLookup(biomes);
             consumer.accept(id, vein);
@@ -76,13 +76,13 @@ public class GTOreVeinEventJS implements KubeEvent {
 
     public void remove(Context cx, Identifier id) {
         RegistryAccessContainer registries = RegistryAccessContainer.of(cx);
-        var registry = registries.access().registryOrThrow(GTRegistries.Keys.ORE_VEIN);
+        var registry = registries.lookupOrThrow(GTRegistries.Keys.ORE_VEIN);
         remove(cx, registry, id);
     }
 
     public void removeAll(Context cx) {
         RegistryAccessContainer registries = RegistryAccessContainer.of(cx);
-        var registry = registries.access().registryOrThrow(GTRegistries.Keys.ORE_VEIN);
+        var registry = registries.lookupOrThrow(GTRegistries.Keys.ORE_VEIN);
 
         Set<Identifier> keys = Set.copyOf(registry.keySet());
         keys.forEach(key -> remove(cx, registry, key));
@@ -90,11 +90,11 @@ public class GTOreVeinEventJS implements KubeEvent {
 
     public void removeAll(Context cx, BiPredicate<Identifier, GTOreDefinition> predicate) {
         RegistryAccessContainer registries = RegistryAccessContainer.of(cx);
-        var registry = registries.access().registryOrThrow(GTRegistries.Keys.ORE_VEIN);
+        var registry = registries.lookupOrThrow(GTRegistries.Keys.ORE_VEIN);
 
         Set<Identifier> keys = Set.copyOf(registry.keySet());
         keys.stream()
-                .filter(key -> predicate.test(key, registry.get(key)))
+                .filter(key -> predicate.test(key, registry.getValue(key)))
                 .forEach(key -> remove(cx, registry, key));
     }
 
@@ -105,7 +105,7 @@ public class GTOreVeinEventJS implements KubeEvent {
             return;
         }
         // blank out the vein info because we can't remove from the registry
-        var holder = registry.getHolderOrThrow(GTOreVeins.create(id));
+        var holder = registry.getOrThrow(GTOreVeins.create(id));
         holder.value().veinGenerator(NoopVeinGenerator.INSTANCE);
         holder.value().biomeWeightModifier(BiomeWeightModifier.EMPTY);
         holder.value().weight(0);

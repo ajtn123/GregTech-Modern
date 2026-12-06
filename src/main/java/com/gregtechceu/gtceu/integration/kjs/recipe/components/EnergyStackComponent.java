@@ -3,6 +3,8 @@ package com.gregtechceu.gtceu.integration.kjs.recipe.components;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 
+import net.minecraft.resources.ResourceKey;
+
 import com.mojang.serialization.Codec;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponentType;
@@ -11,7 +13,8 @@ import dev.latvian.mods.rhino.type.TypeInfo;
 public class EnergyStackComponent implements RecipeComponent<EnergyStack.WithIO> {
 
     // spotless:off
-    public static final RecipeComponentType<EnergyStack.WithIO> ENERGY_STACK = RecipeComponentType.unit(GTCEu.id("energy_stack"), new EnergyStackComponent());
+    public static final ResourceKey<RecipeComponentType<?>> TYPE = RecipeComponentType.key(GTCEu.id("energy_stack"));
+    public static final EnergyStackComponent ENERGY_STACK = new EnergyStackComponent();
     // spotless:on
 
     @Override
@@ -33,7 +36,7 @@ public class EnergyStackComponent implements RecipeComponent<EnergyStack.WithIO>
     }
 
     @Override
-    public RecipeComponentType<EnergyStack.WithIO> type() {
-        return ENERGY_STACK;
+    public ResourceKey<RecipeComponentType<?>> type() {
+        return TYPE;
     }
 }

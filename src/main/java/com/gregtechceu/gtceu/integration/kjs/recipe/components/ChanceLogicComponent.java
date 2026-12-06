@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 
 import com.mojang.serialization.Codec;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
@@ -14,7 +15,8 @@ import dev.latvian.mods.rhino.type.TypeInfo;
 public class ChanceLogicComponent implements RecipeComponent<ChanceLogic> {
 
     // spotless:off
-    public static final RecipeComponentType<ChanceLogic> CHANCE_LOGIC = RecipeComponentType.unit(GTCEu.id("chance_logic"), new ChanceLogicComponent());
+    public static final ResourceKey<RecipeComponentType<?>> TYPE = RecipeComponentType.key(GTCEu.id("chance_logic"));
+    public static final ChanceLogicComponent CHANCE_LOGIC = new ChanceLogicComponent();
     // spotless:on
 
     @Override
@@ -35,7 +37,7 @@ public class ChanceLogicComponent implements RecipeComponent<ChanceLogic> {
     }
 
     @Override
-    public RecipeComponentType<ChanceLogic> type() {
-        return CHANCE_LOGIC;
+    public ResourceKey<RecipeComponentType<?>> type() {
+        return TYPE;
     }
 }

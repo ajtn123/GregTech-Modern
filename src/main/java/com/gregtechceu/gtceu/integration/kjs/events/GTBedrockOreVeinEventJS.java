@@ -40,7 +40,7 @@ public class GTBedrockOreVeinEventJS implements KubeEvent {
     }
 
     public void modify(Context cx, Identifier id, Consumer<BedrockOreDefinitionBuilderJS> consumer) {
-        var vein = registry.get(id);
+        var vein = registry.getValue(id);
         if (vein == null) throw new IllegalArgumentException("Bedrock ore vein doesn't exist: " + id);
         var builder = BedrockOreDefinitionBuilderJS.from(vein, id);
         consumer.accept(builder);
@@ -50,7 +50,7 @@ public class GTBedrockOreVeinEventJS implements KubeEvent {
     public void modifyAll(Context cx, BiConsumer<Identifier, BedrockOreDefinitionBuilderJS> consumer) {
         Set<Identifier> keys = registry.keySet();
         keys.forEach(id -> {
-            var vein = registry.get(id);
+            var vein = registry.getValue(id);
             if (vein == null) throw new IllegalArgumentException("Bedrock ore vein doesn't exist: " + id);
             var builder = BedrockOreDefinitionBuilderJS.from(vein, id);
             consumer.accept(id, builder);
@@ -66,7 +66,7 @@ public class GTBedrockOreVeinEventJS implements KubeEvent {
     public void removeAll(Context cx, BiPredicate<Identifier, BedrockOreDefinition> predicate) {
         Set<Identifier> keys = Set.copyOf(registry.keySet());
         keys.stream()
-                .filter(key -> predicate.test(key, registry.get(key)))
+                .filter(key -> predicate.test(key, registry.getValue(key)))
                 .forEach(key -> remove(cx, key));
     }
 
@@ -77,7 +77,7 @@ public class GTBedrockOreVeinEventJS implements KubeEvent {
             return;
         }
         // blank out the vein info because we can't remove from the registry
-        var holder = registry.getHolderOrThrow(createKey(id));
+        var holder = registry.getOrThrow(createKey(id));
         holder.value().biomeWeightModifier(BiomeWeightModifier.EMPTY);
         holder.value().weight(0);
     }

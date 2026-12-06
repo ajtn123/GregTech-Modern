@@ -230,7 +230,7 @@ public class OreVeinDefinitionBuilderJS extends BuilderBase<GTOreDefinition> {
     public GTOreDefinition createObject() {
         var registries = RegistryAccessContainer.current;
         HolderGetter<Biome> biomeParse = registries == null ? null :
-                registries.access().lookupOrThrow(Registries.BIOME);
+                registries.lookupOrThrow(Registries.BIOME);
         return new GTOreDefinition(clusterSize, density, weight, layer,
                 Set.copyOf(dimensionFilter), heightRange, discardChanceOnAirExposure,
                 biomes == null ? HolderSet.empty() : biomes,

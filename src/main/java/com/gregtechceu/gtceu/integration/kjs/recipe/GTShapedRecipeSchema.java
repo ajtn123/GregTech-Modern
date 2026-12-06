@@ -108,7 +108,7 @@ public interface GTShapedRecipeSchema {
             if (type == type.event.shaped // if this type == kubejs:shaped
                     && type.event.shaped != type.event.vanillaShaped // check if not in serverOnly mode
                     && !json.has(KubeJSCraftingRecipe.INGREDIENT_ACTIONS_KEY) &&
-                    !json.has(KubeJSCraftingRecipe.MODIFY_RESULT_KEY) && !json.has(KubeJSCraftingRecipe.STAGE_KEY) &&
+                    !json.has(KubeJSCraftingRecipe.MODIFY_RESULT_KEY) &&
                     !json.has(KubeJSCraftingRecipe.MIRROR_KEY)) {
                 return type.event.vanillaShaped;
             }
@@ -121,9 +121,9 @@ public interface GTShapedRecipeSchema {
     KubeRecipeFactory RECIPE_FACTORY = new KubeRecipeFactory(GTCEu.id("shaped"), ShapedKubeRecipe.class, ShapedKubeRecipe::new);
 
     RecipeKey<ItemStack> RESULT = ItemStackComponent.ITEM_STACK.outputKey("result");
-    RecipeKey<List<String>> PATTERN = ListRecipeComponent.create(StringComponent.STRING.instance(), false, false)
+    RecipeKey<List<String>> PATTERN = ListRecipeComponent.create(StringComponent.STRING, false, false)
             .otherKey("pattern");
-    RecipeKey<TinyMap<Character, Ingredient>> KEY = IngredientComponent.INGREDIENT.instance().asPatternKey().inputKey("key");
+    RecipeKey<TinyMap<Character, Ingredient>> KEY = IngredientComponent.INGREDIENT.asPatternKey().inputKey("key");
     RecipeKey<Boolean> MIRROR = BooleanComponent.BOOLEAN.otherKey(KubeJSCraftingRecipe.MIRROR_KEY).optional(true).exclude()
             .functionNames(List.of("kjsMirror"));
     RecipeKey<Boolean> SHRINK = BooleanComponent.BOOLEAN.otherKey("kubejs:shrink").optional(true).exclude()

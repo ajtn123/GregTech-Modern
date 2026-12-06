@@ -19,16 +19,16 @@ import java.util.*;
 public class GTRecipeComponents {
 
     // spotless:off
-    public static final RecipeComponent<CompoundTag> NBT_TAG = NbtTagComponent.NBT_TAG.instance();
-    public static final RecipeComponent<Identifier> RESOURCE_LOCATION = ResourceLocationComponent.RESOURCE_LOCATION.instance();
-    public static final RecipeComponent<RecipeCapability<?>> RECIPE_CAPABILITY = RecipeCapabilityComponent.RECIPE_CAPABILITY.instance();
-    public static final RecipeComponent<ChanceLogic> CHANCE_LOGIC = ChanceLogicComponent.CHANCE_LOGIC.instance();
-    public static final RecipeComponent<RecipeCondition<?>> RECIPE_CONDITION = RecipeConditionComponent.RECIPE_CONDITION.instance();
+    public static final RecipeComponent<CompoundTag> NBT_TAG = NbtTagComponent.NBT_TAG;
+    public static final RecipeComponent<Identifier> RESOURCE_LOCATION = ResourceLocationComponent.RESOURCE_LOCATION;
+    public static final RecipeComponent<RecipeCapability<?>> RECIPE_CAPABILITY = RecipeCapabilityComponent.RECIPE_CAPABILITY;
+    public static final RecipeComponent<ChanceLogic> CHANCE_LOGIC = ChanceLogicComponent.CHANCE_LOGIC;
+    public static final RecipeComponent<RecipeCondition<?>> RECIPE_CONDITION = RecipeConditionComponent.RECIPE_CONDITION;
 
-    public static final RecipeComponent<EnergyStack.WithIO> ENERGY_STACK = EnergyStackComponent.ENERGY_STACK.instance();
+    public static final RecipeComponent<EnergyStack.WithIO> ENERGY_STACK = EnergyStackComponent.ENERGY_STACK;
 
     public static final ContentJS<SizedIngredient> ITEM = ContentJS.create(SizedIngredientComponent.SIZED_INGREDIENT, ItemRecipeCapability.CAP);
-    public static final ContentJS<SizedFluidIngredient> FLUID = ContentJS.create(SizedFluidIngredientComponent.NESTED, FluidRecipeCapability.CAP);
+    public static final ContentJS<SizedFluidIngredient> FLUID = ContentJS.create(SizedFluidIngredientComponent.SIZED_FLUID_INGREDIENT, FluidRecipeCapability.CAP);
     public static final ContentJS<EnergyStack.WithIO> EU = ContentJS.create(EnergyStackComponent.ENERGY_STACK, EURecipeCapability.CAP);
     public static final ContentJS<Integer> CWU = ContentJS.create(NumberComponent.NON_NEGATIVE_INT, CWURecipeCapability.CAP);
 
