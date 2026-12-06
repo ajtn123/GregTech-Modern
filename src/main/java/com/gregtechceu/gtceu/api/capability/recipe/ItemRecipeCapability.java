@@ -428,11 +428,10 @@ public class ItemRecipeCapability extends RecipeCapability<SizedIngredient> {
             return null;
         }
 
-        var values = ingredient.getValues();
-        if (values.length > 0 && values[0] instanceof Ingredient.TagValue(TagKey<Item> tag)) {
-            return ItemTagList.of(tag, amount, DataComponentPatch.EMPTY);
-        }
-        return null;
+        // a tag ingredient's holder set is named by its tag
+        return ingredient.getValues().unwrapKey()
+                .map(tag -> ItemTagList.of(tag, amount, DataComponentPatch.EMPTY))
+                .orElse(null);
     }
 
     public interface ICustomParallel {

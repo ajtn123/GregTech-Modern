@@ -61,12 +61,9 @@ public class ChemicalHelper {
                 return ItemMaterialData.getMaterialInfo(items.getFirst());
             }
         } else if (object instanceof Ingredient ing) {
-            if (!ing.isCustom()) {
-                for (Ingredient.Value value : ing.getValues()) {
-                    if (value instanceof Ingredient.TagValue) {
-                        return null;
-                    }
-                }
+            // tag ingredients have no single material
+            if (!ing.isCustom() && ing.getValues().unwrapKey().isPresent()) {
+                return null;
             }
             for (var stack : ing.getItems()) {
                 var ms = ItemMaterialData.getMaterialInfo(stack.getItem());
@@ -104,7 +101,7 @@ public class ChemicalHelper {
 
     public static @Nullable Material getMaterial(Fluid fluid) {
         if (FLUID_MATERIAL.isEmpty()) {
-            Set<TagKey<Fluid>> allFluidTags = BuiltInRegistries.FLUID.getTagNames().collect(Collectors.toSet());
+            Set<TagKey<Fluid>> allFluidTags = BuiltInRegistries.FLUID.listTagIds().collect(Collectors.toSet());
             for (final Material material : GTRegistries.MATERIALS) {
                 if (material.hasProperty(PropertyKey.FLUID)) {
                     FluidProperty property = material.getProperty(PropertyKey.FLUID);
@@ -233,7 +230,7 @@ public class ChemicalHelper {
         if (TAG_MATERIAL_ENTRY.isEmpty()) {
             // If the map is empty, resolve all possible tags to their values in an attempt to save time on later
             // lookups.
-            Set<TagKey<Item>> allItemTags = BuiltInRegistries.ITEM.getTagNames().collect(Collectors.toSet());
+            Set<TagKey<Item>> allItemTags = BuiltInRegistries.ITEM.listTagIds().collect(Collectors.toSet());
             for (TagPrefix prefix : GTRegistries.TAG_PREFIXES) {
                 for (Material material : GTRegistries.MATERIALS) {
                     prefix.getItemTags(material).stream()

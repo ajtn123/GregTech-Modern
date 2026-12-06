@@ -110,11 +110,11 @@ public class ItemTagLoader {
                 .addTag(CustomTags.ZPM_CIRCUITS)
                 .addTag(CustomTags.UV_CIRCUITS)
                 .addTag(CustomTags.UHV_CIRCUITS)
-                .addOptionalTag(CustomTags.UEV_CIRCUITS.location())
-                .addOptionalTag(CustomTags.UIV_CIRCUITS.location())
-                .addOptionalTag(CustomTags.UXV_CIRCUITS.location())
-                .addOptionalTag(CustomTags.OpV_CIRCUITS.location())
-                .addOptionalTag(CustomTags.MAX_CIRCUITS.location());
+                .addOptionalTag(CustomTags.UEV_CIRCUITS)
+                .addOptionalTag(CustomTags.UIV_CIRCUITS)
+                .addOptionalTag(CustomTags.UXV_CIRCUITS)
+                .addOptionalTag(CustomTags.OpV_CIRCUITS)
+                .addOptionalTag(CustomTags.MAX_CIRCUITS);
 
         provider.tag(CustomTags.BATTERIES)
                 .addTag(CustomTags.ULV_BATTERIES)
@@ -130,67 +130,67 @@ public class ItemTagLoader {
 
         // Add highTierContent items as optional entries so it doesn't error
         provider.tag(CustomTags.ELECTRIC_MOTORS)
-                .addOptional(GTItems.ELECTRIC_MOTOR_UHV.getId())
-                .addOptional(GTItems.ELECTRIC_MOTOR_UEV.getId())
-                .addOptional(GTItems.ELECTRIC_MOTOR_UIV.getId())
-                .addOptional(GTItems.ELECTRIC_MOTOR_UXV.getId())
-                .addOptional(GTItems.ELECTRIC_MOTOR_OpV.getId());
+                .addOptional(GTItems.ELECTRIC_MOTOR_UHV.get())
+                .addOptional(GTItems.ELECTRIC_MOTOR_UEV.get())
+                .addOptional(GTItems.ELECTRIC_MOTOR_UIV.get())
+                .addOptional(GTItems.ELECTRIC_MOTOR_UXV.get())
+                .addOptional(GTItems.ELECTRIC_MOTOR_OpV.get());
 
         provider.tag(CustomTags.ELECTRIC_PUMPS)
-                .addOptional(GTItems.ELECTRIC_PUMP_UHV.getId())
-                .addOptional(GTItems.ELECTRIC_PUMP_UEV.getId())
-                .addOptional(GTItems.ELECTRIC_PUMP_UIV.getId())
-                .addOptional(GTItems.ELECTRIC_PUMP_UXV.getId())
-                .addOptional(GTItems.ELECTRIC_PUMP_OpV.getId());
+                .addOptional(GTItems.ELECTRIC_PUMP_UHV.get())
+                .addOptional(GTItems.ELECTRIC_PUMP_UEV.get())
+                .addOptional(GTItems.ELECTRIC_PUMP_UIV.get())
+                .addOptional(GTItems.ELECTRIC_PUMP_UXV.get())
+                .addOptional(GTItems.ELECTRIC_PUMP_OpV.get());
 
         provider.tag(CustomTags.FLUID_REGULATORS)
-                .addOptional(GTItems.FLUID_REGULATOR_UHV.getId())
-                .addOptional(GTItems.FLUID_REGULATOR_UEV.getId())
-                .addOptional(GTItems.FLUID_REGULATOR_UIV.getId())
-                .addOptional(GTItems.FLUID_REGULATOR_UXV.getId())
-                .addOptional(GTItems.FLUID_REGULATOR_OpV.getId());
+                .addOptional(GTItems.FLUID_REGULATOR_UHV.get())
+                .addOptional(GTItems.FLUID_REGULATOR_UEV.get())
+                .addOptional(GTItems.FLUID_REGULATOR_UIV.get())
+                .addOptional(GTItems.FLUID_REGULATOR_UXV.get())
+                .addOptional(GTItems.FLUID_REGULATOR_OpV.get());
 
         provider.tag(CustomTags.CONVEYOR_MODULES)
-                .addOptional(GTItems.CONVEYOR_MODULE_UHV.getId())
-                .addOptional(GTItems.CONVEYOR_MODULE_UEV.getId())
-                .addOptional(GTItems.CONVEYOR_MODULE_UIV.getId())
-                .addOptional(GTItems.CONVEYOR_MODULE_UXV.getId())
-                .addOptional(GTItems.CONVEYOR_MODULE_OpV.getId());
+                .addOptional(GTItems.CONVEYOR_MODULE_UHV.get())
+                .addOptional(GTItems.CONVEYOR_MODULE_UEV.get())
+                .addOptional(GTItems.CONVEYOR_MODULE_UIV.get())
+                .addOptional(GTItems.CONVEYOR_MODULE_UXV.get())
+                .addOptional(GTItems.CONVEYOR_MODULE_OpV.get());
 
         provider.tag(CustomTags.ELECTRIC_PISTONS)
-                .addOptional(GTItems.ELECTRIC_PISTON_UHV.getId())
-                .addOptional(GTItems.ELECTRIC_PISTON_UEV.getId())
-                .addOptional(GTItems.ELECTRIC_PISTON_UIV.getId())
-                .addOptional(GTItems.ELECTRIC_PISTON_UXV.getId())
-                .addOptional(GTItems.ELECTRIC_PISTON_OpV.getId());
+                .addOptional(GTItems.ELECTRIC_PISTON_UHV.get())
+                .addOptional(GTItems.ELECTRIC_PISTON_UEV.get())
+                .addOptional(GTItems.ELECTRIC_PISTON_UIV.get())
+                .addOptional(GTItems.ELECTRIC_PISTON_UXV.get())
+                .addOptional(GTItems.ELECTRIC_PISTON_OpV.get());
 
         provider.tag(CustomTags.ROBOT_ARMS)
-                .addOptional(GTItems.ROBOT_ARM_UHV.getId())
-                .addOptional(GTItems.ROBOT_ARM_UEV.getId())
-                .addOptional(GTItems.ROBOT_ARM_UIV.getId())
-                .addOptional(GTItems.ROBOT_ARM_UXV.getId())
-                .addOptional(GTItems.ROBOT_ARM_OpV.getId());
+                .addOptional(GTItems.ROBOT_ARM_UHV.get())
+                .addOptional(GTItems.ROBOT_ARM_UEV.get())
+                .addOptional(GTItems.ROBOT_ARM_UIV.get())
+                .addOptional(GTItems.ROBOT_ARM_UXV.get())
+                .addOptional(GTItems.ROBOT_ARM_OpV.get());
 
         provider.tag(CustomTags.FIELD_GENERATORS)
-                .addOptional(GTItems.FIELD_GENERATOR_UHV.getId())
-                .addOptional(GTItems.FIELD_GENERATOR_UEV.getId())
-                .addOptional(GTItems.FIELD_GENERATOR_UIV.getId())
-                .addOptional(GTItems.FIELD_GENERATOR_UXV.getId())
-                .addOptional(GTItems.FIELD_GENERATOR_OpV.getId());
+                .addOptional(GTItems.FIELD_GENERATOR_UHV.get())
+                .addOptional(GTItems.FIELD_GENERATOR_UEV.get())
+                .addOptional(GTItems.FIELD_GENERATOR_UIV.get())
+                .addOptional(GTItems.FIELD_GENERATOR_UXV.get())
+                .addOptional(GTItems.FIELD_GENERATOR_OpV.get());
 
         provider.tag(CustomTags.EMITTERS)
-                .addOptional(GTItems.EMITTER_UHV.getId())
-                .addOptional(GTItems.EMITTER_UEV.getId())
-                .addOptional(GTItems.EMITTER_UIV.getId())
-                .addOptional(GTItems.EMITTER_UXV.getId())
-                .addOptional(GTItems.EMITTER_OpV.getId());
+                .addOptional(GTItems.EMITTER_UHV.get())
+                .addOptional(GTItems.EMITTER_UEV.get())
+                .addOptional(GTItems.EMITTER_UIV.get())
+                .addOptional(GTItems.EMITTER_UXV.get())
+                .addOptional(GTItems.EMITTER_OpV.get());
 
         provider.tag(CustomTags.SENSORS)
-                .addOptional(GTItems.SENSOR_UHV.getId())
-                .addOptional(GTItems.SENSOR_UEV.getId())
-                .addOptional(GTItems.SENSOR_UIV.getId())
-                .addOptional(GTItems.SENSOR_UXV.getId())
-                .addOptional(GTItems.SENSOR_OpV.getId());
+                .addOptional(GTItems.SENSOR_UHV.get())
+                .addOptional(GTItems.SENSOR_UEV.get())
+                .addOptional(GTItems.SENSOR_UIV.get())
+                .addOptional(GTItems.SENSOR_UXV.get())
+                .addOptional(GTItems.SENSOR_OpV.get());
 
         provider.tag(CustomTags.TOOLS_IGNITER)
                 .addTag(ItemTags.CREEPER_IGNITERS);
@@ -210,12 +210,12 @@ public class ItemTagLoader {
                 .add(GTItems.FACE_MASK.get());
 
         provider.tag(CustomTags.HIDDEN_FROM_RECIPE_VIEWERS)
-                .addOptional(GTItems.SPOILABLE_1.getId())
-                .addOptional(GTItems.SPOILABLE_2.getId())
-                .addOptional(GTItems.SPOILABLE_3.getId())
-                .addOptional(GTItems.SPOILABLE_4.getId())
-                .addOptional(GTItems.SPOILABLE_5.getId())
-                .addOptional(GTItems.ENTITY_SPOILABLE.getId());
+                .addOptional(GTItems.SPOILABLE_1.get())
+                .addOptional(GTItems.SPOILABLE_2.get())
+                .addOptional(GTItems.SPOILABLE_3.get())
+                .addOptional(GTItems.SPOILABLE_4.get())
+                .addOptional(GTItems.SPOILABLE_5.get())
+                .addOptional(GTItems.ENTITY_SPOILABLE.get());
     }
 
     private static TagAppender<Item, Item> addTag(RegistrateItemTagsProvider provider,

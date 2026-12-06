@@ -64,14 +64,14 @@ public class ItemDataComponentMapIngredient extends ItemStackMapIngredient {
 
             if (this.componentIngredient != null) {
                 if (other.componentIngredient != null) {
-                    if (this.componentIngredient.isStrict() != other.componentIngredient.isStrict()) {
+                    if (this.componentIngredient.componentsExhaustive() != other.componentIngredient.componentsExhaustive()) {
                         return false;
                     }
                     if (!this.componentIngredient.components().equals(other.componentIngredient.components())) {
                         return false;
                     }
 
-                    if (this.componentIngredient.isStrict()) {
+                    if (this.componentIngredient.componentsExhaustive()) {
                         for (ItemStack tStack : this.ingredient.getItems()) {
                             for (ItemStack oStack : other.ingredient.getItems()) {
                                 if (ItemStack.isSameItemSameComponents(tStack, oStack)) return true;
@@ -79,9 +79,9 @@ public class ItemDataComponentMapIngredient extends ItemStackMapIngredient {
                         }
                     } else {
                         boolean thisContains = this.componentIngredient.items()
-                                .stream().allMatch(holder -> other.componentIngredient.items().contains(holder));
+                                .allMatch(holder -> other.componentIngredient.itemSet().contains(holder));
                         boolean otherContains = other.componentIngredient.items()
-                                .stream().allMatch(holder -> this.componentIngredient.items().contains(holder));
+                                .allMatch(holder -> this.componentIngredient.itemSet().contains(holder));
                         return thisContains && otherContains;
                     }
                 } else {

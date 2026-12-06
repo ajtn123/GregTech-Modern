@@ -42,6 +42,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 @ExtensionMethod(SizedIngredientExtensions.class)
@@ -66,17 +67,24 @@ public class PotionFluidHelper {
         return FluidIngredient.of(stack);
     }
 
+    /** @return the potion contents a component ingredient matches */
+    private static PotionContents potionContents(DataComponentIngredient component) {
+        Optional<? extends PotionContents> contents = component.components()
+                .getPatch(DataComponents.POTION_CONTENTS);
+        return contents != null && contents.isPresent() ? contents.get() : PotionContents.EMPTY;
+    }
+
     public static SizedFluidIngredient getPotionFluidIngredientFrom(Ingredient potion, int amount) {
-        if (potion.getCustomIngredient() instanceof DataComponentIngredient component && component.isStrict()) {
+        if (potion.getCustomIngredient() instanceof DataComponentIngredient component &&
+                component.componentsExhaustive()) {
             return new SizedFluidIngredient(DataComponentFluidIngredient.of(false,
                     DataComponents.POTION_CONTENTS,
-                    component.getItems().findFirst().orElse(ItemStack.EMPTY)
-                            .getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY),
+                    potionContents(component),
                     GTFluids.POTION.get()), amount);
         }
 
         List<FluidStack> fluids = new ArrayList<>();
-        for (ItemStack stack : potion.getItems()) {
+        for (ItemStack stack : SizedIngredientExtensions.getItems(potion)) {
             FluidStack fluidStack = getFluidFromPotionItem(stack, amount);
             if (!fluidStack.isEmpty()) {
                 fluids.add(fluidStack);

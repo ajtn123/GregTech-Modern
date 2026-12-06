@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.data.recipe.misc;
 
 import com.gregtechceu.gtceu.GTCEu;
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.common.data.GTItemModules;
 import com.gregtechceu.gtceu.common.data.GTItems;
@@ -10,9 +11,7 @@ import com.gregtechceu.gtceu.utils.TagUtil;
 
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.crafting.Ingredient;
 
-import java.util.stream.Stream;
 
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
@@ -69,10 +68,10 @@ public class EquipmentFoundryRecipes {
                 GTItems.ELECTRIC_PISTONS, GTItemModules.JUMP_BOOST);
 
         EquipmentFoundryRecipeHelper.addEquipmentFoundryRecipe(provider, GTCEu.id("battery_modifier"),
-                Ingredient.fromValues(Stream.of(new Ingredient.TagValue(ItemTags.HEAD_ARMOR),
-                        new Ingredient.TagValue(ItemTags.CHEST_ARMOR),
-                        new Ingredient.TagValue(ItemTags.LEG_ARMOR),
-                        new Ingredient.TagValue(ItemTags.FOOT_ARMOR))),
+                CompoundIngredient.of(TagUtil.ingredient(ItemTags.HEAD_ARMOR),
+                        TagUtil.ingredient(ItemTags.CHEST_ARMOR),
+                        TagUtil.ingredient(ItemTags.LEG_ARMOR),
+                        TagUtil.ingredient(ItemTags.FOOT_ARMOR)),
                 CustomTags.BATTERIES, GTItemModules.BATTERY);
 
         EquipmentFoundryRecipeHelper.addEquipmentFoundryRecipe(provider, GTCEu.id("night_vision"),
