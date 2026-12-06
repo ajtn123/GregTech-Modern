@@ -43,7 +43,8 @@ public abstract class SoundEntry {
     public abstract SoundEvent getMainEvent();
 
     public String getSubtitleKey() {
-        return id.toLanguageKey("subtitle");
+        // the translations, in every language file, are named <namespace>.subtitle.<sound>
+        return id.getNamespace() + ".subtitle." + id.getPath();
     }
 
     public boolean hasSubtitle() {
