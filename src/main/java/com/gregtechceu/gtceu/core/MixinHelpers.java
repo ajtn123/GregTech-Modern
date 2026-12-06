@@ -19,7 +19,6 @@ import com.gregtechceu.gtceu.api.fluids.store.FluidStorage;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.api.registry.registrate.GTClientFluidTypeExtensions;
 import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.config.ConfigHolder;
@@ -59,7 +58,6 @@ import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 
 import com.tterrag.registrate.util.entry.BlockEntry;
 import dev.latvian.mods.kubejs.util.RegistryAccessContainer;
@@ -294,7 +292,7 @@ public class MixinHelpers {
         final VanillaBlockLoot blockLoot = new VanillaBlockLoot(access);
 
         Holder<Enchantment> fortune = access.lookupOrThrow(Registries.ENCHANTMENT)
-                .getHolderOrThrow(Enchantments.FORTUNE);
+                .getOrThrow(Enchantments.FORTUNE);
         GTMaterialBlocks.MATERIAL_BLOCKS.rowMap().forEach((prefix, map) -> {
             if (TagPrefix.ORES.containsKey(prefix)) {
                 final TagPrefix.OreType type = TagPrefix.ORES.get(prefix);
@@ -401,12 +399,9 @@ public class MixinHelpers {
     }
 
     public static void addFluidTexture(Material material, FluidStorage.FluidEntry value) {
-        IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(value.getFluid().get());
-        if (extensions instanceof GTClientFluidTypeExtensions gtExtensions && value.getBuilder() != null) {
+        // the fluid's model reads the builder's textures when models bake
+        if (value.getBuilder() != null) {
             value.getBuilder().determineTextures(material, value.getKey());
-
-            gtExtensions.setFlowingTexture(value.getBuilder().flowing());
-            gtExtensions.setStillTexture(value.getBuilder().still());
         }
     }
 
@@ -416,7 +411,7 @@ public class MixinHelpers {
                                                       Registry<T> registry) {
             if (registry instanceof MappedRegistry<T> writable) {
                 // unfreeze the registry, register to it, refreeze it.
-                writable.unfreeze();
+                writable.unfreeze(false);
                 eventProvider.accept(writable);
                 writable.freeze();
             }

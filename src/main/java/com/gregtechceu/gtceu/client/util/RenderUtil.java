@@ -1,6 +1,10 @@
 package com.gregtechceu.gtceu.client.util;
 
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
+import com.gregtechceu.gtceu.utils.GTUtil;
+import java.util.function.Function;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.renderer.block.FluidModel;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
@@ -8,20 +12,17 @@ import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.client.model.BlockStateModelView;
 import com.gregtechceu.gtceu.client.model.GTBakedModel;
-import com.gregtechceu.gtceu.core.mixins.client.GuiGraphicsAccessor;
 import com.gregtechceu.gtceu.utils.GTMatrixUtils;
 import com.gregtechceu.gtceu.utils.ResearchManager;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
@@ -30,7 +31,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,7 +38,6 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
@@ -55,7 +54,6 @@ import org.joml.*;
 
 import java.lang.Math;
 import java.util.*;
-import java.util.function.BiFunction;
 
 import static net.minecraft.util.ARGB.*;
 
@@ -63,40 +61,44 @@ import static net.minecraft.util.ARGB.*;
 @OnlyIn(Dist.CLIENT)
 public class RenderUtil {
 
+    /**
+     * The textures of a fluid's model. 26.1 gives each fluid state one model, so a stack's components no longer pick
+     * its textures.
+     */
     public enum FluidTextureType {
 
-        STILL((fluidTypeExtensions, fluidStack) -> {
-            if (!fluidStack.isEmpty()) return fluidTypeExtensions.getStillTexture(fluidStack);
-            else return fluidTypeExtensions.getStillTexture();
-        }),
-        FLOWING((fluidTypeExtensions, fluidStack) -> {
-            if (!fluidStack.isEmpty()) return fluidTypeExtensions.getFlowingTexture(fluidStack);
-            else return fluidTypeExtensions.getFlowingTexture();
-        }),
-        OVERLAY((fluidTypeExtensions, fluidStack) -> {
-            if (!fluidStack.isEmpty()) return fluidTypeExtensions.getOverlayTexture(fluidStack);
-            else return fluidTypeExtensions.getOverlayTexture();
-        });
+        STILL(FluidModel::stillMaterial),
+        FLOWING(FluidModel::flowingMaterial),
+        OVERLAY(FluidModel::overlayMaterial);
 
-        private static final Identifier WATER_STILL = Identifier.withDefaultNamespace("block/water_still");
+        private final Function<FluidModel, Material.@Nullable Baked> material;
 
-        private final BiFunction<IClientFluidTypeExtensions, FluidStack, Identifier> mapper;
-
-        FluidTextureType(BiFunction<IClientFluidTypeExtensions, FluidStack, Identifier> mapper) {
-            this.mapper = mapper;
+        FluidTextureType(Function<FluidModel, Material.@Nullable Baked> material) {
+            this.material = material;
         }
 
-        public TextureAtlasSprite map(IClientFluidTypeExtensions fluidTypeExtensions) {
-            return map(fluidTypeExtensions, FluidStack.EMPTY);
+        public TextureAtlasSprite map(Fluid fluid) {
+            FluidModel model = getFluidModel(fluid);
+            Material.Baked baked = material.apply(model);
+            if (baked == null) baked = model.stillMaterial();
+            return baked.sprite();
         }
 
-        public TextureAtlasSprite map(IClientFluidTypeExtensions fluidTypeExtensions, FluidStack fluidStack) {
-            Identifier texture = mapper.apply(fluidTypeExtensions, fluidStack);
-            if (texture == null) texture = STILL.mapper.apply(fluidTypeExtensions, fluidStack);
-            if (texture == null) texture = WATER_STILL;
-
-            return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texture);
+        public TextureAtlasSprite map(FluidStack fluidStack) {
+            return map(fluidStack.getFluid());
         }
+    }
+
+    public static FluidModel getFluidModel(Fluid fluid) {
+        return Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.defaultFluidState());
+    }
+
+    /**
+     * @return the tint of a fluid, from its model, or -1 if it has none
+     */
+    public static int getFluidTint(Fluid fluid) {
+        FluidTintSource tintSource = getFluidModel(fluid).fluidTintSource();
+        return tintSource != null ? tintSource.color(fluid.defaultFluidState()) : -1;
     }
 
     public static Vec3 vec3(double x, double y, double z) {
@@ -141,7 +143,8 @@ public class RenderUtil {
         if (level == null) level = Minecraft.getInstance().level;
         if (level == null) return 0;
 
-        return LevelRenderer.getLightColor(level, fluid.defaultFluidState().createLegacyBlock(), pos);
+        return LevelRenderer.getLightCoords(LevelRenderer.BrightnessGetter.DEFAULT, level,
+                fluid.defaultFluidState().createLegacyBlock(), pos);
     }
 
     public static void vertex(PoseStack.Pose pose, VertexConsumer vertexConsumer,
@@ -228,54 +231,6 @@ public class RenderUtil {
     }
 
     /**
-     * Fills a rectangle with a gradient color from colorFrom to colorTo at the specified z-level using the given render
-     * type and coordinates as the boundaries.
-     *
-     * @param y2         the y-coordinate of the second corner of the rectangle.
-     * @param x2         the x-coordinate of the second corner of the rectangle.
-     * @param y1         the y-coordinate of the first corner of the rectangle.
-     * @param x1         the x-coordinate of the first corner of the rectangle.
-     * @param renderType the render type to use.
-     * @param z          the z-level of the rectangle.
-     * @param colorTo    the ending color of the gradient.
-     * @param colorFrom  the starting color of the gradient.
-     */
-    public static void fillHorizontalGradient(GuiGraphicsExtractor graphics, RenderType renderType, int x1, int y1, int x2,
-                                              int y2, int colorFrom, int colorTo, int z) {
-        VertexConsumer vertexconsumer = graphics.bufferSource().getBuffer(renderType);
-        fillHorizontalGradient(graphics, vertexconsumer, x1, y1, x2, y2, z, colorFrom, colorTo);
-        ((GuiGraphicsAccessor) graphics).callFlushIfUnmanaged();
-    }
-
-    /**
-     * The core `fillGradient` method.
-     * <p>
-     * Fills a rectangle with a gradient color from colorFrom to colorTo at the specified z-level using the given render
-     * type and coordinates as the boundaries.
-     *
-     * @param consumer  the {@linkplain VertexConsumer} object for drawing the vertices on screen.
-     * @param x1        the x-coordinate of the first corner of the rectangle.
-     * @param y1        the y-coordinate of the first corner of the rectangle.
-     * @param x2        the x-coordinate of the second corner of the rectangle.
-     * @param y2        the y-coordinate of the second corner of the rectangle.
-     * @param z         the z-level of the rectangle.
-     * @param colorFrom the starting color of the gradient.
-     * @param colorTo   the ending color of the gradient.
-     */
-    private static void fillHorizontalGradient(GuiGraphicsExtractor graphics, VertexConsumer consumer,
-                                               float x1, float y1, float x2, float y2, float z,
-                                               int colorFrom, int colorTo) {
-        int a1 = alpha(colorFrom), r1 = red(colorFrom), g1 = green(colorFrom), b1 = blue(colorFrom);
-        int a2 = alpha(colorTo), r2 = red(colorTo), g2 = green(colorTo), b2 = blue(colorTo);
-
-        Matrix4f pose = graphics.pose().last().pose();
-        consumer.addVertex(pose, x1, y1, z).setColor(r1, g1, b1, a1);
-        consumer.addVertex(pose, x1, y2, z).setColor(r1, g1, b1, a1);
-        consumer.addVertex(pose, x2, y2, z).setColor(r2, g2, b2, a2);
-        consumer.addVertex(pose, x2, y1, z).setColor(r2, g2, b2, a2);
-    }
-
-    /**
      * Converts an (A)RGB integer color into an array of floats, for use in GL calls
      *
      * @return float[]{R, G, B, A}
@@ -329,8 +284,7 @@ public class RenderUtil {
      */
     public static int getFluidTint(FluidStack stack) {
         if (stack.isEmpty()) return -1;
-        FluidTintSource tintSource = Minecraft.getInstance().getModelManager().getFluidStateModelSet()
-                .get(stack.getFluid().defaultFluidState()).fluidTintSource();
+        FluidTintSource tintSource = getFluidModel(stack.getFluid()).fluidTintSource();
         return tintSource != null ? tintSource.colorAsStack(stack) : -1;
     }
 
@@ -400,7 +354,7 @@ public class RenderUtil {
     public static boolean renderResearchItemContent(GuiGraphicsExtractor graphics, Operation<Void> originalMethod,
                                                     @Nullable LivingEntity entity, @Nullable Level level,
                                                     ItemStack stack, int x, int y, int z, int seed) {
-        if (!Screen.hasShiftDown()) return false;
+        if (!GTUtil.isShiftDown()) return false;
 
         ResearchManager.ResearchItem researchData = stack.get(GTDataComponents.RESEARCH_ITEM);
         if (researchData == null) return false;

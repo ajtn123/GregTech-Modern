@@ -6,29 +6,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 
-import lombok.Getter;
-import lombok.Setter;
-import org.jetbrains.annotations.Nullable;
-
+/**
+ * GT fluids' client extensions: the screen overlay when inside a GT fluid. Their textures and tint are in their fluid
+ * models since 26.1.
+ */
 public class GTClientFluidTypeExtensions implements IClientFluidTypeExtensions {
 
     public static final Identifier FLUID_SCREEN_OVERLAY = GTCEu.id("textures/misc/fluid_screen_overlay.png");
+    public static final GTClientFluidTypeExtensions INSTANCE = new GTClientFluidTypeExtensions();
 
-    public GTClientFluidTypeExtensions(@Nullable Identifier stillTexture,
-                                       @Nullable Identifier flowingTexture,
-                                       int tintColor) {
-        this.stillTexture = stillTexture;
-        this.flowingTexture = flowingTexture;
-        this.tintColor = tintColor;
-    }
-
-    @Getter
-    @Setter
-    @Nullable
-    private Identifier flowingTexture, stillTexture;
-    @Getter
-    @Setter
-    private int tintColor;
+    private GTClientFluidTypeExtensions() {}
 
     @Override
     public Identifier getRenderOverlayTexture(Minecraft mc) {

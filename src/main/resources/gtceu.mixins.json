@@ -17,7 +17,6 @@
         "client.CuboidFaceMixin",
         "client.ClientLevelAccessor",
         "client.FaceBakeryMixin",
-        "client.GuiGraphicsAccessor",
         "client.GuiGraphicsMixin",
         "client.ItemEntityMixin",
         "client.LocalPlayerMixin",

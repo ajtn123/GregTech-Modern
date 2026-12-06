@@ -20,7 +20,6 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -99,11 +98,10 @@ public class QuantumTankFluidRender extends DynamicRender<QuantumTankMachine, Qu
         FluidStack fluid = !stored.isEmpty() ? stored : locked;
         if (fluid.isEmpty()) return;
 
-        var ext = IClientFluidTypeExtensions.of(fluid.getFluid());
-        var fluidSprite = RenderUtil.FluidTextureType.STILL.map(ext, fluid);
+        var fluidSprite = RenderUtil.FluidTextureType.STILL.map(fluid);
 
         EnumSet<Direction> sidesToRender = EnumSet.of(frontFacing);
-        VertexConsumer builder = buffer.getBuffer(Sheets.translucentCullBlockSheet());
+        VertexConsumer builder = buffer.getBuffer(Sheets.translucentBlockSheet());
 
         boolean gas = fluid.getFluid().getFluidType().isLighterThanAir();
         float percentFull = isCreative || maxAmount <= storedAmount ? 1f : (float) storedAmount / maxAmount;
@@ -135,7 +133,7 @@ public class QuantumTankFluidRender extends DynamicRender<QuantumTankMachine, Qu
             sidesToRender.add(gas ? Direction.DOWN : Direction.UP);
         }
         RenderBufferHelper.renderTexturedCube(builder, poseStack.last(), sidesToRender,
-                ext.getTintColor(fluid) | 0xff000000, LightCoordsUtil.FULL_BRIGHT, fluidSprite,
+                RenderUtil.getFluidTint(fluid) | 0xff000000, LightCoordsUtil.FULL_BRIGHT, fluidSprite,
                 MIN, minY, minZ, MAX, maxY, maxZ);
 
         drawAmountText(poseStack, buffer, frontFacing, storedAmount, isCreative);

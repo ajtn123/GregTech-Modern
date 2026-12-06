@@ -1,6 +1,10 @@
 package com.gregtechceu.gtceu.api.fluids;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.fluid.FluidTintSources;
+import net.minecraft.client.renderer.block.FluidModel;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconType;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.BlastProperty;
@@ -11,7 +15,6 @@ import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.registry.registrate.GTClientFluidTypeExtensions;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.common.block.MaterialFluidBlock;
-import com.gregtechceu.gtceu.client.color.GTBlockTint;
 import com.gregtechceu.gtceu.common.item.GTBucketItem;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
@@ -19,7 +22,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
@@ -289,9 +291,10 @@ public class FluidBuilder {
 
         // noinspection DataFlowIssue
         var builder = registrate.fluid(this.name, this.still, this.flowing,
-                (p, $1, $2) -> makeFluidType(registrate, p, material, key),
+                p -> makeFluidType(registrate, p, material, key),
                 (p) -> new GTFluid.Flowing(this.state, this.burnTime, p))
                 .source((p) -> new GTFluid.Source(this.state, this.burnTime, p))
+                .model(() -> () -> makeFluidModel(material, key))
                 .properties(this::setupFluidTypeProperties)
                 .fluidProperties(this::setupFluidProperties)
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop());
@@ -299,11 +302,6 @@ public class FluidBuilder {
             builder.block(MaterialFluidBlock::new)
                     .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                     .properties(p -> p.mapColor(GTUtil.determineMapColor(material.getMaterialRGB())))
-                    .color(() -> () -> ((GTBlockTint) (state, level, pos, index) -> {
-                        var fluidExtensions = IClientFluidTypeExtensions.of(state.getFluidState());
-                        return level == null || pos == null ? fluidExtensions.getTintColor() :
-                                fluidExtensions.getTintColor(state.getFluidState(), level, pos);
-                    }).toSources())
                     .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                     .register();
         } else {
@@ -454,13 +452,23 @@ public class FluidBuilder {
         properties.descriptionId(langKey);
 
         FluidType type = new GTFluidType(properties, material);
-        OneTimeEventReceiver.addModListener(owner, RegisterClientExtensionsEvent.class, event -> {
-            final int color = isColorEnabled ? this.color : INFER_COLOR;
-            if (still == null || flowing == null) {
-                this.determineTextures(material, key);
-            }
-            event.registerFluidType(new GTClientFluidTypeExtensions(still, flowing, color), type);
-        });
+        OneTimeEventReceiver.addModListener(owner, RegisterClientExtensionsEvent.class,
+                event -> event.registerFluidType(GTClientFluidTypeExtensions.INSTANCE, type));
         return type;
+    }
+
+    /**
+     * The fluid's model: its textures and tint, which 26.1 keeps in fluid models instead of client extensions. It is
+     * made when models bake, so it sees textures that changed after registration.
+     */
+    @OnlyIn(Dist.CLIENT)
+    private FluidModel.Unbaked makeFluidModel(Material material, FluidStorageKey key) {
+        if (still == null || flowing == null) {
+            this.determineTextures(material, key);
+        }
+        final int color = isColorEnabled ? this.color : INFER_COLOR;
+        return new FluidModel.Unbaked(new net.minecraft.client.resources.model.sprite.Material(still),
+                new net.minecraft.client.resources.model.sprite.Material(flowing), null,
+                FluidTintSources.constant(color));
     }
 }

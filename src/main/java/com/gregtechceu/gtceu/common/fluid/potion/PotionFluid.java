@@ -1,10 +1,10 @@
 package com.gregtechceu.gtceu.common.fluid.potion;
 
 import com.gregtechceu.gtceu.common.data.GTFluids;
+import net.minecraft.network.chat.Component;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -61,14 +61,14 @@ public class PotionFluid extends BaseFlowingFluid {
          *
          * @param properties the general properties of the fluid type
          */
-        public PotionFluidType(Properties properties, Identifier still, Identifier flow) {
+        public PotionFluidType(Properties properties) {
             super(properties);
         }
 
         @Override
-        public @NotNull String getDescriptionId(FluidStack stack) {
-            return Potion.getName(stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion(),
-                    this.getDescriptionId() + ".effect.");
+        public @NotNull Component getDescription(FluidStack stack) {
+            return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY)
+                    .getName(this.getDescriptionId() + ".effect.");
         }
     }
 }

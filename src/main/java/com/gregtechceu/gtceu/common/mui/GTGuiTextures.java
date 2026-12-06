@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.mui.SteamTextureSet;
 import com.gregtechceu.gtceu.api.recipe.gui.ProgressBarTextureSet;
 
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 
 import brachy.modularui.api.GuiAxis;
@@ -39,7 +40,7 @@ public interface GTGuiTextures {
         String STANDARD_BUTTON = "gtceu:standard_button";
     }
 
-    Identifier MONOCRAFT_FONT = GTCEu.id("monocraft");
+    FontDescription MONOCRAFT_FONT = new FontDescription.Resource(GTCEu.id("monocraft"));
 
     // ICONS
 
