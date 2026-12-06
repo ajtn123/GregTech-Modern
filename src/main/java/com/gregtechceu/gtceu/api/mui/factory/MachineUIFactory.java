@@ -20,7 +20,6 @@ import brachy.modularui.factory.GuiManager;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.ModularScreen;
-import dev.ryanhcode.sable.Sable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -107,7 +106,8 @@ public class MachineUIFactory extends AbstractUIFactory<PosGuiData> {
     private static class SableUtils {
 
         public static boolean isWithinSubLevel(Level level, BlockPos pos) {
-            return Sable.HELPER.getContaining(level, (Vec3i) pos) != null;
+            // TODO 26.1: restore when Sable has a 26.1 build (the integration is excluded from compilation)
+            return false;
         }
     }
 }

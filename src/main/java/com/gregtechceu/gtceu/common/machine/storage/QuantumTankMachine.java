@@ -23,6 +23,7 @@ import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -98,7 +99,7 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput componentInput) {
+    protected void applyImplicitComponents(DataComponentGetter componentInput) {
         super.applyImplicitComponents(componentInput);
         LargeFluidContent storage = componentInput.get(GTDataComponents.LARGE_FLUID_CONTENT);
         if (storage != null) {

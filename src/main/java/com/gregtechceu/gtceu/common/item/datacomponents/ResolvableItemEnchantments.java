@@ -10,7 +10,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.world.item.EitherHolder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipProvider;
@@ -19,13 +18,13 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.unimi.dsi.fastutil.Hash;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
 import java.util.*;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -38,8 +37,8 @@ public class ResolvableItemEnchantments implements TooltipProvider {
     public static final ResolvableItemEnchantments EMPTY = new ResolvableItemEnchantments(createLevelMap(), true);
 
     private static final Codec<Integer> LEVEL_CODEC = Codec.intRange(0, 255);
-    private static final Codec<EitherHolder<Enchantment>> ENCHANTMENT_CODEC = EitherHolder.codec(Registries.ENCHANTMENT, Enchantment.CODEC);
-    private static final Codec<Object2IntOpenCustomHashMap<EitherHolder<Enchantment>>> LEVELS_CODEC = Codec.unboundedMap(ENCHANTMENT_CODEC, LEVEL_CODEC)
+    private static final Codec<ResourceKey<Enchantment>> ENCHANTMENT_CODEC = ResourceKey.codec(Registries.ENCHANTMENT);
+    private static final Codec<Object2IntOpenHashMap<ResourceKey<Enchantment>>> LEVELS_CODEC = Codec.unboundedMap(ENCHANTMENT_CODEC, LEVEL_CODEC)
             .xmap(ResolvableItemEnchantments::createLevelMap, Function.identity());
     private static final Codec<ResolvableItemEnchantments> FULL_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             LEVELS_CODEC.fieldOf("levels").forGetter(enchantments -> enchantments.enchantments),
@@ -47,9 +46,9 @@ public class ResolvableItemEnchantments implements TooltipProvider {
     ).apply(instance, ResolvableItemEnchantments::new));
     public static final Codec<ResolvableItemEnchantments> CODEC = Codec.withAlternative(FULL_CODEC, LEVELS_CODEC, enchants -> new ResolvableItemEnchantments(enchants, true));
 
-    private static final StreamCodec<RegistryFriendlyByteBuf, Object2IntOpenCustomHashMap<EitherHolder<Enchantment>>> LEVELS_STREAM_CODEC = ByteBufCodecs.map(
+    private static final StreamCodec<RegistryFriendlyByteBuf, Object2IntOpenHashMap<ResourceKey<Enchantment>>> LEVELS_STREAM_CODEC = ByteBufCodecs.map(
             ResolvableItemEnchantments::createLevelMap,
-            EitherHolder.streamCodec(Registries.ENCHANTMENT, Enchantment.STREAM_CODEC),
+            ResourceKey.streamCodec(Registries.ENCHANTMENT),
             ByteBufCodecs.VAR_INT
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, ResolvableItemEnchantments> STREAM_CODEC = StreamCodec.composite(
@@ -59,15 +58,15 @@ public class ResolvableItemEnchantments implements TooltipProvider {
     );
     // spotless:on
 
-    private final Object2IntOpenCustomHashMap<EitherHolder<Enchantment>> enchantments;
+    private final Object2IntOpenHashMap<ResourceKey<Enchantment>> enchantments;
     private final boolean showInTooltip;
 
-    ResolvableItemEnchantments(Object2IntOpenCustomHashMap<EitherHolder<Enchantment>> enchantments,
+    ResolvableItemEnchantments(Object2IntOpenHashMap<ResourceKey<Enchantment>> enchantments,
                                boolean showInTooltip) {
         this.enchantments = enchantments;
         this.showInTooltip = showInTooltip;
 
-        for (Object2IntMap.Entry<EitherHolder<Enchantment>> entry : enchantments.object2IntEntrySet()) {
+        for (Object2IntMap.Entry<ResourceKey<Enchantment>> entry : enchantments.object2IntEntrySet()) {
             int i = entry.getIntValue();
             if (i < 0 || i > 255) {
                 throw new IllegalArgumentException("Enchantment " + entry.getKey() + " has invalid level " + i);
@@ -76,11 +75,11 @@ public class ResolvableItemEnchantments implements TooltipProvider {
     }
 
     public int getLevel(Holder<Enchantment> enchantment) {
-        return this.enchantments.getInt(new EitherHolder<>(enchantment));
+        return this.enchantments.getInt(keyOf(enchantment));
     }
 
     public int getLevel(ResourceKey<Enchantment> enchantment) {
-        return this.enchantments.getInt(new EitherHolder<>(enchantment));
+        return this.enchantments.getInt(enchantment);
     }
 
     @Override
@@ -92,15 +91,15 @@ public class ResolvableItemEnchantments implements TooltipProvider {
         HolderSet<Enchantment> tooltipOrder = getTooltipOrderOrEmpty(registries);
 
         for (Holder<Enchantment> enchantment : tooltipOrder) {
-            int i = this.enchantments.getInt(new EitherHolder<>(enchantment));
+            int i = this.enchantments.getInt(keyOf(enchantment));
             if (i > 0) {
                 tooltipAdder.accept(Enchantment.getFullname(enchantment, i));
             }
         }
 
-        for (Object2IntMap.Entry<EitherHolder<Enchantment>> entry : this.enchantments.object2IntEntrySet()) {
-            EitherHolder<Enchantment> eitherHolder = entry.getKey();
-            var optional = registries != null ? eitherHolder.unwrap(registries) : eitherHolder.holder();
+        for (Object2IntMap.Entry<ResourceKey<Enchantment>> entry : this.enchantments.object2IntEntrySet()) {
+            var optional = registries != null ? registries.holder(entry.getKey()) :
+                    Optional.<Holder.Reference<Enchantment>>empty();
             if (optional.isEmpty()) {
                 continue;
             }
@@ -139,7 +138,7 @@ public class ResolvableItemEnchantments implements TooltipProvider {
     public ItemEnchantments resolve(HolderLookup.RegistryLookup<Enchantment> registry) {
         ItemEnchantments.Mutable resolvedEnchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
         Object2IntMaps.fastForEach(this.enchantments, entry -> {
-            var enchantmentOptional = entry.getKey().holder().or(() -> registry.get(entry.getKey().key()));
+            var enchantmentOptional = registry.get(entry.getKey());
             if (enchantmentOptional.isEmpty()) return;
 
             Holder<Enchantment> enchantment = enchantmentOptional.get();
@@ -153,8 +152,8 @@ public class ResolvableItemEnchantments implements TooltipProvider {
     private Object2IntOpenHashMap<Holder<Enchantment>> resolveToMap(@Nullable HolderLookup.Provider registries) {
         Object2IntOpenHashMap<Holder<Enchantment>> resolvedEnchantments = new Object2IntOpenHashMap<>();
         Object2IntMaps.fastForEach(this.enchantments, entry -> {
-            var enchantmentOptional = entry.getKey().holder()
-                    .or(() -> Optional.ofNullable(registries).flatMap(reg -> reg.holder(entry.getKey().key())));
+            var enchantmentOptional = Optional.ofNullable(registries)
+                    .flatMap(reg -> reg.holder(entry.getKey()));
             if (enchantmentOptional.isEmpty()) return;
 
             Holder<Enchantment> enchantment = enchantmentOptional.get();
@@ -188,7 +187,7 @@ public class ResolvableItemEnchantments implements TooltipProvider {
 
     public static class Mutable {
 
-        private final Object2IntOpenCustomHashMap<EitherHolder<Enchantment>> enchantments = createLevelMap();
+        private final Object2IntOpenHashMap<ResourceKey<Enchantment>> enchantments = createLevelMap();
         private final boolean showInTooltip;
 
         public Mutable(ResolvableItemEnchantments enchantments) {
@@ -201,14 +200,11 @@ public class ResolvableItemEnchantments implements TooltipProvider {
         }
 
         public void set(Holder<Enchantment> enchantment, int level) {
-            set(new EitherHolder<>(enchantment), level);
+            set(keyOf(enchantment), level);
         }
+
 
         public void set(ResourceKey<Enchantment> enchantment, int level) {
-            set(new EitherHolder<>(enchantment), level);
-        }
-
-        public void set(EitherHolder<Enchantment> enchantment, int level) {
             if (level <= 0) {
                 this.enchantments.removeInt(enchantment);
             } else {
@@ -217,36 +213,30 @@ public class ResolvableItemEnchantments implements TooltipProvider {
         }
 
         public void upgrade(Holder<Enchantment> enchantment, int level) {
-            upgrade(new EitherHolder<>(enchantment), level);
+            upgrade(keyOf(enchantment), level);
         }
+
 
         public void upgrade(ResourceKey<Enchantment> enchantment, int level) {
-            upgrade(new EitherHolder<>(enchantment), level);
-        }
-
-        public void upgrade(EitherHolder<Enchantment> enchantment, int level) {
             if (level > 0) {
                 this.enchantments.merge(enchantment, Math.min(level, 255), Integer::max);
             }
         }
 
-        public void removeIf(Predicate<EitherHolder<Enchantment>> predicate) {
+        public void removeIf(Predicate<ResourceKey<Enchantment>> predicate) {
             this.enchantments.keySet().removeIf(predicate);
         }
 
         public int getLevel(Holder<Enchantment> enchantment) {
-            return getLevel(new EitherHolder<>(enchantment));
+            return getLevel(keyOf(enchantment));
         }
+
 
         public int getLevel(ResourceKey<Enchantment> enchantment) {
-            return getLevel(new EitherHolder<>(enchantment));
-        }
-
-        public int getLevel(EitherHolder<Enchantment> enchantment) {
             return this.enchantments.getOrDefault(enchantment, 0);
         }
 
-        public Set<EitherHolder<Enchantment>> keySet() {
+        public Set<ResourceKey<Enchantment>> keySet() {
             return this.enchantments.keySet();
         }
 
@@ -255,35 +245,20 @@ public class ResolvableItemEnchantments implements TooltipProvider {
         }
     }
 
-    private static Object2IntOpenCustomHashMap<EitherHolder<Enchantment>> createLevelMap() {
-        return new Object2IntOpenCustomHashMap<>(HashStrategy.INSTANCE);
+    private static Object2IntOpenHashMap<ResourceKey<Enchantment>> createLevelMap() {
+        return new Object2IntOpenHashMap<>();
     }
 
-    private static Object2IntOpenCustomHashMap<EitherHolder<Enchantment>> createLevelMap(int size) {
-        return new Object2IntOpenCustomHashMap<>(size, HashStrategy.INSTANCE);
+    private static Object2IntOpenHashMap<ResourceKey<Enchantment>> createLevelMap(int size) {
+        return new Object2IntOpenHashMap<>(size);
     }
 
-    private static Object2IntOpenCustomHashMap<EitherHolder<Enchantment>> createLevelMap(Map<EitherHolder<Enchantment>, Integer> map) {
-        return new Object2IntOpenCustomHashMap<>(map, HashStrategy.INSTANCE);
+    private static Object2IntOpenHashMap<ResourceKey<Enchantment>> createLevelMap(Map<ResourceKey<Enchantment>, Integer> map) {
+        return new Object2IntOpenHashMap<>(map);
     }
 
-    private enum HashStrategy implements Hash.Strategy<EitherHolder<Enchantment>> {
-
-        INSTANCE;
-
-        @Override
-        public int hashCode(@Nullable EitherHolder<Enchantment> o) {
-            if (o == null) return 0;
-            return o.key().hashCode();
-        }
-
-        @Override
-        public boolean equals(@Nullable EitherHolder<Enchantment> a, @Nullable EitherHolder<Enchantment> b) {
-            if (a == b) return true;
-            if (a == null) return false;
-            if (b == null) return false;
-
-            return a.key().equals(b.key());
-        }
+    private static ResourceKey<Enchantment> keyOf(Holder<Enchantment> enchantment) {
+        return enchantment.unwrapKey()
+                .orElseThrow(() -> new IllegalArgumentException("Unregistered enchantment: " + enchantment));
     }
 }

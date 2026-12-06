@@ -29,7 +29,6 @@ import com.gregtechceu.gtceu.common.registry.GTRegistration;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.integration.ae2.GTAEPlaceholders;
 import com.gregtechceu.gtceu.integration.cctweaked.CCTweakedPlugin;
-import com.gregtechceu.gtceu.integration.create.GTCreateIntegration;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.GTStringUtils;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
@@ -1214,9 +1213,7 @@ public class GTPlaceholders {
             CCTweakedPlugin.initPlaceholders();
         }
 
-        if (ConfigHolder.INSTANCE.compat.createCompat && GTCEu.Mods.isCreateLoaded()) {
-            GTCreateIntegration.initPlaceholders();
-        }
+        // TODO 26.1: call GTCreateIntegration.initPlaceholders() when Create has a 26.1 build
     }
 
     @OnlyIn(Dist.CLIENT)

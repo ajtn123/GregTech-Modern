@@ -9,9 +9,7 @@ import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.common.item.TieredBehaviour;
 import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.core.mixins.emi.EmiApiAccessor;
 import com.gregtechceu.gtceu.core.mixins.jei.RecipesGuiAccessor;
-import com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe.GTRecipeEMICategory;
 import com.gregtechceu.gtceu.integration.recipeviewer.jei.GTJEIPlugin;
 import com.gregtechceu.gtceu.integration.recipeviewer.jei.recipe.GTRecipeJEICategory;
 
@@ -54,11 +52,6 @@ import net.neoforged.neoforge.fluids.FluidType;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
-import dev.emi.emi.api.EmiApi;
-import dev.emi.emi.api.recipe.EmiRecipe;
-import dev.emi.emi.api.recipe.EmiRecipeCategory;
-import dev.emi.emi.api.stack.EmiStack;
-import dev.emi.emi.screen.RecipeScreen;
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import mezz.jei.api.recipe.category.IRecipeCategory;
@@ -600,25 +593,6 @@ public class GTUtil {
         };
     }
 
-    public static void addPotionTooltip(List<FoodProperties.PossibleEffect> effects, List<Component> list) {
-        if (!effects.isEmpty()) {
-            list.add(Component.translatable("gtceu.tooltip.potion.header"));
-        }
-        effects.forEach(eff -> {
-            var effect = eff.effect();
-            float probability = eff.probability();
-            list.add(Component.translatable("gtceu.tooltip.potion.each",
-                    Component.translatable(effect.getDescriptionId())
-                            .setStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW)),
-                    Component.translatable("enchantment.level." + (effect.getAmplifier() + 1))
-                            .setStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW)),
-                    Component.literal(String.valueOf(effect.getDuration()))
-                            .setStyle(Style.EMPTY.withColor(ChatFormatting.RED)),
-                    Component.literal(String.valueOf(100 * probability))
-                            .setStyle(Style.EMPTY.withColor(ChatFormatting.GREEN))));
-        });
-    }
-
     /**
      * Returns the slot type based on the slot group and the index inside that group.
      */
@@ -741,29 +715,9 @@ public class GTUtil {
     }
 
     public static void openRecipeViewerCategory(GTRecipeCategory category) {
-        if (GTCEu.Mods.isEMILoaded()) {
-            EmiCallWrapper.openRecipeCategory(category);
-        } else if (GTCEu.Mods.isJEILoaded()) {
+        // TODO 26.1: open the EMI category when EMI has a 26.1 build
+        if (GTCEu.Mods.isJEILoaded()) {
             JeiCallWrapper.openRecipeCategory(category);
-        }
-    }
-
-    private static class EmiCallWrapper {
-
-        public static void openRecipeCategory(GTRecipeCategory category) {
-            List<EmiRecipeCategory> categories = category.getRecipeType().getCategories().stream()
-                    .map(GTRecipeEMICategory::machineCategory)
-                    .toList();
-            Map<EmiRecipeCategory, List<EmiRecipe>> recipes = new HashMap<>();
-            for (EmiRecipeCategory cat : categories) {
-                recipes.put(cat, EmiApi.getRecipeManager().getRecipes(cat));
-            }
-            EmiApiAccessor.gtceu$setPages(recipes, EmiStack.EMPTY);
-
-            // switch to the requested category if possible
-            if (Minecraft.getInstance().screen instanceof RecipeScreen emiRecipeScreen) {
-                emiRecipeScreen.focusCategory(GTRecipeEMICategory.machineCategory(category));
-            }
         }
     }
 

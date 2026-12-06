@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.common.loot.function;
 
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
-import com.gregtechceu.gtceu.common.data.loot.GTLootFunctions;
 import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;
 
 import net.minecraft.world.item.ItemStack;
@@ -32,8 +31,8 @@ public class SetEUChargeFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType<SetEUChargeFunction> getType() {
-        return GTLootFunctions.SET_EU_CHARGE.get();
+    public MapCodec<SetEUChargeFunction> codec() {
+        return CODEC;
     }
 
     @Override

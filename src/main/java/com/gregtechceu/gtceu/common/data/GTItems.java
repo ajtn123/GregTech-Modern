@@ -58,6 +58,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
@@ -1661,15 +1663,14 @@ public class GTItems {
 
     public static ItemEntry<ComponentItem> BOTTLE_PURPLE_DRINK = REGISTRATE.item("purple_drink", ComponentItem::new)
             .lang("Purple Drink")
-            .onRegister(attach(new FoodStats(GTFoods.DRINK, true, Items.GLASS_BOTTLE::getDefaultInstance)))
+            .properties(p -> p.food(GTFoods.DRINK, GTFoods.DRINK_CONSUMABLE).usingConvertsTo(Items.GLASS_BOTTLE))
             .register();
     public static ItemEntry<ComponentItem> DOUGH = REGISTRATE.item("dough", ComponentItem::new)
             .lang("Dough")
-            .onRegister(attach(new FoodStats(
-                    new FoodProperties.Builder().nutrition(1)
-                            .effect(() -> new MobEffectInstance(MobEffects.HUNGER, 400), .40f)
-                            .effect(() -> new MobEffectInstance(MobEffects.POISON, 100), .05f)
-                            .build())))
+            .properties(p -> p.food(new FoodProperties.Builder().nutrition(1).build(), Consumables.defaultFood()
+                    .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.HUNGER, 400), .40f))
+                    .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.POISON, 100), .05f))
+                    .build()))
             .tag(CustomTags.WHEAT_DOUGHS)
             .register();
     public static ItemEntry<ComponentItem> PLANT_BALL = REGISTRATE.item("plant_ball", ComponentItem::new)
@@ -1719,7 +1720,7 @@ public class GTItems {
     // TODO add more medications for specific conditions & then remove them from paracetamol
     public static ItemEntry<ComponentItem> PARACETAMOL_PILL = REGISTRATE.item("paracetamol_pill", ComponentItem::new)
             .lang("Paracetamol Pill")
-            .properties(p -> p.food(GTFoods.ANTIDOTE))
+            .properties(p -> p.food(GTFoods.ANTIDOTE, GTFoods.ANTIDOTE_CONSUMABLE))
             .onRegister(attach(new AntidoteBehavior(10,
                     GTMedicalConditions.CHEMICAL_BURNS,
                     GTMedicalConditions.WEAK_POISON,
@@ -1730,7 +1731,7 @@ public class GTItems {
             .register();
     public static ItemEntry<ComponentItem> RAD_AWAY_PILL = REGISTRATE.item("rad_away_pill", ComponentItem::new)
             .lang("RadAway™ Pill")
-            .properties(p -> p.food(GTFoods.ANTIDOTE))
+            .properties(p -> p.food(GTFoods.ANTIDOTE, GTFoods.ANTIDOTE_CONSUMABLE))
             .onRegister(attach(new AntidoteBehavior(50, GTMedicalConditions.CARCINOGEN)))
             .register();
 
@@ -2177,13 +2178,16 @@ public class GTItems {
     public static ItemEntry<ComponentItem> MAGNETIC_GOLDEN_CARROT = REGISTRATE
             .item("magnetic_golden_carrot", ComponentItem::new)
             .lang("Magnetic Golden Carrot")
-            .onRegister(attach(new FoodStats(new FoodProperties.Builder()
+            .properties(p -> p.food(new FoodProperties.Builder()
                     .nutrition(Foods.GOLDEN_CARROT.nutrition())
                     .saturationModifier(Foods.GOLDEN_CARROT.saturation())
-                    .effect(() -> new MobEffectInstance(MobEffects.DIG_SPEED, 20 * 60 * 10, 1), 1)
-                    .fast()
                     .alwaysEdible()
-                    .build())))
+                    .build(),
+                    Consumables.defaultFood()
+                            .consumeSeconds(0.8F)
+                            .onConsume(new ApplyStatusEffectsConsumeEffect(
+                                    new MobEffectInstance(MobEffects.HASTE, 20 * 60 * 10, 1), 1))
+                            .build()))
             .register();
 
     public static void init() {}

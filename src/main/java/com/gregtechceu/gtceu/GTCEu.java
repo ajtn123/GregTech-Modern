@@ -20,7 +20,6 @@ import net.neoforged.neoforge.data.loading.DatagenModLoader;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import com.mojang.serialization.Codec;
-import dev.emi.emi.config.EmiConfig;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.ApiStatus;
@@ -185,7 +184,8 @@ public class GTCEu {
         }
 
         public static boolean isEMILoaded() {
-            return isModLoaded(GTValues.MODID_EMI) && (!isClientSide() || EmiConfig.enabled);
+            // TODO 26.1: check isModLoaded(MODID_EMI) and EmiConfig.enabled when EMI has a 26.1 build
+            return false;
         }
 
         public static boolean isKubeJSLoaded() {

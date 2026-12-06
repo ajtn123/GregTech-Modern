@@ -336,36 +336,6 @@ public class ComponentItem extends Item implements IComponentItem, IItemUIHolder
         return result;
     }
 
-    @Override
-    public @Nullable FoodProperties getFoodProperties(ItemStack stack, @Nullable LivingEntity entity) {
-        for (IItemComponent component : components) {
-            if (component instanceof IEdibleItem foodBehavior) {
-                return foodBehavior.getFoodProperties(stack, entity);
-            }
-        }
-        return super.getFoodProperties(stack, entity);
-    }
-
-    @Override
-    public SoundEvent getEatingSound() {
-        for (IItemComponent component : components) {
-            if (component instanceof IEdibleItem foodBehavior) {
-                return foodBehavior.getEatingSound();
-            }
-        }
-        return super.getEatingSound();
-    }
-
-    @Override
-    public SoundEvent getDrinkingSound() {
-        for (IItemComponent component : components) {
-            if (component instanceof IEdibleItem foodBehavior) {
-                return foodBehavior.getDrinkingSound();
-            }
-        }
-        return super.getDrinkingSound();
-    }
-
     /**
      * Attempts to get a fully charged variant of this electric item
      *

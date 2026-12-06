@@ -8,6 +8,8 @@ import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.*;
+import net.minecraft.network.protocol.game.ServerboundPickItemFromBlockPacket;
+import net.minecraft.network.protocol.game.ServerboundPickItemFromEntityPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
@@ -69,7 +71,10 @@ public class FakeServerGamePacketListenerImpl extends ServerGamePacketListenerIm
     public void handleSetCommandMinecart(ServerboundSetCommandMinecartPacket packet) {}
 
     @Override
-    public void handlePickItem(ServerboundPickItemPacket packet) {}
+    public void handlePickItemFromBlock(ServerboundPickItemFromBlockPacket packet) {}
+
+    @Override
+    public void handlePickItemFromEntity(ServerboundPickItemFromEntityPacket packet) {}
 
     @Override
     public void handleRenameItem(ServerboundRenameItemPacket packet) {}

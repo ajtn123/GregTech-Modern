@@ -1386,7 +1386,9 @@ public class GTRecipeBuilder {
             GTCEu.LOGGER.error("Quest ID cannot be empty for recipe {}", this.id);
             return this;
         }
-        return addCondition(new HeraclesQuestCondition(isReverse, questId));
+        // TODO 26.1: add a HeraclesQuestCondition when Heracles has a 26.1 build
+        GTCEu.LOGGER.error("Heracles quest conditions are not supported yet (recipe {})", this.id);
+        return this;
     }
 
     public GTRecipeBuilder heraclesQuest(String questId) {

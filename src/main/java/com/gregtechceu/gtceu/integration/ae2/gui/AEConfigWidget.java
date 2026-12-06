@@ -18,7 +18,6 @@ import appeng.api.stacks.GenericStack;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.Interactable;
 import brachy.modularui.drawable.GuiTextures;
-import brachy.modularui.integration.emi.EmiStackConverter;
 import brachy.modularui.integration.recipeviewer.handlers.GhostIngredientSlot;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.SecondaryPanel;
@@ -32,7 +31,6 @@ import brachy.modularui.widgets.ButtonWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.textfield.TextFieldWidget;
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.emi.emi.api.stack.EmiStack;
 import io.netty.buffer.Unpooled;
 import org.jetbrains.annotations.Nullable;
 
@@ -346,11 +344,10 @@ public class AEConfigWidget extends Widget<AEConfigWidget>
     @Override
     public boolean ingredientHandlingOverride(Object ingredient) {
         if (isAutoPull() || syncManager == null) return false;
-        if (!(ingredient instanceof EmiStack emiStack)) return false;
-
+        // TODO 26.1: also accept EMI stacks when EMI has a 26.1 build
         if (isFluid) {
-            FluidStack fluidStack = EmiStackConverter.FLUID.convertFrom(emiStack);
-            if (fluidStack == null) return false;
+            if (!(ingredient instanceof FluidStack ingredientFluid) || ingredientFluid.isEmpty()) return false;
+            FluidStack fluidStack = ingredientFluid.copy();
             if (fluidStack.getAmount() <= 0) fluidStack.setAmount(1000);
             int slot = findTargetSlot();
             if (slot < 0) return false;
@@ -363,8 +360,8 @@ public class AEConfigWidget extends Widget<AEConfigWidget>
             syncManager.callSyncedAction("ae_config_set_ghost", buf);
             return true;
         } else {
-            ItemStack itemStack = EmiStackConverter.ITEM.convertFrom(emiStack);
-            if (itemStack == null) return false;
+            if (!(ingredient instanceof ItemStack ingredientItem) || ingredientItem.isEmpty()) return false;
+            ItemStack itemStack = ingredientItem.copy();
             if (itemStack.getCount() <= 0) itemStack.setCount(1);
             int slot = findTargetSlot();
             if (slot < 0) return false;

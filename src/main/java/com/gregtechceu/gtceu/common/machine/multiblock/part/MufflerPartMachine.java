@@ -31,9 +31,6 @@ import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
-import dev.ryanhcode.sable.companion.ClientSubLevelAccess;
-import dev.ryanhcode.sable.companion.SableCompanion;
-import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import lombok.Getter;
 import org.jetbrains.annotations.MustBeInvokedByOverriders;
 import org.jetbrains.annotations.Nullable;
@@ -199,13 +196,7 @@ public class MufflerPartMachine extends TieredPartMachine implements IMuiMachine
     private static class SableUtils {
 
         public static Vec3 transformPositionAndNormal(Vec3 pos, Vector3d normal) {
-            ClientSubLevelAccess clientSubLevelAccess = SableCompanion.INSTANCE.getContainingClient(pos);
-            if (clientSubLevelAccess != null) {
-                // if in a sublevel, we should transform our center and normal to match the sublevel's pose
-                clientSubLevelAccess.renderPose().transformNormal(normal);
-                return JOMLConversion
-                        .toMojang(clientSubLevelAccess.renderPose().transformPosition(JOMLConversion.toJOML(pos)));
-            }
+            // TODO 26.1: restore when Sable has a 26.1 build (the integration is excluded from compilation)
             return pos;
         }
     }

@@ -19,7 +19,6 @@ import brachy.modularui.api.IUIHolder;
 import brachy.modularui.factory.AbstractUIFactory;
 import brachy.modularui.factory.GuiManager;
 import brachy.modularui.factory.SidedPosGuiData;
-import dev.ryanhcode.sable.Sable;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -93,7 +92,8 @@ public class CoverUIFactory extends AbstractUIFactory<SidedPosGuiData> {
     private static class SableUtils {
 
         public static boolean isWithinSubLevel(Level level, BlockPos pos) {
-            return Sable.HELPER.getContaining(level, (Vec3i) pos) != null;
+            // TODO 26.1: restore when Sable has a 26.1 build (the integration is excluded from compilation)
+            return false;
         }
     }
 }

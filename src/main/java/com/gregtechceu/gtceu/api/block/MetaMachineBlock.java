@@ -56,8 +56,6 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 
 import appeng.api.AECapabilities;
 import appeng.api.networking.IInWorldGridNodeHost;
-import dev.ryanhcode.sable.companion.SableCompanion;
-import dev.ryanhcode.sable.companion.SubLevelAccess;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NullMarked;
@@ -582,10 +580,7 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
     private static class SableUtils {
 
         public static Vec3 transformIntoSubLevel(Vec3 pos, Level level, BlockPos blockPos) {
-            // transform the players "global" position into the sublevel plot's local space for the distance checks
-            SubLevelAccess subLevel = SableCompanion.INSTANCE.getContaining(level, blockPos);
-            if (subLevel != null) return subLevel.logicalPose().transformPositionInverse(pos);
-
+            // TODO 26.1: restore when Sable has a 26.1 build (the integration is excluded from compilation)
             return pos;
         }
     }

@@ -1015,7 +1015,8 @@ public interface GTRecipeSchema {
             if (questId.isEmpty()) {
                 throw new KubeRuntimeException(String.format("Quest ID cannot be empty for recipe %s", this.id));
             }
-            return addCondition(new HeraclesQuestCondition(isReverse, questId));
+            // TODO 26.1: add a HeraclesQuestCondition when Heracles has a 26.1 build
+            throw new KubeRuntimeException("Heracles quest conditions are not supported yet");
         }
 
         public GTKubeRecipe heraclesQuest(String questId) {

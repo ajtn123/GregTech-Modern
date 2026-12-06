@@ -31,7 +31,7 @@ public final class GTRecipeConditions {
     public static final RegistryEntry<RecipeConditionType<?>, RecipeConditionType<DaytimeCondition>> DAYTIME = register("daytime", DaytimeCondition::new, DaytimeCondition.CODEC);
     public static RegistryEntry<RecipeConditionType<?>, RecipeConditionType<FTBQuestCondition>> FTB_QUEST;
 //     public static RecipeConditionType<GameStageCondition> GAMESTAGE;
-    public static RegistryEntry<RecipeConditionType<?>, RecipeConditionType<HeraclesQuestCondition>> HERACLES_QUEST;
+    // TODO 26.1: register HERACLES_QUEST (HeraclesQuestCondition) again when Heracles has a 26.1 build
 
     public static void init() {
         if (GTCEu.Mods.isFTBQuestsLoaded()) {
@@ -40,9 +40,6 @@ public final class GTRecipeConditions {
         // if (GTCEu.Mods.isGameStagesLoaded()) {
         //     GAMESTAGE = register("game_stage", GameStageCondition::new, GameStageCondition.CODEC);
         // }
-        if (GTCEu.Mods.isHeraclesLoaded()) {
-            HERACLES_QUEST = register("heracles_quest", HeraclesQuestCondition::new, HeraclesQuestCondition.CODEC);
-        }
     }
     // spotless:on
 

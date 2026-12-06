@@ -56,6 +56,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.TickTask;
@@ -229,7 +230,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      *
      * @param componentInput Component Input
      */
-    protected void applyImplicitComponents(DataComponentInput componentInput) {}
+    protected void applyImplicitComponents(DataComponentGetter componentInput) {}
 
     /**
      * Saves this machine's data to item stack components.

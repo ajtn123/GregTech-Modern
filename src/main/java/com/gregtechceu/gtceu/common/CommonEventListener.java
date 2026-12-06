@@ -65,6 +65,7 @@ import com.gregtechceu.gtceu.utils.TaskHandler;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -80,7 +81,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
@@ -93,7 +93,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.AddAttributeTooltipsEvent;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.*;
@@ -103,6 +103,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
@@ -177,7 +178,7 @@ public class CommonEventListener {
     }
 
     @SubscribeEvent
-    public static void onBlockStartBreak(BlockEvent.BreakEvent event) {
+    public static void onBlockStartBreak(BreakBlockEvent event) {
         if (ToolHelper.IS_AOE_BREAKING_BLOCKS.get()) {
             return;
         }
@@ -223,7 +224,7 @@ public class CommonEventListener {
     }
 
     @SubscribeEvent
-    public static void onBreakEvent(BlockEvent.BreakEvent event) {
+    public static void onBreakEvent(BreakBlockEvent event) {
         var machine = MetaMachine.getMachine(event.getLevel(), event.getPos());
         if (machine != null) {
             if (!MachineOwner.canBreakOwnerMachine(event.getPlayer(), machine)) {
@@ -240,8 +241,8 @@ public class CommonEventListener {
     }
 
     @SubscribeEvent
-    public static void registerReloadListeners(AddReloadListenerEvent event) {
-        event.addListener(PostRegistryListener.INSTANCE);
+    public static void registerReloadListeners(AddServerReloadListenersEvent event) {
+        event.addListener(GTCEu.id("post_registry"), PostRegistryListener.INSTANCE);
     }
 
     @SubscribeEvent
@@ -405,9 +406,9 @@ public class CommonEventListener {
                 var modifier = attributeModule.getModifierToAdd(ctx);
                 if (modifier != null) {
 
-                    var equipable = Equipable.get(modifierEvent.getItemStack());
+                    var equipable = modifierEvent.getItemStack().get(DataComponents.EQUIPPABLE);
                     modifierEvent.addModifier(attribute, modifier, equipable == null ? EquipmentSlotGroup.ANY :
-                            EquipmentSlotGroup.bySlot(equipable.getEquipmentSlot()));
+                            EquipmentSlotGroup.bySlot(equipable.slot()));
                 }
             }
         }
