@@ -50,7 +50,7 @@ public class ElectricContainerBlockProvider extends CapabilityBlockProvider<IEne
         if (!capData.contains("Energy") && !capData.contains("MaxEnergy")) return;
 
         var energy = new BigInteger(capData.getByteArray("Energy").orElseGet(() -> new byte[0]));
-        var maxEnergy = new BigInteger(capData.getByteArray("MaxEnergy").orElseGet(() -> new byte[0]).orElseGet(() -> new byte[0]));
+        var maxEnergy = new BigInteger(capData.getByteArray("MaxEnergy").orElseGet(() -> new byte[0]));
         if (maxEnergy.compareTo(BigInteger.ZERO) <= 0) return;
         var threshold = BigInteger.valueOf((long) 1e12);
         var energyStr = FormattingUtil.formatNumberOrSic(energy, threshold);

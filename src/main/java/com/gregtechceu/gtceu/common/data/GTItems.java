@@ -1419,7 +1419,7 @@ public class GTItems {
             .lang("Fluid Tag Filter")
             .onRegister(attach(
                     new FilterBehaviour<>(FluidStack.class, () -> new TagFilter<>(FluidStack::getFluid,
-                            f -> f.getFluid().defaultFluidState().getTags()), GTDataComponents.FLUID_TAG_FILTER),
+                            f -> f.getFluid().defaultFluidState().tags()), GTDataComponents.FLUID_TAG_FILTER),
                     new CoverPlaceBehavior(GTCovers.FLUID_FILTER)))
             .onRegister(
                     materialInfo(() -> new ItemMaterialInfo(new MaterialStack(GTMaterials.Zinc, GTValues.M * 3 / 2))))

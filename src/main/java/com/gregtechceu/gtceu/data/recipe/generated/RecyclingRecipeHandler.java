@@ -28,7 +28,7 @@ public final class RecyclingRecipeHandler {
 
     public static void run(@NotNull RecipeOutput provider, @NotNull Material material) {
         // registers universal maceration recipes for specified ore prefixes
-        GTRegistries.TAG_PREFIXES.holders()
+        GTRegistries.TAG_PREFIXES.listElements()
                 .filter(h -> h != null && h.isBound())
                 .filter(h -> h.value().generateRecycling())
                 .forEach(tagPrefix -> {

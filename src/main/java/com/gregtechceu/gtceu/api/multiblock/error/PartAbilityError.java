@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.multiblock.error;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
@@ -52,7 +53,7 @@ public class PartAbilityError extends PatternError {
                             .collapseDisabledChildren()
                             .childSeparator(Icon.EMPTY_2PX)
                             .children(blocks, block -> new ItemDrawable(block.asItem()).asWidget()
-                                    .tooltip(r -> r.add(block.asItem().getDescription())))));
+                                    .tooltip(r -> r.add(GTUtil.itemName(block.asItem()))))));
             parent.child(row);
         };
     }

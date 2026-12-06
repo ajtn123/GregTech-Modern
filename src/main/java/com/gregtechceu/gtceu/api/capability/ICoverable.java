@@ -324,7 +324,7 @@ public interface ICoverable extends ITickSubscription, ISyncManaged, ICopyable {
         placeCoverOnSide(dir, stack, def.get().value(), player);
 
         CoverBehavior placedCover = getCoverAtSide(dir);
-        if (placedCover != null && tag.contains("data") && !tag.getCompound("data").isEmpty())
+        if (placedCover != null && tag.contains("data") && !tag.getCompoundOrEmpty("data").isEmpty())
             placedCover.pasteConfig(player, tag.getCompoundOrEmpty("data"));
     }
 

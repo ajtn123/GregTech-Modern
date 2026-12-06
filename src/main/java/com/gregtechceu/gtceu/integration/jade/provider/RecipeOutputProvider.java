@@ -156,7 +156,7 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
         var ops = block.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
 
         List<SizedIngredient> outputItems = new ArrayList<>();
-        if (capData.contains("OutputItems", Tag.TAG_LIST)) {
+        if (capData.get("OutputItems") instanceof ListTag) {
             ListTag itemTags = capData.getListOrEmpty("OutputItems");
             if (!itemTags.isEmpty()) {
                 for (Tag tag : itemTags) {
@@ -176,7 +176,7 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
             }
         }
         List<SizedFluidIngredient> outputFluids = new ArrayList<>();
-        if (capData.contains("OutputFluids", Tag.TAG_LIST)) {
+        if (capData.get("OutputFluids") instanceof ListTag) {
             ListTag fluidTags = capData.getListOrEmpty("OutputFluids");
             for (Tag tag : fluidTags) {
                 if (tag instanceof CompoundTag tCompoundTag) {
@@ -232,10 +232,10 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
             MutableComponent text = CommonComponents.space();
             if (fluidOutput.ingredient() instanceof IntProviderFluidIngredient provider) {
                 text.append(Component.translatable("gtceu.gui.content.range",
-                        FluidTextHelper.getUnicodeMillibuckets(provider.getCountProvider().minInclusive(), true),
-                        FluidTextHelper.getUnicodeMillibuckets(provider.getCountProvider().maxInclusive(), true)));
+                        FluidTextHelper.getMillibuckets(provider.getCountProvider().minInclusive(), true),
+                        FluidTextHelper.getMillibuckets(provider.getCountProvider().maxInclusive(), true)));
             } else {
-                text.append(FluidTextHelper.getUnicodeMillibuckets(fluidOutput.amount(), true));
+                text.append(FluidTextHelper.getMillibuckets(fluidOutput.amount(), true));
             }
             text.append(CommonComponents.space())
                     .append(getFluidName(fluid))

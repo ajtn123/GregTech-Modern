@@ -82,7 +82,7 @@ public class KeyStorage implements INBTSerializable<ListTag>,
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, ListTag tags) {
         for (int i = 0; i < tags.size(); i++) {
-            var tag = tags.getCompound(i);
+            var tag = tags.getCompoundOrEmpty(i);
             var key = AEKey.fromTagGeneric(provider, tag.getCompoundOrEmpty("key"));
             long value = tag.getLongOr("value", 0L);
             storage.put(key, value);

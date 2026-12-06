@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.jade.provider;
 
 import com.gregtechceu.gtceu.GTCEu;
+import net.minecraft.nbt.ByteTag;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
@@ -54,7 +55,7 @@ public class MaintenanceBlockProvider extends CapabilityBlockProvider<Maintenanc
     @Override
     protected void addTooltip(CompoundTag compoundTag, ITooltip iTooltip, Player player, BlockAccessor blockAccessor,
                               BlockEntity blockEntity, IPluginConfig iPluginConfig) {
-        if (compoundTag.contains("hasProblems", Tag.TAG_BYTE)) {
+        if (compoundTag.get("hasProblems") instanceof ByteTag) {
             if (compoundTag.getBooleanOr("hasProblems", false)) {
                 if (blockAccessor.showDetails()) {
                     int problems = compoundTag.getIntOr("maintenanceProblems", 0);

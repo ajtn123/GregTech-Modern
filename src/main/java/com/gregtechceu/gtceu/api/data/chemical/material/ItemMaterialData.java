@@ -162,7 +162,7 @@ public class ItemMaterialData {
         FLUID_MATERIAL.clear();
 
         // Load new data
-        GTRegistries.TAG_PREFIXES.holders()
+        GTRegistries.TAG_PREFIXES.listElements()
                 .filter(h -> h != null && h.isBound())
                 .map(Holder::value)
                 .forEach(prefix -> prefix.getIgnored()

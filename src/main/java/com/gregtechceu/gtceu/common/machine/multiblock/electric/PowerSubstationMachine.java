@@ -92,7 +92,7 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
 
     @Override
     public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        if (tag.contains("energyBank", Tag.TAG_COMPOUND)) {
+        if (tag.get("energyBank") instanceof CompoundTag) {
             PowerStationEnergyBank.fixLegacyTag(tag.getCompoundOrEmpty("energyBank"));
         }
         super.loadAdditional(tag, registries);

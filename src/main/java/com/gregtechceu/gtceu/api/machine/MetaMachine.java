@@ -183,7 +183,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      */
     public final void scheduleForNextServerTick(Runnable runnable) {
         if (getLevel() instanceof ServerLevel serverLevel) {
-            serverLevel.getServer().tell(new TickTask(0, runnable));
+            serverLevel.getServer().schedule(new TickTask(0, runnable));
         }
     }
 

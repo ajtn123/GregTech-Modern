@@ -1,6 +1,8 @@
 package com.gregtechceu.gtceu.api.sync_system.data_transformers.gtceu;
 
 import com.gregtechceu.gtceu.GTCEu;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.NumericTag;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -58,9 +60,9 @@ public class CoverBehaviorTransformer implements ValueTransformer<CoverBehavior>
         }
 
         Direction side = null;
-        if (tag.contains("side", Tag.TAG_STRING)) {
+        if (tag.get("side") instanceof StringTag) {
             side = Direction.CODEC.byName(tag.getStringOr("side", ""));
-        } else if (tag.contains("side", Tag.TAG_ANY_NUMERIC)) {
+        } else if (tag.get("side") instanceof NumericTag) {
             // backwards compat
             side = Direction.values()[tag.getIntOr("side", 0)];
         }

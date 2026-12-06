@@ -331,7 +331,7 @@ public class PlaceholderHandler {
                                 .paddingBottom(5)
                                 .excludeAreaInRecipeViewer()
                                 .fullHeight()
-                                .children(GTRegistries.PLACEHOLDERS.holders()
+                                .children(GTRegistries.PLACEHOLDERS.listElements()
                                         .map(h -> Objects.requireNonNull(h.getKey()).location())
                                         .sorted()
                                         .map(s -> (IWidget) Flow.row()

@@ -171,7 +171,7 @@ public class OreGenerator {
     private static VeinConfiguration logVeinGeneration(VeinConfiguration config) {
         if (ConfigHolder.INSTANCE.dev.debugWorldgen) {
             GTCEu.LOGGER.debug("Generating vein {} at {}",
-                    config.data.definition().getKey().location(), config.data.center());
+                    config.data.definition().getKey().identifier(), config.data.center());
         }
 
         return config;
@@ -180,7 +180,7 @@ public class OreGenerator {
     private static void logEmptyVein(VeinConfiguration config) {
         if (ConfigHolder.INSTANCE.dev.debugWorldgen) {
             GTCEu.LOGGER.debug("No blocks generated for vein {} at {}",
-                    config.data.definition().getKey().location(), config.data.center());
+                    config.data.definition().getKey().identifier(), config.data.center());
         }
     }
 }

@@ -93,7 +93,7 @@ public class EquipmentFoundryRecipeBuilder {
     }
 
     protected Identifier defaultId() {
-        return Objects.requireNonNull(Objects.requireNonNull(modules[0]).getKey()).location();
+        return Objects.requireNonNull(Objects.requireNonNull(modules[0]).getKey()).identifier();
     }
 
     public void save(RecipeOutput consumer) {

@@ -29,13 +29,13 @@ public class AutoOutputBlockProvider extends MachineTraitProvider<AutoOutputTrai
     @Override
     protected void addTooltip(CompoundTag data, ITooltip tooltip, Player player, BlockAccessor block,
                               BlockEntity blockEntity, IPluginConfig config) {
-        if (data.contains("autoOutputItem", Tag.TAG_COMPOUND)) {
-            var tag = data.getCompound("autoOutputItem");
+        if (data.get("autoOutputItem") instanceof CompoundTag) {
+            var tag = data.getCompoundOrEmpty("autoOutputItem");
             addAutoOutputInfo(tooltip, block, tag, "gtceu.top.item_auto_output");
         }
 
-        if (data.contains("autoOutputFluid", Tag.TAG_COMPOUND)) {
-            var tag = data.getCompound("autoOutputFluid");
+        if (data.get("autoOutputFluid") instanceof CompoundTag) {
+            var tag = data.getCompoundOrEmpty("autoOutputFluid");
             addAutoOutputInfo(tooltip, block, tag, "gtceu.top.fluid_auto_output");
         }
     }

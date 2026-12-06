@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.multiblock.util;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
@@ -221,7 +222,7 @@ public class AutobuildHelper {
             for (var entry : blockList.entrySet()) {
                 if (entry.getValue() <= 0) continue;
                 if (!first) toPrint = toPrint.append(",\n");
-                toPrint = toPrint.append(entry.getValue() + "x ").append(entry.getKey().getDescription());
+                toPrint = toPrint.append(entry.getValue() + "x ").append(GTUtil.itemName(entry.getKey()));
                 first = false;
             }
             player.sendSystemMessage(toPrint);

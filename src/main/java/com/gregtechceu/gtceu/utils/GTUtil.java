@@ -376,6 +376,13 @@ public class GTUtil {
     }
 
     /**
+     * @return an item's name, as Item#getDescription gave it before 26.1
+     */
+    public static Component itemName(Item item) {
+        return item.getName(item.getDefaultInstance());
+    }
+
+    /**
      * Saves a stack to NBT, as ItemStack#saveOptional did before 26.1: an empty stack saves as an empty compound.
      */
     public static Tag saveItemStack(ItemStack stack, HolderLookup.Provider registries) {

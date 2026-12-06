@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.jade.provider;
 
 import com.gregtechceu.gtceu.GTCEu;
+import net.minecraft.nbt.StringTag;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.machine.steam.SimpleSteamMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
@@ -76,7 +77,7 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
     protected void addTooltip(CompoundTag capData, ITooltip tooltip, Player player, BlockAccessor block,
                               BlockEntity blockEntity, IPluginConfig config) {
         if (capData.getBooleanOr("Working", false)) {
-            var recipeInfo = capData.getCompound("Recipe");
+            var recipeInfo = capData.getCompoundOrEmpty("Recipe");
             if (!recipeInfo.isEmpty()) {
                 var EUt = recipeInfo.getLongOr("EUt", 0L);
                 var isInput = recipeInfo.getBooleanOr("isInput", false);
@@ -136,7 +137,7 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
                     }
                 }
             }
-        } else if (capData.contains("FailureReason", Tag.TAG_STRING)) {
+        } else if (capData.get("FailureReason") instanceof StringTag) {
             Component reason = Component.translatable(capData.getStringOr("FailureReason", ""));
             if (reason != null) {
                 tooltip.add(capData.getBooleanOr("Waiting", false) ?

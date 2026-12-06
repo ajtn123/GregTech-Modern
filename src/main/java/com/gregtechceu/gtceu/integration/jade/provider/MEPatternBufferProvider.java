@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.jade.provider;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.client.util.TooltipHelper;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEPatternBufferPartMachine;
 import com.gregtechceu.gtceu.integration.jade.GTElementHelper;
@@ -61,7 +62,7 @@ public class MEPatternBufferProvider extends MachineInfoProvider<MEPatternBuffer
         HolderLookup.Provider provider = buffer.getLevel().registryAccess();
         ListTag itemsTag = new ListTag();
         for (var entry : items.object2LongEntrySet()) {
-            var ct = (CompoundTag) entry.getKey().save(provider);
+            var ct = (CompoundTag) GTUtil.saveItemStack(entry.getKey(), provider);
             ct.putLong("real", entry.getLongValue());
             itemsTag.add(ct);
         }
@@ -69,7 +70,7 @@ public class MEPatternBufferProvider extends MachineInfoProvider<MEPatternBuffer
 
         ListTag fluidsTag = new ListTag();
         for (var entry : fluids.object2LongEntrySet()) {
-            var ct = (CompoundTag) entry.getKey().save(provider);
+            var ct = (CompoundTag) GTUtil.saveFluidStack(entry.getKey(), provider);
             ct.putLong("real", entry.getLongValue());
             fluidsTag.add(ct);
         }
@@ -82,30 +83,35 @@ public class MEPatternBufferProvider extends MachineInfoProvider<MEPatternBuffer
         ListTag itemsTag = serverData.getListOrEmpty("items");
         for (Tag t : itemsTag) {
             if (!(t instanceof CompoundTag ct)) continue;
-            var stack = ItemStack.parse(provider, ct);
-            var count = ct.getLong("real");
-            if (stack.isPresent() && !stack.get().isEmpty() && count > 0) {
-                iTooltip.add(JadeUI.smallItem(stack.get()));
+            // the count is stored separately, so drop it before loading the stack
+            CompoundTag stackTag = ct.copy();
+            stackTag.remove("real");
+            var stack = GTUtil.loadItemStack(provider, stackTag);
+            var count = ct.getLongOr("real", 0L);
+            if (!stack.isEmpty() && count > 0) {
+                iTooltip.add(JadeUI.smallItem(stack));
                 Component text = Component.literal(" ")
                         .append(Component.literal(FormattingUtil.formatNumbers(count))
                                 .withStyle(ChatFormatting.DARK_PURPLE))
                         .append(Component.literal("× ").withStyle(ChatFormatting.WHITE))
-                        .append(stack.get().getHoverName().copy().withStyle(ChatFormatting.GOLD));
+                        .append(stack.getHoverName().copy().withStyle(ChatFormatting.GOLD));
                 iTooltip.append(text);
             }
         }
         ListTag fluidsTag = serverData.getListOrEmpty("fluids");
         for (Tag t : fluidsTag) {
             if (!(t instanceof CompoundTag ct)) continue;
-            var stack = FluidStack.parse(provider, ct);
-            var amount = ct.getLong("real");
-            if (stack.isPresent() && !stack.get().isEmpty() && amount > 0) {
-                iTooltip.add(GTElementHelper.smallFluid(JadeFluidObject.of(stack.get().getFluid())));
+            CompoundTag stackTag = ct.copy();
+            stackTag.remove("real");
+            var stack = GTUtil.loadFluidStack(provider, stackTag);
+            var amount = ct.getLongOr("real", 0L);
+            if (!stack.isEmpty() && amount > 0) {
+                iTooltip.add(GTElementHelper.smallFluid(JadeFluidObject.of(stack.getFluid())));
                 Component text = Component.literal(" ")
                         .append(Component.literal(FormattingUtil.formatBuckets(amount)))
                         .withStyle(ChatFormatting.DARK_PURPLE)
                         .append(Component.literal(" ").withStyle(ChatFormatting.WHITE))
-                        .append(stack.get().getHoverName().copy().withStyle(ChatFormatting.DARK_AQUA));
+                        .append(stack.getHoverName().copy().withStyle(ChatFormatting.DARK_AQUA));
                 iTooltip.append(text);
             }
         }
