@@ -1,10 +1,13 @@
 package com.gregtechceu.gtceu.api.placeholder;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.*;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
@@ -197,11 +200,25 @@ public class MultiLineComponent extends ArrayList<MutableComponent> {
         return new ArrayList<>(this);
     }
 
+    /** The component as a JSON string, as Component.Serializer#toJson wrote it before 26.1. */
+    private static String toJson(Component component, HolderLookup.Provider registries) {
+        return ComponentSerialization.CODEC
+                .encodeStart(registries.createSerializationContext(JsonOps.INSTANCE), component)
+                .getOrThrow().toString();
+    }
+
+    private static MutableComponent fromJson(Tag tag, HolderLookup.Provider registries) {
+        String json = tag.asString().orElse("");
+        return ComponentSerialization.CODEC
+                .parse(registries.createSerializationContext(JsonOps.INSTANCE), JsonParser.parseString(json))
+                .getOrThrow().copy();
+    }
+
     public Tag toTag(HolderLookup.Provider registries) {
         CompoundTag compoundTag = new CompoundTag();
         ListTag tag = new ListTag();
         for (MutableComponent component : this) {
-            tag.add(StringTag.valueOf(Component.Serializer.toJson(component, registries)));
+            tag.add(StringTag.valueOf(toJson(component, registries)));
         }
         compoundTag.put("text", tag);
         ListTag graphicsTag = new ListTag();
@@ -218,11 +235,11 @@ public class MultiLineComponent extends ArrayList<MutableComponent> {
         if (tag == null) return out;
         if (tag instanceof ListTag listTag) {
             for (Tag i : listTag) {
-                out.add(Component.Serializer.fromJson(i.getAsString(), registries));
+                out.add(fromJson(i, registries));
             }
         } else if (tag instanceof CompoundTag compoundTag) {
             ListTag textTag = compoundTag.getListOrEmpty("text");
-            for (Tag i : textTag) out.add(Component.Serializer.fromJson(i.getAsString(), registries));
+            for (Tag i : textTag) out.add(fromJson(i, registries));
             ListTag graphicsTag = compoundTag.getListOrEmpty("graphics");
             for (Tag i : graphicsTag) out.addGraphics(GraphicsComponent.CODEC.parse(NbtOps.INSTANCE, i).getOrThrow());
         }

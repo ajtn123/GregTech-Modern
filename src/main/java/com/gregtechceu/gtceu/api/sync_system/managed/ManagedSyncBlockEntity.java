@@ -1,9 +1,15 @@
 package com.gregtechceu.gtceu.api.sync_system.managed;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;
 import com.gregtechceu.gtceu.api.sync_system.SyncDataHolder;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
@@ -18,11 +24,15 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 
+import com.mojang.serialization.Codec;
 import io.netty.buffer.Unpooled;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.MustBeInvokedByOverriders;
+
 import org.jetbrains.annotations.Nullable;
+
+import java.nio.ByteBuffer;
 
 import java.util.Objects;
 
@@ -51,9 +61,27 @@ public abstract class ManagedSyncBlockEntity extends BlockEntity implements ISyn
      * Saves BE data to world save.
      */
     @Override
-    protected final void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.merge(getSyncDataHolder().serializeNBT(registries));
+    protected final void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        // the sync data's fields sit in the block entity's own tag, as before 26.1
+        output.store(GTCodecUtils.FLAT_COMPOUND, getSyncDataHolder().serializeNBT(registries()));
+    }
+
+    /**
+     * @return the registries to save with: ValueOutput does not carry them, so they come from the level, or the
+     *         server, or the built-in registries for a block entity outside any level
+     */
+    private HolderLookup.Provider registries() {
+        if (level != null) return level.registryAccess();
+        MinecraftServer server = GTCEu.getMinecraftServer();
+        if (server != null) return server.registryAccess();
+        return RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+    }
+
+    @Override
+    protected final void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        loadAdditional(input.read(GTCodecUtils.FLAT_COMPOUND).orElseGet(CompoundTag::new), input.lookup());
     }
 
     /**
@@ -65,29 +93,26 @@ public abstract class ManagedSyncBlockEntity extends BlockEntity implements ISyn
      * @param tag        The tag to load
      * @param registries Registry lookup
      */
-    @Override
     @MustBeInvokedByOverriders
     public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
         getSyncDataHolder().deserializeNBT(registries, tag);
     }
 
     @Override
-    public final void handleUpdateTag(CompoundTag tag, HolderLookup.Provider lookupProvider) {
-        byte[] data = tag.getByteArray("data").orElseGet(() -> new byte[0]);
-        var buffer = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(data), (RegistryAccess) lookupProvider,
-                ConnectionType.NEOFORGE);
-        getSyncDataHolder().readClientPacket(lookupProvider, buffer);
+    public final void handleUpdateTag(ValueInput input) {
+        readClientPacket(input);
     }
 
     @Override
-    public final void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt,
-                                   HolderLookup.Provider lookupProvider) {
-        CompoundTag tag = pkt.getTag();
-        byte[] data = tag.getByteArray("data").orElseGet(() -> new byte[0]);
-        var buffer = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(data), (RegistryAccess) lookupProvider,
+    public final void onDataPacket(Connection net, ValueInput input) {
+        readClientPacket(input);
+    }
+
+    private void readClientPacket(ValueInput input) {
+        ByteBuffer data = input.read("data", Codec.BYTE_BUFFER).orElseGet(() -> ByteBuffer.allocate(0));
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(data), (RegistryAccess) input.lookup(),
                 ConnectionType.NEOFORGE);
-        getSyncDataHolder().readClientPacket(lookupProvider, buffer);
+        getSyncDataHolder().readClientPacket(input.lookup(), buffer);
     }
 
     /**

@@ -23,6 +23,7 @@ import com.gregtechceu.gtceu.common.item.armor.GTArmorItem;
 import com.gregtechceu.gtceu.common.item.datacomponents.ResolvableItemEnchantments;
 
 import net.minecraft.core.Holder;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.TagKey;
@@ -159,13 +160,13 @@ public class GTMaterialItems {
 
                     Tool tool = toolStats.getTool();
                     List<Tool.Rule> rules = new ArrayList<>(tool.rules());
-                    rules.add(Tool.Rule.deniesDrops(tier.getIncorrectBlocksForDrops()));
+                    rules.add(Tool.Rule.deniesDrops(GTToolType.BLOCKS.getOrThrow(tier.getIncorrectBlocksForDrops())));
 
                     float harvestSpeed = toolStats.getEfficiencyMultiplier() * tier.getSpeed() + toolStats.getBaseEfficiency();
                     for (TagKey<Block> tag : toolType.harvestTags) {
-                        rules.add(Tool.Rule.minesAndDrops(tag, harvestSpeed));
+                        rules.add(Tool.Rule.minesAndDrops(GTToolType.BLOCKS.getOrThrow(tag), harvestSpeed));
                     }
-                    p.component(DataComponents.TOOL, new Tool(rules, tool.defaultMiningSpeed(), tool.damagePerBlock()));
+                    p.component(DataComponents.TOOL, new Tool(rules, tool.defaultMiningSpeed(), tool.damagePerBlock(), tool.canDestroyBlocksInCreative()));
                     p.component(GTDataComponents.TOOL_BEHAVIORS, new ToolBehaviors(toolType.toolDefinition.getBehaviors()));
 
 
@@ -185,10 +186,11 @@ public class GTMaterialItems {
                                             toolStats.getEfficiencyMultiplier() * toolProperty.getAttackSpeed() + toolStats.getAttackSpeed(),
                                             AttributeModifier.Operation.ADD_VALUE),
                                     EquipmentSlotGroup.MAINHAND)
-                            .build()
-                            // don't show the normal vanilla damage and attack speed tooltips, we handle those ourselves
-                            .withTooltip(false);
+                            .build();
                     p.attributes(modifiers);
+                    // don't show the normal vanilla damage and attack speed tooltips, we handle those ourselves
+                    p.component(DataComponents.TOOLTIP_DISPLAY,
+                            TooltipDisplay.DEFAULT.withHidden(DataComponents.ATTRIBUTE_MODIFIERS, true));
 
                     // Durability formula we are working with:
                     // Final Durability = (material durability * material durability

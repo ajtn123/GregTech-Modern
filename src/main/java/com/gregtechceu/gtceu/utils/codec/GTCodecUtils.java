@@ -3,6 +3,9 @@ package com.gregtechceu.gtceu.utils.codec;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import com.google.gson.JsonParseException;
@@ -12,6 +15,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.RecordBuilder;
+import com.mojang.serialization.MapLike;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
 
@@ -19,6 +24,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 public final class GTCodecUtils {
 
@@ -35,6 +41,35 @@ public final class GTCodecUtils {
     public static final Codec<IntIntPair> FAST_UTIL_INT_PAIR_CODEC = pair(Codec.INT, Codec.INT)
             .xmap(v -> IntIntPair.of(v.getFirst(), v.getSecond()),
                     v -> com.mojang.datafixers.util.Pair.of(v.firstInt(), v.secondInt()));
+
+    /**
+     * A compound tag written as the fields of the map it is stored in, rather than as one field. It carries the
+     * pre-26.1 block entity format, which merged a compound into the saved tag, through ValueOutput and ValueInput.
+     * Decoding reads every field of the map.
+     */
+    public static final MapCodec<CompoundTag> FLAT_COMPOUND = new MapCodec<>() {
+
+        @Override
+        public <T> Stream<T> keys(DynamicOps<T> ops) {
+            return Stream.empty();
+        }
+
+        @Override
+        public <T> DataResult<CompoundTag> decode(DynamicOps<T> ops, MapLike<T> input) {
+            CompoundTag tag = new CompoundTag();
+            input.entries().forEach(entry -> ops.getStringValue(entry.getFirst()).result()
+                    .ifPresent(key -> tag.put(key, ops.convertTo(NbtOps.INSTANCE, entry.getSecond()))));
+            return DataResult.success(tag);
+        }
+
+        @Override
+        public <T> RecordBuilder<T> encode(CompoundTag input, DynamicOps<T> ops, RecordBuilder<T> prefix) {
+            for (String key : input.keySet()) {
+                prefix.add(key, NbtOps.INSTANCE.convertTo(ops, input.get(key)));
+            }
+            return prefix;
+        }
+    };
 
     public static Codec<Long> longRangeWithMessage(long min, long max, Function<Long, String> errorMessage) {
         return Codec.LONG.validate(val -> {

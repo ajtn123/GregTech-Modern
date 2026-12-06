@@ -4,7 +4,7 @@ import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.item.module.IModularItem;
 import com.gregtechceu.gtceu.api.item.module.ModuleContext;
 
-import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -73,8 +73,8 @@ public interface IArmorLogic {
     Identifier getArmorTexture(ItemStack stack, EquipmentSlot slot, EquipmentClientInfo.LayerType layerType);
 
     @NotNull
-    default HumanoidModel<?> getArmorModel(LivingEntity entityLiving, ItemStack itemStack, EquipmentSlot armorSlot,
-                                           HumanoidModel<?> defaultModel) {
+    default Model<?> getArmorModel(ItemStack itemStack, EquipmentClientInfo.LayerType layerType,
+                                   Model<?> defaultModel) {
         return defaultModel;
     }
 

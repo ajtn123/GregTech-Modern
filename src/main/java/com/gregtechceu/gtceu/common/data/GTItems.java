@@ -44,6 +44,10 @@ import com.gregtechceu.gtceu.utils.TagUtil;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.core.cauldron.CauldronInteractions;
+import net.minecraft.client.model.Model;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -378,7 +382,7 @@ public class GTItems {
             public Component getItemName(ItemStack stack) {
                 Component prefix = FluidUtil.getFluidContained(stack).map(FluidStack::getHoverName)
                         .orElse(Component.translatable("gtceu.fluid.empty"));
-                return Component.translatable(stack.getDescriptionId(), prefix);
+                return Component.translatable(stack.getItem().getDescriptionId(), prefix);
             }
         };
     }
@@ -1392,7 +1396,7 @@ public class GTItems {
             .lang("Item Tag Filter")
             .onRegister(attach(
                     new FilterBehaviour<>(ItemStack.class,
-                            () -> new TagFilter<>(ItemStack::getItem, ItemStack::getTags),
+                            () -> new TagFilter<>(ItemStack::getItem, ItemStack::tags),
                             GTDataComponents.ITEM_TAG_FILTER),
                     new CoverPlaceBehavior(GTCovers.ITEM_FILTER)))
             .onRegister(materialInfo(() -> new ItemMaterialInfo(new MaterialStack(GTMaterials.Zinc, GTValues.M * 2))))
@@ -1811,7 +1815,8 @@ public class GTItems {
     static {
         for (DyeColor color : DyeColor.values()) {
             CHEMICAL_DYES.put(color, REGISTRATE
-                    .item("chemical_%s_dye".formatted(color.getName()), (props) -> new DyeItem(color, props))
+                    .item("chemical_%s_dye".formatted(color.getName()), DyeItem::new)
+                    .properties(p -> p.component(DataComponents.DYE, color))
                     .lang("Chemical %s Dye".formatted(toEnglishName(color.getName())))
                     .tag(Tags.Items.DYES)
                     .tag(color.getTag())
@@ -2214,7 +2219,7 @@ public class GTItems {
     public static <T extends Item> void cauldronInteraction(T item) {
         if (item instanceof TagPrefixItem tagPrefixItem &&
                 GTMaterialItems.purifyMap.containsKey(tagPrefixItem.tagPrefix.getRegistryHolder())) {
-            CauldronInteraction.WATER.map().put(item, (state, world, pos, player, hand, stack) -> {
+            CauldronInteractions.WATER.put(item, (state, world, pos, player, hand, stack) -> {
                 if (!world.isClientSide()) {
                     Item stackItem = stack.getItem();
                     if (stackItem instanceof TagPrefixItem prefixItem) {
@@ -2265,14 +2270,13 @@ public class GTItems {
             builder.clientExtension(item -> () -> () -> new IClientItemExtensions() {
 
                 @Override
-                public HumanoidModel<?> getHumanoidArmorModel(LivingEntity livingEntity, ItemStack itemStack,
-                                                              EquipmentSlot equipmentSlot,
-                                                              HumanoidModel<?> original) {
+                @SuppressWarnings("rawtypes")
+                public Model getHumanoidArmorModel(ItemStack itemStack, EquipmentClientInfo.LayerType layerType,
+                                                   Model original) {
                     if (!(item instanceof ArmorComponentItem armorComponentItem) ||
                             armorComponentItem.getArmorLogic() == null)
                         return original;
-                    return armorComponentItem.getArmorLogic().getArmorModel(livingEntity, itemStack, equipmentSlot,
-                            original);
+                    return armorComponentItem.getArmorLogic().getArmorModel(itemStack, layerType, original);
                 }
             });
             return builder;

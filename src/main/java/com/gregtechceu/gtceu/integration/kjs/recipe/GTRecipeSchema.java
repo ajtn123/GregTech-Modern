@@ -282,7 +282,7 @@ public interface GTRecipeSchema {
             return input(ItemRecipeCapability.CAP,
                     Arrays.stream(inputs)
                             .map(stack -> new SizedIngredient(
-                                    Ingredient.of(stack),
+                                    SizedIngredientExtensions.ingredientOf(stack),
                                     stack.getCount()))
                             .toArray());
         }
@@ -345,7 +345,7 @@ public interface GTRecipeSchema {
         public GTKubeRecipe inputItemsRanged(ItemStack stack, int min, int max) {
             validateItems("ranged input", stack);
             return input(ItemRecipeCapability.CAP, new SizedIngredient(
-                    IntProviderIngredient.of(Ingredient.of(stack), UniformInt.of(min, max)).toVanilla(), 1));
+                    IntProviderIngredient.of(SizedIngredientExtensions.ingredientOf(stack), UniformInt.of(min, max)).toVanilla(), 1));
         }
 
         public GTKubeRecipe itemInputsRanged(TagPrefix orePrefix, Material material, int min, int max) {

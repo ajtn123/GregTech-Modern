@@ -1239,6 +1239,7 @@ public class LangHandler {
         provider.add("monitor.gui.title.config", "Config");
         provider.add("fluid.tile.lava", "Lava");
         provider.add("fluid.tile.water", "Water");
+        provider.add("key.category.gtceu.gtceu", "GTCEu");
         provider.add("gtceu.key.enable_night_vision", "Enable Night Vision");
         provider.add("gtceu.key.armor_hover", "Armor Hover Toggle");
         provider.add("gtceu.key.enable_jetpack", "Enable Jetpack");

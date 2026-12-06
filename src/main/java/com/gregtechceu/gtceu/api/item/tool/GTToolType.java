@@ -47,7 +47,7 @@ public class GTToolType {
     @Getter
     private static final Map<String, GTToolType> types = new HashMap<>();
     /** Blocks, for tool rules built while the registries bootstrap. */
-    private static final HolderGetter<Block> BLOCKS = BuiltInRegistries
+    public static final HolderGetter<Block> BLOCKS = BuiltInRegistries
             .acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
 
     // FIXME the speed and breakability values are all broken. refer to (vanilla?) for correct-er values.

@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.common.network.packets.CPacketKeyDown;
 
 import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -25,6 +26,8 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Supplier;
@@ -130,7 +133,18 @@ public final class SyncedKeyMapping {
     @OnlyIn(Dist.CLIENT)
     private @NotNull Object createKeyMapping(@NotNull String nameKey, @NotNull IKeyConflictContext ctx, int keyCode,
                                              String category) {
-        return new KeyMapping(nameKey, ctx, InputConstants.Type.KEYSYM, keyCode, category);
+        return new KeyMapping(nameKey, ctx, InputConstants.Type.KEYSYM, keyCode, categoryOf(category));
+    }
+
+    /**
+     * @return the 26.1 key category for an old category name: a plain name such as {@link GTCEu#NAME} becomes a
+     *         gtceu category, translated as {@code key.category.gtceu.<name>}
+     */
+    @OnlyIn(Dist.CLIENT)
+    private static KeyMapping.Category categoryOf(String category) {
+        Identifier id = category.indexOf(':') >= 0 ? Identifier.parse(category) :
+                GTCEu.id(category.toLowerCase(Locale.ROOT));
+        return new KeyMapping.Category(id);
     }
 
     /**
@@ -169,8 +183,7 @@ public final class SyncedKeyMapping {
         if (keyMapping != null) {
             return keyMapping.isDown();
         }
-        long id = Minecraft.getInstance().getWindow().getWindow();
-        return InputConstants.isKeyDown(id, keyCode);
+        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), keyCode);
     }
 
     /**
@@ -190,12 +203,19 @@ public final class SyncedKeyMapping {
 
     @ApiStatus.Internal
     public static void onRegisterKeyBinds(@NotNull RegisterKeyMappingsEvent event) {
+        Set<Identifier> categories = new HashSet<>();
         for (SyncedKeyMapping value : KEYMAPPINGS.values()) {
             if (value.keyMappingGetter != null) {
                 value.keyMapping = value.keyMappingGetter.get().get();
                 value.keyMappingGetter = null;
             }
             if (value.keyMapping != null && value.needsRegister) {
+                // 26.1 lists only registered categories; vanilla's are registered already
+                KeyMapping.Category category = value.keyMapping.getCategory();
+                if (!category.id().getNamespace().equals(Identifier.DEFAULT_NAMESPACE) &&
+                        categories.add(category.id())) {
+                    event.registerCategory(category);
+                }
                 event.register(value.keyMapping);
             }
         }
@@ -246,8 +266,8 @@ public final class SyncedKeyMapping {
             if (keyMapping.keyMapping != null) {
                 keyMapping.isKeyDown = keyMapping.keyMapping.isDown();
             } else {
-                long id = Minecraft.getInstance().getWindow().getWindow();
-                keyMapping.isKeyDown = InputConstants.isKeyDown(id, keyMapping.keyCode);
+                keyMapping.isKeyDown = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(),
+                        keyMapping.keyCode);
             }
 
             if (previousKeyDown != keyMapping.isKeyDown) {
