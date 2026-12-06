@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.data.lang.LangUtils;
 import com.gregtechceu.gtceu.utils.input.SyncedKeyMappings;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -18,9 +19,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -32,7 +32,7 @@ import java.util.List;
 public class Jetpack extends ArmorLogicSuite implements IJetpack {
 
     public Jetpack(int energyPerUse, long capacity, int tier) {
-        super(energyPerUse, capacity, tier, ArmorItem.Type.CHESTPLATE);
+        super(energyPerUse, capacity, tier, ArmorType.CHESTPLATE);
     }
 
     @Override
@@ -99,15 +99,15 @@ public class Jetpack extends ArmorLogicSuite implements IJetpack {
     }
 
     @Override
-    public Identifier getArmorTexture(ItemStack stack, Entity entity,
-                                      EquipmentSlot slot, ArmorMaterial.Layer layer) {
+    public Identifier getArmorTexture(ItemStack stack, EquipmentSlot slot,
+                                      EquipmentClientInfo.LayerType layerType) {
         return GTCEu.id("textures/armor/jetpack.png");
     }
 
     /*
      * @Override
      * public ArmorProperties getProperties(EntityLivingBase player, @NotNull ItemStack armor, DamageSource source,
-     * double damage, ArmorItem.Type equipmentSlot) {
+     * double damage, ArmorType equipmentSlot) {
      * return new ArmorProperties(0, 0, 0);
      * }
      */

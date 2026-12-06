@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.data.lang.LangUtils;
 import com.gregtechceu.gtceu.utils.input.SyncedKeyMappings;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -18,16 +19,15 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
 
 public class NightvisionGoggles extends ArmorLogicSuite {
 
-    public NightvisionGoggles(int energyPerUse, long capacity, int voltageTier, ArmorItem.Type slot) {
+    public NightvisionGoggles(int energyPerUse, long capacity, int voltageTier, ArmorType slot) {
         super(energyPerUse, capacity, voltageTier, slot);
     }
 
@@ -43,7 +43,7 @@ public class NightvisionGoggles extends ArmorLogicSuite {
         if (!player.getItemBySlot(EquipmentSlot.HEAD).is(stack.getItem())) {
             disableNightVision(level, player, false);
         }
-        if (type == ArmorItem.Type.HELMET) {
+        if (type == ArmorType.HELMET) {
             boolean nightVision = data.nightVision();
             if (toggleTimer == 0 && SyncedKeyMappings.NIGHT_VISION_ENABLE.isKeyDown(player)) {
                 nightVision = !nightVision;
@@ -91,15 +91,15 @@ public class NightvisionGoggles extends ArmorLogicSuite {
     }
 
     @Override
-    public Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot,
-                                      ArmorMaterial.Layer layer) {
+    public Identifier getArmorTexture(ItemStack stack, EquipmentSlot slot,
+                                      EquipmentClientInfo.LayerType layerType) {
         return GTCEu.id("textures/armor/nightvision_goggles.png");
     }
 
     @Override
     public void addInfo(ItemStack itemStack, List<Component> lines) {
         super.addInfo(itemStack, lines);
-        if (type == ArmorItem.Type.HELMET) {
+        if (type == ArmorType.HELMET) {
             GTArmor data = itemStack.getOrDefault(GTDataComponents.ARMOR_DATA, GTArmor.EMPTY);
             boolean nv = data.nightVision();
             if (nv) {

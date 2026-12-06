@@ -58,6 +58,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.material.Fluids;
@@ -1894,18 +1895,18 @@ public class GTItems {
 
     public static ItemEntry<ArmorComponentItem> NIGHTVISION_GOGGLES = REGISTRATE
             .item("nightvision_goggles",
-                    (p) -> new ArmorComponentItem(GTArmorMaterials.GOGGLES, ArmorItem.Type.HELMET, p)
+                    (p) -> new ArmorComponentItem(GTArmorMaterials.GOGGLES, ArmorType.HELMET, p)
                             .setArmorLogic(new NightvisionGoggles(2,
                                     80_000L * (long) Math.max(1,
                                             Math.pow(1, ConfigHolder.INSTANCE.tools.voltageTierNightVision - 1)),
-                                    ConfigHolder.INSTANCE.tools.voltageTierNightVision, ArmorItem.Type.HELMET)))
+                                    ConfigHolder.INSTANCE.tools.voltageTierNightVision, ArmorType.HELMET)))
             .lang("Nightvision Goggles")
             .transform(addArmorClientExtensions())
             .tag(ItemTags.HEAD_ARMOR)
             .register();
 
     public static ItemEntry<HydraulicArmorItem> HYDRAULIC_HELMET = REGISTRATE.item("hydraulic_helmet",
-            p -> new HydraulicArmorItem(GTArmorMaterials.HYDRAULIC, ArmorItem.Type.HELMET, p))
+            p -> new HydraulicArmorItem(GTArmorMaterials.HYDRAULIC, ArmorType.HELMET, p))
             .lang("Hydraulic Suite Helmet")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
             .transform(addArmorClientExtensions())
@@ -1914,7 +1915,7 @@ public class GTItems {
             .register();
 
     public static ItemEntry<HydraulicArmorItem> HYDRAULIC_CHESTPLATE = REGISTRATE.item("hydraulic_chestplate",
-            p -> new HydraulicArmorItem(GTArmorMaterials.HYDRAULIC, ArmorItem.Type.CHESTPLATE, p))
+            p -> new HydraulicArmorItem(GTArmorMaterials.HYDRAULIC, ArmorType.CHESTPLATE, p))
             .lang("Hydraulic Chestplate")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
             .transform(addArmorClientExtensions())
@@ -1923,7 +1924,7 @@ public class GTItems {
             .register();
 
     public static ItemEntry<HydraulicArmorItem> HYDRAULIC_LEGGINGS = REGISTRATE.item("hydraulic_leggings",
-            p -> new HydraulicArmorItem(GTArmorMaterials.HYDRAULIC, ArmorItem.Type.LEGGINGS, p))
+            p -> new HydraulicArmorItem(GTArmorMaterials.HYDRAULIC, ArmorType.LEGGINGS, p))
             .lang("Hydraulic Leggings")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
             .transform(addArmorClientExtensions())
@@ -1932,7 +1933,7 @@ public class GTItems {
             .register();
 
     public static ItemEntry<HydraulicArmorItem> HYDRAULIC_BOOTS = REGISTRATE.item("hydraulic_boots",
-            p -> new HydraulicArmorItem(GTArmorMaterials.HYDRAULIC, ArmorItem.Type.BOOTS, p))
+            p -> new HydraulicArmorItem(GTArmorMaterials.HYDRAULIC, ArmorType.BOOTS, p))
             .lang("Hydraulic Boots")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
             .transform(addArmorClientExtensions())
@@ -1942,7 +1943,7 @@ public class GTItems {
 
     public static ItemEntry<NanoMuscleArmorItem> NANO_CHESTPLATE = REGISTRATE
             .item("nano_fiber_chestplate",
-                    (p) -> new NanoMuscleArmorItem(GTArmorMaterials.NANO_MUSCLE, ArmorItem.Type.CHESTPLATE, p))
+                    (p) -> new NanoMuscleArmorItem(GTArmorMaterials.NANO_MUSCLE, ArmorType.CHESTPLATE, p))
             .lang("Nano-Fiber Suit Chestplate")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
             .transform(addArmorClientExtensions())
@@ -1951,7 +1952,7 @@ public class GTItems {
             .register();
     public static ItemEntry<NanoMuscleArmorItem> NANO_LEGGINGS = REGISTRATE
             .item("nano_fiber_leggings",
-                    (p) -> new NanoMuscleArmorItem(GTArmorMaterials.NANO_MUSCLE, ArmorItem.Type.LEGGINGS, p))
+                    (p) -> new NanoMuscleArmorItem(GTArmorMaterials.NANO_MUSCLE, ArmorType.LEGGINGS, p))
             .lang("Nano-Fiber Suit Leggings")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
             .transform(addArmorClientExtensions())
@@ -1960,7 +1961,7 @@ public class GTItems {
             .register();
     public static ItemEntry<NanoMuscleArmorItem> NANO_BOOTS = REGISTRATE
             .item("nano_fiber_boots",
-                    (p) -> new NanoMuscleArmorItem(GTArmorMaterials.NANO_MUSCLE, ArmorItem.Type.BOOTS, p))
+                    (p) -> new NanoMuscleArmorItem(GTArmorMaterials.NANO_MUSCLE, ArmorType.BOOTS, p))
             .lang("Nano-Fiber Suit Boots")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
             .transform(addArmorClientExtensions())
@@ -1969,7 +1970,7 @@ public class GTItems {
             .register();
     public static ItemEntry<NanoMuscleArmorItem> NANO_HELMET = REGISTRATE
             .item("nano_fiber_helmet",
-                    (p) -> new NanoMuscleArmorItem(GTArmorMaterials.NANO_MUSCLE, ArmorItem.Type.HELMET, p))
+                    (p) -> new NanoMuscleArmorItem(GTArmorMaterials.NANO_MUSCLE, ArmorType.HELMET, p))
             .lang("Nano-Fiber Suit Helmet")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
             .transform(addArmorClientExtensions())
@@ -1979,8 +1980,8 @@ public class GTItems {
 
     public static ItemEntry<ArmorComponentItem> FACE_MASK = REGISTRATE
             .item("face_mask",
-                    (p) -> new ArmorComponentItem(GTArmorMaterials.BAD_PPE_EQUIPMENT, ArmorItem.Type.HELMET, p)
-                            .setArmorLogic(new HazmatSuit(ArmorItem.Type.HELMET, "bad_hazmat")))
+                    (p) -> new ArmorComponentItem(GTArmorMaterials.BAD_PPE_EQUIPMENT, ArmorType.HELMET, p)
+                            .setArmorLogic(new HazmatSuit(ArmorType.HELMET, "bad_hazmat")))
             .lang("Face Mask")
             .transform(addArmorClientExtensions())
             .tag(ItemTags.HEAD_ARMOR)
@@ -1992,8 +1993,8 @@ public class GTItems {
             .register();
     public static ItemEntry<ArmorComponentItem> RUBBER_GLOVES = REGISTRATE
             .item("rubber_gloves",
-                    (p) -> new ArmorComponentItem(GTArmorMaterials.BAD_PPE_EQUIPMENT, ArmorItem.Type.HELMET, p)
-                            .setArmorLogic(new HazmatSuit(ArmorItem.Type.CHESTPLATE, "bad_hazmat")))
+                    (p) -> new ArmorComponentItem(GTArmorMaterials.BAD_PPE_EQUIPMENT, ArmorType.HELMET, p)
+                            .setArmorLogic(new HazmatSuit(ArmorType.CHESTPLATE, "bad_hazmat")))
             .lang("Rubber Gloves")
             .transform(addArmorClientExtensions())
             .tag(ItemTags.CHEST_ARMOR)
@@ -2005,8 +2006,8 @@ public class GTItems {
             .register();
     public static ItemEntry<ArmorComponentItem> HAZMAT_CHESTPLATE = REGISTRATE
             .item("hazmat_chestpiece",
-                    (p) -> new ArmorComponentItem(GTArmorMaterials.GOOD_PPE_EQUIPMENT, ArmorItem.Type.CHESTPLATE, p)
-                            .setArmorLogic(new HazmatSuit(ArmorItem.Type.CHESTPLATE, "hazmat")))
+                    (p) -> new ArmorComponentItem(GTArmorMaterials.GOOD_PPE_EQUIPMENT, ArmorType.CHESTPLATE, p)
+                            .setArmorLogic(new HazmatSuit(ArmorType.CHESTPLATE, "hazmat")))
             .lang("Hazardous Materials Suit Chestpiece")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
             .transform(addArmorClientExtensions())
@@ -2015,8 +2016,8 @@ public class GTItems {
             .register();
     public static ItemEntry<ArmorComponentItem> HAZMAT_LEGGINGS = REGISTRATE
             .item("hazmat_leggings",
-                    (p) -> new ArmorComponentItem(GTArmorMaterials.GOOD_PPE_EQUIPMENT, ArmorItem.Type.LEGGINGS, p)
-                            .setArmorLogic(new HazmatSuit(ArmorItem.Type.LEGGINGS, "hazmat")))
+                    (p) -> new ArmorComponentItem(GTArmorMaterials.GOOD_PPE_EQUIPMENT, ArmorType.LEGGINGS, p)
+                            .setArmorLogic(new HazmatSuit(ArmorType.LEGGINGS, "hazmat")))
             .lang("Hazardous Materials Suit Leggings")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
             .transform(addArmorClientExtensions())
@@ -2025,8 +2026,8 @@ public class GTItems {
             .register();
     public static ItemEntry<ArmorComponentItem> HAZMAT_BOOTS = REGISTRATE
             .item("hazmat_boots",
-                    (p) -> new ArmorComponentItem(GTArmorMaterials.GOOD_PPE_EQUIPMENT, ArmorItem.Type.BOOTS, p)
-                            .setArmorLogic(new HazmatSuit(ArmorItem.Type.BOOTS, "hazmat")))
+                    (p) -> new ArmorComponentItem(GTArmorMaterials.GOOD_PPE_EQUIPMENT, ArmorType.BOOTS, p)
+                            .setArmorLogic(new HazmatSuit(ArmorType.BOOTS, "hazmat")))
             .lang("Hazardous Materials Suit Boots")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
             .transform(addArmorClientExtensions())
@@ -2035,8 +2036,8 @@ public class GTItems {
             .register();
     public static ItemEntry<ArmorComponentItem> HAZMAT_HELMET = REGISTRATE
             .item("hazmat_headpiece",
-                    (p) -> new ArmorComponentItem(GTArmorMaterials.GOOD_PPE_EQUIPMENT, ArmorItem.Type.HELMET, p)
-                            .setArmorLogic(new HazmatSuit(ArmorItem.Type.HELMET, "hazmat")))
+                    (p) -> new ArmorComponentItem(GTArmorMaterials.GOOD_PPE_EQUIPMENT, ArmorType.HELMET, p)
+                            .setArmorLogic(new HazmatSuit(ArmorType.HELMET, "hazmat")))
             .lang("Hazardous Materials Suit Headpiece")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
             .transform(addArmorClientExtensions())
@@ -2046,7 +2047,7 @@ public class GTItems {
 
     public static ItemEntry<QuarkTechArmorItem> QUANTUM_CHESTPLATE = REGISTRATE
             .item("quark_matter_chestplate",
-                    (p) -> new QuarkTechArmorItem(GTArmorMaterials.QUARK_TECH, ArmorItem.Type.CHESTPLATE, p))
+                    (p) -> new QuarkTechArmorItem(GTArmorMaterials.QUARK_TECH, ArmorType.CHESTPLATE, p))
             .lang("Quark-Matter Suit Chestplate")
             .properties(p -> p.rarity(Rarity.RARE))
             .transform(addArmorClientExtensions())
@@ -2056,7 +2057,7 @@ public class GTItems {
             .register();
     public static ItemEntry<QuarkTechArmorItem> QUANTUM_LEGGINGS = REGISTRATE
             .item("quark_matter_leggings",
-                    (p) -> new QuarkTechArmorItem(GTArmorMaterials.QUARK_TECH, ArmorItem.Type.LEGGINGS, p))
+                    (p) -> new QuarkTechArmorItem(GTArmorMaterials.QUARK_TECH, ArmorType.LEGGINGS, p))
             .lang("Quark-Matter Suit Leggings")
             .properties(p -> p.rarity(Rarity.RARE))
             .transform(addArmorClientExtensions())
@@ -2066,7 +2067,7 @@ public class GTItems {
             .register();
     public static ItemEntry<QuarkTechArmorItem> QUANTUM_BOOTS = REGISTRATE
             .item("quark_matter_boots",
-                    (p) -> new QuarkTechArmorItem(GTArmorMaterials.QUARK_TECH, ArmorItem.Type.BOOTS, p))
+                    (p) -> new QuarkTechArmorItem(GTArmorMaterials.QUARK_TECH, ArmorType.BOOTS, p))
             .lang("Quark-Matter Suit Boots")
             .properties(p -> p.rarity(Rarity.RARE))
             .transform(addArmorClientExtensions())
@@ -2076,7 +2077,7 @@ public class GTItems {
             .register();
     public static ItemEntry<QuarkTechArmorItem> QUANTUM_HELMET = REGISTRATE
             .item("quark_matter_helmet",
-                    (p) -> new QuarkTechArmorItem(GTArmorMaterials.QUARK_TECH, ArmorItem.Type.HELMET, p))
+                    (p) -> new QuarkTechArmorItem(GTArmorMaterials.QUARK_TECH, ArmorType.HELMET, p))
             .lang("Quark-Matter Suit Helmet")
             .properties(p -> p.rarity(Rarity.RARE))
             .transform(addArmorClientExtensions())

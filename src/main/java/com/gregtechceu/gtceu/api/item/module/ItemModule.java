@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.capability.IElectricItem;
 import com.gregtechceu.gtceu.api.item.module.ui.ItemModuleSettingsBuilder;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
@@ -18,7 +19,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.level.Level;
 
 import brachy.modularui.api.drawable.Text;
@@ -195,8 +195,9 @@ public abstract class ItemModule {
     }
 
     // Allows a custom armour texture to be used.
-    public @Nullable Identifier getArmorTexture(ModuleContext context, Entity entity, EquipmentSlot slot,
-                                                ArmorMaterial.Layer layer, boolean innerModel) {
+    // Client only. layerType is HUMANOID_LEGGINGS for the inner (leggings) model.
+    public @Nullable Identifier getArmorTexture(ModuleContext context, EquipmentSlot slot,
+                                                EquipmentClientInfo.LayerType layerType) {
         return null;
     }
 

@@ -4,8 +4,8 @@ import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.component.*;
 import com.gregtechceu.gtceu.common.data.GTItems;
 
-import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
@@ -17,6 +17,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.ItemAbility;
 
@@ -31,16 +33,16 @@ import java.util.function.Consumer;
 
 @Accessors(chain = true)
 @NotNullByDefault
-public class ArmorComponentItem extends ArmorItem implements IComponentItem {
+public class ArmorComponentItem extends BaseArmorItem implements IComponentItem {
 
     @Getter
     private @Nullable IArmorLogic armorLogic = null;
     @Getter
     protected List<IItemComponent> components;
 
-    public ArmorComponentItem(Holder<ArmorMaterial> material, ArmorItem.Type type, Properties properties) {
+    public ArmorComponentItem(ArmorMaterial material, ArmorType type, Properties properties) {
         // Some trickery to always receive damage events without ever actually breaking the armor
-        super(material, type, properties.durability(Integer.MAX_VALUE));
+        super(material, type, properties.durability(Integer.MAX_VALUE), false);
         components = new ArrayList<>();
     }
 
@@ -64,18 +66,8 @@ public class ArmorComponentItem extends ArmorItem implements IComponentItem {
         List<ItemAttributeModifiers.Entry> list = new ArrayList<>(
                 super.getDefaultAttributeModifiers(stack).modifiers());
         if (armorLogic != null)
-            list.addAll(armorLogic.getDefaultAttributeModifiers(Equipable.get(stack).getEquipmentSlot(), stack));
+            list.addAll(armorLogic.getDefaultAttributeModifiers(getEquipmentSlot(), stack));
         return new ItemAttributeModifiers(list, true);
-    }
-
-    @Override
-    public ArmorItem.Type getType() {
-        return super.getType();
-    }
-
-    @Override
-    public EquipmentSlot getEquipmentSlot() {
-        return super.getEquipmentSlot();
     }
 
     @Override
@@ -127,10 +119,10 @@ public class ArmorComponentItem extends ArmorItem implements IComponentItem {
     }
 
     @Override
-    public @Nullable Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot,
-                                                ArmorMaterial.Layer layer, boolean innerModel) {
-        if (armorLogic == null) return super.getArmorTexture(stack, entity, slot, layer, innerModel);
-        return armorLogic.getArmorTexture(stack, entity, slot, layer);
+    public @Nullable Identifier getArmorTexture(ItemStack stack, EquipmentSlot slot,
+                                                EquipmentClientInfo.LayerType layerType) {
+        if (armorLogic == null) return super.getArmorTexture(stack, slot, layerType);
+        return armorLogic.getArmorTexture(stack, slot, layerType);
     }
 
     ///////////////////////////////////////////

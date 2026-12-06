@@ -5,15 +5,15 @@ import com.gregtechceu.gtceu.api.item.module.IModularItem;
 import com.gregtechceu.gtceu.api.item.module.ModuleContext;
 
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
 
 import org.jetbrains.annotations.NotNull;
@@ -26,7 +26,7 @@ public interface IArmorLogic {
 
     default void addToolComponents(ArmorComponentItem item) {}
 
-    ArmorItem.Type getArmorType();
+    ArmorType getArmorType();
 
     /**
      * Get the displayed effective armor.
@@ -64,9 +64,13 @@ public interface IArmorLogic {
         return 0xFFFFFF;
     }
 
+    /**
+     * Client only. The worn texture, or null for the texture from the equipment asset.
+     *
+     * @param layerType {@code HUMANOID_LEGGINGS} for the inner (leggings) model, {@code HUMANOID} otherwise
+     */
     @Nullable
-    Identifier getArmorTexture(ItemStack stack, Entity entity,
-                               EquipmentSlot slot, ArmorMaterial.Layer layer);
+    Identifier getArmorTexture(ItemStack stack, EquipmentSlot slot, EquipmentClientInfo.LayerType layerType);
 
     @NotNull
     default HumanoidModel<?> getArmorModel(LivingEntity entityLiving, ItemStack itemStack, EquipmentSlot armorSlot,

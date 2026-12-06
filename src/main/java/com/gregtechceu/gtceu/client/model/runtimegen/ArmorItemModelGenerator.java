@@ -1,16 +1,20 @@
 package com.gregtechceu.gtceu.client.model.runtimegen;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.data.chemical.material.properties.ArmorProperty;
+import com.gregtechceu.gtceu.api.item.armor.ArmorLayer;
+import com.gregtechceu.gtceu.common.item.armor.GTArmorItem;
 import com.gregtechceu.gtceu.data.pack.GTDynamicResourcePack;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.equipment.ArmorType;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -34,18 +38,44 @@ public class ArmorItemModelGenerator {
             }
 
             GTDynamicResourcePack.addItemModel(BuiltInRegistries.ITEM.getKey(model.item), original);
+            if (model.item instanceof GTArmorItem armor) {
+                addEquipmentAsset(armor.armorProperty);
+            }
         }
     }
 
-    private final Item item;
-    private final ArmorItem.Type armorType;
+    /**
+     * Writes the equipment asset ({@code assets/<ns>/equipment/<material>.json}) of a material's armor from its
+     * layers. Each layer's texture is {@code <ns>:textures/entity/equipment/<layer type>/<path><suffix>.png}.
+     */
+    private static void addEquipmentAsset(ArmorProperty property) {
+        Identifier assetId = property.getArmorMaterial().assetId().identifier();
+        JsonArray layers = new JsonArray();
+        for (ArmorLayer layer : property.getLayers()) {
+            JsonObject json = new JsonObject();
+            json.addProperty("texture", layer.texture().withSuffix(layer.suffix()).toString());
+            if (layer.dyeable()) {
+                json.add("dyeable", new JsonObject());
+            }
+            layers.add(json);
+        }
+        JsonObject byType = new JsonObject();
+        byType.add("humanoid", layers);
+        byType.add("humanoid_leggings", layers);
+        JsonObject asset = new JsonObject();
+        asset.add("layers", byType);
+        GTDynamicResourcePack.addResource(assetId.withPath(path -> "equipment/" + path + ".json"), asset);
+    }
 
-    protected ArmorItemModelGenerator(Item item, ArmorItem.Type armorType) {
+    private final Item item;
+    private final ArmorType armorType;
+
+    protected ArmorItemModelGenerator(Item item, ArmorType armorType) {
         this.item = item;
         this.armorType = armorType;
     }
 
-    public static void add(Item item, ArmorItem.Type armorType) {
+    public static void add(Item item, ArmorType armorType) {
         MODELS.add(new ArmorItemModelGenerator(item, armorType));
     }
 }

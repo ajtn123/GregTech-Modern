@@ -5,6 +5,8 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.cosmetics.event.RegisterGTCapesEvent;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.IGTTool;
+import com.gregtechceu.gtceu.api.item.armor.BaseArmorItem;
+import com.gregtechceu.gtceu.api.item.armor.GTArmorClientExtensions;
 import com.gregtechceu.gtceu.client.model.item.CustomItemRendererWrapperModel;
 import com.gregtechceu.gtceu.client.model.item.FacadeUnbakedModel;
 import com.gregtechceu.gtceu.client.model.machine.MachineModelLoader;
@@ -159,6 +161,11 @@ public class ClientProxy {
 
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (item instanceof BaseArmorItem armor && armor.useDefaultClientExtensions()) {
+                event.registerItem(GTArmorClientExtensions.INSTANCE, item);
+            }
+        }
         event.registerFluidType(new IClientFluidTypeExtensions() {
 
             private static final Identifier TEXTURE = GTCEu.id("block/fluids/fluid.potion");

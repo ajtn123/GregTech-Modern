@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.armor.ArmorUtils;
+import com.gregtechceu.gtceu.api.item.armor.BaseArmorItem;
 import com.gregtechceu.gtceu.api.item.armor.ModularArmorItem;
 import com.gregtechceu.gtceu.api.item.capability.ElectricItem;
 import com.gregtechceu.gtceu.api.item.component.ElectricStats;
@@ -17,14 +18,14 @@ import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.utils.GTStringUtils;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.equipment.Equippable;
 import net.neoforged.neoforge.capabilities.ItemCapability;
 
 import brachy.modularui.api.drawable.Text;
@@ -64,7 +65,7 @@ public class BatteryItemModule extends CapabilityProviderItemModule<IElectricIte
         for (var component : componentItem.getComponents()) {
             if (component instanceof ElectricStats stats) {
                 return new ElectricItem(stack, stats.maxCharge, stats.tier, stats.chargeable,
-                        stats.dischargeable && !(stack.getItem() instanceof ArmorItem));
+                        stats.dischargeable && !BaseArmorItem.isArmor(stack));
             }
         }
         return null;
@@ -105,11 +106,11 @@ public class BatteryItemModule extends CapabilityProviderItemModule<IElectricIte
     public void drawHUD(ModuleContext moduleContext, ArmorUtils.ModularHUD hud, GuiGraphicsExtractor graphics) {
         IElectricItem electricItem = GTCapabilityHelper.getElectricItem(moduleContext.getAppliedTo());
         if (electricItem == null) return;
-        Equipable equipable = Equipable.get(moduleContext.getAppliedTo());
+        Equippable equipable = moduleContext.getAppliedTo().get(DataComponents.EQUIPPABLE);
         Component displayName = moduleContext.getData().getModuleItem().getHoverName();
 
         if (equipable != null) {
-            switch (equipable.getEquipmentSlot()) {
+            switch (equipable.slot()) {
                 case HEAD -> hud.newLine(Component.translatable("module.gtceu.battery.hud.helmet", displayName));
                 case CHEST -> hud.newLine(Component.translatable("module.gtceu.battery.hud.chestplate", displayName));
                 case LEGS -> hud.newLine(Component.translatable("module.gtceu.battery.hud.leggings", displayName));

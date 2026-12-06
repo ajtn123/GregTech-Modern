@@ -177,7 +177,6 @@ public class CommonProxy {
         GTToolTiers.init();
         GTToolBehaviors.init();
         GTDataComponents.init(modBus);
-        GTArmorMaterials.init(modBus);
         GTItems.init();
 
         GTMachineUtils.init();

@@ -51,7 +51,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -59,6 +58,7 @@ import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
@@ -143,7 +143,7 @@ public class ToolHelper {
         return get(toolType, material.value());
     }
 
-    public static ItemStack getArmor(ArmorItem.Type armorType, Material material) {
+    public static ItemStack getArmor(ArmorType armorType, Material material) {
         if (material.hasProperty(PropertyKey.ARMOR)) {
             var entry = GTMaterialItems.ARMOR_ITEMS.get(material, armorType);
             if (entry != null) {

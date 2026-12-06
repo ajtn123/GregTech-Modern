@@ -29,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class GTToolItem extends TieredItem implements IGTTool {
+public class GTToolItem extends Item implements IGTTool {
 
     @Getter
     protected final GTToolType toolType;
@@ -39,10 +39,15 @@ public class GTToolItem extends TieredItem implements IGTTool {
     protected final Material material;
     @Getter
     private final IGTToolDefinition toolStats;
+    @Getter
+    private final MaterialToolTier tier;
 
     public GTToolItem(GTToolType toolType, MaterialToolTier tier, Material material, IGTToolDefinition definition,
                       Properties properties) {
-        super(tier, material.hasFlag(MaterialFlags.FIRE_RESISTANT) ? properties.fireResistant() : properties);
+        // TieredItem, removed in 26.1, took the durability from the tier
+        super((material.hasFlag(MaterialFlags.FIRE_RESISTANT) ? properties.fireResistant() : properties)
+                .durability(tier.getUses()));
+        this.tier = tier;
         this.toolType = toolType;
         this.material = material;
         this.electricTier = toolType.electricTier;

@@ -10,7 +10,7 @@ import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.Holder;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
@@ -18,6 +18,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
 
 import lombok.experimental.Accessors;
@@ -29,7 +31,7 @@ import java.util.List;
 @Accessors(chain = true)
 public class ModularArmorItem extends ArmorComponentItem implements IComponentItem {
 
-    public ModularArmorItem(Holder<ArmorMaterial> material, Type type, Properties properties) {
+    public ModularArmorItem(ArmorMaterial material, ArmorType type, Properties properties) {
         super(material, type, properties);
     }
 
@@ -82,16 +84,16 @@ public class ModularArmorItem extends ArmorComponentItem implements IComponentIt
     }
 
     @Override
-    public @Nullable Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot,
-                                                ArmorMaterial.Layer layer, boolean innerModel) {
+    public @Nullable Identifier getArmorTexture(ItemStack stack, EquipmentSlot slot,
+                                                EquipmentClientInfo.LayerType layerType) {
         var modular = GTCapabilityHelper.getModularItem(stack);
-        if (modular == null) return super.getArmorTexture(stack, entity, slot, layer, innerModel);
+        if (modular == null) return super.getArmorTexture(stack, slot, layerType);
 
         for (var module : modular.getAllModuleInstances()) {
-            Identifier texture = module.getModule().getArmorTexture(module, entity, slot, layer, innerModel);
+            Identifier texture = module.getModule().getArmorTexture(module, slot, layerType);
             if (texture != null) return texture;
         }
-        return super.getArmorTexture(stack, entity, slot, layer, innerModel);
+        return super.getArmorTexture(stack, slot, layerType);
     }
 
     @Override

@@ -10,6 +10,8 @@ import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.IGTTool;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
+import com.gregtechceu.gtceu.api.item.armor.BaseArmorItem;
+import com.gregtechceu.gtceu.api.item.armor.GTArmorClientExtensions;
 import com.gregtechceu.gtceu.api.item.datacomponents.ToolBehaviors;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.item.tool.IGTToolDefinition;
@@ -21,20 +23,19 @@ import com.gregtechceu.gtceu.common.item.armor.GTArmorItem;
 import com.gregtechceu.gtceu.common.item.datacomponents.ResolvableItemEnchantments;
 
 import net.minecraft.core.Holder;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
-import net.minecraft.world.item.component.Unbreakable;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import com.google.common.collect.ArrayTable;
 import com.google.common.collect.ImmutableTable;
@@ -83,11 +84,11 @@ public class GTMaterialItems {
                     .toList(),
             GTToolType.getTypes().values().stream().toList());
 
-    public static final Table<Material, ArmorItem.Type, ItemEntry<? extends ArmorItem>> ARMOR_ITEMS = ArrayTable.create(
+    public static final Table<Material, ArmorType, ItemEntry<? extends GTArmorItem>> ARMOR_ITEMS = ArrayTable.create(
             GTRegistries.MATERIALS.stream()
                     .filter(mat -> mat.hasProperty(PropertyKey.ARMOR))
                     .toList(),
-            Arrays.asList(ArmorItem.Type.values()));
+            BaseArmorItem.HUMANOID_TYPES);
 
     public static final Set<Item> ITEMS_WITHOUT_MATERIAL = new ObjectOpenHashSet<>();
 
@@ -208,7 +209,7 @@ public class GTMaterialItems {
 
                     p.durability(durability - 1);
                     if (toolProperty.isUnbreakable()) {
-                        p.component(DataComponents.UNBREAKABLE, new Unbreakable(true));
+                        p.component(DataComponents.UNBREAKABLE, Unit.INSTANCE);
                     }
 
                     // Set behaviours
@@ -239,9 +240,9 @@ public class GTMaterialItems {
     // Material Armors
     public static void generateArmors() {
         REGISTRATE.creativeModeTab(TOOL);
-        for (ArmorItem.Type type : ArmorItem.Type.values()) {
+        for (ArmorType type : BaseArmorItem.HUMANOID_TYPES) {
             // skip animal armor
-            if (type == ArmorItem.Type.BODY) continue;
+            if (type == ArmorType.BODY) continue;
 
             for (Material material : GTRegistries.MATERIALS) {
                 if (material.hasProperty(PropertyKey.ARMOR)) {
@@ -251,28 +252,26 @@ public class GTMaterialItems {
         }
     }
 
-    private static void generateArmor(final Material material, final ArmorItem.Type type, GTRegistrate registrate) {
+    private static void generateArmor(final Material material, final ArmorType type, GTRegistrate registrate) {
         final ArmorProperty property = material.getProperty(PropertyKey.ARMOR);
         String id = "%s_%s".formatted(material.getName(), type.getName());
         ARMOR_ITEMS.put(material, type, registrate
                 .item(id, p -> new GTArmorItem(type, p, material, property))
-                .properties(p -> p.durability(type.getDurability(property.getDurabilityMultiplier())))
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                 .model(NonNullBiConsumer.noop())
-                .clientExtension(() -> () -> new IClientItemExtensions() {
+                .clientExtension(() -> () -> new GTArmorClientExtensions() {
 
                     @Override
-                    public int getArmorLayerTintColor(ItemStack stack, LivingEntity entity,
-                                                      ArmorMaterial.Layer layer, int layerIdx, int fallbackColor) {
+                    public int getArmorLayerTintColor(ItemStack stack, EquipmentClientInfo.Layer layer, int layerIdx,
+                                                      int fallbackColor) {
                         int maxColors = material.getMaterialInfo().getColors().size();
                         if (layerIdx >= 0 && layerIdx < maxColors) {
                             return material.getLayerARGB(layerIdx);
                         }
-                        return IClientItemExtensions.super.getArmorLayerTintColor(stack, entity, layer, layerIdx,
-                                fallbackColor);
+                        return super.getArmorLayerTintColor(stack, layer, layerIdx, fallbackColor);
                     }
                 })
-                .color(() -> () -> TagPrefixItem.tintColor(material))
+                // TODO 26.1: tint the inventory icon with the material colors through the client item definition
                 .register());
     }
 }
