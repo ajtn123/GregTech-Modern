@@ -1,49 +1,24 @@
 package com.gregtechceu.gtceu.integration.modernfix;
 
-import com.gregtechceu.gtceu.client.util.AssetEventListener;
-import com.gregtechceu.gtceu.client.util.ModelEventHelper;
-
-import net.minecraft.client.resources.model.*;
-
 import lombok.Getter;
-import org.embeddedt.modernfix.ModernFixClient;
 import org.embeddedt.modernfix.api.entrypoint.ModernFixClientIntegration;
 import org.jetbrains.annotations.ApiStatus;
 
+/**
+ * Tracks whether ModernFix loads models on demand. Before 26.1 this integration also ran GT's baked model
+ * replacements for models ModernFix loaded lazily; ModernFix's 26.1 API has no model hook, and GT's models are
+ * registered as model types that every model load goes through.
+ */
 public class GTModernFixIntegration implements ModernFixClientIntegration {
 
-    private static GTModernFixIntegration INSTANCE = null;
     @Getter
     private static boolean dynamicResourcesEnabled = false;
 
     @ApiStatus.Internal
-    public GTModernFixIntegration() {
-        INSTANCE = this;
-    }
-
-    public static void setAsLast() {
-        if (INSTANCE != null) {
-            ModernFixClient.CLIENT_INTEGRATIONS.remove(INSTANCE);
-        } else {
-            INSTANCE = new GTModernFixIntegration();
-        }
-        ModernFixClient.CLIENT_INTEGRATIONS.add(INSTANCE);
-    }
+    public GTModernFixIntegration() {}
 
     @Override
     public void onDynamicResourcesStatusChange(boolean enabled) {
         dynamicResourcesEnabled = enabled;
-    }
-
-    @Override
-    public BakedModel onBakedModelLoad(ModelResourceLocation location, UnbakedModel baseModel,
-                                       BakedModel originalModel, ModelState state, ModelBakery bakery,
-                                       ModelBakery.TextureGetter textureGetter) {
-        // process all model replacers
-        for (var listener : ModelEventHelper.EVENT_LISTENERS) {
-            if (!(listener.listener() instanceof AssetEventListener.BakedModelReplacement modelReplacement)) continue;
-            originalModel = modelReplacement.modifyBakedModel(location, originalModel, baseModel, bakery);
-        }
-        return originalModel;
     }
 }

@@ -31,7 +31,6 @@ sourceSets {
     main.java {
         exclude 'com/gregtechceu/gtceu/integration/create/**'
         exclude 'com/gregtechceu/gtceu/integration/sable/**'
-        exclude 'com/gregtechceu/gtceu/integration/modernfix/**'
         exclude 'com/gregtechceu/gtceu/integration/sodium/**'
         exclude 'com/gregtechceu/gtceu/integration/map/journeymap/**'
         // Xaero's maps and FTB Chunks reworked their map APIs for 26.1; these integrations are not ported yet
