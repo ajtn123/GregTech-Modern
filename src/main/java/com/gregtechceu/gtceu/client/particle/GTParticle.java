@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.client.bloom.IRenderSetup;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
@@ -95,16 +95,14 @@ public abstract class GTParticle {
     protected void onExpired() {}
 
     /**
-     * Render the particle. If this particle has non-null {@link #getRenderSetup()} associated, this method will be
-     * called between a {@link IRenderSetup#preDraw(BufferBuilder)} call and a
-     * {@link IRenderSetup#postDraw(BufferBuilder)} call.
+     * Render the particle into the buffer of its {@link #getRenderSetup()}'s render type.
      *
      * @param poseStack pose stack
-     * @param buffer    buffer builder
+     * @param buffer    vertex consumer
      * @param context   render context
      */
     @OnlyIn(Dist.CLIENT)
-    public void renderParticle(PoseStack poseStack, BufferBuilder buffer, EffectRenderContext context) {}
+    public void renderParticle(PoseStack poseStack, VertexConsumer buffer, EffectRenderContext context) {}
 
     /**
      * @return Render setup for this particle, if exists

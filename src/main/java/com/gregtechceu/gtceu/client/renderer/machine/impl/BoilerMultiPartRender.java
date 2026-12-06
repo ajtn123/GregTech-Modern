@@ -15,7 +15,8 @@ import com.gregtechceu.gtceu.common.data.GTBlocks;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.resources.model.BakedModel;
+import com.gregtechceu.gtceu.client.model.BlockStateModelView;
+import com.gregtechceu.gtceu.client.model.GTBakedModel;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -53,8 +54,8 @@ public class BoilerMultiPartRender extends DynamicRender<MultiblockControllerMac
     @Getter
     private final BlockState casing;
 
-    private BakedModel fireboxIdleModel, fireboxActiveModel;
-    private BakedModel casingModel;
+    private GTBakedModel fireboxIdleModel, fireboxActiveModel;
+    private GTBakedModel casingModel;
 
     public BoilerMultiPartRender(BoilerFireboxType fireboxType, Supplier<? extends Block> casingBlock) {
         this(GTBlocks.ALL_FIREBOXES.get(fireboxType).getDefaultState(),
@@ -96,13 +97,13 @@ public class BoilerMultiPartRender extends DynamicRender<MultiblockControllerMac
                                 Direction frontFacing, @Nullable Direction side, RandomSource rand,
                                 ModelData modelData, @Nullable ChunkSectionLayer renderType) {
         if (this.fireboxIdleModel == null) {
-            this.fireboxIdleModel = RenderUtil.getModelForState(fireboxIdle);
+            this.fireboxIdleModel = BlockStateModelView.forState(fireboxIdle);
         }
         if (this.fireboxActiveModel == null) {
-            this.fireboxActiveModel = RenderUtil.getModelForState(fireboxActive);
+            this.fireboxActiveModel = BlockStateModelView.forState(fireboxActive);
         }
         if (this.casingModel == null) {
-            this.casingModel = RenderUtil.getModelForState(casing);
+            this.casingModel = BlockStateModelView.forState(casing);
         }
 
         BlockPos partPos = part.getBlockPos();
@@ -134,7 +135,7 @@ public class BoilerMultiPartRender extends DynamicRender<MultiblockControllerMac
         }
     }
 
-    private static void emitQuads(List<BakedQuad> quads, @Nullable BakedModel model,
+    private static void emitQuads(List<BakedQuad> quads, @Nullable GTBakedModel model,
                                   BlockAndTintGetter level, BlockPos pos, BlockState state,
                                   @Nullable Direction side, RandomSource rand,
                                   ModelData modelData, @Nullable ChunkSectionLayer renderType) {

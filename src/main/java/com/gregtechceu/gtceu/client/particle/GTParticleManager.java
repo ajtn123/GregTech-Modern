@@ -15,7 +15,11 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.world.phys.Vec3;
+
 import com.mojang.blaze3d.vertex.*;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import org.jetbrains.annotations.Nullable;
@@ -115,64 +119,54 @@ public final class GTParticleManager {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
-    public void renderParticles(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+    public void renderParticles(RenderLevelStageEvent.AfterTranslucentParticles event) {
         if (this.depthEnabledParticles.isEmpty() && this.depthDisabledParticles.isEmpty()) return;
 
-        Camera camera = event.getCamera();
+        Minecraft mc = Minecraft.getInstance();
+        Camera camera = mc.gameRenderer.getMainCamera();
+        Vec3 cameraPos = camera.position();
 
         PoseStack poseStack = event.getPoseStack();
         poseStack.pushPose();
-        poseStack.translate(-camera.getPosition().x, -camera.getPosition().y, -camera.getPosition().z);
+        poseStack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
 
         EffectRenderContext instance = EffectRenderContext.getInstance()
-                .update(camera, event.getFrustum(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+                .update(camera, camera.getCullFrustum(), mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
 
-        if (!this.depthDisabledParticles.isEmpty()) {
-            RenderSystem.depthMask(false);
-            renderParticlesInLayer(poseStack, this.depthDisabledParticles, instance);
-            RenderSystem.depthMask(true);
-        }
-        renderParticlesInLayer(poseStack, this.depthEnabledParticles, instance);
+        // depth writes are part of each render type now, so depth-disabled particles pick a render type without them
+        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
+        renderParticlesInLayer(poseStack, bufferSource, this.depthDisabledParticles, instance);
+        renderParticlesInLayer(poseStack, bufferSource, this.depthEnabledParticles, instance);
 
         poseStack.popPose();
     }
 
-    private static void renderParticlesInLayer(PoseStack poseStack,
+    private static void renderParticlesInLayer(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource,
                                                Map<@Nullable IRenderSetup, Queue<GTParticle>> renderQueue,
                                                EffectRenderContext context) {
         for (var entry : renderQueue.entrySet()) {
             Queue<GTParticle> particles = entry.getValue();
             if (particles.isEmpty()) continue;
 
-            IRenderSetup handler = entry.getKey();
-            boolean initialized = false;
-            BufferBuilder buffer = null;
+            RenderType renderType = entry.getKey() != null ? entry.getKey().renderType() : DEFAULT_RENDER_TYPE;
+            VertexConsumer buffer = null;
 
             for (GTParticle particle : particles) {
                 if (!particle.shouldRender(context)) {
                     continue;
                 }
                 try {
-                    if (!initialized) {
-                        initialized = true;
-                        if (handler != null) {
-                            buffer = handler.preDraw();
-                        }
-                        if (buffer == null) {
-                            buffer = Tesselator.getInstance()
-                                    .begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
-                        }
+                    if (buffer == null) {
+                        buffer = bufferSource.getBuffer(renderType);
                     }
                     particle.renderParticle(poseStack, buffer, context);
-
                 } catch (Throwable throwable) {
                     GTCEu.LOGGER.error("Particle render error: {}", particle, throwable);
                     particle.setExpired();
                 }
             }
-            if (initialized && handler != null) {
-                handler.postDraw(buffer);
+            if (buffer != null) {
+                bufferSource.endBatch(renderType);
             }
         }
     }

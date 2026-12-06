@@ -7,8 +7,7 @@ import com.gregtechceu.gtceu.client.util.RenderBufferHelper;
 import com.gregtechceu.gtceu.client.util.RenderUtil;
 import com.gregtechceu.gtceu.common.blockentity.CableBlockEntity;
 
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.phys.AABB;
@@ -17,7 +16,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 
 /**
@@ -241,12 +239,12 @@ public class GTOverheatParticle extends GTBloomParticle {
     }
 
     @Override
-    public void renderParticle(PoseStack poseStack, BufferBuilder buffer, EffectRenderContext context) {
+    public void renderParticle(PoseStack poseStack, VertexConsumer buffer, EffectRenderContext context) {
         renderBloomEffect(poseStack, buffer, context);
     }
 
     @Override
-    public void renderBloomEffect(PoseStack poseStack, BufferBuilder buffer, EffectRenderContext context) {
+    public void renderBloomEffect(PoseStack poseStack, VertexConsumer buffer, EffectRenderContext context) {
         float red = ((color >> 16) & 0xFF) / 255f;
         float green = ((color >> 8) & 0xFF) / 255f;
         float blue = (color & 0xFF) / 255f;
@@ -262,36 +260,8 @@ public class GTOverheatParticle extends GTBloomParticle {
         poseStack.popPose();
     }
 
-    private static final IRenderSetup NO_BLOOM_SETUP = new IRenderSetup() {
+    /** Translucent colored quads, both sides drawn. */
+    private static final IRenderSetup NO_BLOOM_SETUP = RenderTypes::debugQuads;
 
-        @Override
-        @OnlyIn(Dist.CLIENT)
-        public BufferBuilder preDraw() {
-            RenderStateShard.TRANSLUCENT_TRANSPARENCY.setupRenderState();
-            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            RenderSystem.setShaderColor(1, 1, 1, 1);
-
-            return Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        }
-
-        @Override
-        @OnlyIn(Dist.CLIENT)
-        public void postDraw(BufferBuilder buffer) {
-            IRenderSetup.super.postDraw(buffer);
-            RenderStateShard.TRANSLUCENT_TRANSPARENCY.clearRenderState();
-        }
-    };
-
-    private static final IRenderSetup BLOOM_SETUP = new IRenderSetup() {
-
-        @Override
-        @OnlyIn(Dist.CLIENT)
-        public BufferBuilder preDraw() {
-            RenderSystem.disableBlend();
-            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            RenderSystem.setShaderColor(1, 1, 1, 1);
-
-            return Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        }
-    };
+    private static final IRenderSetup BLOOM_SETUP = RenderTypes::debugQuads;
 }

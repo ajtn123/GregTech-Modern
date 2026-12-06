@@ -9,9 +9,10 @@ import com.gregtechceu.gtceu.api.item.armor.BaseArmorItem;
 import com.gregtechceu.gtceu.api.item.armor.GTArmorClientExtensions;
 import com.gregtechceu.gtceu.client.color.GTItemTintSource;
 import com.gregtechceu.gtceu.client.item.GTItemPropertyRange;
+import com.gregtechceu.gtceu.client.renderer.GTRenderTypes;
 import com.gregtechceu.gtceu.client.item.LampItemProperty;
 import com.gregtechceu.gtceu.client.model.GTUnbakedBlockStateModel;
-import com.gregtechceu.gtceu.client.model.item.FacadeUnbakedModel;
+import com.gregtechceu.gtceu.client.model.item.FacadeItemModel;
 import com.gregtechceu.gtceu.client.model.machine.MachineModelLoader;
 import com.gregtechceu.gtceu.client.model.pipe.PipeModel;
 import com.gregtechceu.gtceu.client.model.pipe.PipeModelLoader;
@@ -66,6 +67,8 @@ import net.neoforged.neoforge.client.event.RegisterBlockStateModels;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -186,7 +189,16 @@ public class ClientProxy {
     public static void registerModelLoaders(ModelEvent.RegisterLoaders event) {
         event.register(MachineModelLoader.ID, MachineModelLoader.INSTANCE);
         event.register(PipeModelLoader.ID, PipeModelLoader.INSTANCE);
-        event.register(GTCEu.id("facade"), FacadeUnbakedModel.Loader.INSTANCE);
+    }
+
+    @SubscribeEvent
+    public static void registerItemModels(RegisterItemModelsEvent event) {
+        event.register(FacadeItemModel.ID, FacadeItemModel.Unbaked.MAP_CODEC);
+    }
+
+    @SubscribeEvent
+    public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
+        GTRenderTypes.registerPipelines(event);
     }
 
     @SubscribeEvent

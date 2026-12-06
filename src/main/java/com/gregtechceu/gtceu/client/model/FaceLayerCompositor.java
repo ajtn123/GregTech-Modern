@@ -1,10 +1,9 @@
 package com.gregtechceu.gtceu.client.model;
 
-import com.gregtechceu.gtceu.client.util.quad.transformers.GTQuadTransformers;
+import com.gregtechceu.gtceu.client.util.quad.transformers.GTQuadTransformer;
 
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.client.model.IQuadTransformer;
 
 import java.util.List;
 import java.util.ListIterator;
@@ -37,29 +36,19 @@ public final class FaceLayerCompositor {
     }
 
     private static BakedQuad positionLayer(BakedQuad quad, FaceLayer layer) {
-        Direction face = quad.getDirection();
+        Direction face = quad.direction();
         float boundary = face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1.0F : 0.0F;
         float plane = boundary + face.getAxisDirection().getStep() * LAYER_DEPTH_STEP * layer.depthRank();
 
-        BakedQuad canonical = GTQuadTransformers.copy(quad);
-        int[] vertices = canonical.getVertices();
-        for (int vertex = 0; vertex < 4; vertex++) {
-            setCoordinate(vertices, vertex, face.getAxis(), plane);
-        }
-        return canonical;
-    }
-
-    private static void setCoordinate(int[] vertices, int vertex, Direction.Axis axis, float coordinate) {
-        int offset = vertex * IQuadTransformer.STRIDE + IQuadTransformer.POSITION + coordinateIndex(axis);
-        vertices[offset] = Float.floatToRawIntBits(coordinate);
-    }
-
-    private static int coordinateIndex(Direction.Axis axis) {
-        return switch (axis) {
-            case X -> 0;
-            case Y -> 1;
-            case Z -> 2;
-        };
+        return GTQuadTransformer.mutating(mutable -> {
+            for (int vertex = 0; vertex < 4; vertex++) {
+                switch (face.getAxis()) {
+                    case X -> mutable.setPosition(vertex, plane, mutable.y(vertex), mutable.z(vertex));
+                    case Y -> mutable.setPosition(vertex, mutable.x(vertex), plane, mutable.z(vertex));
+                    case Z -> mutable.setPosition(vertex, mutable.x(vertex), mutable.y(vertex), plane);
+                }
+            }
+        }).apply(quad);
     }
 
     private FaceLayerCompositor() {}

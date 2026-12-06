@@ -2,14 +2,14 @@ package com.gregtechceu.gtceu.client.bloom;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.client.particle.GTParticle;
-import com.gregtechceu.gtceu.client.renderer.GTRenderTypes;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import com.mojang.blaze3d.vertex.*;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -17,26 +17,16 @@ import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnknownNullability;
 
+import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.*;
 import java.util.function.*;
 
-import static com.gregtechceu.gtceu.client.bloom.BloomRenderer.BLOOM_RENDER_LOCK;
 
 @UtilityClass
 public class BloomHandler {
 
-    @EventBusSubscriber
-    @UtilityClass
-    public static class RenderStage {
-
-        public static RenderLevelStageEvent.@UnknownNullability Stage AFTER_BLOOM;
-
-        @SubscribeEvent
-        public static void registerLevelRenderStages(RenderLevelStageEvent.RegisterStageEvent event) {
-            AFTER_BLOOM = event.register(GTCEu.id("after_bloom"), GTRenderTypes.bloom());
-        }
-    }
-
+    static final ReadWriteLock BLOOM_RENDER_LOCK = new ReentrantReadWriteLock();
     static final Map<@Nullable IRenderSetup, BloomRenderList> BLOOM_RENDERS = new Object2ObjectOpenHashMap<>();
     static final List<BloomRenderTicket> SCHEDULED_BLOOM_RENDERS = new ArrayList<>();
 
@@ -62,7 +52,7 @@ public class BloomHandler {
                 new IBloomEffect() {
 
                     @Override
-                    public void renderBloomEffect(PoseStack poseStack, BufferBuilder buffer,
+                    public void renderBloomEffect(PoseStack poseStack, VertexConsumer buffer,
                                                   EffectRenderContext context) {
                         render.renderBloomEffect(poseStack, buffer, context);
                     }
@@ -207,9 +197,10 @@ public class BloomHandler {
             this.renderSetup = renderSetup;
         }
 
-        void draw(PoseStack poseStack, EffectRenderContext context) {
-            boolean initialized = false;
-            BufferBuilder buffer = null;
+        void draw(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, EffectRenderContext context) {
+            RenderType renderType = this.renderSetup != null ? this.renderSetup.renderType() :
+                    RenderTypes.debugQuads();
+            VertexConsumer buffer = null;
 
             poseStack.pushPose();
             poseStack.translate(-context.camPos().x(), -context.camPos().y(), -context.camPos().z());
@@ -218,14 +209,8 @@ public class BloomHandler {
                 ticket.checkValidity();
                 if (!ticket.isValid() || !ticket.render.shouldRenderBloomEffect(context)) continue;
 
-                if (!initialized) {
-                    initialized = true;
-                    if (this.renderSetup != null) {
-                        buffer = this.renderSetup.preDraw();
-                    }
-                    if (buffer == null) {
-                        buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
-                    }
+                if (buffer == null) {
+                    buffer = bufferSource.getBuffer(renderType);
                 }
 
                 poseStack.pushPose();
@@ -235,8 +220,8 @@ public class BloomHandler {
 
             poseStack.popPose();
 
-            if (initialized && this.renderSetup != null) {
-                this.renderSetup.postDraw(buffer);
+            if (buffer != null) {
+                bufferSource.endBatch(renderType);
             }
         }
 

@@ -11,12 +11,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.model.data.ModelData;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 public interface ICoverRenderer {
 
@@ -25,9 +26,12 @@ public interface ICoverRenderer {
                      CoverBehavior coverBehavior, BlockPos pos, BlockAndTintGetter level,
                      ModelData modelData, @Nullable ChunkSectionLayer renderType);
 
-    default ChunkRenderTypeSet getRenderTypes(CoverBehavior coverBehavior, BlockPos pos, BlockAndTintGetter level,
-                                              RandomSource rand, ModelData modelData) {
-        return ChunkRenderTypeSet.of(RenderType.cutoutMipped());
+    /**
+     * @return the chunk layers the cover's quads are in; the cover is only asked for quads of these layers
+     */
+    default Set<ChunkSectionLayer> getLayers(CoverBehavior coverBehavior, BlockPos pos, BlockAndTintGetter level,
+                                             RandomSource rand, ModelData modelData) {
+        return EnumSet.of(ChunkSectionLayer.CUTOUT);
     }
 
     default ModelData getModelData(CoverBehavior coverBehavior, BlockPos pos, BlockAndTintGetter level,

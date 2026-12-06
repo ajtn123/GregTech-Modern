@@ -1,27 +1,13 @@
 package com.gregtechceu.gtceu.client.bloom;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.client.renderer.rendertype.RenderType;
 
-import com.mojang.blaze3d.vertex.*;
-import org.jetbrains.annotations.Nullable;
-
+/**
+ * How a group of GT effects (particles, bloom effects) is drawn. Effects that share a render setup are drawn into the
+ * same buffer of its {@link RenderType}, which carries the shader, blending and depth state.
+ */
+@FunctionalInterface
 public interface IRenderSetup {
 
-    /**
-     * Run any pre render GL code here.
-     */
-    @OnlyIn(Dist.CLIENT)
-    @Nullable
-    BufferBuilder preDraw();
-
-    /**
-     * Run any post render gl code here.
-     *
-     * @param buffer Buffer builder
-     */
-    @OnlyIn(Dist.CLIENT)
-    default void postDraw(BufferBuilder buffer) {
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-    }
+    RenderType renderType();
 }

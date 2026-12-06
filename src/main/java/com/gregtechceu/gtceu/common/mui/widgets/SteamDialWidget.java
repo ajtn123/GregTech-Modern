@@ -1,20 +1,18 @@
 package com.gregtechceu.gtceu.common.mui.widgets;
 
-import com.gregtechceu.gtceu.client.renderer.GTRenderTypes;
-
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.util.Mth;
 
 import brachy.modularui.api.drawable.IDrawable;
+import brachy.modularui.drawable.GuiDraw;
 import brachy.modularui.drawable.UITexture;
+import brachy.modularui.drawable.render.MuiPipelines;
 import brachy.modularui.screen.viewport.GuiContext;
 import brachy.modularui.theme.WidgetTheme;
-import brachy.modularui.utils.MUIRenderTypes;
 import brachy.modularui.value.sync.DoubleSyncValue;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import org.joml.Matrix4f;
 
 @Accessors(chain = true)
 public class SteamDialWidget implements IDrawable {
@@ -37,7 +35,6 @@ public class SteamDialWidget implements IDrawable {
     @Override
     public void draw(GuiContext context, int x, int y, int width, int height, WidgetTheme widgetTheme) {
         GuiGraphicsExtractor graphics = context.getGraphics();
-        Matrix4f pose = graphics.pose().last().pose();
 
         float halfH = height / 2.0f;
 
@@ -54,25 +51,32 @@ public class SteamDialWidget implements IDrawable {
         final float sinAngle = Mth.sin(-lastAngleF);
         final float cosAngle = Mth.cos(-lastAngleF);
 
+        // the needle: its tip, two side corners and its tail, as a strip
+        float[] xs = { x + width * cosAngle, x + halfH * sinAngle, x - halfH * sinAngle, x - halfH * cosAngle };
+        float[] ys = { y + width * sinAngle, y - halfH * cosAngle, y + halfH * cosAngle, y - halfH * sinAngle };
+        float reach = Math.max(width, halfH);
+        float minX = x - reach, minY = y - reach, maxX = x + reach, maxY = y + reach;
+
         if (texture == null) {
-            VertexConsumer bufferBuilder = graphics.bufferSource().getBuffer(MUIRenderTypes.guiTriangleStrip());
-
-            bufferBuilder.addVertex(pose, x + width * cosAngle, y + width * sinAngle, 0.0f).setColor(color);
-            bufferBuilder.addVertex(pose, x + halfH * sinAngle, y - halfH * cosAngle, 0.0f).setColor(color);
-            bufferBuilder.addVertex(pose, x - halfH * sinAngle, y + halfH * cosAngle, 0.0f).setColor(color);
-            bufferBuilder.addVertex(pose, x - halfH * cosAngle, y - halfH * sinAngle, 0.0f).setColor(color);
+            GuiDraw.submit(graphics, MuiPipelines.GUI_TRIANGLE_STRIP, TextureSetup.noTexture(), minX, minY, maxX, maxY,
+                    (buffer, pose) -> {
+                        for (int i = 0; i < 4; i++) {
+                            buffer.addVertexWith2DPose(pose, xs[i], ys[i]).setColor(color);
+                        }
+                    });
         } else {
-            VertexConsumer bufferBuilder = graphics.bufferSource()
-                    .getBuffer(GTRenderTypes.guiTriangleStrip(texture.location));
-
-            bufferBuilder.addVertex(pose, x + width * cosAngle, y + width * sinAngle, 0.0f).setUv(0.0f, 0.0f)
-                    .setColor(color);
-            bufferBuilder.addVertex(pose, x + halfH * sinAngle, y - halfH * cosAngle, 0.0f).setUv(1.0f, 0.0f)
-                    .setColor(color);
-            bufferBuilder.addVertex(pose, x - halfH * sinAngle, y + halfH * cosAngle, 0.0f).setUv(0.0f, 1.0f)
-                    .setColor(color);
-            bufferBuilder.addVertex(pose, x - halfH * cosAngle, y - halfH * sinAngle, 0.0f).setUv(1.0f, 1.0f)
-                    .setColor(color);
+            // there is no textured strip pipeline, so the quad is drawn as a fan: corners 0, 1, 3, 2
+            float[] us = { 0.0f, 1.0f, 1.0f, 0.0f };
+            float[] vs = { 0.0f, 0.0f, 1.0f, 1.0f };
+            int[] order = { 0, 1, 3, 2 };
+            GuiDraw.submit(graphics, MuiPipelines.GUI_TEXTURED_TRIANGLE_FAN, GuiDraw.textureSetup(texture.location),
+                    minX, minY, maxX, maxY, (buffer, pose) -> {
+                        for (int i = 0; i < 4; i++) {
+                            int corner = order[i];
+                            buffer.addVertexWith2DPose(pose, xs[corner], ys[corner]).setUv(us[i], vs[i])
+                                    .setColor(color);
+                        }
+                    });
         }
     }
 }

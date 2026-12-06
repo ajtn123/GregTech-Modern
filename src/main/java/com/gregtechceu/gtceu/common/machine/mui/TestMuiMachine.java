@@ -28,8 +28,6 @@ import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.drawable.*;
 import brachy.modularui.drawable.progress.CircularProgressDrawable;
 import brachy.modularui.drawable.progress.ProgressDrawable;
-import brachy.modularui.drawable.schema.ArraySchema;
-import brachy.modularui.drawable.schema.BlockHighlight;
 import brachy.modularui.factory.GuiData;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.ModularPanel;
@@ -561,16 +559,8 @@ public class TestMuiMachine extends MetaMachine implements IMuiMachine {
         page.sizeRel(1f);
         page.child(Text.str("Schema").asWidget());
 
-        if (getLevel().isClientSide()) {
-            page.child(new SchemaWidget(
-                    new SchemaRenderer(ArraySchema.of(data.getPlayer(), 20))
-                            .highlightRenderer(
-                                    new BlockHighlight(Color.withAlpha(Color.GREEN.brighter(1), 0.9f), 1 / 32f))
-            /* .isometric(true) */)
-                    .enableAllInteraction(true)
-                    .pos(20, 20)
-                    .size(100, 100));
-        }
+        // the schema widget returns once ModularUI's 26.1 schema renderer is ported
+        page.child(Text.str("Schema rendering is not ported to 26.1 yet").asWidget().pos(20, 20));
 
         return page;
     }

@@ -48,6 +48,14 @@ sourceSets {
         exclude 'com/gregtechceu/gtceu/core/mixins/client/customchunk/sodium/**'
         exclude 'com/gregtechceu/gtceu/core/mixins/client/customchunk/embeddium/**'
         exclude 'com/gregtechceu/gtceu/core/mixins/client/customchunk/iris/**'
+        // Bloom needs a port to the 26.1 renderer (post chains, chunk layers and block rendering changed). It is
+        // off until then: BloomShaderManager reports bloom inactive. The custom chunk passes only served bloom and
+        // the Sodium and Embeddium face layer pass.
+        exclude 'com/gregtechceu/gtceu/client/bloom/BloomRenderer.java'
+        exclude 'com/gregtechceu/gtceu/client/bloom/BloomEventListeners.java'
+        exclude 'com/gregtechceu/gtceu/core/mixins/client/bloom/**'
+        exclude 'com/gregtechceu/gtceu/client/renderer/CustomChunkRenderPassRegistry.java'
+        exclude 'com/gregtechceu/gtceu/client/renderer/CustomChunkRenderPass.java'
         exclude 'com/gregtechceu/gtceu/core/mixins/client/bloom/normal/sodium/**'
         exclude 'com/gregtechceu/gtceu/core/mixins/client/bloom/normal/embeddium/**'
         exclude 'com/gregtechceu/gtceu/core/mixins/client/bloom/normal/iris/**'

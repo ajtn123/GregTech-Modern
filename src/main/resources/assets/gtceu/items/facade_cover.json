@@ -1,0 +1,6 @@
+{
+    "model": {
+        "type": "gtceu:facade",
+        "model": "gtceu:item/facade_cover"
+    }
+}

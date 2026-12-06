@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 
-import brachy.modularui.utils.MUIRenderTypes;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix4f;
@@ -35,7 +35,7 @@ public class MonitorImageRenderer implements IMonitorRenderer {
         Identifier textureId = ClientImageCache.getOrLoadTexture(url);
         if (textureId == null) return;
 
-        VertexConsumer consumer = buffer.getBuffer(MUIRenderTypes.guiTexture(textureId));
+        VertexConsumer consumer = buffer.getBuffer(RenderTypes.text(textureId));
         Matrix4f pose = poseStack.last().pose();
 
         float minX = 0, maxX = size.getX();

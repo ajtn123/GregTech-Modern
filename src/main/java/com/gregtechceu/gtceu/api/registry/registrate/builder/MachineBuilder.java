@@ -25,14 +25,12 @@ import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
 import com.gregtechceu.gtceu.client.renderer.BlockEntityWithBERModelRenderer;
-import com.gregtechceu.gtceu.client.renderer.ItemWithBERModelRenderer;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.model.builder.MachineModelBuilder;
 import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
 import com.gregtechceu.gtceu.integration.kjs.events.ModifyMachineEventJS;
 
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -48,7 +46,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.fml.ModLoader;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import com.gregtechceu.gtceu.data.model.generator.BlockModelBuilder;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -241,14 +238,7 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
                         getOwner().makeResourceLocation("block/machine/" + ctx.getName()))))
                 .transform(itemTint(() -> () -> ((itemStack, tintIndex) -> tintIndex == 2 ?
                         GTValues.VC[properties.tier() == -1 ? 0 : properties.tier()] :
-                        tintIndex == 1 ? properties.paintingColor().getAsInt() : -1)))
-                .clientExtension(() -> () -> new IClientItemExtensions() {
-
-                    @Override
-                    public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                        return ItemWithBERModelRenderer.INSTANCE;
-                    }
-                });
+                        tintIndex == 1 ? properties.paintingColor().getAsInt() : -1)));
     }
 
     public SELF onBlockEntityRegister(NonNullConsumer<BlockEntityType<MACHINE>> onBlockEntityRegister) {
