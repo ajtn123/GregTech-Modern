@@ -3,6 +3,14 @@ package com.gregtechceu.gtceu.common.entity;
 import com.gregtechceu.gtceu.core.mixins.PrimedTntAccessor;
 
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
+import java.util.Optional;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.random.WeightedList;
+import net.minecraft.core.particles.ExplosionParticleInfo;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -64,30 +72,29 @@ public abstract class GTExplosiveEntity extends PrimedTnt {
         explode(level(), this, this.getX(), this.getY(0.0625), this.getZ(), getStrength(), dropsAllBlocks());
     }
 
+    /** The block particles vanilla explosions use (Level#DEFAULT_EXPLOSION_BLOCK_PARTICLES). */
+    private static final WeightedList<ExplosionParticleInfo> BLOCK_PARTICLES = WeightedList
+            .<ExplosionParticleInfo>builder()
+            .add(new ExplosionParticleInfo(ParticleTypes.POOF, 0.5F, 1.0F))
+            .add(new ExplosionParticleInfo(ParticleTypes.SMOKE, 1.0F, 1.0F))
+            .build();
+
     protected void explode(Level level, @Nullable Entity source, double x, double y, double z,
                            float radius, boolean dropBlocks) {
-        Explosion explosion = new Explosion(
-                level, source,
-                x, y, z,
-                radius,
-                false,
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        // as ServerLevel#explode, with GT's own block interaction
+        Vec3 center = new Vec3(x, y, z);
+        ServerExplosion explosion = new ServerExplosion(serverLevel, source, null, null, center, radius, false,
                 dropBlocks ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.DESTROY);
-        if (!EventHooks.onExplosionStart(level, explosion)) {
-            explosion.explode();
-            explosion.finalizeExplosion(false);
-        }
+        if (EventHooks.onExplosionStart(serverLevel, explosion)) return;
+        int blockCount = explosion.explode();
+        ParticleOptions particle = explosion.isSmall() ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER;
 
-        if (level instanceof ServerLevel serverLevel) {
-            for (ServerPlayer serverplayer : serverLevel.players()) {
-                if (serverplayer.distanceToSqr(x, y, z) < 4096.0) {
-                    serverplayer.connection.send(new ClientboundExplodePacket(x, y, z, radius,
-                            explosion.getToBlow(),
-                            explosion.getHitPlayers().get(serverplayer),
-                            explosion.getBlockInteraction(),
-                            explosion.getSmallExplosionParticles(),
-                            explosion.getLargeExplosionParticles(),
-                            explosion.getExplosionSound()));
-                }
+        for (ServerPlayer serverplayer : serverLevel.players()) {
+            if (serverplayer.distanceToSqr(center) < 4096.0) {
+                Optional<Vec3> knockback = Optional.ofNullable(explosion.getHitPlayers().get(serverplayer));
+                serverplayer.connection.send(new ClientboundExplodePacket(center, radius, blockCount, knockback,
+                        particle, SoundEvents.GENERIC_EXPLODE, BLOCK_PARTICLES));
             }
         }
     }

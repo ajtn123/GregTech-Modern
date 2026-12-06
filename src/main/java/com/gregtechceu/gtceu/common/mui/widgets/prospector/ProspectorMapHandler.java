@@ -343,4 +343,12 @@ public class ProspectorMapHandler<T> extends Widget<ProspectorMapHandler<T>> imp
     }
 
     private record WaypointItem(BlockPos position, @Nullable String uniqueId, Component name, int color) {}
+
+    @Override
+    public void dispose() {
+        if (this.texture != null) {
+            this.texture.close();
+        }
+        super.dispose();
+    }
 }

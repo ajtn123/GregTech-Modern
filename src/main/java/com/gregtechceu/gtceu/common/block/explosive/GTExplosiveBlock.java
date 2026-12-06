@@ -4,6 +4,9 @@ import com.gregtechceu.gtceu.api.block.ITooltipBlock;
 import com.gregtechceu.gtceu.common.entity.GTExplosiveEntity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -69,9 +72,10 @@ public abstract class GTExplosiveBlock extends Block implements ITooltipBlock {
     }
 
     @Override
-    public void onCaughtFire(BlockState state, Level level, BlockPos pos, @Nullable Direction face,
-                             @Nullable LivingEntity igniter) {
+    public boolean onCaughtFire(BlockState state, Level level, BlockPos pos, @Nullable Direction face,
+                                @Nullable LivingEntity igniter) {
         explode(level, pos, igniter);
+        return true;
     }
 
     public void explode(Level level, BlockPos pos, @Nullable LivingEntity exploder) {
@@ -85,7 +89,7 @@ public abstract class GTExplosiveBlock extends Block implements ITooltipBlock {
     }
 
     @Override
-    public void wasExploded(Level level, BlockPos pos, Explosion explosion) {
+    public void wasExploded(ServerLevel level, BlockPos pos, Explosion explosion) {
         if (!level.isClientSide()) {
             GTExplosiveEntity entity = createEntity(level, pos, explosion.getIndirectSourceEntity());
             entity.setFuse(level.getRandom().nextInt(fuseLength / 4) + fuseLength / 8);
@@ -100,7 +104,7 @@ public abstract class GTExplosiveBlock extends Block implements ITooltipBlock {
             this.explode(level, pos, player);
             level.removeBlock(pos, false);
             if (stack.isDamageableItem()) {
-                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+                stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
             } else if (!player.isCreative()) {
                 stack.shrink(1);
             }
@@ -118,8 +122,9 @@ public abstract class GTExplosiveBlock extends Block implements ITooltipBlock {
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        super.entityInside(state, level, pos, entity);
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
+                                InsideBlockEffectApplier effectApplier, boolean isPrecise) {
+        super.entityInside(state, level, pos, entity, effectApplier, isPrecise);
         if (!level.isClientSide() && entity instanceof Arrow arrow) {
             if (arrow.isOnFire()) {
                 this.explode(level, pos, arrow.getOwner() instanceof LivingEntity living ? living : null);
@@ -152,8 +157,8 @@ public abstract class GTExplosiveBlock extends Block implements ITooltipBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos,
-                                boolean movedByPiston) {
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
+                                   @Nullable Orientation orientation, boolean movedByPiston) {
         if (canRedstoneActivate) {
             if (level.hasNeighborSignal(pos)) {
                 this.explode(level, pos, null);

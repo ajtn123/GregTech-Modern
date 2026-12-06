@@ -16,9 +16,9 @@ import com.gregtechceu.gtceu.common.item.tool.rotation.CustomBlockRotations;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
 import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
@@ -33,7 +33,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 import brachy.modularui.drawable.UITexture;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -57,7 +56,7 @@ public class BlockHighlightRenderer {
         if (level != null && player != null) {
             ItemStack held = player.getMainHandItem();
             BlockPos blockPos = target.getBlockPos();
-            Vec3 cameraPos = camera.getPosition();
+            Vec3 cameraPos = camera.position();
             Vector3f blockCenter = new Vector3f(
                     (float) (blockPos.getX() + 0.5 - cameraPos.x()),
                     (float) (blockPos.getY() + 0.5 - cameraPos.y()),
@@ -107,9 +106,6 @@ public class BlockHighlightRenderer {
                     Direction facing = target.getDirection();
                     var texture = gridHighlight.sideTips(player, blockPos, state, toolType, held, facing);
                     if (texture != null) {
-                        RenderSystem.disableDepthTest();
-                        RenderSystem.enableBlend();
-                        RenderSystem.defaultBlendFunc();
 
                         poseStack.translate(facing.getStepX() * 0.01f, facing.getStepY() * 0.01f,
                                 facing.getStepZ() * 0.01f);
@@ -126,8 +122,6 @@ public class BlockHighlightRenderer {
                         drawOverlayTexture(poseStack, multiBufferSource, texture, 0xffffffff,
                                 4, 4, 8, 8);
 
-                        RenderSystem.disableBlend();
-                        RenderSystem.enableDepthTest();
                     }
                 }
                 poseStack.popPose();
@@ -230,8 +224,7 @@ public class BlockHighlightRenderer {
 
         poseStack.pushPose();
 
-        VertexConsumer buffer = bufferSource.getBuffer(RenderType.lines());
-        RenderSystem.lineWidth(3);
+        VertexConsumer buffer = bufferSource.getBuffer(RenderTypes.lines());
         PoseStack.Pose pose = poseStack.last();
         // straight top bottom lines
         drawLine(pose, buffer, new Vector3f(topRight).sub(shiftX), new Vector3f(bottomRight).sub(shiftX));
@@ -240,9 +233,6 @@ public class BlockHighlightRenderer {
         drawLine(pose, buffer, new Vector3f(topLeft).sub(shiftY), new Vector3f(topRight).sub(shiftY));
         drawLine(pose, buffer, new Vector3f(bottomLeft).add(shiftY), new Vector3f(bottomRight).add(shiftY));
 
-        RenderSystem.disableDepthTest();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
 
         poseStack.pushPose();
         poseStack.translate(front.getStepX() * 0.01f, front.getStepY() * 0.01f, front.getStepZ() * 0.01f);
@@ -282,8 +272,6 @@ public class BlockHighlightRenderer {
             drawOverlayTextureWithMargin(poseStack, bufferSource, backBlocked, color, 0, 12, MARGIN);
             drawOverlayTextureWithMargin(poseStack, bufferSource, backBlocked, color, 12, 12, MARGIN);
         }
-        RenderSystem.disableBlend();
-        RenderSystem.enableDepthTest();
 
         poseStack.popPose();
         poseStack.popPose();
@@ -294,16 +282,19 @@ public class BlockHighlightRenderer {
 
         buffer.addVertex(pose.pose(), from.x(), from.y(), from.z())
                 .setColor(rColour, gColour, bColour, 1f)
-                .setNormal(normal.x(), normal.y(), normal.z());
+                .setNormal(normal.x(), normal.y(), normal.z())
+                .setLineWidth(3);
         buffer.addVertex(pose.pose(), to.x(), to.y(), to.z())
                 .setColor(rColour, gColour, bColour, 1f)
-                .setNormal(normal.x(), normal.y(), normal.z());
+                .setNormal(normal.x(), normal.y(), normal.z())
+                .setLineWidth(3);
     }
 
     private static void drawOverlayTexture(PoseStack poseStack, MultiBufferSource bufferSource,
                                            UITexture texture, int color,
                                            float x, float y, float w, float h) {
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.text(texture.location));
+        // see-through, so the icons show over the block they mark
+        VertexConsumer consumer = bufferSource.getBuffer(RenderTypes.textSeeThrough(texture.location));
         var pose = poseStack.last().pose();
         float u0 = texture.u0, v0 = texture.v0;
         float u1 = texture.u1, v1 = texture.v1;

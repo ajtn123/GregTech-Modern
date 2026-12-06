@@ -50,6 +50,7 @@ import com.gregtechceu.gtceu.utils.GTStringUtils;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -211,6 +212,12 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      */
     public void onMachineDestroyed() {
         getAllTraits().forEach(MachineTrait::onMachineDestroyed);
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        onMachineDestroyed();
     }
 
     /**
@@ -708,7 +715,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
 
         // add render state info
         MachineRenderState renderState = this.getRenderState();
-        for (var property : renderState.getValues().entrySet()) {
+        for (var property : (Iterable<Property.Value<?>>) renderState.getValues()::iterator) {
             lines.accept(GTStringUtils.getPropertyValueString(property));
         }
     }
@@ -878,7 +885,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      * Called when a neighboring block is updated.
      *
      * @param neighborBlock The neighbor block type.
-     * @param neighborPos   The neighbor position.
+     * @param neighborPos   The machine's own position: 26.1 no longer says which neighbor changed.
      * @param isMoving      If the neighbor block is moving (e.g. moved by a piston)
      */
     public void onNeighborChanged(Block neighborBlock, BlockPos neighborPos, boolean isMoving) {

@@ -332,7 +332,7 @@ public class PlaceholderHandler {
                                 .excludeAreaInRecipeViewer()
                                 .fullHeight()
                                 .children(GTRegistries.PLACEHOLDERS.listElements()
-                                        .map(h -> Objects.requireNonNull(h.getKey()).location())
+                                        .map(h -> h.key().identifier())
                                         .sorted()
                                         .map(s -> (IWidget) Flow.row()
                                                 .coverChildren()
@@ -397,8 +397,7 @@ public class PlaceholderHandler {
                             .withUnderlined(true)
                             .withInsertion("")
                             .withColor(0xFF0000)
-                            .withHoverEvent(new HoverEvent(
-                                    HoverEvent.Action.SHOW_TEXT,
+                            .withHoverEvent(new HoverEvent.ShowText(
                                     unclosedBrackets == 1 ?
                                             Component.translatable("gtceu.placeholder_editor.unclosed_bracket") :
                                             Component.translatable("gtceu.placeholder_editor.unclosed_brackets",
@@ -410,8 +409,7 @@ public class PlaceholderHandler {
                             .withUnderlined(true)
                             .withInsertion("")
                             .withColor(0xFF0000)
-                            .withHoverEvent(new HoverEvent(
-                                    HoverEvent.Action.SHOW_TEXT,
+                            .withHoverEvent(new HoverEvent.ShowText(
                                     unclosedSingleEscapes == 1 ?
                                             Component.translatable("gtceu.placeholder_editor.unclosed_escape") :
                                             Component.translatable("gtceu.placeholder_editor.unclosed_escapes",
@@ -447,8 +445,7 @@ public class PlaceholderHandler {
                         onEncounteredError();
                         return Component.literal(s).withStyle(Style.EMPTY
                                 .withColor(0xFF0000)
-                                .withHoverEvent(new HoverEvent(
-                                        HoverEvent.Action.SHOW_TEXT,
+                                .withHoverEvent(new HoverEvent.ShowText(
                                         Component.translatable("gtceu.placeholder_editor.extra_closing_bracket"))));
                     }
                     return Component.literal(s).withStyle(ChatFormatting.GOLD);
@@ -467,8 +464,7 @@ public class PlaceholderHandler {
                         onEncounteredError();
                         return Component.literal(s).withStyle(Style.EMPTY
                                 .withColor(0xFF0000)
-                                .withHoverEvent(new HoverEvent(
-                                        HoverEvent.Action.SHOW_TEXT,
+                                .withHoverEvent(new HoverEvent.ShowText(
                                         Component.translatable("gtceu.placeholder_editor.extra_closing_bracket"))));
                     }
                     everything.append(s);
@@ -488,8 +484,7 @@ public class PlaceholderHandler {
                         if (result == null || !everything.substring(popped).contains(" "))
                             return Component.literal(s);
                         return Component.literal(s)
-                                .withStyle(style -> style.withHoverEvent(new HoverEvent(
-                                        HoverEvent.Action.SHOW_TEXT,
+                                .withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(
                                         Component.translatable("gtceu.placeholder_editor.constant_value", result)))
                                         .withInsertion(""));
                     }
@@ -505,8 +500,7 @@ public class PlaceholderHandler {
                     onEncounteredError();
                     return Component.literal(s).withStyle(Style.EMPTY
                             .withColor(0xFF0000)
-                            .withHoverEvent(new HoverEvent(
-                                    HoverEvent.Action.SHOW_TEXT,
+                            .withHoverEvent(new HoverEvent.ShowText(
                                     Component.translatable("gtceu.placeholder_editor.no_placeholder",
                                             s.replaceAll("\\n", "\\\\n")))));
                 }
@@ -528,8 +522,7 @@ public class PlaceholderHandler {
                     else if (ifDepth > 0 && !placeholder.isView()) {
                         return Component.literal(s)
                                 .withStyle(ChatFormatting.BLUE, ChatFormatting.UNDERLINE)
-                                .withStyle(style -> style.withHoverEvent(new HoverEvent(
-                                        HoverEvent.Action.SHOW_TEXT,
+                                .withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(
                                         Component.translatable("gtceu.placeholder_editor.write_in_if"))));
                     }
                     return Component.literal(s).withStyle(ChatFormatting.BLUE);
@@ -537,8 +530,7 @@ public class PlaceholderHandler {
                     onEncounteredError();
                     return Component.literal(s).withStyle(Style.EMPTY
                             .withColor(0xFF0000)
-                            .withHoverEvent(new HoverEvent(
-                                    HoverEvent.Action.SHOW_TEXT,
+                            .withHoverEvent(new HoverEvent.ShowText(
                                     Component.translatable("gtceu.placeholder_editor.no_placeholder",
                                             s.replaceAll("\\n", "\\\\n")))));
                 }

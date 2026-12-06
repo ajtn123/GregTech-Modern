@@ -5,7 +5,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.*;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -190,11 +189,11 @@ public class GTStringUtils {
         return "%.2f%s".formatted(((double) n) / max, suffixes.get(max));
     }
 
-    public static String getPropertyValueString(Map.Entry<Property<?>, Comparable<?>> entry) {
-        Property<?> property = entry.getKey();
-        Comparable<?> value = entry.getValue();
+    public static String getPropertyValueString(Property.Value<?> entry) {
+        Property<?> property = entry.property();
+        Comparable<?> value = entry.value();
 
-        String valueString = Util.getPropertyName(property, value);
+        String valueString = entry.valueName();
         if (Boolean.TRUE.equals(value)) {
             valueString = ChatFormatting.GREEN + valueString;
         } else if (Boolean.FALSE.equals(value)) {

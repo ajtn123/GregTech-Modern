@@ -24,6 +24,8 @@ import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 
 import net.minecraft.world.level.BlockAndLightGetter;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -143,6 +145,17 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
+        // the same machine with a new facing: 26.1 has no removal callback for a state change
+        if (oldState.is(this) && getRotationState() != RotationState.NONE) {
+            var oldFacing = oldState.getValue(getRotationState().property);
+            var newFacing = state.getValue(getRotationState().property);
+            if (newFacing != oldFacing) {
+                var machine = MetaMachine.getMachine(level, pos);
+                if (machine != null) {
+                    machine.onRotated(oldFacing, newFacing);
+                }
+            }
+        }
         // needed to trigger block updates so machines connect to open cables properly.
         level.updateNeighbourForOutputSignal(pos, this);
     }
@@ -247,27 +260,10 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
     }
 
     @Override
-    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-        if (pState.hasBlockEntity()) {
-            if (!pState.is(pNewState.getBlock())) { // new block
-                MetaMachine machine = MetaMachine.getMachine(pLevel, pPos);
-                if (machine != null && !pIsMoving) {
-                    machine.onMachineDestroyed();
-                }
-
-                pLevel.updateNeighbourForOutputSignal(pPos, this);
-                pLevel.removeBlockEntity(pPos);
-            } else if (getRotationState() != RotationState.NONE) { // old block different facing
-                var oldFacing = pState.getValue(getRotationState().property);
-                var newFacing = pNewState.getValue(getRotationState().property);
-                if (newFacing != oldFacing) {
-                    var machine = MetaMachine.getMachine(pLevel, pPos);
-                    if (machine != null) {
-                        machine.onRotated(oldFacing, newFacing);
-                    }
-                }
-            }
-        }
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos,
+                                               boolean movedByPiston) {
+        // the machine itself is told through MetaMachine#preRemoveSideEffects
+        level.updateNeighbourForOutputSignal(pos, this);
     }
 
     @Override
@@ -347,20 +343,21 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
     }
 
     @Override
-    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         var machine = MetaMachine.getMachine(level, pos);
         if (machine == null) return 0;
         return machine.getAnalogOutputSignal();
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos,
-                                boolean movedByPiston) {
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock,
+                                   @Nullable Orientation orientation, boolean movedByPiston) {
         var machine = MetaMachine.getMachine(level, pos);
         if (machine != null) {
-            machine.onNeighborChanged(neighborBlock, neighborPos, movedByPiston);
+            // 26.1 no longer says which neighbor changed
+            machine.onNeighborChanged(neighborBlock, pos, movedByPiston);
         }
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
     }
 
     @Override
@@ -373,14 +370,12 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
         return super.getAppearance(state, level, pos, side, sourceState, sourcePos);
     }
 
+    /**
+     * @return the result of a block interaction for an item interaction's result: a pass lets the empty-hand
+     *         interaction run, as ItemInteractionResult#PASS_TO_DEFAULT_BLOCK_INTERACTION did before 26.1
+     */
     public static InteractionResult getFromInteractionResult(InteractionResult result) {
-        return switch (result) {
-            case SUCCESS, SUCCESS_NO_ITEM_USED -> InteractionResult.SUCCESS;
-            case CONSUME -> InteractionResult.CONSUME;
-            case CONSUME_PARTIAL -> InteractionResult.CONSUME;
-            case PASS -> InteractionResult.TRY_WITH_EMPTY_HAND;
-            case FAIL -> InteractionResult.FAIL;
-        };
+        return result instanceof InteractionResult.Pass ? InteractionResult.TRY_WITH_EMPTY_HAND : result;
     }
 
     public void attachCapabilities(RegisterCapabilitiesEvent event) {

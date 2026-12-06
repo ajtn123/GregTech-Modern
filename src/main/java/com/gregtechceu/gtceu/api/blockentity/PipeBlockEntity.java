@@ -267,7 +267,7 @@ public abstract class PipeBlockEntity<PipeType extends Enum<PipeType> & IPipeTyp
             setConnections(withSideConnection(connections, side, connected));
             updateNetworkConnection(side, connected);
             // notify neighbor of change so Auto Output updates its ticking status
-            getLevel().neighborChanged(getBlockPos().relative(side), getPipeBlock(), getBlockPos());
+            getLevel().neighborChanged(getBlockPos().relative(side), getPipeBlock(), null);
             setChanged();
 
             if (!fromNeighbor && tile instanceof IPipeNode<?, ?> pipeTile) {
@@ -440,7 +440,7 @@ public abstract class PipeBlockEntity<PipeType extends Enum<PipeType> & IPipeTyp
     @Override
     public void pasteConfig(ServerPlayer player, CompoundTag tag) {
         if (tag.contains("pipe_connections")) {
-            var connections = tag.getInt("pipe_connections");
+            var connections = tag.getIntOr("pipe_connections", 0);
 
             for (var dir : GTUtil.DIRECTIONS) {
                 if (isConnected(connections, dir)) setConnection(dir, true, false);
@@ -448,7 +448,7 @@ public abstract class PipeBlockEntity<PipeType extends Enum<PipeType> & IPipeTyp
 
         }
         if (tag.contains("pipe_blocked_connections")) {
-            var blockedConnections = tag.getInt("pipe_blocked_connections");
+            var blockedConnections = tag.getIntOr("pipe_blocked_connections", 0);
 
             for (var dir : GTUtil.DIRECTIONS) {
                 if (isFaceBlocked(blockedConnections, dir)) setBlocked(dir, true);
