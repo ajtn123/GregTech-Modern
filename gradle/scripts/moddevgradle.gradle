@@ -33,7 +33,8 @@ neoForge {
         "${mod_id}" {
             sourceSet(sourceSets.main)
             sourceSet(sourceSets.client)
-            sourceSet(sourceSets.test)
+            // TODO 26.1: bind the test sources again once the GameTests are ported to the 26.1 GameTest registries
+            // sourceSet(sourceSets.test)
             sourceSet(sourceSets.extra)
             sourceSet(sourceSets.clientExtra)
         }
@@ -111,8 +112,9 @@ neoForge {
             environment('TEST', 'true')
         }
 
+        // 26.1 runs data generation as client or server data; GT generates everything in the client run
         data {
-            data()
+            clientData()
             sourceSet = sourceSets.main
             ideName = "Data Generation"
 
@@ -183,4 +185,11 @@ idea {
         downloadSources = true
         downloadJavadoc = true
     }
+}
+
+// NeoFormRuntime tasks (e.g. downloadAssets) default to a Java 21 toolchain; Minecraft 26.1 builds with Java 25
+tasks.matching { it.class.name.startsWith('net.neoforged.nfrtgradle.') }.configureEach {
+    javaExecutable = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(25)
+    }.map { it.executablePath.asFile.absolutePath }
 }

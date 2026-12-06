@@ -6,6 +6,7 @@ configuration = "4.1.2+26.1.2"
 
 jei = "29.54.0.123"
 ae2 = "26.1.14-beta"
+guideme = "26.1.17-beta"
 mui = "3.3.1"
 kubejs = "26.1.2-8.0.8"
 rhino = "2101.2.8-build.91"
@@ -32,6 +33,7 @@ jei-neoforge-api    = { module = "mezz.jei:jei-26.1.2-neoforge-api", version.ref
 jei-neoforge-impl   = { module = "mezz.jei:jei-26.1.2-neoforge", version.ref = "jei" }
 
 ae2                 = { module = "maven.modrinth:ae2", version.ref = "ae2" }
+guideme             = { module = "maven.modrinth:guideme", version.ref = "guideme" }
 kubejs              = { module = "dev.latvian.mods:kubejs-neoforge", version.ref = "kubejs" }
 rhino               = { module = "dev.latvian.mods:rhino", version.ref = "rhino" }
 curios              = { module = "top.theillusivec4.curios:curios-neoforge", version.ref = "curios" }

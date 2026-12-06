@@ -71,6 +71,7 @@ dependencies {
 
     localRuntime(forge.jade)
     localRuntime(forge.ae2)
+    localRuntime(forge.guideme) // required by AE2
     localRuntime(forge.jei.neoforge.impl)
 
     // Minecraft 26.1.2 port: these integrations have no 26.1.2 release yet and are excluded from compilation in

@@ -2080,24 +2080,24 @@ public class LangHandler {
     public static void replace(@NotNull RegistrateLangProvider provider, @NotNull String key,
                                @NotNull String value) {
         try {
-            // the regular lang mappings
+            // the regular lang mappings; NeoForge 26.1 keeps them as components
             Field field = LanguageProvider.class.getDeclaredField("data");
             field.setAccessible(true);
             // noinspection unchecked
-            Map<String, String> map = (Map<String, String>) field.get(provider);
-            map.put(key, value);
+            Map<String, Component> map = (Map<String, Component>) field.get(provider);
+            map.put(key, Component.literal(value));
 
             // upside-down lang mappings
             Field upsideDownField = RegistrateLangProvider.class.getDeclaredField("upsideDown");
             upsideDownField.setAccessible(true);
             // noinspection unchecked
-            map = (Map<String, String>) field.get(upsideDownField.get(provider));
+            map = (Map<String, Component>) field.get(upsideDownField.get(provider));
 
             Method toUpsideDown = RegistrateLangProvider.class.getDeclaredMethod("toUpsideDown",
                     String.class);
             toUpsideDown.setAccessible(true);
 
-            map.put(key, (String) toUpsideDown.invoke(provider, value));
+            map.put(key, Component.literal((String) toUpsideDown.invoke(provider, value)));
         } catch (NoSuchFieldException | NoSuchMethodException | IllegalAccessException | InvocationTargetException e) {
             throw new RuntimeException("Error replacing entry in datagen.", e);
         }

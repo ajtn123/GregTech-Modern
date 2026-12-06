@@ -49,15 +49,11 @@ public class GTDatagen {
     }
 
     @SubscribeEvent
-    public static void gatherClientData(GatherDataEvent.Client event) {
+    public static void gatherData(GatherDataEvent.Client event) {
         DataGenerator generator = event.getGenerator();
         generator.addProvider(true, new SoundEntryBuilder.SoundEntryProvider(generator.getPackOutput(), GTCEu.MOD_ID));
-    }
-
-    // 26.1 splits data generation into client and server runs
-    @SubscribeEvent
-    public static void gatherServerData(GatherDataEvent.Server event) {
-        DataGenerator generator = event.getGenerator();
+        // 26.1 has client and server data runs; like NeoForge and Registrate, GT generates all of its data in the
+        // client run
         PackOutput packOutput = generator.getPackOutput();
         var registries = event.getLookupProvider();
         var set = Set.of(GTCEu.MOD_ID);
