@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.ae2.slot;
 
 import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -82,11 +83,11 @@ public abstract class ExportOnlyAESlot implements IConfigurableSlot, INBTSeriali
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         if (this.config != null) {
-            CompoundTag configTag = GenericStack.writeTag(provider, this.config);
+            CompoundTag configTag = GTUtil.writeToTag(provider, out -> GenericStack.writeTag(out, this.config));
             tag.put(CONFIG_TAG, configTag);
         }
         if (this.stock != null) {
-            CompoundTag stockTag = GenericStack.writeTag(provider, this.stock);
+            CompoundTag stockTag = GTUtil.writeToTag(provider, out -> GenericStack.writeTag(out, this.stock));
             tag.put(STOCK_TAG, stockTag);
         }
         return tag;
@@ -95,10 +96,10 @@ public abstract class ExportOnlyAESlot implements IConfigurableSlot, INBTSeriali
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
         if (tag.contains(CONFIG_TAG)) {
-            this.config = GenericStack.readTag(provider, tag.getCompoundOrEmpty(CONFIG_TAG));
+            this.config = GenericStack.readTag(GTUtil.readFromTag(provider, tag.getCompoundOrEmpty(CONFIG_TAG)));
         }
         if (tag.contains(STOCK_TAG)) {
-            this.stock = GenericStack.readTag(provider, tag.getCompoundOrEmpty(STOCK_TAG));
+            this.stock = GenericStack.readTag(GTUtil.readFromTag(provider, tag.getCompoundOrEmpty(STOCK_TAG)));
         }
     }
 

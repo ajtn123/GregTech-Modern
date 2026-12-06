@@ -234,7 +234,7 @@ public class AEConfigWidget extends Widget<AEConfigWidget>
                         (configSyncHandler != null ? configSyncHandler.getClientStock(i) : null);
                 if (tooltipStack != null) {
                     ItemStack wrapped = GenericStack.wrapInItemStack(tooltipStack);
-                    graphics.renderTooltip(Minecraft.getInstance().font, wrapped,
+                    graphics.setTooltipForNextFrame(Minecraft.getInstance().font, wrapped,
                             context.getAbsMouseX(), context.getAbsMouseY());
                 }
             }
@@ -414,7 +414,7 @@ public class AEConfigWidget extends Widget<AEConfigWidget>
             AEGuiHelper.drawFluid(graphics, stack, x, y);
         } else if (stack.what() instanceof AEItemKey key) {
             ItemStack displayStack = key.toStack();
-            graphics.renderItem(displayStack, x, y);
+            graphics.item(displayStack, x, y);
         }
     }
 

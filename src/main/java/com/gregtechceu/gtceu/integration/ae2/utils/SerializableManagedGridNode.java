@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.ae2.utils;
 
 import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -17,13 +18,11 @@ public class SerializableManagedGridNode extends ManagedGridNode implements INBT
 
     @Override
     public CompoundTag serializeNBT(HolderLookup.@NotNull Provider provider) {
-        CompoundTag tag = new CompoundTag();
-        super.saveToNBT(tag);
-        return tag;
+        return GTUtil.serializeToTag(this, provider);
     }
 
     @Override
     public void deserializeNBT(HolderLookup.@NotNull Provider provider, @NotNull CompoundTag tag) {
-        super.loadFromNBT(tag);
+        GTUtil.deserializeFromTag(this, provider, tag);
     }
 }

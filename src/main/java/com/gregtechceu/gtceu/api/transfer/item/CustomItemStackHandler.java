@@ -2,6 +2,8 @@ package com.gregtechceu.gtceu.api.transfer.item;
 
 import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
 
+import com.gregtechceu.gtceu.utils.GTUtil;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -93,9 +95,15 @@ public class CustomItemStackHandler extends ItemStackHandler
         clear();
     }
 
+    // NeoForge 26.1 handlers serialize through ValueIO; the tag keys are unchanged
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.@NonNull Provider provider) {
+        return GTUtil.serializeToTag(this, provider);
+    }
+
     @Override
     public void deserializeNBT(HolderLookup.@NonNull Provider provider, CompoundTag nbt) {
         if (nbt.getIntOr("Size", 0) != stacks.size()) nbt.putInt("Size", stacks.size());
-        super.deserializeNBT(provider, nbt);
+        GTUtil.deserializeFromTag(this, provider, nbt);
     }
 }

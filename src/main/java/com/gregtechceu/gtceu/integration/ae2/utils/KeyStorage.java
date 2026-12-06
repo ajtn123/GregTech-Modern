@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.ae2.utils;
 
 import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -72,7 +73,7 @@ public class KeyStorage implements INBTSerializable<ListTag>,
         var list = new ListTag();
         for (var entry : storage.object2LongEntrySet()) {
             var tag = new CompoundTag();
-            tag.put("key", entry.getKey().toTagGeneric(provider));
+            tag.put("key", GTUtil.writeToTag(provider, entry.getKey()::toTagGeneric));
             tag.putLong("value", entry.getLongValue());
             list.add(tag);
         }
@@ -83,7 +84,7 @@ public class KeyStorage implements INBTSerializable<ListTag>,
     public void deserializeNBT(HolderLookup.Provider provider, ListTag tags) {
         for (int i = 0; i < tags.size(); i++) {
             var tag = tags.getCompoundOrEmpty(i);
-            var key = AEKey.fromTagGeneric(provider, tag.getCompoundOrEmpty("key"));
+            var key = AEKey.fromTagGeneric(GTUtil.readFromTag(provider, tag.getCompoundOrEmpty("key")));
             long value = tag.getLongOr("value", 0L);
             storage.put(key, value);
         }

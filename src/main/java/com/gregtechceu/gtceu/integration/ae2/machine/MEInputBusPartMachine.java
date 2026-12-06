@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.ae2.machine;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.feature.IDataStickInteractable;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
@@ -247,7 +248,7 @@ public class MEInputBusPartMachine extends MEBusPartMachine
             if (config == null) {
                 continue;
             }
-            CompoundTag stackTag = GenericStack.writeTag(provider, config);
+            CompoundTag stackTag = GTUtil.writeToTag(provider, out -> GenericStack.writeTag(out, config));
             configStacks.put(Integer.toString(i), stackTag);
         }
         tag.putByte("GhostCircuit",
@@ -263,7 +264,7 @@ public class MEInputBusPartMachine extends MEBusPartMachine
                 String key = Integer.toString(i);
                 if (configStacks.contains(key)) {
                     CompoundTag configTag = configStacks.getCompoundOrEmpty(key);
-                    this.aeItemHandler.getInventory()[i].setConfig(GenericStack.readTag(provider, configTag));
+                    this.aeItemHandler.getInventory()[i].setConfig(GenericStack.readTag(GTUtil.readFromTag(provider, configTag)));
                 } else {
                     this.aeItemHandler.getInventory()[i].setConfig(null);
                 }

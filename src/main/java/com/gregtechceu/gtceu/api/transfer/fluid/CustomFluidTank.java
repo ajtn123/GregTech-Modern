@@ -2,6 +2,8 @@ package com.gregtechceu.gtceu.api.transfer.fluid;
 
 import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
 
+import com.gregtechceu.gtceu.utils.GTUtil;
+
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -50,11 +52,11 @@ public class CustomFluidTank extends FluidTank implements IFluidHandlerModifiabl
 
     @Override
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
-        return writeToNBT(provider, new CompoundTag());
+        return GTUtil.serializeToTag(this, provider);
     }
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-        readFromNBT(provider, nbt);
+        GTUtil.deserializeFromTag(this, provider, nbt);
     }
 }

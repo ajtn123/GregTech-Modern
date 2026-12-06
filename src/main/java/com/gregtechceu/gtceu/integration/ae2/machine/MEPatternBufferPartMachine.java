@@ -55,6 +55,7 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import appeng.api.crafting.IPatternDetails;
 import appeng.api.crafting.PatternDetailsHelper;
 import appeng.api.implementations.blockentities.PatternContainerGroup;
+import appeng.api.inventories.BaseInternalInventory;
 import appeng.api.inventories.InternalInventory;
 import appeng.api.networking.IGrid;
 import appeng.api.networking.IGridNodeListener;
@@ -110,7 +111,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                                         implements ICraftingProvider, PatternContainer, IDataStickInteractable {
 
     protected static final int MAX_PATTERN_COUNT = 27;
-    private final InternalInventory internalPatternInventory = new InternalInventory() {
+    private final InternalInventory internalPatternInventory = new BaseInternalInventory() {
 
         @Override
         public int size() {
@@ -1152,7 +1153,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
             ListTag itemsTag = new ListTag();
             for (var entry : itemInventory.object2LongEntrySet()) {
-                var ct = (CompoundTag) entry.getKey().save(provider);
+                var ct = (CompoundTag) GTUtil.saveItemStack(entry.getKey(), provider);
                 ct.putLong("real", entry.getLongValue());
                 itemsTag.add(ct);
             }
@@ -1160,7 +1161,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
             ListTag fluidsTag = new ListTag();
             for (var entry : fluidInventory.object2LongEntrySet()) {
-                var ct = (CompoundTag) entry.getKey().save(provider);
+                var ct = (CompoundTag) GTUtil.saveFluidStack(entry.getKey(), provider);
                 ct.putLong("real", entry.getLongValue());
                 fluidsTag.add(ct);
             }
@@ -1174,20 +1175,22 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
             ListTag items = tag.getListOrEmpty("inventory");
             for (Tag t : items) {
                 if (!(t instanceof CompoundTag ct)) continue;
-                var stack = ItemStack.parse(provider, ct);
-                var count = ct.getLong("real");
-                if (stack.isPresent() && !stack.get().isEmpty() && count > 0) {
-                    itemInventory.put(stack.get(), count);
+                var count = ct.getLongOr("real", 0L);
+                ct.remove("real");
+                var stack = GTUtil.loadItemStack(provider, ct);
+                if (!stack.isEmpty() && count > 0) {
+                    itemInventory.put(stack, count);
                 }
             }
 
             ListTag fluids = tag.getListOrEmpty("fluidInventory");
             for (Tag t : fluids) {
                 if (!(t instanceof CompoundTag ct)) continue;
-                var stack = FluidStack.parse(provider, ct);
-                var amount = ct.getLong("real");
-                if (stack.isPresent() && !stack.get().isEmpty() && amount > 0) {
-                    fluidInventory.put(stack.get(), amount);
+                var amount = ct.getLongOr("real", 0L);
+                ct.remove("real");
+                var stack = GTUtil.loadFluidStack(provider, ct);
+                if (!stack.isEmpty() && amount > 0) {
+                    fluidInventory.put(stack, amount);
                 }
             }
         }

@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.ae2.machine;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.feature.IDataStickInteractable;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
@@ -233,7 +234,7 @@ public class MEInputHatchPartMachine extends MEHatchPartMachine
             if (config == null) {
                 continue;
             }
-            CompoundTag stackTag = GenericStack.writeTag(provider, config);
+            CompoundTag stackTag = GTUtil.writeToTag(provider, out -> GenericStack.writeTag(out, config));
             configStacks.put(Integer.toString(i), stackTag);
         }
         tag.putByte("GhostCircuit", (byte) circuitSlot.getCurrentCircuit());
@@ -247,7 +248,7 @@ public class MEInputHatchPartMachine extends MEHatchPartMachine
                 String key = Integer.toString(i);
                 if (configStacks.contains(key)) {
                     CompoundTag configTag = configStacks.getCompoundOrEmpty(key);
-                    this.aeFluidHandler.getInventory()[i].setConfig(GenericStack.readTag(provider, configTag));
+                    this.aeFluidHandler.getInventory()[i].setConfig(GenericStack.readTag(GTUtil.readFromTag(provider, configTag)));
                 } else {
                     this.aeFluidHandler.getInventory()[i].setConfig(null);
                 }
