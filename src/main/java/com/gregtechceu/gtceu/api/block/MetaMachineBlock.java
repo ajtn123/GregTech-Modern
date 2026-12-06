@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.block;
 
+import com.gregtechceu.gtceu.utils.NeighborUpdateSource;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
 import com.gregtechceu.gtceu.api.capability.*;
@@ -354,8 +355,8 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
                                    @Nullable Orientation orientation, boolean movedByPiston) {
         var machine = MetaMachine.getMachine(level, pos);
         if (machine != null) {
-            // 26.1 no longer says which neighbor changed
-            machine.onNeighborChanged(neighborBlock, pos, movedByPiston);
+            BlockPos fromPos = NeighborUpdateSource.get();
+            machine.onNeighborChanged(neighborBlock, fromPos == null ? pos : fromPos, movedByPiston);
         }
         super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
     }

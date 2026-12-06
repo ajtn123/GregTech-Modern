@@ -885,7 +885,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      * Called when a neighboring block is updated.
      *
      * @param neighborBlock The neighbor block type.
-     * @param neighborPos   The machine's own position: 26.1 no longer says which neighbor changed.
+     * @param neighborPos   The changed neighbor's position, or the machine's own position if it is unknown.
      * @param isMoving      If the neighbor block is moving (e.g. moved by a piston)
      */
     public void onNeighborChanged(Block neighborBlock, BlockPos neighborPos, boolean isMoving) {

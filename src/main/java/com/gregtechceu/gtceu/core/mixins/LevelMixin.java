@@ -2,15 +2,22 @@ package com.gregtechceu.gtceu.core.mixins;
 
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
+import com.gregtechceu.gtceu.utils.NeighborUpdateSource;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.redstone.Orientation;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -76,5 +83,16 @@ public abstract class LevelMixin implements LevelAccessor {
                         .executeBlocking(() -> patternState.onBlockStateChanged(pos, oldState, newState));
             }
         }
+    }
+
+    @WrapOperation(method = "updateNeighbourForOutputSignal",
+                   at = @At(value = "INVOKE",
+                            target = "Lnet/minecraft/world/level/Level;neighborChanged(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/redstone/Orientation;Z)V"))
+    private void gtceu$recordOutputSignalSource(Level level, BlockState state, BlockPos pos, Block block,
+                                                Orientation orientation, boolean movedByPiston,
+                                                Operation<Void> original,
+                                                @Local(argsOnly = true) BlockPos source) {
+        NeighborUpdateSource.run(source,
+                () -> original.call(level, state, pos, block, orientation, movedByPiston));
     }
 }

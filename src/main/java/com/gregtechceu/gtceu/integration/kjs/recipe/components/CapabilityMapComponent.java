@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.integration.kjs.recipe.components;
 
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 
 import net.minecraft.resources.Identifier;
@@ -25,7 +24,7 @@ public record CapabilityMapComponent() implements RecipeComponent<CapabilityMap>
     public static final Codec<CapabilityMap> CODEC = RecipeCapability.CODEC
             .xmap(CapabilityMap::new, Function.identity());
     public static final CapabilityMapComponent INSTANCE = new CapabilityMapComponent();
-    public static final ResourceKey<RecipeComponentType<?>> TYPE = RecipeComponentType.key(GTCEu.id("capability_map"));
+    public static final ResourceKey<RecipeComponentType<?>> TYPE = RecipeComponentType.key(Identifier.withDefaultNamespace("capability_map"));
     public static final CapabilityMapComponent CAPABILITY_MAP = INSTANCE;
     // spotless:on
 

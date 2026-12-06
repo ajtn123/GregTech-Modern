@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.block;
 
+import com.gregtechceu.gtceu.utils.NeighborUpdateSource;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.blockentity.PipeBlockEntity;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
@@ -273,9 +274,12 @@ public abstract class PipeBlock<PipeType extends Enum<PipeType> & IPipeType<Node
         if (level.isClientSide()) return;
         IPipeNode<PipeType, NodeDataType> pipeTile = getPipeTile(level, pos);
         if (pipeTile != null) {
+            BlockPos fromPos = NeighborUpdateSource.get();
+            Direction changed = fromPos == null ? null : GTUtil.getFacingToNeighbor(pos, fromPos);
+            if (fromPos != null && changed == null) return;
             if (!ConfigHolder.INSTANCE.machines.gt6StylePipesCables) {
-                // 26.1 no longer says which neighbor changed, so recheck every side
-                for (Direction facing : GTUtil.DIRECTIONS) {
+                // the source of updates that do not record it is unknown, so those recheck every side
+                for (Direction facing : changed == null ? GTUtil.DIRECTIONS : new Direction[] { changed }) {
                     boolean open = pipeTile.isConnected(facing);
                     boolean canConnect = pipeTile.getCoverContainer().getCoverAtSide(facing) != null ||
                             this.canConnect(pipeTile, facing);
@@ -286,7 +290,7 @@ public abstract class PipeBlock<PipeType extends Enum<PipeType> & IPipeType<Node
                 }
                 updateActiveNodeStatus(level, pos, pipeTile);
             }
-            pipeTile.getCoverContainer().onNeighborChanged(block, pos, isMoving);
+            pipeTile.getCoverContainer().onNeighborChanged(block, fromPos == null ? pos : fromPos, isMoving);
         }
     }
 
