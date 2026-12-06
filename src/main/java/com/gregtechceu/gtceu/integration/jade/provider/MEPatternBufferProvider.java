@@ -23,7 +23,6 @@ import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.fluid.JadeFluidObject;
-import snownee.jade.api.ui.JadeUI;
 
 public class MEPatternBufferProvider extends MachineInfoProvider<MEPatternBufferPartMachine, CompoundTag> {
 
@@ -89,7 +88,7 @@ public class MEPatternBufferProvider extends MachineInfoProvider<MEPatternBuffer
             var stack = GTUtil.loadItemStack(provider, stackTag);
             var count = ct.getLongOr("real", 0L);
             if (!stack.isEmpty() && count > 0) {
-                iTooltip.add(JadeUI.smallItem(stack));
+                iTooltip.add(GTElementHelper.smallItem(stack));
                 Component text = Component.literal(" ")
                         .append(Component.literal(FormattingUtil.formatNumbers(count))
                                 .withStyle(ChatFormatting.DARK_PURPLE))

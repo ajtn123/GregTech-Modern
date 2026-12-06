@@ -211,6 +211,6 @@ public class EquipmentFoundryMachine extends MetaMachine implements IMuiMachine 
     @Override
     @OnlyIn(Dist.CLIENT)
     public ModularScreen createScreen(PosGuiData posGuiData, ModularPanel<?> modularPanel) {
-        return new GTGuiScreen(modularPanel, GTGuiTheme.EQUIPMENT_FOUNDRY);
+        return GTGuiScreen.of(modularPanel, GTGuiTheme.EQUIPMENT_FOUNDRY);
     }
 }

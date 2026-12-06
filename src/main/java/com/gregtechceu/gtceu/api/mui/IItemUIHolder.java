@@ -47,6 +47,6 @@ public interface IItemUIHolder extends IUIHolder<PlayerInventoryGuiData<?>>, IIn
     @Override
     @OnlyIn(Dist.CLIENT)
     default ModularScreen createScreen(PlayerInventoryGuiData<?> data, ModularPanel<?> mainPanel) {
-        return new GTGuiScreen(mainPanel);
+        return GTGuiScreen.of(mainPanel);
     }
 }

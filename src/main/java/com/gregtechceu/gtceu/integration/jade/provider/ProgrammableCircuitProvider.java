@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.integration.jade.provider;
 
+import com.gregtechceu.gtceu.integration.jade.GTElementHelper;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
@@ -15,7 +16,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.ui.JadeUI;
 
 public class ProgrammableCircuitProvider extends MachineTraitProvider<ProgrammableCircuitSlotTrait, CompoundTag> {
 
@@ -46,7 +46,7 @@ public class ProgrammableCircuitProvider extends MachineTraitProvider<Programmab
             MutableComponent text = Component.translatable("behaviour.setting.tooltip.circuit_config")
                     .append(Component.literal(Integer.toString(configuration)).withStyle(ChatFormatting.WHITE));
 
-            tooltip.add(JadeUI.smallItem(circuit));
+            tooltip.add(GTElementHelper.smallItem(circuit));
             tooltip.append(text);
         }
     }

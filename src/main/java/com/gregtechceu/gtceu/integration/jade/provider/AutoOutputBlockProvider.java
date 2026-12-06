@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.integration.jade.provider;
 
+import com.gregtechceu.gtceu.integration.jade.GTElementHelper;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 
@@ -18,7 +19,6 @@ import org.apache.commons.lang3.StringUtils;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.ui.JadeUI;
 
 public class AutoOutputBlockProvider extends MachineTraitProvider<AutoOutputTrait, CompoundTag> {
 
@@ -83,7 +83,7 @@ public class AutoOutputBlockProvider extends MachineTraitProvider<AutoOutputTrai
                 var block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(compoundTag.getStringOr("block", ""))).asItem()
                         .getDefaultInstance();
                 if (!block.isEmpty()) {
-                    iTooltip.append(JadeUI.smallItem(block));
+                    iTooltip.append(GTElementHelper.smallItem(block));
                 }
             }
 

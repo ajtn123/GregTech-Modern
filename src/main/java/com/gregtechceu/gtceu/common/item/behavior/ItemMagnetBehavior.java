@@ -84,7 +84,7 @@ public class ItemMagnetBehavior implements IInteractionItem, IItemLifeCycle, IAd
     }
 
     static {
-        NeoForge.EVENT_BUS.register(ItemMagnetBehavior.class);
+        NeoForge.EVENT_BUS.register(Events.class);
     }
 
     @Override
@@ -315,10 +315,19 @@ public class ItemMagnetBehavior implements IInteractionItem, IItemLifeCycle, IAd
         }
     }
 
-    @SubscribeEvent
-    public static void onItemToss(@NotNull ItemTossEvent event) {
-        if (hasMagnet(event.getPlayer())) {
-            event.getEntity().setPickUpDelay(60);
+    /**
+     * The magnet's event listeners. The bus inspects a listener's supertypes, and the UI holder interfaces have client
+     * types in their signatures, which a dedicated server cannot load.
+     */
+    public static final class Events {
+
+        private Events() {}
+
+        @SubscribeEvent
+        public static void onItemToss(@NotNull ItemTossEvent event) {
+            if (hasMagnet(event.getPlayer())) {
+                event.getEntity().setPickUpDelay(60);
+            }
         }
     }
 

@@ -43,7 +43,7 @@ public interface IMuiMachine extends IUIHolder<PosGuiData>, IMachineFeature {
     @Override
     @OnlyIn(Dist.CLIENT)
     default ModularScreen createScreen(PosGuiData data, ModularPanel<?> mainPanel) {
-        return new GTGuiScreen(mainPanel);
+        return GTGuiScreen.of(mainPanel);
     }
 
     default InteractionResult tryToOpenUI(Player player, InteractionHand hand, BlockHitResult hit) {

@@ -96,7 +96,7 @@ public class MachineUIFactory extends AbstractUIFactory<PosGuiData> {
     @Override
     @OnlyIn(Dist.CLIENT)
     public ModularScreen createScreen(PosGuiData data, ModularPanel<?> mainPanel) {
-        return new GTGuiScreen(MOD_ID, mainPanel, getThemeId(data));
+        return GTGuiScreen.of(MOD_ID, mainPanel, getThemeId(data));
     }
 
     public String getThemeId(PosGuiData data) {

@@ -14,6 +14,16 @@ public class AutoReleasedSound extends AbstractTickableSoundInstance {
     public final BooleanSupplier predicate;
     public final SoundEntry soundEntry;
 
+    /**
+     * Plays a new sound. Common classes call this to keep the conversion to a sound instance in this client class.
+     */
+    public static AutoReleasedSound play(SoundEntry soundEntry, BooleanSupplier predicate, BlockPos pos, boolean loop,
+                                         int delay, float volume, float pitch) {
+        var sound = new AutoReleasedSound(soundEntry, predicate, pos, loop, delay, volume, pitch);
+        Minecraft.getInstance().getSoundManager().play(sound);
+        return sound;
+    }
+
     protected AutoReleasedSound(SoundEntry soundEntry, BooleanSupplier predicate, BlockPos pos, boolean loop, int delay,
                                 float volume, float pitch) {
         super(soundEntry.getMainEvent(), soundEntry.category, Minecraft.getInstance().level.getRandom());

@@ -33,7 +33,7 @@ public interface IToolUIBehavior<T extends IToolUIBehavior<T>>
     @Override
     @OnlyIn(Dist.CLIENT)
     default ModularScreen createScreen(PlayerInventoryGuiData<?> data, ModularPanel<?> mainPanel) {
-        return new GTGuiScreen(mainPanel);
+        return GTGuiScreen.of(mainPanel);
     }
 
     boolean shouldOpenUI(@NotNull Player player, @NotNull InteractionHand hand);

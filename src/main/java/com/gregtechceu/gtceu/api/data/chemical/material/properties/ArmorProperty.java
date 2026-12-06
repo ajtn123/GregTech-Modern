@@ -64,7 +64,7 @@ public class ArmorProperty implements IMaterialProperty {
     private Identifier textureName = GTCEu.id("metal");
     @Getter
     @Setter
-    private CustomTextureGetter customTextureGetter = (stack, slot, layerType) -> null;
+    private CustomTextureGetter customTextureGetter = CustomTextureGetter.Default.INSTANCE;
 
     @Getter
     @Setter
@@ -246,5 +246,20 @@ public class ArmorProperty implements IMaterialProperty {
          */
         @Nullable
         Identifier getCustomTexture(ItemStack stack, EquipmentSlot slot, EquipmentClientInfo.LayerType layerType);
+
+        /**
+         * The texture from the equipment asset. Not a lambda: making one resolves the client layer type, which a
+         * dedicated server does not have.
+         */
+        enum Default implements CustomTextureGetter {
+
+            INSTANCE;
+
+            @Override
+            public @Nullable Identifier getCustomTexture(ItemStack stack, EquipmentSlot slot,
+                                                         EquipmentClientInfo.LayerType layerType) {
+                return null;
+            }
+        }
     }
 }

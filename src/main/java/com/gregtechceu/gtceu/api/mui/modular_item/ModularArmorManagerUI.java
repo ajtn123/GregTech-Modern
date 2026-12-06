@@ -147,6 +147,6 @@ public class ModularArmorManagerUI implements IUIHolder<ModularArmorUIFactory.Ar
 
     @Override
     public ModularScreen createScreen(ModularArmorUIFactory.ArmorGuiData data, ModularPanel<?> mainPanel) {
-        return new GTGuiScreen(mainPanel);
+        return GTGuiScreen.of(mainPanel);
     }
 }

@@ -28,7 +28,6 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.value.sync.PanelSyncManager;
 
-@EventBusSubscriber(modid = GTCEu.MOD_ID)
 public class CreativeFlightModule extends AttributeItemModule implements ITieredItemModule {
 
     public static final int ENERGY_PER_TICK = 768;
@@ -151,23 +150,34 @@ public class CreativeFlightModule extends AttributeItemModule implements ITiered
         data.remove(FLIGHT_BOOST);
     }
 
-    @SubscribeEvent
-    public static void afterPlayerTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof Player player)) return;
-        if (!player.level().isClientSide() && player.getPersistentData().contains(FLIGHT_BOOST) &&
-                player.getPersistentData().getCompoundOrEmpty(FLIGHT_BOOST).getLongOr("tick", 0L) != player.level().getGameTime()) {
-            restoreFlightSpeed(player);
+    /**
+     * The module's event listeners. The bus inspects a listener's supertypes, and {@link ItemModule} has client types
+     * in its signatures, which a dedicated server cannot load.
+     */
+    @EventBusSubscriber(modid = GTCEu.MOD_ID)
+    public static final class Events {
+
+        private Events() {}
+
+        @SubscribeEvent
+        public static void afterPlayerTick(EntityTickEvent.Post event) {
+            if (!(event.getEntity() instanceof Player player)) return;
+            if (!player.level().isClientSide() && player.getPersistentData().contains(FLIGHT_BOOST) &&
+                    player.getPersistentData().getCompoundOrEmpty(FLIGHT_BOOST).getLongOr("tick", 0L) !=
+                            player.level().getGameTime()) {
+                restoreFlightSpeed(player);
+            }
         }
-    }
 
-    @SubscribeEvent
-    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        restoreFlightSpeed(event.getEntity());
-    }
+        @SubscribeEvent
+        public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+            restoreFlightSpeed(event.getEntity());
+        }
 
-    @SubscribeEvent
-    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        restoreFlightSpeed(event.getEntity());
+        @SubscribeEvent
+        public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+            restoreFlightSpeed(event.getEntity());
+        }
     }
 
     @Override

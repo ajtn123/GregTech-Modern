@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.client.fluid.PotionFluidTint;
-import net.minecraft.client.renderer.block.FluidModel;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.event.PostMaterialEvent;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
@@ -32,10 +31,7 @@ public class GTFluids {
             .fluid("potion", GTCEu.id("block/fluids/fluid.potion"), GTCEu.id("block/fluids/fluid.potion"),
                     PotionFluid.PotionFluidType::new, PotionFluid::new)
             .lang("Potion")
-            .model(() -> () -> new FluidModel.Unbaked(
-                    new net.minecraft.client.resources.model.sprite.Material(GTCEu.id("block/fluids/fluid.potion")),
-                    new net.minecraft.client.resources.model.sprite.Material(GTCEu.id("block/fluids/fluid.potion")),
-                    null, PotionFluidTint.INSTANCE))
+            .model(() -> PotionFluidTint::model)
             .source(PotionFluid::new).noBlock().noBucket()
             .tag(CustomTags.POTION_FLUIDS)
             .register();

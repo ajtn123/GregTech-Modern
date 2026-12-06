@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.integration.jade.provider;
 
+import com.gregtechceu.gtceu.integration.jade.GTElementHelper;
 import com.gregtechceu.gtceu.GTCEu;
 import net.minecraft.nbt.ByteTag;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -21,7 +22,6 @@ import org.jetbrains.annotations.Nullable;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.ui.JadeUI;
 
 public class MaintenanceBlockProvider extends CapabilityBlockProvider<MaintenanceHatchPartMachine> {
 
@@ -62,7 +62,7 @@ public class MaintenanceBlockProvider extends CapabilityBlockProvider<Maintenanc
                     for (byte i = 0; i < 6; i++) {
                         if (((problems >> i) & 1) == 0) {
                             var tuple = GTUtil.getMaintenanceText(i);
-                            iTooltip.add(JadeUI.smallItem(tuple.getFirst()));
+                            iTooltip.add(GTElementHelper.smallItem(tuple.getFirst()));
                             iTooltip.append(tuple.getSecond());
                         }
                     }

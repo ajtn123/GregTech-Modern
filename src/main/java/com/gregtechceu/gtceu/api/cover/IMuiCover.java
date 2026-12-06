@@ -41,7 +41,7 @@ public interface IMuiCover extends IUIHolder<SidedPosGuiData> {
     @Override
     @OnlyIn(Dist.CLIENT)
     default ModularScreen createScreen(SidedPosGuiData data, ModularPanel<?> mainPanel) {
-        return new GTGuiScreen(mainPanel);
+        return GTGuiScreen.of(mainPanel);
     }
 
     @Override

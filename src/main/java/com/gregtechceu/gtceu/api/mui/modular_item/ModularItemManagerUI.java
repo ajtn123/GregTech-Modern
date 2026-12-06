@@ -131,6 +131,6 @@ public class ModularItemManagerUI implements IUIHolder<PlayerInventoryGuiData<?>
 
     @Override
     public ModularScreen createScreen(PlayerInventoryGuiData<?> data, ModularPanel<?> mainPanel) {
-        return new GTGuiScreen(mainPanel);
+        return GTGuiScreen.of(mainPanel);
     }
 }

@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.api.sound;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
@@ -95,8 +94,6 @@ public abstract class SoundEntry {
     @OnlyIn(Dist.CLIENT)
     public AutoReleasedSound playAutoReleasedSound(BooleanSupplier predicate, BlockPos pos, boolean loop, int delay,
                                                    float volume, float pitch) {
-        var sound = new AutoReleasedSound(this, predicate, pos, loop, delay, volume, pitch);
-        Minecraft.getInstance().getSoundManager().play(sound);
-        return sound;
+        return AutoReleasedSound.play(this, predicate, pos, loop, delay, volume, pitch);
     }
 }
