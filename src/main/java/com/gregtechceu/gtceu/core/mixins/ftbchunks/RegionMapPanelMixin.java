@@ -6,10 +6,10 @@ import com.gregtechceu.gtceu.integration.map.ftbchunks.FTBChunksRenderer;
 import com.gregtechceu.gtceu.integration.map.ftbchunks.veins.fluid.FluidVeinIcon;
 import com.gregtechceu.gtceu.integration.map.ftbchunks.veins.fluid.FluidVeinWidget;
 
-import dev.ftb.mods.ftbchunks.client.gui.LargeMapScreen;
-import dev.ftb.mods.ftbchunks.client.gui.MapIconWidget;
-import dev.ftb.mods.ftbchunks.client.gui.RegionMapPanel;
-import dev.ftb.mods.ftblibrary.ui.Panel;
+import dev.ftb.mods.ftbchunks.client.gui.map.LargeMapScreen;
+import dev.ftb.mods.ftbchunks.client.gui.map.MapIconWidget;
+import dev.ftb.mods.ftbchunks.client.gui.map.RegionMapPanel;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Panel;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

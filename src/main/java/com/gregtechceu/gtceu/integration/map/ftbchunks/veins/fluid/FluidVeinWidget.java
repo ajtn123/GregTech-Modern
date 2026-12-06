@@ -2,9 +2,9 @@ package com.gregtechceu.gtceu.integration.map.ftbchunks.veins.fluid;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-import dev.ftb.mods.ftbchunks.client.gui.RegionMapPanel;
-import dev.ftb.mods.ftblibrary.ui.Theme;
-import dev.ftb.mods.ftblibrary.ui.Widget;
+import dev.ftb.mods.ftbchunks.client.gui.map.RegionMapPanel;
+import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
 import lombok.Getter;
 
 public class FluidVeinWidget extends Widget {

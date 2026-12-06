@@ -2,8 +2,10 @@ package com.gregtechceu.gtceu.core.mixins;
 
 import com.gregtechceu.gtceu.core.IGTTagLoader;
 import com.gregtechceu.gtceu.core.MixinHelpers;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagLoader;
@@ -30,6 +32,15 @@ public class TagLoaderMixin implements IGTTagLoader {
                            CallbackInfoReturnable<Map<Identifier, List<TagLoader.EntryWithSource>>> cir) {
         if (gtceu$storedRegistry == null) return;
         MixinHelpers.generateGTDynamicTags(cir.getReturnValue(), gtceu$storedRegistry);
+    }
+
+    // TagManager is gone in 26.1; registries' tags are loaded by loadPendingTags, which knows the registry
+    @ModifyExpressionValue(method = "loadPendingTags",
+                           at = @At(value = "NEW", target = "net/minecraft/tags/TagLoader"))
+    private static <T> TagLoader<Holder<T>> gtceu$saveTagLoaderRegistry(TagLoader<Holder<T>> loader,
+                                                                        ResourceManager manager, Registry<T> registry) {
+        ((IGTTagLoader) loader).gtceu$setRegistry(registry);
+        return loader;
     }
 
     @Override

@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
-import dev.ftb.mods.ftblibrary.ui.Widget;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.Getter;
 
