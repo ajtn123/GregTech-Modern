@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.pipelike.fluidpipe;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidPipeProperties;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 import com.gregtechceu.gtceu.api.pipenet.LevelPipeNet;
 
 import net.minecraft.core.HolderLookup;
@@ -12,10 +13,7 @@ public class LevelFluidPipeNet extends LevelPipeNet<FluidPipeProperties, FluidPi
 
     public static LevelFluidPipeNet getOrCreate(ServerLevel serverLevel) {
         return serverLevel.getDataStorage()
-                .computeIfAbsent(
-                        new SavedData.Factory<>(() -> new LevelFluidPipeNet(serverLevel),
-                                (tag, provider) -> new LevelFluidPipeNet(serverLevel, tag, provider)),
-                        "gtceu_fluid_pipe_net");
+                .computeIfAbsent(ITagSavedData.type("gtceu_fluid_pipe_net", () -> new LevelFluidPipeNet(serverLevel), (tag, provider) -> new LevelFluidPipeNet(serverLevel, tag, provider)));
     }
 
     public LevelFluidPipeNet(ServerLevel serverLevel) {

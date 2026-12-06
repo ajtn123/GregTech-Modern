@@ -1,6 +1,8 @@
 package com.gregtechceu.gtceu.api.cosmetics;
 
 import com.gregtechceu.gtceu.GTCEu;
+import net.minecraft.core.UUIDUtil;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 import com.gregtechceu.gtceu.api.cosmetics.event.RegisterGTCapesEvent;
 import com.gregtechceu.gtceu.common.network.packets.SPacketNotifyCapeChange;
 import com.gregtechceu.gtceu.integration.kjs.GTCEuServerEvents;
@@ -26,7 +28,7 @@ import java.util.*;
 
 import static com.gregtechceu.gtceu.common.commands.GTCommands.ERROR_NO_SUCH_CAPE;
 
-public class CapeRegistry extends SavedData {
+public class CapeRegistry extends SavedData implements ITagSavedData {
 
     /**
      * pseudo-registry lookup map of ID->texture.
@@ -56,8 +58,7 @@ public class CapeRegistry extends SavedData {
 
     public static void registerToServer(ServerLevel level) {
         level.getDataStorage()
-                .computeIfAbsent(new SavedData.Factory<>(CapeRegistry.INSTANCE::init, CapeRegistry.INSTANCE::load),
-                        "gtceu_capes");
+                .computeIfAbsent(ITagSavedData.type("gtceu_capes", CapeRegistry.INSTANCE::init, CapeRegistry.INSTANCE::load));
     }
 
     private CapeRegistry init() {
@@ -75,7 +76,7 @@ public class CapeRegistry extends SavedData {
         ListTag unlockedCapesTag = new ListTag();
         for (Map.Entry<UUID, Set<Identifier>> entry : UNLOCKED_CAPES.entrySet()) {
             CompoundTag entryTag = new CompoundTag();
-            entryTag.putUUID("owner", entry.getKey());
+            entryTag.store("owner", UUIDUtil.CODEC, entry.getKey());
 
             ListTag capesTag = new ListTag();
             for (Identifier cape : entry.getValue()) {
@@ -96,7 +97,7 @@ public class CapeRegistry extends SavedData {
             CompoundTag entryTag = new CompoundTag();
 
             entryTag.putString("cape", capeLocation);
-            entryTag.putUUID("owner", entry.getKey());
+            entryTag.store("owner", UUIDUtil.CODEC, entry.getKey());
 
             currentCapesTag.add(entryTag);
         }
@@ -111,7 +112,8 @@ public class CapeRegistry extends SavedData {
         ListTag unlockedCapesTag = tag.getListOrEmpty("unlocked_capes");
         for (int i = 0; i < unlockedCapesTag.size(); i++) {
             CompoundTag entryTag = unlockedCapesTag.getCompoundOrEmpty(i);
-            UUID uuid = entryTag.getUUID("owner");
+            UUID uuid = entryTag.read("owner", UUIDUtil.CODEC).orElse(null);
+            if (uuid == null) continue;
 
             Set<Identifier> capes = UNLOCKED_CAPES.computeIfAbsent(uuid, CapeRegistry::makeSet);
 
@@ -131,7 +133,8 @@ public class CapeRegistry extends SavedData {
             String capeId = entryTag.getStringOr("cape", "");
             if (capeId.isEmpty())
                 continue;
-            UUID uuid = entryTag.getUUID("owner");
+            UUID uuid = entryTag.read("owner", UUIDUtil.CODEC).orElse(null);
+            if (uuid == null) continue;
             CURRENT_CAPES.put(uuid, Identifier.parse(capeId));
         }
 
@@ -281,7 +284,7 @@ public class CapeRegistry extends SavedData {
         // sync to others
         PacketDistributor.sendToAllPlayers(new SPacketNotifyCapeChange(uuid, CURRENT_CAPES.get(uuid)));
         // sync to the one who's logging in
-        for (ServerPlayer otherPlayer : player.getServer().getPlayerList().getPlayers()) {
+        for (ServerPlayer otherPlayer : player.level().getServer().getPlayerList().getPlayers()) {
             uuid = otherPlayer.getUUID();
             PacketDistributor.sendToPlayer(player, new SPacketNotifyCapeChange(uuid, CURRENT_CAPES.get(uuid)));
         }

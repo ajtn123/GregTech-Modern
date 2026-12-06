@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.misc.virtualregistry;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -11,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class VirtualEnderRegistry extends SavedData {
+public class VirtualEnderRegistry extends SavedData implements ITagSavedData {
 
     private static final String DATA_ID = GTCEu.MOD_ID + ".virtual_entry_data";
     private static final String PUBLIC_KEY = "Public";
@@ -28,8 +29,7 @@ public class VirtualEnderRegistry extends SavedData {
 
     public static VirtualEnderRegistry get(ServerLevel sLvl) {
         return sLvl.getServer().overworld().getDataStorage()
-                .computeIfAbsent(new SavedData.Factory<>(VirtualEnderRegistry::new, VirtualEnderRegistry::new),
-                        DATA_ID);
+                .computeIfAbsent(ITagSavedData.type(DATA_ID, VirtualEnderRegistry::new, VirtualEnderRegistry::new));
     }
 
     public <T extends VirtualEntry> @Nullable T getEntry(@Nullable UUID owner, EntryTypes<T> type, String name) {
@@ -93,8 +93,8 @@ public class VirtualEnderRegistry extends SavedData {
 
         if (nbt.contains(PRIVATE_KEY)) {
             CompoundTag privateEntries = nbt.getCompoundOrEmpty(PRIVATE_KEY);
-            for (String owner : privateEntries.getAllKeys()) {
-                var privateMap = privateEntries.getCompound(owner);
+            for (String owner : privateEntries.keySet()) {
+                var privateMap = privateEntries.getCompoundOrEmpty(owner);
                 VIRTUAL_REGISTRIES.put(UUID.fromString(owner), new VirtualRegistryMap(registries, privateMap));
             }
         }

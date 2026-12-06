@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.pipelike.laser;
 
 import com.gregtechceu.gtceu.api.pipenet.LevelPipeNet;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -13,8 +14,7 @@ public class LevelLaserPipeNet extends LevelPipeNet<LaserPipeProperties, LaserPi
 
     public static LevelLaserPipeNet getOrCreate(ServerLevel serverLevel) {
         return serverLevel.getDataStorage()
-                .computeIfAbsent(new SavedData.Factory<>(() -> new LevelLaserPipeNet(serverLevel),
-                        (tag, provider) -> new LevelLaserPipeNet(serverLevel, tag, provider)), DATA_ID);
+                .computeIfAbsent(ITagSavedData.type(DATA_ID, () -> new LevelLaserPipeNet(serverLevel), (tag, provider) -> new LevelLaserPipeNet(serverLevel, tag, provider)));
     }
 
     public LevelLaserPipeNet(ServerLevel serverLevel) {

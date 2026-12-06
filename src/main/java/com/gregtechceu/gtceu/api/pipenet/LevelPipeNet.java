@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.pipenet;
 
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,7 +14,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.*;
 
-public abstract class LevelPipeNet<NodeDataType, T extends PipeNet<NodeDataType>> extends SavedData {
+public abstract class LevelPipeNet<NodeDataType, T extends PipeNet<NodeDataType>> extends SavedData implements ITagSavedData {
 
     private final ServerLevel serverLevel;
     protected List<T> pipeNets = new ArrayList<>();

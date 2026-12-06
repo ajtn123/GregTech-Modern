@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.multiblock;
 
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -14,12 +15,11 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.*;
 import java.util.concurrent.*;
 
-public class MultiblockWorldSavedData extends SavedData {
+public class MultiblockWorldSavedData extends SavedData implements ITagSavedData {
 
     public static MultiblockWorldSavedData getOrCreate(ServerLevel serverLevel) {
         return serverLevel.getDataStorage()
-                .computeIfAbsent(new Factory<MultiblockWorldSavedData>(MultiblockWorldSavedData::new,
-                        MultiblockWorldSavedData::new), "gtceu_multiblock");
+                .computeIfAbsent(ITagSavedData.type("gtceu_multiblock", MultiblockWorldSavedData::new, MultiblockWorldSavedData::new));
     }
 
     /**

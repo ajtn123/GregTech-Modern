@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.pipenet.longdistance;
 
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -311,7 +312,7 @@ public class LongDistanceNetwork {
     /**
      * Stores all pipe data for a world/dimension
      */
-    public static class WorldData extends SavedData {
+    public static class WorldData extends SavedData implements ITagSavedData {
 
         // A chunk pos to block pos to network map map
         private final Long2ObjectMap<Object2ObjectMap<BlockPos, LongDistanceNetwork>> networks = new Long2ObjectOpenHashMap<>();
@@ -332,14 +333,13 @@ public class LongDistanceNetwork {
         public static WorldData get(LevelAccessor level) {
             if (level instanceof ServerLevel serverLevel) {
                 return serverLevel.getDataStorage()
-                        .computeIfAbsent(new SavedData.Factory<>(() -> WorldData.create(serverLevel),
-                                (tag, provider) -> WorldData.load(tag, serverLevel)), "gtceu_long_dist_pipe");
+                        .computeIfAbsent(ITagSavedData.type("gtceu_long_dist_pipe", () -> WorldData.create(serverLevel), (tag, provider) -> WorldData.load(tag, serverLevel)));
             }
             return null;
         }
 
         private static long getChunkPos(BlockPos pos) {
-            return ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
+            return ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4);
         }
 
         /**
@@ -405,13 +405,13 @@ public class LongDistanceNetwork {
                 data.networkList.add(ld);
                 ListTag posList = tag.getListOrEmpty("pipes");
                 for (Tag nbtPos : posList) {
-                    BlockPos pos = BlockPos.of(((LongTag) nbtPos).getAsLong());
+                    BlockPos pos = BlockPos.of(((LongTag) nbtPos).longValue());
                     data.putNetwork(pos, ld);
                     ld.longDistancePipeBlocks.add(pos);
                 }
                 ListTag endpoints = tag.getListOrEmpty("endpoints");
                 for (Tag nbtPos : endpoints) {
-                    BlockPos pos = BlockPos.of(((LongTag) nbtPos).getAsLong());
+                    BlockPos pos = BlockPos.of(((LongTag) nbtPos).longValue());
                     if (!ld.endpointPoss.contains(pos)) {
                         ld.endpointPoss.add(pos);
                     }

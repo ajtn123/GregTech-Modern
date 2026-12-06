@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.capability;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
@@ -14,7 +15,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -39,7 +39,7 @@ import java.util.stream.Stream;
 /**
  * Full-chunk environmental hazards. e.g. pollution.
  */
-public class EnvironmentalHazardSavedData extends SavedData {
+public class EnvironmentalHazardSavedData extends SavedData implements ITagSavedData {
 
     public static final float MIN_STRENGTH_FOR_SPREAD = 1000;
 
@@ -53,9 +53,7 @@ public class EnvironmentalHazardSavedData extends SavedData {
 
     public static EnvironmentalHazardSavedData getOrCreate(ServerLevel serverLevel) {
         return serverLevel.getDataStorage()
-                .computeIfAbsent(new SavedData.Factory<>(() -> new EnvironmentalHazardSavedData(serverLevel),
-                        (tag, provider) -> new EnvironmentalHazardSavedData(serverLevel, tag)),
-                        "gtceu_environmental_hazard_tracker");
+                .computeIfAbsent(ITagSavedData.type("gtceu_environmental_hazard_tracker", () -> new EnvironmentalHazardSavedData(serverLevel), (tag, provider) -> new EnvironmentalHazardSavedData(serverLevel, tag)));
     }
 
     public EnvironmentalHazardSavedData(ServerLevel serverLevel) {
@@ -286,7 +284,7 @@ public class EnvironmentalHazardSavedData extends SavedData {
         }
 
         public CompoundTag serializeNBT(CompoundTag zoneTag) {
-            zoneTag.put("source", NbtUtils.writeBlockPos(source));
+            zoneTag.store("source", BlockPos.CODEC, source);
             zoneTag.putFloat("strength", strength);
             zoneTag.putBoolean("can_spread", canSpread);
             zoneTag.putString("trigger", trigger.name());
@@ -296,7 +294,7 @@ public class EnvironmentalHazardSavedData extends SavedData {
         }
 
         public static @Nullable HazardZone deserializeNBT(HolderLookup.Provider lookup, CompoundTag zoneTag) {
-            BlockPos source = NbtUtils.readBlockPos(zoneTag, "source").orElse(null);
+            BlockPos source = zoneTag.read("source", BlockPos.CODEC).orElse(null);
             float strength = zoneTag.getFloatOr("strength", 0f);
             boolean canSpread = zoneTag.getBooleanOr("can_spread", false);
             HazardProperty.HazardTrigger trigger = HazardProperty.HazardTrigger.ALL_TRIGGERS

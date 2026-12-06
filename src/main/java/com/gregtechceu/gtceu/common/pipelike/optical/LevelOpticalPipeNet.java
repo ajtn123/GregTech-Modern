@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.pipelike.optical;
 
 import com.gregtechceu.gtceu.api.pipenet.LevelPipeNet;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -13,8 +14,7 @@ public class LevelOpticalPipeNet extends LevelPipeNet<OpticalPipeProperties, Opt
 
     public static LevelOpticalPipeNet getOrCreate(ServerLevel serverLevel) {
         return serverLevel.getDataStorage()
-                .computeIfAbsent(new SavedData.Factory<>(() -> new LevelOpticalPipeNet(serverLevel),
-                        (tag, provider) -> new LevelOpticalPipeNet(serverLevel, tag, provider)), DATA_ID);
+                .computeIfAbsent(ITagSavedData.type(DATA_ID, () -> new LevelOpticalPipeNet(serverLevel), (tag, provider) -> new LevelOpticalPipeNet(serverLevel, tag, provider)));
     }
 
     public LevelOpticalPipeNet(ServerLevel level) {

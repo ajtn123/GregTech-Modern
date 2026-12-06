@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.pipelike.duct;
 
 import com.gregtechceu.gtceu.api.pipenet.LevelPipeNet;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -13,8 +14,7 @@ public class LevelDuctPipeNet extends LevelPipeNet<DuctPipeProperties, DuctPipeN
 
     public static LevelDuctPipeNet getOrCreate(ServerLevel serverLevel) {
         return serverLevel.getDataStorage()
-                .computeIfAbsent(new SavedData.Factory<>(() -> new LevelDuctPipeNet(serverLevel),
-                        (tag, provider) -> new LevelDuctPipeNet(serverLevel, tag, provider)), DATA_ID);
+                .computeIfAbsent(ITagSavedData.type(DATA_ID, () -> new LevelDuctPipeNet(serverLevel), (tag, provider) -> new LevelDuctPipeNet(serverLevel, tag, provider)));
     }
 
     public LevelDuctPipeNet(ServerLevel serverLevel) {

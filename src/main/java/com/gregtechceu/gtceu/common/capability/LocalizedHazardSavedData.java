@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.capability;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
@@ -15,7 +16,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,7 +36,7 @@ import java.util.stream.Stream;
  * localized, block-based environmental hazards. e.g. radiation.
  * do not use for large-scale effects, as this stores all blocks where an effect is, and thus will be too slow for that.
  */
-public class LocalizedHazardSavedData extends SavedData {
+public class LocalizedHazardSavedData extends SavedData implements ITagSavedData {
 
     public static final int MIN_STRENGTH_FOR_SPREAD = 100;
 
@@ -50,9 +50,7 @@ public class LocalizedHazardSavedData extends SavedData {
 
     public static LocalizedHazardSavedData getOrCreate(ServerLevel serverLevel) {
         return serverLevel.getDataStorage()
-                .computeIfAbsent(new SavedData.Factory<>(() -> new LocalizedHazardSavedData(serverLevel),
-                        (tag, provider) -> new LocalizedHazardSavedData(serverLevel, tag)),
-                        "gtceu_localized_hazard_tracker");
+                .computeIfAbsent(ITagSavedData.type("gtceu_localized_hazard_tracker", () -> new LocalizedHazardSavedData(serverLevel), (tag, provider) -> new LocalizedHazardSavedData(serverLevel, tag)));
     }
 
     public LocalizedHazardSavedData(ServerLevel serverLevel) {
@@ -315,7 +313,7 @@ public class LocalizedHazardSavedData extends SavedData {
         public CompoundTag serializeNBT(CompoundTag zoneTag, HolderLookup.Provider lookup) {
             ListTag blocksTag = new ListTag();
             blocks.stream()
-                    .map(NbtUtils::writeBlockPos)
+                    .map(pos -> new IntArrayTag(new int[] { pos.getX(), pos.getY(), pos.getZ() }))
                     .forEach(blocksTag::add);
             zoneTag.put("blocks", blocksTag);
             zoneTag.putBoolean("can_spread", canSpread);

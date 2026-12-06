@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.sync_system.managed;
 
 import com.gregtechceu.gtceu.api.sync_system.SyncDataHolder;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -13,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
  * A {@link SavedData} object that stores and loads its data via the sync system.<br>
  * {@link ManagedSavedData} is not synced to clients.
  */
-public abstract class ManagedSavedData extends SavedData implements ISyncManaged {
+public abstract class ManagedSavedData extends SavedData implements ITagSavedData, ISyncManaged {
 
     @Getter
     protected final SyncDataHolder syncDataHolder = new SyncDataHolder(this);

@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.capability;
 
 import com.gregtechceu.gtceu.api.placeholder.Placeholder;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -14,17 +15,14 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @NullMarked
 @ParametersAreNonnullByDefault
-public class PlaceholderSavedData extends SavedData {
+public class PlaceholderSavedData extends SavedData implements ITagSavedData {
 
     private final ServerLevel level;
     private final CompoundTag tag;
 
     public static PlaceholderSavedData getOrCreate(ServerLevel level) {
         return level.getDataStorage()
-                .computeIfAbsent(
-                        new SavedData.Factory<PlaceholderSavedData>(() -> new PlaceholderSavedData(level),
-                                (tag, provider) -> new PlaceholderSavedData(level, tag, provider)),
-                        "gtceu_placeholder_data");
+                .computeIfAbsent(ITagSavedData.type("gtceu_placeholder_data", () -> new PlaceholderSavedData(level), (tag, provider) -> new PlaceholderSavedData(level, tag, provider)));
     }
 
     public PlaceholderSavedData(ServerLevel level) {
