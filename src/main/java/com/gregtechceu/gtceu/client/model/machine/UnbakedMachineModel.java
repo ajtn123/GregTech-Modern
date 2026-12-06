@@ -11,6 +11,14 @@ import com.gregtechceu.gtceu.client.renderer.machine.DynamicRender;
 import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ModelDebugName;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.QuadCollection;
+import net.minecraft.client.resources.model.geometry.UnbakedGeometry;
+import net.minecraft.client.resources.model.sprite.TextureSlots;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.neoforged.neoforge.model.data.ModelData;
 import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
@@ -71,13 +79,45 @@ public class UnbakedMachineModel extends AbstractUnbakedModel {
     }
 
     /**
+     * The item's geometry: the quads of the machine's default render state, as GT drew machine items before 26.1.
+     * Item models that extend a machine model, through {@code minecraft:model}, render these.
+     */
+    @Override
+    public UnbakedGeometry geometry() {
+        return (textureSlots, baker, modelState, name) -> {
+            MachineModel model = bake(baker, name, textureSlots, Variant.SimpleModelState.DEFAULT,
+                    ambientOcclusion() == null || ambientOcclusion());
+            RandomSource random = RandomSource.create(42L);
+            QuadCollection.Builder quads = new QuadCollection.Builder();
+            for (Direction side : Direction.values()) {
+                for (BakedQuad quad : model.getQuads(null, side, random, ModelData.EMPTY, null)) {
+                    quads.addCulledFace(side, quad);
+                }
+            }
+            for (BakedQuad quad : model.getQuads(null, null, random, ModelData.EMPTY, null)) {
+                quads.addUnculledFace(quad);
+            }
+            return quads.build();
+        };
+    }
+
+    /**
      * @param self  this model, as resolved with its parents
      * @param state the rotation of the block state using the model
      */
     public MachineModel bake(ModelBaker baker, ResolvedModel self, Variant.SimpleModelState state) {
+        MachineModel model = bake(baker, self, self.getTopTextureSlots(), state, self.getTopAmbientOcclusion());
+        if (self.getTopTextureSlots().getMaterial(PARTICLE_TEXTURE_REFERENCE) != null) {
+            model.setParticleIcon(self.resolveParticleMaterial(self.getTopTextureSlots(), baker).sprite());
+        }
+        return model;
+    }
+
+    private MachineModel bake(ModelBaker baker, ModelDebugName name, TextureSlots textureSlots,
+                              Variant.SimpleModelState state, boolean ambientOcclusion) {
         Map<String, TextureAtlasSprite> textureOverrides = new HashMap<>();
         for (var entry : this.textureOverrides.entrySet()) {
-            Material.Baked material = baker.materials().get(new Material(entry.getValue()), self);
+            Material.Baked material = baker.materials().get(new Material(entry.getValue()), name);
             textureOverrides.put(entry.getKey(), material.sprite());
         }
 
@@ -96,10 +136,7 @@ public class UnbakedMachineModel extends AbstractUnbakedModel {
                 this.multiPart.bake(definition.getStateDefinition(), baker, state);
 
         MachineModel model = new MachineModel(this.definition, baseModels, multiPart, this.dynamicRenders,
-                self.getTopAmbientOcclusion());
-        if (self.getTopTextureSlots().getMaterial(PARTICLE_TEXTURE_REFERENCE) != null) {
-            model.setParticleIcon(self.resolveParticleMaterial(self.getTopTextureSlots(), baker).sprite());
-        }
+                ambientOcclusion);
         model.setReplaceableTextures(this.replaceableTextures);
         model.setTextureOverrides(textureOverrides);
         return model;

@@ -11,6 +11,7 @@ import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import com.gregtechceu.gtceu.data.model.generator.*;
 
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
@@ -369,14 +370,39 @@ public class PipeModel {
                 continue;
             }
             boolean isEnd = !fullCube && endFace == dir;
+            // the UVs of the element without its offset: 26.1 rejects UVs outside the texture, which the offset
+            // would give the faces at the edge of the block
+            float[] uv = defaultUvs(dir, x1, y1, z1, x2, y2, z2);
             if (isEnd && endTexture != null) {
-                var face = element.face(dir).cullface(dir).texture("#" + endKey).tintindex(endTintIndex);
+                var face = element.face(dir).cullface(dir).texture("#" + endKey).tintindex(endTintIndex)
+                        .uvs(uv[0], uv[1], uv[2], uv[3]);
                 faceConfigurator.accept(dir, endKey, face);
             } else if (!isEnd && sideTexture != null) {
-                var face = element.face(dir).texture("#" + sideKey).tintindex(sideTintIndex);
+                var face = element.face(dir).texture("#" + sideKey).tintindex(sideTintIndex)
+                        .uvs(uv[0], uv[1], uv[2], uv[3]);
                 faceConfigurator.accept(dir, sideKey, face);
             }
         }
+    }
+
+    /**
+     * The UVs vanilla gives a face without explicit UVs, for an element clamped to the block.
+     */
+    private static float[] defaultUvs(Direction dir, float x1, float y1, float z1, float x2, float y2, float z2) {
+        x1 = Mth.clamp(x1, 0, 16);
+        y1 = Mth.clamp(y1, 0, 16);
+        z1 = Mth.clamp(z1, 0, 16);
+        x2 = Mth.clamp(x2, 0, 16);
+        y2 = Mth.clamp(y2, 0, 16);
+        z2 = Mth.clamp(z2, 0, 16);
+        return switch (dir) {
+            case DOWN -> new float[] { x1, 16 - z2, x2, 16 - z1 };
+            case UP -> new float[] { x1, z1, x2, z2 };
+            case NORTH -> new float[] { 16 - x2, 16 - y2, 16 - x1, 16 - y1 };
+            case SOUTH -> new float[] { x1, 16 - y2, x2, 16 - y1 };
+            case WEST -> new float[] { z1, 16 - y2, z2, 16 - y1 };
+            case EAST -> new float[] { 16 - z2, 16 - y2, 16 - z1, 16 - y1 };
+        };
     }
 
     @Override
