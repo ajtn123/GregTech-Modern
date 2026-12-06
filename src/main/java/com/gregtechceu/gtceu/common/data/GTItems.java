@@ -67,7 +67,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
+import com.gregtechceu.gtceu.data.model.generator.ModelFile;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -87,6 +87,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.function.Supplier;
 
+import static com.gregtechceu.gtceu.common.data.models.GTModels.gtItemModel;
 import static com.gregtechceu.gtceu.common.data.GTCreativeModeTabs.ITEM;
 import static com.gregtechceu.gtceu.common.data.GTCreativeModeTabs.TOOL;
 import static com.gregtechceu.gtceu.common.data.models.GTModels.createTextureModel;
@@ -553,21 +554,21 @@ public class GTItems {
     public static ItemEntry<ComponentItem> BATTERY_LV_SODIUM = REGISTRATE
             .item("lv_sodium_battery", ComponentItem::new)
             .lang("Small Sodium Battery")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(80000, GTValues.LV)))
             .tag(CustomTags.LV_BATTERIES).register();
     public static ItemEntry<ComponentItem> BATTERY_MV_SODIUM = REGISTRATE
             .item("mv_sodium_battery", ComponentItem::new)
             .lang("Medium Sodium Battery")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(360000, GTValues.MV)))
             .tag(CustomTags.MV_BATTERIES).register();
     public static ItemEntry<ComponentItem> BATTERY_HV_SODIUM = REGISTRATE
             .item("hv_sodium_battery", ComponentItem::new)
             .lang("Large Sodium Battery")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(1200000, GTValues.HV)))
             .tag(CustomTags.HV_BATTERIES).register();
@@ -575,21 +576,21 @@ public class GTItems {
     public static ItemEntry<ComponentItem> BATTERY_LV_LITHIUM = REGISTRATE
             .item("lv_lithium_battery", ComponentItem::new)
             .lang("Small Lithium Battery")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(120000, GTValues.LV)))
             .tag(CustomTags.LV_BATTERIES).register();
     public static ItemEntry<ComponentItem> BATTERY_MV_LITHIUM = REGISTRATE
             .item("mv_lithium_battery", ComponentItem::new)
             .lang("Medium Lithium Battery")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(420000, GTValues.MV)))
             .tag(CustomTags.MV_BATTERIES).register();
     public static ItemEntry<ComponentItem> BATTERY_HV_LITHIUM = REGISTRATE
             .item("hv_lithium_battery", ComponentItem::new)
             .lang("Large Lithium Battery")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(1800000, GTValues.HV)))
             .tag(CustomTags.HV_BATTERIES).register();
@@ -597,33 +598,33 @@ public class GTItems {
     public static ItemEntry<ComponentItem> BATTERY_LV_CADMIUM = REGISTRATE
             .item("lv_cadmium_battery", ComponentItem::new)
             .lang("Small Cadmium Battery")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(100000, GTValues.LV)))
             .tag(CustomTags.LV_BATTERIES).register();
     public static ItemEntry<ComponentItem> BATTERY_MV_CADMIUM = REGISTRATE
             .item("mv_cadmium_battery", ComponentItem::new)
             .lang("Medium Cadmium Battery")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(400000, GTValues.MV)))
             .tag(CustomTags.MV_BATTERIES).register();
     public static ItemEntry<ComponentItem> BATTERY_HV_CADMIUM = REGISTRATE
             .item("hv_cadmium_battery", ComponentItem::new)
             .lang("Large Cadmium Battery")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(1600000, GTValues.HV)))
             .tag(CustomTags.HV_BATTERIES).register();
 
     public static ItemEntry<ComponentItem> ENERGIUM_CRYSTAL = REGISTRATE.item("energy_crystal", ComponentItem::new)
             .lang("Energium Crystal")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(6_400_000L, GTValues.HV)))
             .tag(CustomTags.HV_BATTERIES).register();
     public static ItemEntry<ComponentItem> LAPOTRON_CRYSTAL = REGISTRATE.item("lapotron_crystal", ComponentItem::new)
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(25_000_000L, GTValues.EV)))
             .tag(CustomTags.EV_BATTERIES).register();
@@ -631,21 +632,21 @@ public class GTItems {
     public static ItemEntry<ComponentItem> BATTERY_EV_VANADIUM = REGISTRATE
             .item("ev_vanadium_battery", ComponentItem::new)
             .lang("Small Vanadium Battery")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(10_240_000L, GTValues.EV)))
             .tag(CustomTags.EV_BATTERIES).register();
     public static ItemEntry<ComponentItem> BATTERY_IV_VANADIUM = REGISTRATE
             .item("iv_vanadium_battery", ComponentItem::new)
             .lang("Medium Vanadium Battery")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(40_960_000L, GTValues.IV)))
             .tag(CustomTags.IV_BATTERIES).register();
     public static ItemEntry<ComponentItem> BATTERY_LuV_VANADIUM = REGISTRATE
             .item("luv_vanadium_battery", ComponentItem::new)
             .lang("Large Vanadium Battery")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(163_840_000L, GTValues.LuV)))
             .tag(CustomTags.LuV_BATTERIES).register();
@@ -653,14 +654,14 @@ public class GTItems {
     public static ItemEntry<ComponentItem> BATTERY_ZPM_NAQUADRIA = REGISTRATE
             .item("zpm_naquadria_battery", ComponentItem::new)
             .lang("Medium Naquadria Battery")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(655_360_000L, GTValues.ZPM)))
             .tag(CustomTags.ZPM_BATTERIES).register();
     public static ItemEntry<ComponentItem> BATTERY_UV_NAQUADRIA = REGISTRATE
             .item("uv_naquadria_battery", ComponentItem::new)
             .lang("Large Naquadria Battery")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(2_621_440_000L, GTValues.UV)))
             .tag(CustomTags.UV_BATTERIES).register();
@@ -668,27 +669,27 @@ public class GTItems {
     public static ItemEntry<ComponentItem> ENERGY_LAPOTRONIC_ORB = REGISTRATE
             .item("lapotronic_energy_orb", ComponentItem::new)
             .lang("Lapotronic Energy Orb")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(250_000_000L, GTValues.IV)))
             .tag(CustomTags.IV_BATTERIES).register();
     public static ItemEntry<ComponentItem> ENERGY_LAPOTRONIC_ORB_CLUSTER = REGISTRATE
             .item("lapotronic_energy_orb_cluster", ComponentItem::new)
             .lang("Lapotronic Energy Orb Cluster")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(1_000_000_000L, GTValues.LuV)))
             .tag(CustomTags.LuV_BATTERIES).register();
 
     public static ItemEntry<ComponentItem> ENERGY_MODULE = REGISTRATE.item("energy_module", ComponentItem::new)
             .lang("Energy Module")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(4_000_000_000L, GTValues.ZPM)))
             .tag(CustomTags.ZPM_BATTERIES).register();
     public static ItemEntry<ComponentItem> ENERGY_CLUSTER = REGISTRATE.item("energy_cluster", ComponentItem::new)
             .lang("Energy Cluster")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(20_000_000_000L, GTValues.UV)))
             .tag(CustomTags.UV_BATTERIES).register();
@@ -696,12 +697,12 @@ public class GTItems {
     public static ItemEntry<ComponentItem> ZERO_POINT_MODULE = REGISTRATE
             .item("zero_point_module", ComponentItem::new)
             .lang("Zero Point Module")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createBattery(2000000000000L, GTValues.ZPM, true))).register();
     public static ItemEntry<ComponentItem> ULTIMATE_BATTERY = REGISTRATE.item("max_battery", ComponentItem::new)
             .lang("Ultimate Battery")
-            .model(overrideModel(GTCEu.id("battery"), 8))
+            .transform(gtItemModel(overrideModel(GTCEu.id("battery"), 8)))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(Long.MAX_VALUE, GTValues.UHV)))
             .tag(CustomTags.UHV_BATTERIES).register();
@@ -1564,7 +1565,7 @@ public class GTItems {
     public static ItemEntry<ComponentItem> COVER_FACADE = REGISTRATE.item("facade_cover", ComponentItem::new)
             .lang("%s Cover Facade")
             .onRegister(attach(new FacadeItemBehaviour(), new CoverPlaceBehavior(GTCovers.FACADE)))
-            .model(NonNullBiConsumer.noop())
+            .model(() -> NonNullBiConsumer.noop())
             .register();
 
     // Solar Panels: ID 331-346
@@ -1649,7 +1650,7 @@ public class GTItems {
     public static ItemEntry<ComponentItem> PROGRAMMED_CIRCUIT = REGISTRATE
             .item("programmed_circuit", ComponentItem::new)
             .lang("Programmed Circuit")
-            .model(overrideModel(GTCEu.id("circuit"), 33))
+            .transform(gtItemModel(overrideModel(GTCEu.id("circuit"), 33)))
             .onRegister(modelPredicate(GTCEu.id("circuit"),
                     (itemStack) -> IntCircuitBehaviour.getCircuitConfiguration(itemStack) / 100f))
             .onRegister(attach(new IntCircuitBehaviour()))
@@ -1685,31 +1686,31 @@ public class GTItems {
     public static ItemEntry<ComponentItem> POWER_UNIT_LV = REGISTRATE.item("lv_power_unit", ComponentItem::new)
             .lang("LV Power Unit")
             .properties(p -> p.stacksTo(8))
-            .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/tools/power_unit_lv")))
+            .transform(gtItemModel((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/tools/power_unit_lv"))))
             .onRegister(attach(ElectricStats.createElectricItem(100000L, GTValues.LV)))
             .register();
     public static ItemEntry<ComponentItem> POWER_UNIT_MV = REGISTRATE.item("mv_power_unit", ComponentItem::new)
             .lang("MV Power Unit")
             .properties(p -> p.stacksTo(8))
-            .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/tools/power_unit_mv")))
+            .transform(gtItemModel((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/tools/power_unit_mv"))))
             .onRegister(attach(ElectricStats.createElectricItem(400000L, GTValues.MV)))
             .register();
     public static ItemEntry<ComponentItem> POWER_UNIT_HV = REGISTRATE.item("hv_power_unit", ComponentItem::new)
             .lang("HV Power Unit")
             .properties(p -> p.stacksTo(8))
-            .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/tools/power_unit_hv")))
+            .transform(gtItemModel((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/tools/power_unit_hv"))))
             .onRegister(attach(ElectricStats.createElectricItem(1600000L, GTValues.HV)))
             .register();
     public static ItemEntry<ComponentItem> POWER_UNIT_EV = REGISTRATE.item("ev_power_unit", ComponentItem::new)
             .lang("EV Power Unit")
             .properties(p -> p.stacksTo(8))
-            .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/tools/power_unit_ev")))
+            .transform(gtItemModel((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/tools/power_unit_ev"))))
             .onRegister(attach(ElectricStats.createElectricItem(6400000L, GTValues.EV)))
             .register();
     public static ItemEntry<ComponentItem> POWER_UNIT_IV = REGISTRATE.item("iv_power_unit", ComponentItem::new)
             .lang("IV Power Unit")
             .properties(p -> p.stacksTo(8))
-            .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/tools/power_unit_iv")))
+            .transform(gtItemModel((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/tools/power_unit_iv"))))
             .onRegister(attach(ElectricStats.createElectricItem(25600000L, GTValues.IV)))
             .register();
 
@@ -1739,7 +1740,7 @@ public class GTItems {
             .lang("Nano Saber")
             .properties(p -> p.stacksTo(1))
             .onRegister(attach(new NanoSaberBehavior(), ElectricStats.createElectricItem(4_000_000L, GTValues.HV)))
-            .model((ctx, prov) -> {
+            .transform(gtItemModel((ctx, prov) -> {
                 var rootModel = prov.generated(ctx::getEntry, prov.modLoc("item/nano_saber/normal"));
                 prov.getBuilder("item/nano_saber/active")
                         .parent(new ModelFile.UncheckedModelFile("item/handheld"))
@@ -1748,7 +1749,7 @@ public class GTItems {
                 rootModel.override().predicate(NanoSaberBehavior.OVERRIDE_KEY_LOCATION, 1.0f)
                         .model(new ModelFile.UncheckedModelFile(prov.modLoc("item/nano_saber/active")))
                         .end();
-            })
+            }))
             .onRegister(modelPredicate(NanoSaberBehavior.OVERRIDE_KEY_LOCATION,
                     () -> () -> (stack, level, entity, layer) -> NanoSaberBehavior.isItemActive(stack) ? 1.0f : 0.0f))
             .register();
@@ -1833,7 +1834,7 @@ public class GTItems {
     public static ItemEntry<ComponentItem> TURBINE_ROTOR = REGISTRATE.item("turbine_rotor", ComponentItem::new)
             .lang("%s Turbine Rotor")
             .properties(p -> p.stacksTo(1))
-            .model((ctx, prov) -> createTextureModel(ctx, prov, GTCEu.id("item/tools/turbine")))
+            .transform(gtItemModel((ctx, prov) -> createTextureModel(ctx, prov, GTCEu.id("item/tools/turbine"))))
             .color(() -> IMaterialPartItem::getItemStackColor)
             .onRegister(attach(new TurbineRotorBehaviour())).register();
 

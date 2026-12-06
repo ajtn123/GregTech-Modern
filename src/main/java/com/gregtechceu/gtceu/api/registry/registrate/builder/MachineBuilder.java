@@ -49,7 +49,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
+import com.gregtechceu.gtceu.data.model.generator.BlockModelBuilder;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import com.tterrag.registrate.builders.AbstractBuilder;
@@ -77,6 +77,7 @@ import org.jspecify.annotations.NonNull;
 import java.util.*;
 import java.util.function.*;
 
+import static com.gregtechceu.gtceu.common.data.models.GTModels.gtItemModel;
 import static com.gregtechceu.gtceu.common.data.models.GTMachineModels.*;
 
 @SuppressWarnings("unused")
@@ -193,7 +194,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
                 .color(() -> () -> MetaMachineBlock::colorTinted)
                 .initialProperties(() -> Blocks.DISPENSER)
                 .properties(BlockBehaviour.Properties::noLootTable)
-                .addLayer(() -> RenderType::cutout)
                 .exBlockstate((ctx, prov) -> {
                     if (properties.blockModel() != null) properties.blockModel().accept(ctx, prov);
                     else createMachineModel(properties.model()).accept(ctx, prov);
@@ -236,8 +236,8 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
                                 properties1))
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop()) // do not gen any lang keys
                 // copied from BlockBuilder#item
-                .model((ctx, prov) -> prov.withExistingParent(ctx.getName(),
-                        getOwner().makeResourceLocation("block/machine/" + ctx.getName())))
+                .transform(gtItemModel((ctx, prov) -> prov.withExistingParent(ctx.getName(),
+                        getOwner().makeResourceLocation("block/machine/" + ctx.getName()))))
                 .color(() -> () -> ((itemStack, tintIndex) -> tintIndex == 2 ?
                         GTValues.VC[properties.tier() == -1 ? 0 : properties.tier()] :
                         tintIndex == 1 ? properties.paintingColor().getAsInt() : -1))

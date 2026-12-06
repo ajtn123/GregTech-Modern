@@ -7,10 +7,10 @@ import com.gregtechceu.gtceu.data.model.builder.PipeModelBuilder;
 
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.IGeneratedBlockState;
-import net.neoforged.neoforge.client.model.generators.ModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
+import com.gregtechceu.gtceu.data.model.generator.BlockModelBuilder;
+import com.gregtechceu.gtceu.data.model.generator.IGeneratedBlockState;
+import com.gregtechceu.gtceu.data.model.generator.ModelBuilder;
+import com.gregtechceu.gtceu.data.model.generator.ModelFile;
 
 import lombok.Setter;
 import org.jetbrains.annotations.ApiStatus;

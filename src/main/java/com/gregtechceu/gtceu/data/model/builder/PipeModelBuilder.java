@@ -4,8 +4,6 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.blockentity.PipeBlockEntity;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
 import com.gregtechceu.gtceu.client.model.pipe.PipeModelLoader;
-import com.gregtechceu.gtceu.core.mixins.neoforge.ConfiguredModelBuilderAccessor;
-import com.gregtechceu.gtceu.core.mixins.neoforge.ConfiguredModelListAccessor;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
@@ -14,14 +12,14 @@ import com.gregtechceu.gtceu.utils.memoization.function.MemoizedBiFunction;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.BlockModelProvider;
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider.ConfiguredModelList;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.CustomLoaderBuilder;
-import net.neoforged.neoforge.client.model.generators.ModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import com.gregtechceu.gtceu.data.model.generator.BlockModelBuilder;
+import com.gregtechceu.gtceu.data.model.generator.BlockModelProvider;
+import com.gregtechceu.gtceu.data.model.generator.ConfiguredModelList;
+import com.gregtechceu.gtceu.data.model.generator.ConfiguredModel;
+import com.gregtechceu.gtceu.data.model.generator.CustomLoaderBuilder;
+import com.gregtechceu.gtceu.data.model.generator.ModelBuilder;
+import com.gregtechceu.gtceu.data.model.generator.ModelFile;
+import com.gregtechceu.gtceu.data.model.generator.ExistingFileHelper;
 
 import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
@@ -180,7 +178,7 @@ public class PipeModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBui
      * @see #connectionModels(Identifier...)
      */
     public ConfiguredModel.Builder<PipeModelBuilder<T>> connectionModels() {
-        return ConfiguredModelBuilderAccessor.builder(this::connectionModels, ImmutableList.of());
+        return new ConfiguredModel.Builder<>(this::connectionModels, ImmutableList.of());
     }
 
     /**
@@ -228,7 +226,7 @@ public class PipeModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBui
      * @see #centerModels(Identifier...)
      */
     public ConfiguredModel.Builder<PipeModelBuilder<T>> centerModel() {
-        return ConfiguredModelBuilderAccessor.builder(this::centerModels, ImmutableList.of());
+        return new ConfiguredModel.Builder<>(this::centerModels, ImmutableList.of());
     }
 
     /**
@@ -286,7 +284,7 @@ public class PipeModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBui
      * @see #modelsForDirection(Direction, Identifier...)
      */
     public ConfiguredModel.Builder<PipeModelBuilder<T>> modelsForDirection(@Nullable Direction direction) {
-        return ConfiguredModelBuilderAccessor.builder(models -> this.modelsForDirection(direction, models),
+        return new ConfiguredModel.Builder<>(models -> this.modelsForDirection(direction, models),
                 ImmutableList.of());
     }
 
@@ -307,7 +305,7 @@ public class PipeModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBui
                     .forEach(entry -> {
                         String key = entry.getKey() != null ? entry.getKey().getName() :
                                 PipeModelLoader.PRIMARY_CENTER_KEY;
-                        parts.add(key, configuredModelListToJSON(entry.getValue()));
+                        parts.add(key, modelsToJson(entry.getValue()));
                     });
 
             json.add("parts", parts);
@@ -318,7 +316,7 @@ public class PipeModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBui
             for (int i = 0; i < GTUtil.DIRECTIONS.length; i++) {
                 Direction dir = GTUtil.DIRECTIONS[i];
                 restrictors.add(dir.getName(),
-                        configuredModelToJSON(ConfiguredModel.builder()
+                        modelToJson(ConfiguredModel.builder()
                                 .modelFile(new ModelFile.UncheckedModelFile(this.restrictors[i].getLocation()))
                                 .buildLast(), false));
             }
@@ -326,22 +324,6 @@ public class PipeModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBui
         }
 
         return json;
-    }
-
-    public static JsonElement modelToJson(ModelFile model) {
-        // serialize nested models as objects instead of `"model": "dummy:dummy"`
-        if (model instanceof ModelBuilder<?> builder) {
-            var currentProvider = GTBlockstateProvider.getCurrentProvider();
-            // check if it's a nested model, and if not, only save the model name
-            if (currentProvider != null &&
-                    currentProvider.models().generatedModels.containsKey(builder.getLocation())) {
-                return new JsonPrimitive(builder.getLocation().toString());
-            } else {
-                return builder.toJson();
-            }
-        } else {
-            return new JsonPrimitive(model.getLocation().toString());
-        }
     }
 
     private static final Identifier PIPE_BLOCKED_OVERLAY = GTCEu.id("block/pipe/blocked/pipe_blocked");
@@ -441,33 +423,6 @@ public class PipeModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBui
             }
         }
         return borderMask;
-    }
-
-    public static JsonElement configuredModelListToJSON(ConfiguredModelList list) {
-        List<ConfiguredModel> models = ((ConfiguredModelListAccessor) list).gtceu$getModels();
-
-        if (models.size() == 1) {
-            return configuredModelToJSON(models.getFirst(), false);
-        } else {
-            JsonArray ret = new JsonArray();
-            for (ConfiguredModel m : models) {
-                ret.add(configuredModelToJSON(m, true));
-            }
-            return ret;
-        }
-    }
-
-    public static JsonObject configuredModelToJSON(ConfiguredModel model, boolean includeWeight) {
-        JsonObject modelJson = new JsonObject();
-        modelJson.add("model", modelToJson(model.model));
-
-        if (model.rotationX != 0) modelJson.addProperty("x", model.rotationX);
-        if (model.rotationY != 0) modelJson.addProperty("y", model.rotationY);
-        if (model.uvLock) modelJson.addProperty("uvlock", true);
-        if (includeWeight && model.weight != ConfiguredModel.DEFAULT_WEIGHT) {
-            modelJson.addProperty("weight", model.weight);
-        }
-        return modelJson;
     }
 
     private enum Border {

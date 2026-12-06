@@ -4,168 +4,419 @@ import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.client.util.ExtendedBlockModelRotation;
+import com.gregtechceu.gtceu.client.util.VariantRotationHelpers;
+import com.gregtechceu.gtceu.data.model.generator.*;
 
-import net.minecraft.client.data.models.blockstates.*;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
+import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.server.packs.PackType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.model.generators.IGeneratedBlockState;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.common.data.ExistingFileHelper.ResourceType;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.fml.LogicalSide;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
 import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.providers.ProviderType;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
-import org.jetbrains.annotations.NotNull;
+import com.tterrag.registrate.providers.RegistrateProvider;
+import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 
-public class GTBlockstateProvider extends RegistrateBlockstateProvider {
+/**
+ * GT's blockstate and model provider. It collects blockstates, block and item models and client item definitions
+ * from GT's model builders, and writes them for datagen ({@link #run(CachedOutput)}) or GT's runtime resource pack
+ * ({@link #collect(BiConsumer)}).
+ */
+public class GTBlockstateProvider implements RegistrateProvider, ModelSerializer {
 
-    public static final String Z_ROT_PROPERTY_NAME = "gtceu:z";
-    private static final VariantProperty<VariantProperties.Rotation> X_ROT = VariantProperties.X_ROT;
-    private static final VariantProperty<VariantProperties.Rotation> Y_ROT = VariantProperties.Y_ROT;
-    private static final VariantProperty<VariantProperties.Rotation> Z_ROT = new VariantProperty<>(Z_ROT_PROPERTY_NAME,
-            r -> new JsonPrimitive(r.ordinal() * 90));
+    public static final ExistingFileHelper.ResourceType TEXTURE = ExistingFileHelper.TEXTURE;
+    public static final ExistingFileHelper.ResourceType MODEL = ExistingFileHelper.MODEL;
 
-    public static final ResourceType TEXTURE = new ResourceType(PackType.CLIENT_RESOURCES, ".png", "textures");
-    public static final ResourceType MODEL = new ResourceType(PackType.CLIENT_RESOURCES, ".json", "models");
+    protected final AbstractRegistrate<?> parent;
+    protected final @Nullable PackOutput output;
+    protected final ExistingFileHelper existingFileHelper;
+    protected final BlockModelProvider blockModels;
+    protected final ItemModelProvider itemModels;
+    protected final Map<Block, IGeneratedBlockState> registeredBlocks = new LinkedHashMap<>();
+    /** Client item definitions ({@code items/<id>.json}), by item id. */
+    protected final Map<Identifier, JsonObject> itemDefinitions = new LinkedHashMap<>();
 
-    public GTBlockstateProvider(ProviderType.Context<GTBlockstateProvider> context) {
-        this(context.parent(), context.output(), context.fileHelper());
-        // replace the default blockstate provider with this one
-        context.existing().put(ProviderType.BLOCKSTATE, this);
+    private static @Nullable GTBlockstateProvider CURRENT_PROVIDER = null;
+
+    public GTBlockstateProvider(AbstractRegistrate<?> parent, @Nullable PackOutput output,
+                                ExistingFileHelper existingFileHelper) {
+        this.parent = parent;
+        this.output = output;
+        this.existingFileHelper = existingFileHelper;
+        this.blockModels = new BlockModelProvider(parent.getModid(), existingFileHelper);
+        this.itemModels = new ItemModelProvider(parent.getModid(), existingFileHelper);
+        this.blockModels.setSerializer(this);
+        this.itemModels.setSerializer(this);
     }
 
-    public GTBlockstateProvider(AbstractRegistrate<?> parent, PackOutput packOutput, ExistingFileHelper exFileHelper) {
-        super(parent, packOutput, exFileHelper);
-    }
-
-    private static GTBlockstateProvider CURRENT_PROVIDER = null;
-
-    public static GTBlockstateProvider getCurrentProvider() {
+    public static @Nullable GTBlockstateProvider getCurrentProvider() {
         return CURRENT_PROVIDER;
     }
 
     @Override
-    public @NotNull CompletableFuture<?> run(CachedOutput cache) {
-        CURRENT_PROVIDER = this;
-        var value = super.run(cache);
-
-        CURRENT_PROVIDER = null;
-        return value;
+    public LogicalSide getSide() {
+        return LogicalSide.CLIENT;
     }
+
+    @Override
+    public String getName() {
+        return "Blockstates and models (GT): " + parent.getModid();
+    }
+
+    /**
+     * Runs the registered generators of a provider type with this provider.
+     */
+    protected void registerStatesAndModels(ProviderType<? extends GTBlockstateProvider> type) {
+        parent.genData(type, this);
+    }
+
+    @Override
+    public CompletableFuture<?> run(CachedOutput cache) {
+        if (output == null) {
+            throw new IllegalStateException("This provider has no output");
+        }
+        CURRENT_PROVIDER = this;
+        try {
+            registerStatesAndModels(GTProviderTypes.GT_BLOCKSTATE);
+            List<CompletableFuture<?>> futures = new ArrayList<>();
+            collect((location, json) -> {
+                var path = output.getOutputFolder(PackOutput.Target.RESOURCE_PACK)
+                        .resolve(location.getNamespace()).resolve(location.getPath());
+                futures.add(DataProvider.saveStable(cache, json, path));
+            });
+            return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
+        } finally {
+            CURRENT_PROVIDER = null;
+        }
+    }
+
+    /**
+     * Passes every generated file to the consumer, by its location in a resource pack
+     * ({@code gtceu:blockstates/foo.json}). Nested models are saved as files of their own first.
+     */
+    public void collect(BiConsumer<Identifier, JsonElement> consumer) {
+        for (Map.Entry<Block, IGeneratedBlockState> entry : registeredBlocks.entrySet()) {
+            Identifier blockId = BuiltInRegistries.BLOCK.getKey(entry.getKey());
+            consumer.accept(blockId.withPath(path -> "blockstates/" + path + ".json"),
+                    entry.getValue().toJson(this, blockId));
+        }
+        writeModels(blockModels, consumer);
+        writeModels(itemModels, consumer);
+        itemDefinitions.forEach((itemId, json) -> consumer.accept(
+                itemId.withPath(path -> "items/" + path + ".json"), json));
+    }
+
+    private static <T extends ModelBuilder<T>> void writeModels(ModelProvider<T> provider,
+                                                                BiConsumer<Identifier, JsonElement> consumer) {
+        // writing a model may save the nested models it uses, so write until no new ones come up
+        Set<Identifier> written = new HashSet<>();
+        while (written.size() < provider.generatedModels.size()) {
+            for (T model : List.copyOf(provider.generatedModels.values())) {
+                Identifier location = model.getUncheckedLocation();
+                if (written.add(location)) {
+                    consumer.accept(location.withPath(path -> "models/" + path + ".json"), model.toJson());
+                }
+            }
+        }
+    }
+
+    public void clear() {
+        blockModels.clear();
+        itemModels.clear();
+        registeredBlocks.clear();
+        itemDefinitions.clear();
+    }
+
+    // region model serialization
+
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    @Override
+    public Identifier locate(ModelFile model, Identifier owner, int index) {
+        if (model instanceof BlockModelBuilder builder && !blockModels.isGenerated(builder.getUncheckedLocation())) {
+            // a nested model: save it next to its owner
+            Identifier base = owner.getPath().contains("/") ? owner : owner.withPrefix(ModelProvider.BLOCK_FOLDER +
+                    "/");
+            return blockModels.saveNested(builder, base.withSuffix("/part_" + index));
+        } else if (model instanceof ItemModelBuilder builder &&
+                !itemModels.isGenerated(builder.getUncheckedLocation())) {
+            Identifier base = owner.getPath().contains("/") ? owner : owner.withPrefix(ModelProvider.ITEM_FOLDER +
+                    "/");
+            return itemModels.saveNested(builder, base.withSuffix("/part_" + index));
+        }
+        return model.getLocation();
+    }
+
+    @Override
+    public boolean isGTModel(Identifier model) {
+        return ModelSerializer.usesGTLoader(blockModels.generatedModels.get(model));
+    }
+
+    // endregion
 
     public ExistingFileHelper getExistingFileHelper() {
-        return this.models().existingFileHelper;
+        return existingFileHelper;
     }
 
-    public MultiVariantGenerator multiVariantGenerator(Block block) {
-        var multiVariant = MultiVariantGenerator.multiVariant(block);
-        registeredBlocks.put(block, new BlockStateGeneratorWrapper(multiVariant));
-        return multiVariant;
+    public BlockModelProvider models() {
+        return blockModels;
     }
 
-    public MultiVariantGenerator multiVariantGenerator(Block block, Variant baseVariant) {
-        var multiVariant = MultiVariantGenerator.multiVariant(block, baseVariant);
-        return addVanillaGenerator(block, multiVariant);
+    public ItemModelProvider itemModels() {
+        return itemModels;
     }
 
-    public MultiPartGenerator multiPartGenerator(Block block) {
-        var multiPart = MultiPartGenerator.multiPart(block);
-        return addVanillaGenerator(block, multiPart);
+    public Identifier modLoc(String name) {
+        return Identifier.fromNamespaceAndPath(parent.getModid(), name);
     }
 
-    public <T extends BlockStateGenerator> T addVanillaGenerator(Block block, T generator) {
-        registeredBlocks.put(block, new BlockStateGeneratorWrapper(generator));
+    public Identifier mcLoc(String name) {
+        return Identifier.withDefaultNamespace(name);
+    }
+
+    public Identifier blockTexture(Block block) {
+        Identifier name = BuiltInRegistries.BLOCK.getKey(block);
+        return name.withPrefix(ModelProvider.BLOCK_FOLDER + "/");
+    }
+
+    // region blockstates
+
+    public VariantBlockStateBuilder getVariantBuilder(Block block) {
+        IGeneratedBlockState existing = registeredBlocks.get(block);
+        if (existing instanceof VariantBlockStateBuilder builder) {
+            return builder;
+        }
+        VariantBlockStateBuilder builder = new VariantBlockStateBuilder(block);
+        registeredBlocks.put(block, builder);
+        return builder;
+    }
+
+    public <T extends IGeneratedBlockState> T addBlockState(Block block, T generator) {
+        registeredBlocks.put(block, generator);
         return generator;
     }
 
-    public static @Nullable PropertyDispatch createFacingDispatch(MachineDefinition definition) {
-        return createFacingDispatch(definition.getRotationState(), definition.isAllowExtendedFacing());
+    public Optional<IGeneratedBlockState> getExistingBlockState(Block block) {
+        return Optional.ofNullable(registeredBlocks.get(block));
     }
 
-    public static @Nullable PropertyDispatch createFacingDispatch(RotationState rotationState,
-                                                                  boolean allowExtendedFacing) {
-        // doesn't have a rotation property.
-        if (rotationState == RotationState.NONE) return null;
+    public void simpleBlock(Block block) {
+        simpleBlock(block, models().cubeAll(BuiltInRegistries.BLOCK.getKey(block).getPath(), blockTexture(block)));
+    }
 
-        PropertyDispatch dispatch;
-        if (!allowExtendedFacing) {
-            var disp = PropertyDispatch.property(rotationState.property);
+    public void simpleBlock(Block block, ModelFile model) {
+        simpleBlock(block, new ConfiguredModel(model));
+    }
 
-            dispatch = disp.generate((front) -> {
-                var orientation = ExtendedBlockModelRotation.get(front);
-                return applyOrientation(Variant.variant(), orientation);
-            });
-        } else {
-            var disp = PropertyDispatch.properties(rotationState.property, GTBlockStateProperties.UPWARDS_FACING);
+    public void simpleBlock(Block block, ConfiguredModel... models) {
+        getVariantBuilder(block).partialState().setModels(models);
+    }
 
-            dispatch = disp.generate((front, up) -> {
-                var orientation = ExtendedBlockModelRotation.getExtended(front, up);
-                return applyOrientation(Variant.variant(), orientation);
-            });
+    public void simpleBlock(Block block, Function<ModelFile, ConfiguredModel[]> expander) {
+        simpleBlock(block, expander.apply(models().cubeAll(BuiltInRegistries.BLOCK.getKey(block).getPath(),
+                blockTexture(block))));
+    }
+
+    /**
+     * Gives each state of a machine block the model, rotated to the machine's facing.
+     */
+    public VariantBlockStateBuilder machineBlock(Block block, ModelFile model, MachineDefinition definition) {
+        return facingBlock(block, model, definition.getRotationState(), definition.isAllowExtendedFacing());
+    }
+
+    /**
+     * Gives each state of a block the model, rotated to the block's facing.
+     */
+    public VariantBlockStateBuilder facingBlock(Block block, ModelFile model, RotationState rotationState,
+                                                boolean allowExtendedFacing) {
+        VariantBlockStateBuilder builder = getVariantBuilder(block);
+        if (rotationState == RotationState.NONE) {
+            builder.partialState().setModels(new ConfiguredModel(model));
+            return builder;
         }
-        return dispatch;
+        return builder.forAllStatesExcept(state -> new ConfiguredModel[] {
+                rotated(model, orientation(state, rotationState, allowExtendedFacing))
+        }, ignoredFacingProperties(block, rotationState, allowExtendedFacing));
     }
 
-    public static Variant applyOrientation(Variant variant, ExtendedBlockModelRotation orientation) {
-        return applyRotation(variant, orientation.getAngleX(), orientation.getAngleY(), orientation.getAngleZ());
-    }
-
-    public static Variant applyRotation(Variant variant, int angleX, int angleY, int angleZ) {
-        angleX = normalizeAngle(angleX);
-        angleY = normalizeAngle(angleY);
-        angleZ = normalizeAngle(angleZ);
-
-        if (angleX != 0) variant = variant.with(X_ROT, rotationByAngle(angleX));
-        if (angleY != 0) variant = variant.with(Y_ROT, rotationByAngle(angleY));
-        if (angleZ != 0) variant = variant.with(Z_ROT, rotationByAngle(angleZ));
-        return variant;
-    }
-
-    private static int normalizeAngle(int angle) {
-        return angle - (angle / 360) * 360;
-    }
-
-    private static VariantProperties.Rotation rotationByAngle(int angle) {
-        return switch (angle) {
-            case 0 -> VariantProperties.Rotation.R0;
-            case 90 -> VariantProperties.Rotation.R90;
-            case 180 -> VariantProperties.Rotation.R180;
-            case 270 -> VariantProperties.Rotation.R270;
-            default -> throw new IllegalArgumentException("Invalid angle: " + angle);
-        };
-    }
-
-    protected Optional<BlockStateGeneratorWrapper> getExistingBlockStateGenerator(Block block) {
-        return Optional.ofNullable(registeredBlocks.get(block))
-                .filter(g -> g instanceof BlockStateGeneratorWrapper)
-                .map(g -> (BlockStateGeneratorWrapper) g);
-    }
-
-    public Optional<MultiVariantGenerator> getExistingMultiVariantGenerator(Block block) {
-        return getExistingBlockStateGenerator(block)
-                .filter(g -> g.generator() instanceof MultiVariantGenerator)
-                .map(g -> (MultiVariantGenerator) g.generator());
-    }
-
-    public Optional<MultiPartGenerator> getExistingMultipartGenerator(Block block) {
-        return getExistingBlockStateGenerator(block)
-                .filter(g -> g.generator() instanceof MultiPartGenerator)
-                .map(g -> (MultiPartGenerator) g.generator());
-    }
-
-    public record BlockStateGeneratorWrapper(BlockStateGenerator generator) implements IGeneratedBlockState {
-
-        @Override
-        public @NotNull JsonObject toJson() {
-            return generator.get().getAsJsonObject();
+    private static net.minecraft.world.level.block.state.properties.Property<?>[] ignoredFacingProperties(
+                                                                                                         Block block,
+                                                                                                         RotationState rotationState,
+                                                                                                         boolean allowExtendedFacing) {
+        List<net.minecraft.world.level.block.state.properties.Property<?>> ignored = new ArrayList<>(
+                block.getStateDefinition().getProperties());
+        ignored.remove(rotationState.property);
+        if (allowExtendedFacing) {
+            ignored.remove(GTBlockStateProperties.UPWARDS_FACING);
         }
+        return ignored.toArray(net.minecraft.world.level.block.state.properties.Property<?>[]::new);
     }
+
+    private static ExtendedBlockModelRotation orientation(BlockState state, RotationState rotationState,
+                                                          boolean allowExtendedFacing) {
+        Direction front = state.getValue(rotationState.property);
+        if (allowExtendedFacing) {
+            return ExtendedBlockModelRotation.getExtended(front, state.getValue(GTBlockStateProperties.UPWARDS_FACING));
+        }
+        return ExtendedBlockModelRotation.get(front);
+    }
+
+    /**
+     * @return the model rotated to an orientation, in vanilla variant angles
+     */
+    public static ConfiguredModel rotated(ModelFile model, ExtendedBlockModelRotation orientation) {
+        int[] angles = VariantRotationHelpers.toVanillaAngles(orientation.getAngleX(), orientation.getAngleY(),
+                orientation.getAngleZ());
+        return new ConfiguredModel(model, angles[0], angles[1], angles[2], false, ConfiguredModel.DEFAULT_WEIGHT);
+    }
+
+    // endregion
+
+    // region items
+
+    public String name(NonNullSupplier<? extends ItemLike> item) {
+        return BuiltInRegistries.ITEM.getKey(item.get().asItem()).getPath();
+    }
+
+    public Identifier itemTexture(NonNullSupplier<? extends ItemLike> item) {
+        return modLoc(ModelProvider.ITEM_FOLDER + "/" + name(item));
+    }
+
+    public ItemModelBuilder withExistingParent(String name, Identifier parent) {
+        return itemModels.withExistingParent(name, parent);
+    }
+
+    public ItemModelBuilder getBuilder(String path) {
+        return itemModels.getBuilder(path);
+    }
+
+    /**
+     * An {@code item/generated} model for the item, with the given texture layers.
+     */
+    public ItemModelBuilder generated(NonNullSupplier<? extends ItemLike> item, Identifier... layers) {
+        ItemModelBuilder ret = itemModels.getBuilder(ModelProvider.ITEM_FOLDER + "/" + name(item))
+                .parent(new ModelFile.UncheckedModelFile("item/generated"));
+        for (int i = 0; i < layers.length; i++) {
+            ret = ret.texture("layer" + i, layers[i]);
+        }
+        return ret;
+    }
+
+    /**
+     * An {@code item/generated} model for the item, with its own texture.
+     */
+    public ItemModelBuilder generated(NonNullSupplier<? extends ItemLike> item) {
+        return generated(item, itemTexture(item));
+    }
+
+    /**
+     * An item model whose parent is the block's model.
+     */
+    public ItemModelBuilder blockItem(NonNullSupplier<? extends ItemLike> block) {
+        return blockItem(block, "");
+    }
+
+    public ItemModelBuilder blockItem(NonNullSupplier<? extends ItemLike> block, String suffix) {
+        return itemModels.withExistingParent(name(block),
+                modLoc(ModelProvider.BLOCK_FOLDER + "/" + name(block) + suffix));
+    }
+
+    /**
+     * Adds a client item definition that renders a model.
+     */
+    public void simpleItem(Item item, Identifier model) {
+        itemDefinitions.put(BuiltInRegistries.ITEM.getKey(item), clientItem(plainItemModel(model)));
+    }
+
+    /**
+     * Adds a client item definition.
+     */
+    public void itemDefinition(Item item, JsonObject definition) {
+        itemDefinitions.put(BuiltInRegistries.ITEM.getKey(item), definition);
+    }
+
+    /**
+     * Gives the item a client item definition, unless it has one. It renders the item's model
+     * ({@code <namespace>:item/<name>}), switching to the model's overrides by their properties.
+     */
+    public void ensureClientItem(Item item) {
+        Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
+        if (itemDefinitions.containsKey(itemId)) return;
+
+        Identifier modelId = itemId.withPrefix(ModelProvider.ITEM_FOLDER + "/");
+        ItemModelBuilder model = itemModels.generatedModels.get(modelId);
+        JsonObject itemModel = plainItemModel(modelId);
+        if (model != null && !model.getOverrides().isEmpty()) {
+            itemModel = rangeDispatch(itemModel, model.getOverrides());
+        }
+        itemDefinitions.put(itemId, clientItem(itemModel));
+    }
+
+    private static JsonObject clientItem(JsonObject itemModel) {
+        JsonObject definition = new JsonObject();
+        definition.add("model", itemModel);
+        return definition;
+    }
+
+    private static JsonObject plainItemModel(Identifier model) {
+        JsonObject json = new JsonObject();
+        json.addProperty("type", "minecraft:model");
+        json.addProperty("model", model.toString());
+        return json;
+    }
+
+    /**
+     * Turns old-style model overrides on one numeric property into a {@code range_dispatch} item model. The property
+     * id is used as the range property's type; GT registers its properties under those ids.
+     */
+    private static JsonObject rangeDispatch(JsonObject fallback, List<ItemModelBuilder.OverrideBuilder> overrides) {
+        Identifier property = null;
+        List<Map.Entry<Float, Identifier>> entries = new ArrayList<>();
+        for (var override : overrides) {
+            if (override.getPredicates().size() != 1 || override.getModel() == null) {
+                throw new IllegalStateException("Only overrides on one property are supported: " +
+                        override.getPredicates());
+            }
+            var predicate = override.getPredicates().entrySet().iterator().next();
+            if (property != null && !property.equals(predicate.getKey())) {
+                throw new IllegalStateException("Overrides on more than one property: " + property + ", " +
+                        predicate.getKey());
+            }
+            property = predicate.getKey();
+            entries.add(Map.entry(predicate.getValue(), override.getModel().getLocation()));
+        }
+        // older overrides lose to later ones on the same threshold, as in the old override order
+        Map<Float, Identifier> byThreshold = new TreeMap<>();
+        entries.forEach(e -> byThreshold.put(e.getKey(), e.getValue()));
+
+        JsonObject json = new JsonObject();
+        json.addProperty("type", "minecraft:range_dispatch");
+        json.addProperty("property", Objects.requireNonNull(property).toString());
+        com.google.gson.JsonArray entriesJson = new com.google.gson.JsonArray();
+        byThreshold.forEach((threshold, model) -> {
+            JsonObject entry = new JsonObject();
+            entry.addProperty("threshold", threshold);
+            entry.add("model", plainItemModel(model));
+            entriesJson.add(entry);
+        });
+        json.add("entries", entriesJson);
+        json.add("fallback", fallback);
+        return json;
+    }
+
+    // endregion
 }

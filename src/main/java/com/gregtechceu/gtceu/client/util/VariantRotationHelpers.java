@@ -1,67 +1,53 @@
 package com.gregtechceu.gtceu.client.util;
 
-import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
-import net.minecraft.client.renderer.block.dispatch.Variant;
-import net.minecraft.util.Mth;
-
 import com.google.common.base.Preconditions;
-import com.mojang.math.Transformation;
-import org.joml.Quaternionf;
+import com.mojang.math.OctahedralGroup;
+import com.mojang.math.Quadrant;
 
 /**
- * This code is from
- * <a href=
- * "https://github.com/AppliedEnergistics/Applied-Energistics-2/blob/forge/1.20.1/src/main/java/appeng/hooks/BlockstateDefinitionHook.java">Applied
- * Energistics 2</a>,
- * licensed as LGPL 3.0.
+ * Converts GT's old blockstate rotations to vanilla ones.
+ * <p>
+ * GT's {@code gtceu:z} variant rotation applied Z first, then X, then Y. 26.1 variants support {@code z} themselves,
+ * but apply X first, then Y, then Z. {@link #toVanillaAngles} finds the vanilla angles for the same rotation.
  */
-public class VariantRotationHelpers {
+public final class VariantRotationHelpers {
 
-    private static final Transformation[] TRANSFORMS = createTransformations();
+    private static final Quadrant[] QUADRANTS = Quadrant.values();
+    private static final int[][] VANILLA_ANGLES = new int[OctahedralGroup.values().length][];
 
-    private static Transformation[] createTransformations() {
-        var result = new Transformation[4 * 4 * 4];
-
-        for (var xRot = 0; xRot < 360; xRot += 90) {
-            for (var yRot = 0; yRot < 360; yRot += 90) {
-                // Reuse existing transform from Vanilla
-                result[indexFromAngles(xRot, yRot, 0)] = BlockModelRotation.by(xRot, yRot).getRotation();
-
-                for (var zRot = 90; zRot < 360; zRot += 90) {
-                    var idx = indexFromAngles(xRot, yRot, zRot);
-
-                    // NOTE: Mojang's block model rotation rotates in the opposite direction
-                    var quaternion = new Quaternionf().rotateYXZ(
-                            -yRot * Mth.DEG_TO_RAD,
-                            -xRot * Mth.DEG_TO_RAD,
-                            -zRot * Mth.DEG_TO_RAD);
-
-                    result[idx] = new Transformation(null, quaternion, null, null);
+    static {
+        // prefer the angles with the fewest rotations, to keep x/y-only rotations as they were
+        for (int z = 0; z < 4; z++) {
+            for (int x = 0; x < 4; x++) {
+                for (int y = 0; y < 4; y++) {
+                    OctahedralGroup group = Quadrant.fromXYZAngles(QUADRANTS[x], QUADRANTS[y], QUADRANTS[z]);
+                    if (VANILLA_ANGLES[group.ordinal()] == null) {
+                        VANILLA_ANGLES[group.ordinal()] = new int[] { x * 90, y * 90, z * 90 };
+                    }
                 }
             }
         }
-
-        return result;
     }
 
     private VariantRotationHelpers() {}
 
-    public static Variant rotateVariant(Variant variant, int xRot, int yRot, int zRot) {
-        return new Variant(
-                variant.getModelLocation(),
-                getRotationTransform(xRot, yRot, zRot),
-                variant.isUvLocked(),
-                variant.getWeight());
+    /**
+     * @return the rotation GT's old variant angles describe: Z first, then X, then Y
+     */
+    public static OctahedralGroup legacyRotation(int xRot, int yRot, int zRot) {
+        return quadrant(yRot).rotationY.compose(quadrant(xRot).rotationX.compose(quadrant(zRot).rotationZ));
     }
 
-    public static Transformation getRotationTransform(int xRot, int yRot, int zRot) {
-        return TRANSFORMS[indexFromAngles(xRot, yRot, zRot)];
+    /**
+     * @return the vanilla {@code {x, y, z}} variant angles for GT's old variant angles
+     */
+    public static int[] toVanillaAngles(int xRot, int yRot, int zRot) {
+        return VANILLA_ANGLES[legacyRotation(xRot, yRot, zRot).ordinal()].clone();
     }
 
-    private static int indexFromAngles(int xRot, int yRot, int zRot) {
-        Preconditions.checkArgument(xRot >= 0 && xRot < 360 && xRot % 90 == 0);
-        Preconditions.checkArgument(yRot >= 0 && yRot < 360 && yRot % 90 == 0);
-        Preconditions.checkArgument(zRot >= 0 && zRot < 360 && zRot % 90 == 0);
-        return xRot / 90 * 16 + yRot / 90 * 4 + zRot / 90;
+    private static Quadrant quadrant(int angle) {
+        angle = Math.floorMod(angle, 360);
+        Preconditions.checkArgument(angle % 90 == 0, "Invalid rotation: %s", angle);
+        return QUADRANTS[angle / 90];
     }
 }

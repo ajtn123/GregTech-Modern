@@ -1,13 +1,13 @@
 package com.gregtechceu.gtceu.utils.data;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.data.model.generator.ExistingFileHelper;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
@@ -48,7 +48,7 @@ public class RuntimeExistingFileHelper extends ExistingFileHelper {
     protected @Nullable Active activeHelper;
 
     protected RuntimeExistingFileHelper(Multimap<PackType, Identifier> generated) {
-        super(Collections.emptySet(), Collections.emptySet(), false, null, null);
+        super(RuntimeExistingFileHelper::getManager, false);
         this.generated = generated;
     }
 
@@ -63,10 +63,6 @@ public class RuntimeExistingFileHelper extends ExistingFileHelper {
         } else {
             throw new IllegalStateException("Invalid pack type " + packType);
         }
-    }
-
-    protected Identifier getLocation(Identifier base, String prefix, String suffix) {
-        return base.withPath(path -> prefix + "/" + path + suffix);
     }
 
     public RuntimeExistingFileHelper.Active activeHelper() {
@@ -90,7 +86,7 @@ public class RuntimeExistingFileHelper extends ExistingFileHelper {
     /// Implement a copy of the normal {@code exists} function that we can use for checking
 
     @Override
-    public void trackGenerated(Identifier loc, IResourceType type) {
+    public void trackGenerated(Identifier loc, ExistingFileHelper.IResourceType type) {
         trackGenerated(loc, type.getPackType(), type.getSuffix(), type.getPrefix());
     }
 
@@ -131,6 +127,11 @@ public class RuntimeExistingFileHelper extends ExistingFileHelper {
         @Override
         public Active activeHelper() {
             return this;
+        }
+
+        @Override
+        public boolean isEnabled() {
+            return true;
         }
 
         @Override

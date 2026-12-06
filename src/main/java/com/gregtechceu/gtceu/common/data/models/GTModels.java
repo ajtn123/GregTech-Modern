@@ -13,28 +13,25 @@ import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvid
 import com.gregtechceu.gtceu.common.block.*;
 import com.gregtechceu.gtceu.core.MixinHelpers;
 import com.gregtechceu.gtceu.data.pack.GTDynamicResourcePack;
+import com.gregtechceu.gtceu.data.GTProviderTypes;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.client.model.generators.ModelProvider;
+import com.gregtechceu.gtceu.data.model.generator.ConfiguredModel;
+import com.gregtechceu.gtceu.data.model.generator.ModelFile;
+import com.gregtechceu.gtceu.data.model.generator.ModelProvider;
 
 import com.google.gson.JsonObject;
 import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
-import com.tterrag.registrate.providers.RegistrateItemModelProvider;
+import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
+import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 
-import java.io.BufferedReader;
-import java.io.IOException;
 
 public class GTModels {
 
@@ -44,6 +41,18 @@ public class GTModels {
 
     // region BLOCK MODELS
 
+    /**
+     * Generates an item's models and client item definition with GT's builders, in place of Registrate's. Use with
+     * {@code ItemBuilder#transform}.
+     */
+    public static <T extends Item, P> NonNullUnaryOperator<ItemBuilder<T, P>> gtItemModel(NonNullBiConsumer<DataGenContext<Item, T>, GTBlockstateProvider> cons) {
+        return builder -> builder.model(() -> NonNullBiConsumer.noop())
+                .setData(GTProviderTypes.GT_BLOCKSTATE, (ctx, prov) -> {
+                    cons.accept(ctx, prov);
+                    prov.ensureClientItem(ctx.getEntry());
+                });
+    }
+
     public static NonNullBiConsumer<DataGenContext<Block, ? extends Block>, GTBlockstateProvider> createModelBlockState(Identifier modelLocation) {
         return (ctx, prov) -> {
             prov.simpleBlock(ctx.getEntry(), prov.models().getExistingFile(modelLocation));
@@ -51,11 +60,11 @@ public class GTModels {
     }
 
     public static void createCrossBlockState(DataGenContext<Block, ? extends Block> ctx,
-                                             RegistrateBlockstateProvider prov) {
+                                             GTBlockstateProvider prov) {
         prov.simpleBlock(ctx.getEntry(), prov.models().cross(ctx.getName(), prov.blockTexture(ctx.getEntry())));
     }
 
-    public static void cellModel(DataGenContext<Item, ? extends Item> ctx, RegistrateItemModelProvider prov) {
+    public static void cellModel(DataGenContext<Item, ? extends Item> ctx, GTBlockstateProvider prov) {
         // empty model
         prov.getBuilder("item/" + prov.name(ctx::getEntry) + "_empty")
                 .parent(new ModelFile.UncheckedModelFile("item/generated"))
@@ -78,7 +87,7 @@ public class GTModels {
     }
 
     public static <
-            T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, RegistrateItemModelProvider> overrideModel(Identifier predicate,
+            T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, GTBlockstateProvider> overrideModel(Identifier predicate,
                                                                                                                   int modelNumber) {
         if (modelNumber <= 0) return NonNullBiConsumer.noop();
         return (ctx, prov) -> {
@@ -95,19 +104,19 @@ public class GTModels {
         };
     }
 
-    public static void createTextureModel(DataGenContext<Item, ? extends Item> ctx, RegistrateItemModelProvider prov,
+    public static void createTextureModel(DataGenContext<Item, ? extends Item> ctx, GTBlockstateProvider prov,
                                           Identifier texture) {
         prov.generated(ctx, texture);
     }
 
     public static void rubberTreeSaplingModel(DataGenContext<Item, BlockItem> context,
-                                              RegistrateItemModelProvider provider) {
+                                              GTBlockstateProvider provider) {
         provider.generated(context, provider.modLoc("block/" + provider.name(context)));
     }
 
     public static final Identifier CUBE_ALL_EMISSIVE = GTCEu.id("block/cube/emissive/all");
 
-    public static NonNullBiConsumer<DataGenContext<Block, LampBlock>, RegistrateBlockstateProvider> lampModel(DyeColor color,
+    public static NonNullBiConsumer<DataGenContext<Block, LampBlock>, GTBlockstateProvider> lampModel(DyeColor color,
                                                                                                               boolean border) {
         return (ctx, prov) -> {
             final String textureBase = "block/lamps/" + color.getSerializedName() + (border ? "" : "_borderless");
@@ -159,7 +168,7 @@ public class GTModels {
         };
     }
 
-    public static NonNullBiConsumer<DataGenContext<Block, Block>, RegistrateBlockstateProvider> randomRotatedModel(Identifier texturePath) {
+    public static NonNullBiConsumer<DataGenContext<Block, Block>, GTBlockstateProvider> randomRotatedModel(Identifier texturePath) {
         return (ctx, prov) -> {
             Block block = ctx.getEntry();
             ModelFile cubeAll = prov.models().cubeAll(ctx.getName(), texturePath);
@@ -182,7 +191,7 @@ public class GTModels {
         };
     }
 
-    public static NonNullBiConsumer<DataGenContext<Block, Block>, RegistrateBlockstateProvider> createSidedCasingModel(Identifier texture) {
+    public static NonNullBiConsumer<DataGenContext<Block, Block>, GTBlockstateProvider> createSidedCasingModel(Identifier texture) {
         return (ctx, prov) -> {
             prov.simpleBlock(ctx.getEntry(), prov.models().cubeBottomTop(ctx.getName(),
                     texture.withSuffix("/side"),
@@ -197,7 +206,7 @@ public class GTModels {
         };
     }
 
-    public static NonNullBiConsumer<DataGenContext<Block, Block>, RegistrateBlockstateProvider> createMachineCasingModel(String tierName) {
+    public static NonNullBiConsumer<DataGenContext<Block, Block>, GTBlockstateProvider> createMachineCasingModel(String tierName) {
         return (ctx, prov) -> {
             prov.simpleBlock(ctx.getEntry(),
                     prov.models()
@@ -209,7 +218,7 @@ public class GTModels {
         };
     }
 
-    public static NonNullBiConsumer<DataGenContext<Block, Block>, RegistrateBlockstateProvider> createHermeticCasingModel(String tierName) {
+    public static NonNullBiConsumer<DataGenContext<Block, Block>, GTBlockstateProvider> createHermeticCasingModel(String tierName) {
         return (ctx, prov) -> {
             prov.simpleBlock(ctx.getEntry(), prov.models()
                     .withExistingParent("%s_hermetic_casing".formatted(tierName), GTCEu.id("block/hermetic_casing"))
@@ -219,7 +228,7 @@ public class GTModels {
         };
     }
 
-    public static NonNullBiConsumer<DataGenContext<Block, Block>, RegistrateBlockstateProvider> createSteamCasingModel(String material) {
+    public static NonNullBiConsumer<DataGenContext<Block, Block>, GTBlockstateProvider> createSteamCasingModel(String material) {
         return (ctx, prov) -> {
             prov.simpleBlock(ctx.getEntry(), prov.models().cubeBottomTop(ctx.getName(),
                     GTCEu.id("block/casings/steam/%s/side".formatted(material)),
@@ -228,7 +237,7 @@ public class GTModels {
         };
     }
 
-    public static NonNullBiConsumer<DataGenContext<Block, CoilBlock>, RegistrateBlockstateProvider> createCoilModel(ICoilType coilType) {
+    public static NonNullBiConsumer<DataGenContext<Block, CoilBlock>, GTBlockstateProvider> createCoilModel(ICoilType coilType) {
         return (ctx, prov) -> {
             String name = ctx.getName();
             ActiveBlock block = ctx.getEntry();
@@ -244,7 +253,7 @@ public class GTModels {
         };
     }
 
-    public static NonNullBiConsumer<DataGenContext<Block, BatteryBlock>, RegistrateBlockstateProvider> createBatteryBlockModel(IBatteryData batteryData) {
+    public static NonNullBiConsumer<DataGenContext<Block, BatteryBlock>, GTBlockstateProvider> createBatteryBlockModel(IBatteryData batteryData) {
         return (ctx, prov) -> {
             prov.simpleBlock(ctx.getEntry(), prov.models().cubeBottomTop(ctx.getName(),
                     GTCEu.id("block/casings/battery/" + batteryData.getBatteryName() + "/side"),
@@ -253,7 +262,7 @@ public class GTModels {
         };
     }
 
-    public static NonNullBiConsumer<DataGenContext<Block, FusionCasingBlock>, RegistrateBlockstateProvider> createFusionCasingModel(IFusionCasingType casingType) {
+    public static NonNullBiConsumer<DataGenContext<Block, FusionCasingBlock>, GTBlockstateProvider> createFusionCasingModel(IFusionCasingType casingType) {
         return (ctx, prov) -> {
             String name = ctx.getName();
             ActiveBlock block = ctx.getEntry();
@@ -269,14 +278,14 @@ public class GTModels {
         };
     }
 
-    public static NonNullBiConsumer<DataGenContext<Block, Block>, RegistrateBlockstateProvider> createCleanroomFilterModel(IFilterType type) {
+    public static NonNullBiConsumer<DataGenContext<Block, Block>, GTBlockstateProvider> createCleanroomFilterModel(IFilterType type) {
         return (ctx, prov) -> {
             prov.simpleBlock(ctx.getEntry(), prov.models()
                     .cubeAll(ctx.getName(), GTCEu.id("block/casings/cleanroom/" + type.getSerializedName())));
         };
     }
 
-    public static NonNullBiConsumer<DataGenContext<Block, ActiveBlock>, RegistrateBlockstateProvider> createActiveModel(Identifier modelPath) {
+    public static NonNullBiConsumer<DataGenContext<Block, ActiveBlock>, GTBlockstateProvider> createActiveModel(Identifier modelPath) {
         return (ctx, prov) -> {
             ActiveBlock block = ctx.getEntry();
             ModelFile inactive = prov.models().getExistingFile(modelPath);
@@ -289,7 +298,7 @@ public class GTModels {
         };
     }
 
-    public static NonNullBiConsumer<DataGenContext<Block, ActiveBlock>, RegistrateBlockstateProvider> createFireboxModel(BoilerFireboxType type) {
+    public static NonNullBiConsumer<DataGenContext<Block, ActiveBlock>, GTBlockstateProvider> createFireboxModel(BoilerFireboxType type) {
         return (ctx, prov) -> {
             String name = ctx.getName();
             ActiveBlock block = ctx.getEntry();
@@ -335,25 +344,19 @@ public class GTModels {
                 // bucket models.
                 Fluid fluid = storage.get(key);
                 if (fluid instanceof GTFluid gtFluid) {
-                    // read the base bucket model JSON
-                    JsonObject original;
-                    try (BufferedReader reader = Minecraft.getInstance().getResourceManager()
-                            .openAsReader(GTCEu.id("models/item/bucket/bucket.json"))) {
-                        original = GsonHelper.parse(reader, true);
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
+                    // NeoForge's fluid container item model: the bucket with the fluid drawn in its drip mask
+                    JsonObject textures = new JsonObject();
+                    textures.addProperty("base", "minecraft:item/bucket");
+                    textures.addProperty("fluid", "neoforge:item/mask/bucket_fluid_drip");
+                    JsonObject itemModel = new JsonObject();
+                    itemModel.addProperty("type", "neoforge:fluid_container");
+                    itemModel.add("textures", textures);
+                    itemModel.addProperty("fluid", BuiltInRegistries.FLUID.getKey(gtFluid).toString());
+                    itemModel.addProperty("cover_is_mask", false);
+                    itemModel.addProperty("flip_gas", gtFluid.getFluidType().isLighterThanAir());
+                    itemModel.addProperty("apply_fluid_luminosity", gtFluid.getFluidType().getLightLevel() > 0);
 
-                    JsonObject newJson = original.deepCopy();
-                    newJson.addProperty("fluid", BuiltInRegistries.FLUID.getKey(gtFluid).toString());
-                    if (gtFluid.getFluidType().isLighterThanAir()) {
-                        newJson.addProperty("flip_gas", true);
-                    }
-                    if (gtFluid.getFluidType().getLightLevel() > 0) {
-                        newJson.addProperty("apply_fluid_luminosity", true);
-                    }
-
-                    GTDynamicResourcePack.addItemModel(BuiltInRegistries.ITEM.getKey(gtFluid.getBucket()), newJson);
+                    GTDynamicResourcePack.addClientItem(BuiltInRegistries.ITEM.getKey(gtFluid.getBucket()), itemModel);
                 }
             }
         }

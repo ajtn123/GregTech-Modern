@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.integration.kjs.GregTechKubeJSPlugin;
 
 import net.minecraft.SharedConstants;
-import net.minecraft.client.data.models.blockstates.BlockStateGenerator;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.client.renderer.texture.atlas.SpriteSources;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,12 +18,19 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.resources.IoSupplier;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ModelBuilder;
+import net.minecraft.world.level.block.Block;
+import com.gregtechceu.gtceu.data.model.generator.BlockModelBuilder;
+import com.gregtechceu.gtceu.data.model.generator.ConfiguredModel;
+import com.gregtechceu.gtceu.data.model.generator.ItemModelBuilder;
+import com.gregtechceu.gtceu.data.model.generator.IGeneratedBlockState;
+import com.gregtechceu.gtceu.data.model.generator.ModelBuilder;
+import com.gregtechceu.gtceu.data.model.generator.ModelFile;
+import com.gregtechceu.gtceu.data.model.generator.ModelSerializer;
+import com.gregtechceu.gtceu.data.model.generator.VariantBlockStateBuilder;
 
 import com.google.common.collect.Sets;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
@@ -50,6 +56,7 @@ public class GTDynamicResourcePack implements PackResources {
     public static final FileToIdConverter TEXTURE_ID_CONVERTER = SpriteSource.TEXTURE_ID_CONVERTER;
     public static final FileToIdConverter BLOCKSTATE_ID_CONVERTER = FileToIdConverter.json("blockstates");
     public static final FileToIdConverter MODEL_ID_CONVERTER = FileToIdConverter.json("models");
+    public static final FileToIdConverter CLIENT_ITEM_ID_CONVERTER = FileToIdConverter.json("items");
 
     private final PackLocationInfo info;
 
@@ -105,11 +112,36 @@ public class GTDynamicResourcePack implements PackResources {
         addBlockModel(builder.getLocation(), builder.toJson());
     }
 
+    /**
+     * Adds an item model. An item id ({@code gtceu:foo}) also gets a client item definition that renders it.
+     */
     public static void addItemModel(Identifier loc, JsonElement obj) {
         if (!loc.getPath().startsWith("item/")) {
+            addClientItem(loc, loc.withPrefix("item/"));
             loc = loc.withPrefix("item/");
         }
         addModel(loc, obj);
+    }
+
+    /**
+     * Adds a client item definition ({@code items/<id>.json}) that renders a model.
+     */
+    public static void addClientItem(Identifier itemId, Identifier model) {
+        JsonObject modelJson = new JsonObject();
+        modelJson.addProperty("type", "minecraft:model");
+        modelJson.addProperty("model", model.toString());
+        addClientItem(itemId, modelJson);
+    }
+
+    /**
+     * Adds a client item definition ({@code items/<id>.json}).
+     *
+     * @param itemModel the item model, as in the definition's {@code model} field
+     */
+    public static void addClientItem(Identifier itemId, JsonObject itemModel) {
+        JsonObject definition = new JsonObject();
+        definition.add("model", itemModel);
+        addResource(CLIENT_ITEM_ID_CONVERTER.idToFile(itemId), definition);
     }
 
     public static void addItemModel(ItemModelBuilder builder) {
@@ -142,8 +174,18 @@ public class GTDynamicResourcePack implements PackResources {
         addBlockState(loc, generator.get());
     }
 
-    public static void addBlockState(BlockStateGenerator generator) {
-        addBlockState(BuiltInRegistries.BLOCK.getKey(generator.getBlock()), generator.get());
+    public static void addBlockState(Block block, IGeneratedBlockState generator) {
+        Identifier blockId = BuiltInRegistries.BLOCK.getKey(block);
+        addBlockState(blockId, generator.toJson(ModelSerializer.SIMPLE, blockId));
+    }
+
+    /**
+     * Adds a blockstate that gives every state of the block the model.
+     */
+    public static void addSimpleBlockState(Block block, Identifier model) {
+        VariantBlockStateBuilder builder = new VariantBlockStateBuilder(block);
+        builder.partialState().setModels(new ConfiguredModel(new ModelFile.UncheckedModelFile(model)));
+        addBlockState(block, builder);
     }
 
     public static void addAtlasSpriteSource(Identifier atlasLoc, SpriteSource source) {

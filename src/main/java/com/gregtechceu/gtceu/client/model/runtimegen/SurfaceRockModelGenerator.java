@@ -1,12 +1,11 @@
 package com.gregtechceu.gtceu.client.model.runtimegen;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.data.model.generator.ConfiguredModel;
+import com.gregtechceu.gtceu.data.model.generator.ModelFile;
+import com.gregtechceu.gtceu.data.model.generator.VariantBlockStateBuilder;
 import com.gregtechceu.gtceu.data.pack.GTDynamicResourcePack;
 
-import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
-import net.minecraft.client.data.models.blockstates.PropertyDispatch;
-import net.minecraft.client.data.models.blockstates.Variant;
-import net.minecraft.client.data.models.blockstates.VariantProperties;
 import net.minecraft.client.data.models.model.DelegatedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,20 +32,17 @@ public class SurfaceRockModelGenerator {
             Identifier modelId = blockId.withPrefix("block/");
 
             GTDynamicResourcePack.addBlockModel(blockId, new DelegatedModel(GTCEu.id("block/surface_rock")));
-            GTDynamicResourcePack.addBlockState(blockId, MultiVariantGenerator
-                    .multiVariant(model.block, Variant.variant().with(VariantProperties.MODEL, modelId))
-                    .with(PropertyDispatch.property(BlockStateProperties.FACING)
-                            .select(Direction.DOWN, Variant.variant())
-                            .select(Direction.UP,
-                                    Variant.variant().with(VariantProperties.X_ROT, VariantProperties.Rotation.R180))
-                            .select(Direction.NORTH,
-                                    Variant.variant().with(VariantProperties.Y_ROT, VariantProperties.Rotation.R90))
-                            .select(Direction.SOUTH,
-                                    Variant.variant().with(VariantProperties.Y_ROT, VariantProperties.Rotation.R270))
-                            .select(Direction.WEST,
-                                    Variant.variant().with(VariantProperties.X_ROT, VariantProperties.Rotation.R270))
-                            .select(Direction.EAST,
-                                    Variant.variant().with(VariantProperties.X_ROT, VariantProperties.Rotation.R90))));
+            ModelFile modelFile = new ModelFile.UncheckedModelFile(modelId);
+            VariantBlockStateBuilder blockState = new VariantBlockStateBuilder(model.block);
+            blockState.forAllStates(state -> new ConfiguredModel[] { switch (state.getValue(BlockStateProperties.FACING)) {
+                case DOWN -> new ConfiguredModel(modelFile);
+                case UP -> new ConfiguredModel(modelFile, 180, 0, false);
+                case NORTH -> new ConfiguredModel(modelFile, 0, 90, false);
+                case SOUTH -> new ConfiguredModel(modelFile, 0, 270, false);
+                case WEST -> new ConfiguredModel(modelFile, 270, 0, false);
+                case EAST -> new ConfiguredModel(modelFile, 90, 0, false);
+            } });
+            GTDynamicResourcePack.addBlockState(model.block, blockState);
             GTDynamicResourcePack.addItemModel(blockId, new DelegatedModel(modelId));
         }
     }

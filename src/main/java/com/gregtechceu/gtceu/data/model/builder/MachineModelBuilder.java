@@ -5,15 +5,13 @@ import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvid
 import com.gregtechceu.gtceu.client.model.machine.MachineModelLoader;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRender;
-import com.gregtechceu.gtceu.core.mixins.neoforge.ConfiguredModelBuilderAccessor;
-import com.gregtechceu.gtceu.core.mixins.neoforge.ConfiguredModelListAccessor;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.neoforged.neoforge.client.model.generators.*;
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider.ConfiguredModelList;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import com.gregtechceu.gtceu.data.model.generator.*;
+import com.gregtechceu.gtceu.data.model.generator.ConfiguredModelList;
+import com.gregtechceu.gtceu.data.model.generator.ExistingFileHelper;
 
 import com.google.common.base.Preconditions;
 import com.google.common.collect.*;
@@ -86,7 +84,7 @@ public class MachineModelBuilder<T extends ModelBuilder<T>> extends CustomLoader
             getModels().entrySet().stream()
                     .sorted(Map.Entry.comparingByKey(PartialState.comparingByProperties()))
                     .forEach(entry -> {
-                        variants.add(entry.getKey().toString(), configuredModelListToJSON(entry.getValue()));
+                        variants.add(entry.getKey().toString(), modelsToJson(entry.getValue()));
                     });
 
             json.add("variants", variants);
@@ -118,49 +116,6 @@ public class MachineModelBuilder<T extends ModelBuilder<T>> extends CustomLoader
         }
 
         return json;
-    }
-
-    public static JsonElement modelToJson(ModelFile model) {
-        // serialize nested models as objects instead of `"model": "dummy:dummy"`
-        if (model instanceof ModelBuilder<?> builder) {
-            var currentProvider = GTBlockstateProvider.getCurrentProvider();
-            // check if it's a nested model, and if not, only save the model name
-            if (currentProvider != null &&
-                    currentProvider.models().generatedModels.containsKey(builder.getLocation())) {
-                return new JsonPrimitive(builder.getLocation().toString());
-            } else {
-                return builder.toJson();
-            }
-        } else {
-            return new JsonPrimitive(model.getLocation().toString());
-        }
-    }
-
-    public static JsonElement configuredModelListToJSON(ConfiguredModelList list) {
-        List<ConfiguredModel> models = ((ConfiguredModelListAccessor) list).gtceu$getModels();
-
-        if (models.size() == 1) {
-            return configuredModelToJSON(models.getFirst(), false);
-        } else {
-            JsonArray ret = new JsonArray();
-            for (ConfiguredModel m : models) {
-                ret.add(configuredModelToJSON(m, true));
-            }
-            return ret;
-        }
-    }
-
-    public static JsonObject configuredModelToJSON(ConfiguredModel model, boolean includeWeight) {
-        JsonObject modelJson = new JsonObject();
-        modelJson.add("model", modelToJson(model.model));
-
-        if (model.rotationX != 0) modelJson.addProperty("x", model.rotationX);
-        if (model.rotationY != 0) modelJson.addProperty("y", model.rotationY);
-        if (model.uvLock) modelJson.addProperty("uvlock", true);
-        if (includeWeight && model.weight != ConfiguredModel.DEFAULT_WEIGHT) {
-            modelJson.addProperty("weight", model.weight);
-        }
-        return modelJson;
     }
 
     /**
@@ -270,7 +225,7 @@ public class MachineModelBuilder<T extends ModelBuilder<T>> extends CustomLoader
      * @see ConfiguredModel.Builder
      */
     public ConfiguredModel.Builder<PartBuilder> part() {
-        return ConfiguredModelBuilderAccessor.builder(models -> {
+        return new ConfiguredModel.Builder<>(models -> {
             PartBuilder part = new PartBuilder(new ConfiguredModelList(models));
             this.parts.add(part);
             return part;
@@ -343,9 +298,9 @@ public class MachineModelBuilder<T extends ModelBuilder<T>> extends CustomLoader
             }
             PartialState<T> partialState = new PartialState<>(owner, propertyValues, this);
             if (seen.add(partialState)) {
-                ConfiguredModelListAccessor old = (ConfiguredModelListAccessor) getModels().get(partialState);
+                ConfiguredModelList old = getModels().get(partialState);
                 if (old == null) continue;
-                ConfiguredModel[] oldModels = old.gtceu$getModels().toArray(ConfiguredModel[]::new);
+                ConfiguredModel[] oldModels = old.models().toArray(ConfiguredModel[]::new);
 
                 replaceModels(partialState, mapper.apply(fullState, oldModels));
             }
@@ -603,7 +558,7 @@ public class MachineModelBuilder<T extends ModelBuilder<T>> extends CustomLoader
             } else if (!nestedConditionGroups.isEmpty()) {
                 out.add("when", groupsToJson(this.nestedConditionGroups, this.useOr));
             }
-            out.add("apply", configuredModelListToJSON(this.models));
+            out.add("apply", modelsToJson(this.models));
             return out;
         }
 

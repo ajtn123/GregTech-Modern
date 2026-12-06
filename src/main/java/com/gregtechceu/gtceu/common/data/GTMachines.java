@@ -46,7 +46,7 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import com.gregtechceu.gtceu.data.model.generator.ConfiguredModel;
 import net.neoforged.neoforge.fluids.FluidType;
 
 import com.google.common.math.IntMath;

@@ -119,7 +119,7 @@ public class GTMaterialItems {
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                 .transform(GTItems.unificationItem(tagPrefix, material))
                 .properties(p -> p.stacksTo(tagPrefix.maxStackSize()))
-                .model(NonNullBiConsumer.noop())
+                .model(() -> NonNullBiConsumer.noop())
                 .color(() -> () -> TagPrefixItem.tintColor(material))
                 .onRegister(GTItems::cauldronInteraction)
                 .register());
@@ -231,7 +231,7 @@ public class GTMaterialItems {
                     return p;
                 })
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
-                .model(NonNullBiConsumer.noop())
+                .model(() -> NonNullBiConsumer.noop())
                 .color(() -> () -> IGTTool::tintColor)
                 .register());
         // spotless:on
@@ -258,7 +258,7 @@ public class GTMaterialItems {
         ARMOR_ITEMS.put(material, type, registrate
                 .item(id, p -> new GTArmorItem(type, p, material, property))
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
-                .model(NonNullBiConsumer.noop())
+                .model(() -> NonNullBiConsumer.noop())
                 .clientExtension(() -> () -> new GTArmorClientExtensions() {
 
                     @Override

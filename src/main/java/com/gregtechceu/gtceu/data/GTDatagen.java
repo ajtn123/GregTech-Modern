@@ -3,14 +3,12 @@ package com.gregtechceu.gtceu.data;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.SoundEntryBuilder;
-import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
 import com.gregtechceu.gtceu.common.data.*;
 import com.gregtechceu.gtceu.common.data.worldgen.GTBiomeModifiers;
 import com.gregtechceu.gtceu.common.data.worldgen.GTConfiguredFeatures;
 import com.gregtechceu.gtceu.common.data.worldgen.GTDensityFunctions;
 import com.gregtechceu.gtceu.common.data.worldgen.GTPlacedFeatures;
 import com.gregtechceu.gtceu.common.registry.GTRegistration;
-import com.gregtechceu.gtceu.core.mixins.registrate.RegistrateDataProviderAccessor;
 import com.gregtechceu.gtceu.data.datamap.DataMapsHandler;
 import com.gregtechceu.gtceu.data.lang.LangHandler;
 import com.gregtechceu.gtceu.data.loot.GTLootModifications;
@@ -25,7 +23,6 @@ import net.minecraft.data.PackOutput;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
@@ -36,17 +33,8 @@ import java.util.Set;
 @EventBusSubscriber(modid = GTCEu.MOD_ID)
 public class GTDatagen {
 
-    // we only register this so the class gets loaded. the key gets overwritten in #initPre.
-    private static final ProviderType<GTBlockstateProvider> BLOCKSTATE_PROVIDER = ProviderType.registerProvider(
-            "ex_blockstate",
-            GTBlockstateProvider::new);
-
     public static void initPre() {
-        // replace some default providers with ours
-        RegistrateDataProviderAccessor.gtceu$getTypes().forcePut("blockstate", BLOCKSTATE_PROVIDER);
-
-        GTRegistration.REGISTRATE.addDataGenerator(ProviderType.BLOCKSTATE,
-                p -> BlockstateModelLoader.init((GTBlockstateProvider) p));
+        GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.GT_BLOCKSTATE, BlockstateModelLoader::init);
     }
 
     public static void initPost() {
@@ -64,14 +52,13 @@ public class GTDatagen {
     public static void gatherData(GatherDataEvent event) {
         DataGenerator generator = event.getGenerator();
         PackOutput packOutput = generator.getPackOutput();
-        ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
         var registries = event.getLookupProvider();
         if (event.includeClient()) {
             generator.addProvider(true, new SoundEntryBuilder.SoundEntryProvider(packOutput, GTCEu.MOD_ID));
         }
         if (event.includeServer()) {
             var set = Set.of(GTCEu.MOD_ID);
-            generator.addProvider(true, new BiomeTagsLoader(packOutput, registries, existingFileHelper));
+            generator.addProvider(true, new BiomeTagsLoader(packOutput, registries));
             DatapackBuiltinEntriesProvider provider = generator.addProvider(true, new DatapackBuiltinEntriesProvider(
                     packOutput, registries, new RegistrySetBuilder()
                             .add(Registries.DAMAGE_TYPE, GTDamageTypes::bootstrap)
@@ -85,7 +72,7 @@ public class GTDatagen {
                             .add(GTRegistries.Keys.ORE_VEIN, GTOreVeins::bootstrap),
                     set));
             generator.addProvider(true,
-                    new DamageTypeTagsLoader(packOutput, provider.getRegistryProvider(), existingFileHelper));
+                    new DamageTypeTagsLoader(packOutput, provider.getRegistryProvider()));
             generator.addProvider(true, new GTLootTables(packOutput, provider.getRegistryProvider()));
             generator.addProvider(true, new GTLootModifications(packOutput, provider.getRegistryProvider()));
         }
