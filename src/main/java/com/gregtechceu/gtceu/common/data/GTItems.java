@@ -2263,24 +2263,15 @@ public class GTItems {
         return item -> GTItemProperties.register(item, predicate, property::apply);
     }
 
-    @SuppressWarnings("removal")
+    /**
+     * Armor client extensions are registered for every {@link com.gregtechceu.gtceu.api.item.armor.BaseArmorItem} by
+     * {@link com.gregtechceu.gtceu.api.item.armor.GTArmorClientExtensions}, which also gives armor logic its model;
+     * NeoForge 26.1 rejects a second registration.
+     */
+    @Deprecated
     public static <I extends Item,
             S2 extends ItemBuilder<I, GTRegistrate>> NonNullFunction<S2, S2> addArmorClientExtensions() {
-        return builder -> {
-            builder.clientExtension(item -> () -> () -> new IClientItemExtensions() {
-
-                @Override
-                @SuppressWarnings("rawtypes")
-                public Model getHumanoidArmorModel(ItemStack itemStack, EquipmentClientInfo.LayerType layerType,
-                                                   Model original) {
-                    if (!(item instanceof ArmorComponentItem armorComponentItem) ||
-                            armorComponentItem.getArmorLogic() == null)
-                        return original;
-                    return armorComponentItem.getArmorLogic().getArmorModel(itemStack, layerType, original);
-                }
-            });
-            return builder;
-        };
+        return builder -> builder;
     }
 
     private static Component itemRateTooltip(int tier) {

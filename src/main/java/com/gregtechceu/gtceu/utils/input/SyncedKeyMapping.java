@@ -37,7 +37,6 @@ public final class SyncedKeyMapping {
     private static final Int2ObjectMap<SyncedKeyMapping> KEYMAPPINGS = new Int2ObjectOpenHashMap<>();
     private static int syncIndex = 0;
 
-    @Getter
     @OnlyIn(Dist.CLIENT)
     private KeyMapping keyMapping;
     @OnlyIn(Dist.CLIENT)
@@ -148,6 +147,18 @@ public final class SyncedKeyMapping {
     }
 
     /**
+     * @return the wrapped key mapping; one from {@link #createFromMC} is resolved on first use, as the options that
+     *         hold it are created after the key mappings are registered in 26.1
+     */
+    public KeyMapping getKeyMapping() {
+        if (keyMappingGetter != null && Minecraft.getInstance().options != null) {
+            keyMapping = keyMappingGetter.get().get();
+            keyMappingGetter = null;
+        }
+        return keyMapping;
+    }
+
+    /**
      * Check if the current client-side player is holding down this key.
      *
      * @return If the key is held. Always returns false on the server.
@@ -180,7 +191,7 @@ public final class SyncedKeyMapping {
      * @return if the key is down
      */
     private boolean isKeyDownClient() {
-        if (keyMapping != null) {
+        if (getKeyMapping() != null) {
             return keyMapping.isDown();
         }
         return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), keyCode);
@@ -205,10 +216,7 @@ public final class SyncedKeyMapping {
     public static void onRegisterKeyBinds(@NotNull RegisterKeyMappingsEvent event) {
         Set<Identifier> categories = new HashSet<>();
         for (SyncedKeyMapping value : KEYMAPPINGS.values()) {
-            if (value.keyMappingGetter != null) {
-                value.keyMapping = value.keyMappingGetter.get().get();
-                value.keyMappingGetter = null;
-            }
+            // wrapped vanilla mappings are registered by Minecraft and resolved on use
             if (value.keyMapping != null && value.needsRegister) {
                 // 26.1 lists only registered categories; vanilla's are registered already
                 KeyMapping.Category category = value.keyMapping.getCategory();
@@ -263,7 +271,7 @@ public final class SyncedKeyMapping {
             SyncedKeyMapping keyMapping = entry.getValue();
             boolean previousKeyDown = keyMapping.isKeyDown;
 
-            if (keyMapping.keyMapping != null) {
+            if (keyMapping.getKeyMapping() != null) {
                 keyMapping.isKeyDown = keyMapping.keyMapping.isDown();
             } else {
                 keyMapping.isKeyDown = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(),

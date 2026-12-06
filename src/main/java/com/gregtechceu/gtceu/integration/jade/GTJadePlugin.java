@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.common.blockentity.FluidPipeBlockEntity;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.integration.jade.provider.*;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -107,7 +108,34 @@ public class GTJadePlugin implements IWailaPlugin {
                 clazz = machineInfoProvider.machineType;
             if (provider instanceof MachineTraitProvider<?, ?>) clazz = MetaMachine.class;
 
-            reg.registerBlockDataProvider(provider, clazz);
+            reg.registerBlockDataProvider(new ServerData(provider), clazz);
+        }
+    }
+
+    /**
+     * The server side of a GT provider. Jade rejects a data provider that also provides components, which GT's do; the
+     * client registers the provider itself, under the same uid.
+     */
+    private record ServerData(IServerDataProvider<BlockAccessor> provider) implements IServerDataProvider<BlockAccessor> {
+
+        @Override
+        public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            provider.appendServerData(data, accessor);
+        }
+
+        @Override
+        public boolean shouldRequestData(BlockAccessor accessor) {
+            return provider.shouldRequestData(accessor);
+        }
+
+        @Override
+        public Identifier getUid() {
+            return provider.getUid();
+        }
+
+        @Override
+        public int getDefaultPriority() {
+            return provider.getDefaultPriority();
         }
     }
 
