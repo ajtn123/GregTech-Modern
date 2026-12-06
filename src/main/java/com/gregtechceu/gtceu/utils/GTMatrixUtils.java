@@ -8,7 +8,7 @@ import net.minecraft.util.Util;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import com.google.common.collect.Tables;
-import com.mojang.blaze3d.platform.GlUtil;
+import org.lwjgl.system.MemoryUtil;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -32,7 +32,7 @@ public class GTMatrixUtils {
     private static final Table<Direction, Direction, Matrix4fc> rotations = Tables
             .synchronizedTable(HashBasedTable.create());
 
-    private static final ByteBuffer PIXEL_DEPTH_BUFFER = GlUtil.allocateMemory(4);
+    private static final ByteBuffer PIXEL_DEPTH_BUFFER = MemoryUtil.memAlloc(4);
     private static final int[] VIEWPORT_COORDS = { 0, 0, 0, 0 };
 
     /**

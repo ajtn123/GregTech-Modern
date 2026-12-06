@@ -30,6 +30,7 @@ import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Map;
+import static com.gregtechceu.gtceu.client.color.GTItemTints.itemTint;
 
 @SuppressWarnings("removal")
 public class GTMaterialBlocks {
@@ -85,10 +86,10 @@ public class GTMaterialBlocks {
                 .setData(ProviderType.BLOCKSTATE, NonNullBiConsumer.noop())
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                 .setData(ProviderType.LOOT, NonNullBiConsumer.noop())
-                .color(() -> MaterialBlock::tintedColor)
+                .tint(() -> MaterialBlock::tintedColor)
                 .item((b, p) -> tagPrefix.blockItemConstructor().create(b, p, tagPrefix, material))
                 .model(() -> NonNullBiConsumer.noop())
-                .color(() -> () -> MaterialBlockItem.tintColor(material))
+                .transform(itemTint(() -> () -> MaterialBlockItem.tintColor(material)))
                 .build()
                 .register());
     }
@@ -131,10 +132,10 @@ public class GTMaterialBlocks {
                     .blockstate(NonNullBiConsumer.noop())
                     .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                     .setData(ProviderType.LOOT, NonNullBiConsumer.noop())
-                    .color(() -> MaterialBlock::tintedColor)
+                    .tint(() -> MaterialBlock::tintedColor)
                     .item((b, p) -> oreTag.blockItemConstructor().create(b, p, oreTag, material))
                     .model(() -> NonNullBiConsumer.noop())
-                    .color(() -> () -> MaterialBlockItem.tintColor(material))
+                    .transform(itemTint(() -> () -> MaterialBlockItem.tintColor(material)))
                     .build()
                     .register();
             MATERIAL_BLOCKS_BUILDER.put(oreTag, material, entry);
@@ -172,9 +173,9 @@ public class GTMaterialBlocks {
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                 .setData(ProviderType.LOOT, NonNullBiConsumer.noop())
                 .setData(ProviderType.BLOCKSTATE, NonNullBiConsumer.noop())
-                .color(() -> SurfaceRockBlock::tintedBlockColor)
+                .tint(() -> SurfaceRockBlock::tintedBlockColor)
                 .item((b, p) -> SurfaceRockBlockItem.create(b, p, material))
-                .color(() -> SurfaceRockBlock::tintedItemColor)
+                .transform(itemTint(() -> SurfaceRockBlock::tintedItemColor))
                 .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
                 .build()
                 .register();
@@ -212,10 +213,10 @@ public class GTMaterialBlocks {
                 .blockstate(NonNullBiConsumer.noop())
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                 .setData(ProviderType.LOOT, NonNullBiConsumer.noop())
-                .color(() -> MaterialPipeBlock::tintedColor)
+                .tint(() -> MaterialPipeBlock::tintedColor)
                 .item(MaterialPipeBlockItem::new)
                 .model(() -> NonNullBiConsumer.noop())
-                .color(() -> MaterialPipeBlockItem::tintColor)
+                .transform(itemTint(() -> MaterialPipeBlockItem::tintColor))
                 .build()
                 .register();
         CABLE_BLOCKS_BUILDER.put(insulation.tagPrefix.value(), material, entry);
@@ -257,10 +258,10 @@ public class GTMaterialBlocks {
                 .blockstate(NonNullBiConsumer.noop())
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                 .setData(ProviderType.LOOT, NonNullBiConsumer.noop())
-                .color(() -> MaterialPipeBlock::tintedColor)
+                .tint(() -> MaterialPipeBlock::tintedColor)
                 .item(MaterialPipeBlockItem::new)
                 .model(() -> NonNullBiConsumer.noop())
-                .color(() -> MaterialPipeBlockItem::tintColor)
+                .transform(itemTint(() -> MaterialPipeBlockItem::tintColor))
                 .build()
                 .register();
         FLUID_PIPE_BLOCKS_BUILDER.put(fluidPipeType.tagPrefix.value(), material, entry);
@@ -301,10 +302,10 @@ public class GTMaterialBlocks {
                 .blockstate(NonNullBiConsumer.noop())
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                 .setData(ProviderType.LOOT, NonNullBiConsumer.noop())
-                .color(() -> MaterialPipeBlock::tintedColor)
+                .tint(() -> MaterialPipeBlock::tintedColor)
                 .item(MaterialPipeBlockItem::new)
                 .model(() -> NonNullBiConsumer.noop())
-                .color(() -> MaterialPipeBlockItem::tintColor)
+                .transform(itemTint(() -> MaterialPipeBlockItem::tintColor))
                 .build()
                 .register();
         ITEM_PIPE_BLOCKS_BUILDER.put(itemPipeType.getTagPrefix().value(), material, entry);

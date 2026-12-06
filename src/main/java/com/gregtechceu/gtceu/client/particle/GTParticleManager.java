@@ -12,7 +12,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
@@ -206,16 +205,12 @@ public final class GTParticleManager {
         }
     }
 
-    @SubscribeEvent
-    public void debugOverlay(CustomizeGuiOverlayEvent.DebugText event) {
-        List<String> gameInfo = event.getLeft();
-        if (gameInfo.size() >= 5) {
-            String countStatsLine = gameInfo.get(4);
-            countStatsLine += ". " + ChatFormatting.GOLD +
-                    "P-BACK: " + count(this.depthEnabledParticles) +
-                    " P-FRONT: " + count(this.depthDisabledParticles);
-            gameInfo.set(4, countStatsLine);
-        }
+    /**
+     * The particle counts for the debug screen.
+     */
+    public String getDebugText() {
+        return "GT particles: back " + count(this.depthEnabledParticles) + ", front " +
+                count(this.depthDisabledParticles);
     }
 
     private static int count(Map<@Nullable IRenderSetup, Queue<GTParticle>> renderQueue) {

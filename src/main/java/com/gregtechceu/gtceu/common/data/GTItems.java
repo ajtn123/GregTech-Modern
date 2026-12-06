@@ -21,6 +21,8 @@ import com.gregtechceu.gtceu.api.item.component.prospector.ProspectorMode;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.cover.ConveyorCover;
+import com.gregtechceu.gtceu.client.color.GTItemTint;
+import com.gregtechceu.gtceu.client.item.GTItemProperties;
 import com.gregtechceu.gtceu.common.cover.PumpCover;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.data.materials.GTFoods;
@@ -41,10 +43,7 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.TagUtil;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
-import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.client.renderer.item.ItemPropertyFunction;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -88,6 +87,7 @@ import java.util.*;
 import java.util.function.Supplier;
 
 import static com.gregtechceu.gtceu.common.data.models.GTModels.gtItemModel;
+import static com.gregtechceu.gtceu.client.color.GTItemTints.itemTint;
 import static com.gregtechceu.gtceu.common.data.GTCreativeModeTabs.ITEM;
 import static com.gregtechceu.gtceu.common.data.GTCreativeModeTabs.TOOL;
 import static com.gregtechceu.gtceu.common.data.models.GTModels.createTextureModel;
@@ -360,7 +360,7 @@ public class GTItems {
             .register();
 
     @OnlyIn(Dist.CLIENT)
-    public static ItemColor cellColor() {
+    public static GTItemTint cellColor() {
         return (itemStack, index) -> {
             if (index == 1) {
                 return FluidUtil.getFluidContained(itemStack)
@@ -386,7 +386,7 @@ public class GTItems {
     public static ItemEntry<ComponentItem> FLUID_CELL = REGISTRATE.item("fluid_cell", ComponentItem::new)
             .lang("%s Fluid Cell")
             .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
-            .color(() -> GTItems::cellColor)
+            .transform(itemTint(() -> GTItems::cellColor))
             .onRegister(attach(
                     ThermalFluidStats.create(FluidType.BUCKET_VOLUME, 1800, true, false, false, false, false),
                     new ItemFluidContainer(), cellName()))
@@ -394,7 +394,7 @@ public class GTItems {
     public static ItemEntry<ComponentItem> FLUID_CELL_UNIVERSAL = REGISTRATE
             .item("universal_fluid_cell", ComponentItem::new)
             .lang("%s Universal Cell")
-            .color(() -> GTItems::cellColor)
+            .transform(itemTint(() -> GTItems::cellColor))
             .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
             .onRegister(attach(cellName(),
                     ThermalFluidStats.create(FluidType.BUCKET_VOLUME, 1800, true, false, false, false, true),
@@ -412,7 +412,7 @@ public class GTItems {
 
     public static ItemEntry<ComponentItem> FLUID_CELL_GLASS_VIAL = REGISTRATE.item("glass_vial", ComponentItem::new)
             .lang("%s Glass Vial")
-            .color(() -> GTItems::cellColor)
+            .transform(itemTint(() -> GTItems::cellColor))
             .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
             .onRegister(
                     attach(cellName(),
@@ -426,7 +426,7 @@ public class GTItems {
         return REGISTRATE
                 .item("%s_fluid_cell".formatted(mat.getName()), ComponentItem::new)
                 .lang("%s " + toEnglishName(mat.getName()) + " Cell")
-                .color(() -> GTItems::cellColor)
+                .transform(itemTint(() -> GTItems::cellColor))
                 .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
                 .properties(p -> p.stacksTo(stackSize))
                 .onRegister(item -> {
@@ -1751,7 +1751,7 @@ public class GTItems {
                         .end();
             }))
             .onRegister(modelPredicate(NanoSaberBehavior.OVERRIDE_KEY_LOCATION,
-                    () -> () -> (stack, level, entity, layer) -> NanoSaberBehavior.isItemActive(stack) ? 1.0f : 0.0f))
+                    stack -> NanoSaberBehavior.isItemActive(stack) ? 1.0f : 0.0f))
             .register();
     public static ItemEntry<ComponentItem> PROSPECTOR_LV = REGISTRATE.item("prospector.lv", ComponentItem::new)
             .lang("Ore Prospector (LV)")
@@ -1835,7 +1835,7 @@ public class GTItems {
             .lang("%s Turbine Rotor")
             .properties(p -> p.stacksTo(1))
             .transform(gtItemModel((ctx, prov) -> createTextureModel(ctx, prov, GTCEu.id("item/tools/turbine"))))
-            .color(() -> IMaterialPartItem::getItemStackColor)
+            .transform(itemTint(() -> IMaterialPartItem::getItemStackColor))
             .onRegister(attach(new TurbineRotorBehaviour())).register();
 
     public static ItemEntry<Item> NEURO_PROCESSOR = REGISTRATE.item("neuro_processing_unit", Item::new)
@@ -2114,23 +2114,23 @@ public class GTItems {
     public static ItemEntry<Item> BLACKLIGHT = REGISTRATE.item("blacklight", Item::new).register();
 
     public static ItemEntry<BoatItem> RUBBER_BOAT = REGISTRATE
-            .item("rubber_boat", p -> new BoatItem(false, GTEnumProxies.RUBBER_BOAT_PROXY.getValue(), p))
+            .item("rubber_boat", p -> new BoatItem(GTEntityTypes.RUBBER_BOAT.get(), p))
             .lang("Rubber Boat")
             .register();
 
     public static ItemEntry<BoatItem> TREATED_WOOD_BOAT = REGISTRATE
-            .item("treated_wood_boat", p -> new BoatItem(false, GTEnumProxies.TREATED_WOOD_BOAT_PROXY.getValue(), p))
+            .item("treated_wood_boat", p -> new BoatItem(GTEntityTypes.TREATED_WOOD_BOAT.get(), p))
             .lang("Treated Wood Boat")
             .register();
 
     public static ItemEntry<BoatItem> RUBBER_CHEST_BOAT = REGISTRATE
-            .item("rubber_chest_boat", p -> new BoatItem(true, GTEnumProxies.RUBBER_BOAT_PROXY.getValue(), p))
+            .item("rubber_chest_boat", p -> new BoatItem(GTEntityTypes.RUBBER_CHEST_BOAT.get(), p))
             .lang("Rubber Boat with Chest")
             .register();
 
     public static ItemEntry<BoatItem> TREATED_WOOD_CHEST_BOAT = REGISTRATE
             .item("treated_wood_chest_boat",
-                    p -> new BoatItem(true, GTEnumProxies.TREATED_WOOD_BOAT_PROXY.getValue(), p))
+                    p -> new BoatItem(GTEntityTypes.TREATED_WOOD_CHEST_BOAT.get(), p))
             .lang("Treated Wood Boat with Chest")
             .register();
 
@@ -2255,21 +2255,7 @@ public class GTItems {
 
     public static <T extends Item> NonNullConsumer<T> modelPredicate(Identifier predicate,
                                                                      StackProperty property) {
-        return item -> {
-            if (GTCEu.isClientSide()) {
-                ItemProperties.register(item, predicate, (itemStack, c, l, i) -> property.apply(itemStack));
-            }
-        };
-    }
-
-    @SuppressWarnings("deprecation")
-    public static <T extends Item> NonNullConsumer<T> modelPredicate(Identifier predicate,
-                                                                     Supplier<Supplier<ItemPropertyFunction>> property) {
-        return item -> {
-            if (GTCEu.isClientSide()) {
-                ItemProperties.register(item, predicate, property.get().get());
-            }
-        };
+        return item -> GTItemProperties.register(item, predicate, property::apply);
     }
 
     @SuppressWarnings("removal")

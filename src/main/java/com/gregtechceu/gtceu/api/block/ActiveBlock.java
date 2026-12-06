@@ -2,7 +2,7 @@ package com.gregtechceu.gtceu.api.block;
 
 import com.gregtechceu.gtceu.api.multiblock.pattern.IStructureChangeIgnored;
 
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
@@ -53,7 +53,7 @@ public class ActiveBlock extends Block implements IStructureChangeIgnored {
     }
 
     @Override
-    public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side,
+    public BlockState getAppearance(BlockState state, BlockAndLightGetter level, BlockPos pos, Direction side,
                                     @Nullable BlockState sourceState, @Nullable BlockPos sourcePos) {
         return defaultBlockState();
     }

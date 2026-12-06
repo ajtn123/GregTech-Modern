@@ -13,6 +13,7 @@ import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvid
 import com.gregtechceu.gtceu.common.block.*;
 import com.gregtechceu.gtceu.core.MixinHelpers;
 import com.gregtechceu.gtceu.data.pack.GTDynamicResourcePack;
+import com.gregtechceu.gtceu.client.item.LampItemProperty;
 import com.gregtechceu.gtceu.data.GTProviderTypes;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -166,6 +167,37 @@ public class GTModels {
                         .addModel();
                     // spotless:on
         };
+    }
+
+    /**
+     * A lamp item looks like its block placed unpowered: lit when inverted, with bloom when also set to bloom.
+     */
+    public static void lampItemModel(DataGenContext<Item, ? extends Item> ctx, GTBlockstateProvider prov) {
+        Identifier block = prov.modLoc(ModelProvider.BLOCK_FOLDER + "/" + ctx.getName());
+        JsonObject lit = new JsonObject();
+        lit.addProperty("type", "minecraft:condition");
+        lit.addProperty("property", LampItemProperty.ID.toString());
+        lit.addProperty("flag", LampItemProperty.Flag.BLOOM.getSerializedName());
+        lit.add("on_true", plainItemModel(block.withSuffix("_bloom")));
+        lit.add("on_false", plainItemModel(block.withSuffix("_on")));
+
+        JsonObject model = new JsonObject();
+        model.addProperty("type", "minecraft:condition");
+        model.addProperty("property", LampItemProperty.ID.toString());
+        model.addProperty("flag", LampItemProperty.Flag.INVERTED.getSerializedName());
+        model.add("on_true", lit);
+        model.add("on_false", plainItemModel(block.withSuffix("_off")));
+
+        JsonObject definition = new JsonObject();
+        definition.add("model", model);
+        prov.itemDefinition(ctx.getEntry(), definition);
+    }
+
+    private static JsonObject plainItemModel(Identifier model) {
+        JsonObject json = new JsonObject();
+        json.addProperty("type", "minecraft:model");
+        json.addProperty("model", model.toString());
+        return json;
     }
 
     public static NonNullBiConsumer<DataGenContext<Block, Block>, GTBlockstateProvider> randomRotatedModel(Identifier texturePath) {

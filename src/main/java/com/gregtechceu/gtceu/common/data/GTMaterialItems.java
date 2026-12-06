@@ -51,6 +51,7 @@ import java.util.*;
 import java.util.function.Supplier;
 
 import static com.gregtechceu.gtceu.common.data.GTCreativeModeTabs.MATERIAL_ITEM;
+import static com.gregtechceu.gtceu.client.color.GTItemTints.itemTint;
 import static com.gregtechceu.gtceu.common.data.GTCreativeModeTabs.TOOL;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
@@ -120,7 +121,7 @@ public class GTMaterialItems {
                 .transform(GTItems.unificationItem(tagPrefix, material))
                 .properties(p -> p.stacksTo(tagPrefix.maxStackSize()))
                 .model(() -> NonNullBiConsumer.noop())
-                .color(() -> () -> TagPrefixItem.tintColor(material))
+                .transform(itemTint(() -> () -> TagPrefixItem.tintColor(material)))
                 .onRegister(GTItems::cauldronInteraction)
                 .register());
     }
@@ -232,7 +233,7 @@ public class GTMaterialItems {
                 })
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                 .model(() -> NonNullBiConsumer.noop())
-                .color(() -> () -> IGTTool::tintColor)
+                .transform(itemTint(() -> () -> IGTTool::tintColor))
                 .register());
         // spotless:on
     }

@@ -9,9 +9,9 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.armor.ArmorComponentItem;
 import com.gregtechceu.gtceu.api.item.armor.ModularArmorItem;
 import com.gregtechceu.gtceu.client.model.runtimegen.TagPrefixItemModelGenerator;
+import com.gregtechceu.gtceu.client.color.GTItemTint;
 import com.gregtechceu.gtceu.common.data.GTDamageTypes;
 
-import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -48,7 +48,7 @@ public class TagPrefixItem extends Item {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static ItemColor tintColor(Material material) {
+    public static GTItemTint tintColor(Material material) {
         return (itemStack, index) -> material.getLayerARGB(index);
     }
 

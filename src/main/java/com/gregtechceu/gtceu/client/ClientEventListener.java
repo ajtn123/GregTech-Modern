@@ -35,7 +35,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerSkin;
-import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeMap;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -152,9 +155,15 @@ public class ClientEventListener {
     }
 
     @SubscribeEvent
-    public static void onBlockHighlightEvent(RenderHighlightEvent.Block event) {
-        BlockHighlightRenderer.renderBlockHighlight(event.getPoseStack(), event.getCamera(), event.getTarget(),
-                event.getMultiBufferSource(), event.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+    public static void onBlockHighlightEvent(ExtractBlockOutlineRenderStateEvent event) {
+        var camera = event.getCamera();
+        var target = event.getHitResult();
+        event.addCustomRenderer((renderState, buffer, poseStack, translucentPass, levelRenderState) -> {
+            if (translucentPass) return false;
+            BlockHighlightRenderer.renderBlockHighlight(poseStack, camera, target, buffer,
+                    Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+            return false;
+        });
     }
 
     @SubscribeEvent
@@ -170,57 +179,6 @@ public class ClientEventListener {
         EnvironmentalHazardClientHandler.INSTANCE.onClientTick();
         PatternPreviewRenderer.INSTANCE.clientTick();
         GTValues.CLIENT_TIME++;
-    }
-
-    private static final String BLOCK_INFO_LINE_START = ChatFormatting.UNDERLINE + "Targeted Block: ";
-
-    @SubscribeEvent
-    public static void onDebugTextEvent(CustomizeGuiOverlayEvent.DebugText event) {
-        Minecraft mc = Minecraft.getInstance();
-        // don't render machine state information if F3 screen isn't up or reduced debug info is enabled
-        if (!mc.getDebugOverlay().showDebugScreen() || mc.showOnlyReducedInfo()) return;
-        Entity cameraEntity = mc.getCameraEntity();
-        if (cameraEntity == null || mc.level == null) return;
-
-        BlockHitResult hit = ToolHelper.entityPickBlock(cameraEntity, 20.0, 0, false);
-        if (hit.getType() == HitResult.Type.MISS) return;
-        BlockPos hitPos = hit.getBlockPos();
-        BlockEntity blockEntity = mc.level.getBlockEntity(hitPos);
-        // only try to find the correct location if we have a valid machine
-        if (!(blockEntity instanceof MetaMachine machineBE)) return;
-
-        final List<String> rightLines = event.getRight();
-        int lineCount = rightLines.size();
-
-        // look for the empty line after the "Targeted Block" section
-        // and default to the end if there isn't anything after it
-        int targetedBlockLine = -1;
-        int afterBlockSection = lineCount - 1;
-        for (int i = 0; i < lineCount; i++) {
-            String line = rightLines.get(i);
-            // this is formatted like this so we don't need to check targetedBlockLine == -1 twice
-            if (targetedBlockLine == -1) {
-                if (line.startsWith(BLOCK_INFO_LINE_START)) {
-                    targetedBlockLine = i;
-                }
-            } else {
-                if (line.isBlank()) {
-                    afterBlockSection = i;
-                    // we can break here because targetedBlockLine must be not -1 for this branch to be reached
-                    break;
-                }
-            }
-        }
-        if (targetedBlockLine == -1) {
-            // couldn't find the start of the targeted block info, exit
-            return;
-        }
-
-        // actually add the text lines
-        MutableInt index = new MutableInt(afterBlockSection);
-
-        rightLines.add(index.getAndIncrement(), "");
-        machineBE.addDebugOverlayText(line -> rightLines.add(index.getAndIncrement(), line));
     }
 
     @SubscribeEvent
@@ -239,12 +197,13 @@ public class ClientEventListener {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void recipesSynced(RecipesUpdatedEvent event) {
-        RecipeManager manager = event.getRecipeManager();
+    public static void recipesSynced(RecipesReceivedEvent event) {
+        RecipeMap recipes = event.getRecipeMap();
         for (var category : GTRegistries.RECIPE_CATEGORIES) {
             GTRecipeType type = category.getRecipeType();
             for (GTRecipe recipe : type.getRecipesInCategory(category)) {
-                manager.byKey(recipe.id).ifPresent(holder -> recipe.setId(holder.id()));
+                RecipeHolder<?> holder = recipes.byKey(ResourceKey.create(Registries.RECIPE, recipe.id));
+                if (holder != null) recipe.setId(holder.id().identifier());
             }
         }
     }

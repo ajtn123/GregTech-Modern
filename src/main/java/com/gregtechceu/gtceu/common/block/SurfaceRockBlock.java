@@ -4,10 +4,10 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.item.SurfaceRockBlockItem;
 import com.gregtechceu.gtceu.client.model.runtimegen.SurfaceRockModelGenerator;
+import com.gregtechceu.gtceu.client.color.GTBlockTint;
+import com.gregtechceu.gtceu.client.color.GTItemTint;
 import com.gregtechceu.gtceu.integration.map.cache.server.ServerCache;
 
-import net.minecraft.client.color.block.BlockColor;
-import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -140,7 +140,7 @@ public class SurfaceRockBlock extends Block {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static BlockColor tintedBlockColor() {
+    public static GTBlockTint tintedBlockColor() {
         return (state, reader, pos, tintIndex) -> {
             if (state.getBlock() instanceof SurfaceRockBlock block) {
                 return block.material.getMaterialRGB();
@@ -150,7 +150,7 @@ public class SurfaceRockBlock extends Block {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static ItemColor tintedItemColor() {
+    public static GTItemTint tintedItemColor() {
         return (stack, tintIndex) -> {
             if (stack.getItem() instanceof SurfaceRockBlockItem surfaceRock) {
                 return surfaceRock.getMat().getMaterialRGB();

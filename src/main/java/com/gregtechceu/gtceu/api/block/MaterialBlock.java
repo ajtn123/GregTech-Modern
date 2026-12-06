@@ -8,10 +8,10 @@ import com.gregtechceu.gtceu.api.item.PipeBlockItem;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
 import com.gregtechceu.gtceu.client.model.runtimegen.MaterialBlockModelGenerator;
+import com.gregtechceu.gtceu.client.color.GTBlockTint;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 
-import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -77,7 +77,7 @@ public class MaterialBlock extends Block {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static BlockColor tintedColor() {
+    public static GTBlockTint tintedColor() {
         return (state, reader, pos, tintIndex) -> {
             if (state.getBlock() instanceof MaterialBlock block) {
                 return block.material.getLayerARGB(tintIndex);

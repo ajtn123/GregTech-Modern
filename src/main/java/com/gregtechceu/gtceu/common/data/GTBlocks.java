@@ -14,8 +14,6 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.PipeBlockItem;
 import com.gregtechceu.gtceu.api.machine.multiblock.IBatteryData;
 import com.gregtechceu.gtceu.api.pipenet.longdistance.LongDistancePipeBlock;
-import com.gregtechceu.gtceu.client.model.item.CustomItemRendererWrapperModel;
-import com.gregtechceu.gtceu.client.renderer.item.LampItemRenderer;
 import com.gregtechceu.gtceu.common.block.*;
 import com.gregtechceu.gtceu.common.block.explosive.IndustrialTNTBlock;
 import com.gregtechceu.gtceu.common.block.explosive.PowderbarrelBlock;
@@ -35,15 +33,13 @@ import com.gregtechceu.gtceu.utils.TagUtil;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
 import net.minecraft.advancements.criterion.StatePropertiesPredicate;
-import net.minecraft.client.color.block.BlockColor;
-import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.color.block.BlockTintSources;
+import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TexturedModel;
-import net.minecraft.client.renderer.BiomeColors;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -71,7 +67,6 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import com.gregtechceu.gtceu.data.model.generator.ModelFile;
 import com.gregtechceu.gtceu.data.model.generator.ModelProvider;
 import net.neoforged.neoforge.common.Tags;
@@ -93,6 +88,7 @@ import java.util.*;
 import java.util.function.Supplier;
 
 import static com.gregtechceu.gtceu.common.data.models.GTModels.gtItemModel;
+import static com.gregtechceu.gtceu.client.color.GTItemTints.itemTint;
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.common.data.GCYMBlocks.*;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
@@ -132,10 +128,10 @@ public class GTBlocks {
                 .gtBlockstate(GTModels::createPipeBlockModel)
                 .defaultLoot()
                 .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WIRE_CUTTER)
-                .color(() -> LaserPipeBlock::tintedColor)
+                .tint(() -> LaserPipeBlock::tintedColor)
                 .item(LaserPipeBlockItem::new)
                 .model(() -> NonNullBiConsumer.noop())
-                .color(() -> LaserPipeBlockItem::tintColor)
+                .transform(itemTint(() -> LaserPipeBlockItem::tintColor))
                 .build()
                 .register();
         LASER_PIPES[index] = entry;
@@ -160,7 +156,7 @@ public class GTBlocks {
                 .gtBlockstate(GTModels::createPipeBlockModel)
                 .defaultLoot()
                 .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WIRE_CUTTER)
-                .color(() -> OpticalPipeBlock::tintedColor)
+                .tint(() -> OpticalPipeBlock::tintedColor)
                 .item(PipeBlockItem::new)
                 .model(() -> NonNullBiConsumer.noop())
                 .build()
@@ -720,22 +716,6 @@ public class GTBlocks {
     // Fortune Level
     public static final float[] RUBBER_LEAVES_DROPPING_CHANCE = new float[] { 0.05F, 0.0625F, 0.083333336F, 0.1F };
 
-    @OnlyIn(Dist.CLIENT)
-    public static BlockColor leavesBlockColor() {
-        return (state, reader, pos, tintIndex) -> {
-            if (reader != null && pos != null) {
-                // return reader.getBlockTint(pos, (biome, x, z) -> biome.getFoliageColor());
-                return BiomeColors.getAverageFoliageColor(reader, pos);
-            }
-            return FoliageColor.getDefaultColor();
-        };
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    public static ItemColor leavesItemColor() {
-        return (stack, tintIndex) -> FoliageColor.getDefaultColor();
-    }
-
     public static final BlockEntry<LeavesBlock> RUBBER_LEAVES = REGISTRATE
             .block("rubber_leaves", LeavesBlock::new)
             .initialProperties(() -> Blocks.OAK_LEAVES)
@@ -744,9 +724,11 @@ public class GTBlocks {
             .loot((table, block) -> table.add(block,
                     table.createLeavesDrops(block, GTBlocks.RUBBER_SAPLING.get(), RUBBER_LEAVES_DROPPING_CHANCE)))
             .tag(BlockTags.LEAVES, BlockTags.MINEABLE_WITH_HOE)
-            .color(() -> GTBlocks::leavesBlockColor)
+            .tint(() -> () -> List.of(BlockTintSources.foliage()))
             .item()
-            .color(() -> GTBlocks::leavesItemColor)
+            .model(() -> (ctx, prov) -> prov.generateTintedModel(ctx.get(),
+                    ModelLocationUtils.getModelLocation(ctx.get().getBlock()),
+                    ItemModelUtils.constantTint(FoliageColor.getDefaultColor())))
             .dataMap(NeoForgeDataMaps.COMPOSTABLES, new Compostable(0.3f))
             .tag(ItemTags.LEAVES)
             .build()
@@ -1281,15 +1263,7 @@ public class GTBlocks {
                             .tag(BlockTags.MINEABLE_WITH_PICKAXE)
                             .blockstate(GTModels.lampModel(dyeColor, true))
                             .item(LampBlockItem::new)
-                            .clientExtension(() -> () -> new IClientItemExtensions() {
-
-                                @Override
-                                public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                                    return LampItemRenderer.getInstance();
-                                }
-                            })
-                            .transform(gtItemModel((ctx, prov) -> prov.blockItem(ctx::get, "_on")
-                                    .customLoader(CustomItemRendererWrapperModel.Builder::begin).end()))
+                            .transform(gtItemModel(GTModels::lampItemModel))
                             .build()
                             .register());
         }
@@ -1303,8 +1277,7 @@ public class GTBlocks {
                     .tag(BlockTags.MINEABLE_WITH_PICKAXE)
                     .blockstate(GTModels.lampModel(dyeColor, false))
                     .item(LampBlockItem::new)
-                    .transform(gtItemModel((ctx, prov) -> prov.blockItem(ctx::get, "_on")
-                            .customLoader(CustomItemRendererWrapperModel.Builder::begin).end()))
+                    .transform(gtItemModel(GTModels::lampItemModel))
                     .build()
                     .register());
         }

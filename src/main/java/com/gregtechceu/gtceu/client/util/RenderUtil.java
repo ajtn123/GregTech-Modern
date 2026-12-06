@@ -19,12 +19,11 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -337,17 +336,22 @@ public class RenderUtil {
         return Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
     }
 
+    private static @Nullable ModelBlockRenderer blockRenderer;
+
+    /**
+     * Draws a block's model in a block entity or item renderer, lit by the level.
+     */
     public static void drawBlock(BlockAndTintGetter level, BlockPos pos, BlockState state,
                                  MultiBufferSource bufferSource, PoseStack poseStack) {
-        int packedLight = LevelRenderer.getLightColor(level, state, pos);
-
-        BlockRenderDispatcher blockRenderer = Minecraft.getInstance().getBlockRenderer();
-        BakedModel model = blockRenderer.getBlockModel(state);
-        ModelData modelData = model.getModelData(level, pos, state, ModelData.EMPTY);
-
-        // noinspection DataFlowIssue renderType is nullable, just not marked as such
-        blockRenderer.renderSingleBlock(state, poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY,
-                modelData, null);
+        if (blockRenderer == null) {
+            blockRenderer = new ModelBlockRenderer(false, false, Minecraft.getInstance().getBlockColors());
+        }
+        PoseStack.Pose pose = poseStack.last();
+        blockRenderer.tesselateBlock((x, y, z, quad, instance) -> {
+            PoseStack.Pose offset = pose.copy();
+            offset.translate(x, y, z);
+            bufferSource.getBuffer(quad.materialInfo().itemRenderType()).putBakedQuad(offset, quad, instance);
+        }, 0, 0, 0, level, pos, state, getBlockStateModel(state), state.getSeed(pos));
     }
 
     /**

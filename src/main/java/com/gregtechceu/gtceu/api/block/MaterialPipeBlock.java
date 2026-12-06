@@ -3,8 +3,8 @@ package com.gregtechceu.gtceu.api.block;
 import com.gregtechceu.gtceu.api.blockentity.IPaintable;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.pipenet.*;
+import com.gregtechceu.gtceu.client.color.GTBlockTint;
 
-import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.MutableComponent;
@@ -28,7 +28,7 @@ public abstract class MaterialPipeBlock<
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static BlockColor tintedColor() {
+    public static GTBlockTint tintedColor() {
         return (state, level, pos, index) -> {
             if (level != null && pos != null && (index == 0 || index == 1)) {
                 if (level.getBlockEntity(pos) instanceof IPaintable paintable && paintable.isPainted()) {

@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.registry.registrate.GTClientFluidTypeExtensions;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.common.block.MaterialFluidBlock;
+import com.gregtechceu.gtceu.client.color.GTBlockTint;
 import com.gregtechceu.gtceu.common.item.GTBucketItem;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
@@ -298,10 +299,11 @@ public class FluidBuilder {
             builder.block(MaterialFluidBlock::new)
                     .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                     .properties(p -> p.mapColor(GTUtil.determineMapColor(material.getMaterialRGB())))
-                    .color(() -> () -> (state, level, pos, index) -> {
-                        return IClientFluidTypeExtensions.of(state.getFluidState())
-                                .getTintColor(state.getFluidState(), level, pos);
-                    })
+                    .color(() -> () -> ((GTBlockTint) (state, level, pos, index) -> {
+                        var fluidExtensions = IClientFluidTypeExtensions.of(state.getFluidState());
+                        return level == null || pos == null ? fluidExtensions.getTintColor() :
+                                fluidExtensions.getTintColor(state.getFluidState(), level, pos);
+                    }).toSources())
                     .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                     .register();
         } else {
@@ -312,7 +314,6 @@ public class FluidBuilder {
                     .properties(p -> p.craftRemainder(Items.BUCKET).stacksTo(1))
                     .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                     .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
-                    .color(() -> () -> GTBucketItem::color)
                     .register();
         } else {
             builder.noBucket();

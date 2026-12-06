@@ -78,6 +78,7 @@ import java.util.*;
 import java.util.function.*;
 
 import static com.gregtechceu.gtceu.common.data.models.GTModels.gtItemModel;
+import static com.gregtechceu.gtceu.client.color.GTItemTints.itemTint;
 import static com.gregtechceu.gtceu.common.data.models.GTMachineModels.*;
 
 @SuppressWarnings("unused")
@@ -191,7 +192,7 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
             return b;
         })
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
-                .color(() -> () -> MetaMachineBlock::colorTinted)
+                .tint(() -> () -> MetaMachineBlock::colorTinted)
                 .initialProperties(() -> Blocks.DISPENSER)
                 .properties(BlockBehaviour.Properties::noLootTable)
                 .exBlockstate((ctx, prov) -> {
@@ -238,9 +239,9 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
                 // copied from BlockBuilder#item
                 .transform(gtItemModel((ctx, prov) -> prov.withExistingParent(ctx.getName(),
                         getOwner().makeResourceLocation("block/machine/" + ctx.getName()))))
-                .color(() -> () -> ((itemStack, tintIndex) -> tintIndex == 2 ?
+                .transform(itemTint(() -> () -> ((itemStack, tintIndex) -> tintIndex == 2 ?
                         GTValues.VC[properties.tier() == -1 ? 0 : properties.tier()] :
-                        tintIndex == 1 ? properties.paintingColor().getAsInt() : -1))
+                        tintIndex == 1 ? properties.paintingColor().getAsInt() : -1)))
                 .clientExtension(() -> () -> new IClientItemExtensions() {
 
                     @Override

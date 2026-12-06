@@ -8,14 +8,14 @@ import com.tterrag.registrate.providers.RegistrateTagsProvider;
 public class TagPrefixTagLoader {
 
     public static void init(RegistrateTagsProvider.IntrinsicImpl<TagPrefix> provider) {
-        provider.addTag(CustomTags.INHALATION_TRIGGER_PREFIXES)
+        provider.tag(CustomTags.INHALATION_TRIGGER_PREFIXES)
                 .add(TagPrefix.dust.getKey(),
                         TagPrefix.dustSmall.getKey(),
                         TagPrefix.dustTiny.getKey(),
                         TagPrefix.dustPure.getKey(),
                         TagPrefix.dustImpure.getKey());
 
-        provider.addTag(CustomTags.SKIN_CONTACT_TRIGGER_PREFIXES)
+        provider.tag(CustomTags.SKIN_CONTACT_TRIGGER_PREFIXES)
                 .add(TagPrefix.dust.getKey(),
                         TagPrefix.dustSmall.getKey(),
                         TagPrefix.dustTiny.getKey());

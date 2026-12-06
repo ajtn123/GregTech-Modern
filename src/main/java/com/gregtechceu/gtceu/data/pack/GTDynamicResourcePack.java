@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.data.pack;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.addon.AddonFinder;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.client.color.GTItemTints;
 import com.gregtechceu.gtceu.integration.kjs.GregTechKubeJSPlugin;
 
 import net.minecraft.SharedConstants;
@@ -15,7 +16,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.world.level.block.Block;
@@ -139,6 +141,7 @@ public class GTDynamicResourcePack implements PackResources {
      * @param itemModel the item model, as in the definition's {@code model} field
      */
     public static void addClientItem(Identifier itemId, JsonObject itemModel) {
+        BuiltInRegistries.ITEM.getOptional(itemId).ifPresent(item -> GTItemTints.withTints(item, itemModel));
         JsonObject definition = new JsonObject();
         definition.add("model", itemModel);
         addResource(CLIENT_ITEM_ID_CONVERTER.idToFile(itemId), definition);
@@ -229,10 +232,10 @@ public class GTDynamicResourcePack implements PackResources {
 
     @SuppressWarnings("unchecked")
     @Override
-    public @Nullable <T> T getMetadataSection(MetadataSectionSerializer<T> metaReader) {
-        if (metaReader == PackMetadataSection.TYPE) {
+    public @Nullable <T> T getMetadataSection(MetadataSectionType<T> metaReader) {
+        if (metaReader.name().equals(PackMetadataSection.CLIENT_TYPE.name())) {
             return (T) new PackMetadataSection(Component.literal("GTCEu dynamic assets"),
-                    SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES));
+                    new InclusiveRange<>(SharedConstants.getCurrentVersion().packVersion(PackType.CLIENT_RESOURCES)));
         }
         return null;
     }

@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.client.model.machine.MachineModel;
 import com.gregtechceu.gtceu.client.model.ctm.CTMBlockStateModel;
 import com.gregtechceu.gtceu.client.renderer.cover.ICoverableRenderer;
-import com.gregtechceu.gtceu.core.mixins.ReloadableResourceManagerAccessor;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -22,8 +21,9 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
+import net.neoforged.neoforge.client.resources.VanillaClientListeners;
 
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.ApiStatus;
@@ -79,17 +79,19 @@ public class ModelEventHelper {
     private static final AtomicInteger reloadCounter = new AtomicInteger(0);
 
     @SubscribeEvent(priority = EventPriority.HIGH)
-    public static void registerReloadListener(RegisterClientReloadListenersEvent event) {
-        ((ReloadableResourceManagerAccessor) Minecraft.getInstance().getResourceManager()).getListeners()
-                .addFirst((ResourceManagerReloadListener) resourceManager -> {
-                    if (reloadCounter.addAndGet(1) > 1) {
-                        EVENT_LISTENERS.removeIf(EventListenerHolder::removeOnReload);
-                    }
+    public static void registerReloadListener(AddClientReloadListenersEvent event) {
+        // clears GT's model caches before models reload
+        Identifier id = GTCEu.id("model_caches");
+        event.addListener(id, (ResourceManagerReloadListener) resourceManager -> {
+            if (reloadCounter.addAndGet(1) > 1) {
+                EVENT_LISTENERS.removeIf(EventListenerHolder::removeOnReload);
+            }
 
-                    CTM_SPRITE_CACHE.clear();
-                    WRAPPED_MODELS.clear();
-                    TextureMetadataHelper.invalidateCaches();
-                });
+            CTM_SPRITE_CACHE.clear();
+            WRAPPED_MODELS.clear();
+            TextureMetadataHelper.invalidateCaches();
+        });
+        event.addDependency(id, VanillaClientListeners.FIRST);
     }
 
     @SuppressWarnings("unchecked")

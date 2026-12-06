@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.registry.registrate.builder;
 
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
+import com.gregtechceu.gtceu.client.color.GTBlockTint;
 import com.gregtechceu.gtceu.data.GTProviderTypes;
 
 import net.minecraft.client.color.block.BlockTintSource;
@@ -14,6 +15,7 @@ import com.tterrag.registrate.builders.BlockEntityBuilder;
 import com.tterrag.registrate.builders.BuilderCallback;
 import com.tterrag.registrate.providers.*;
 import com.tterrag.registrate.providers.generators.RegistrateBlockModelGenerator;
+import com.tterrag.registrate.providers.generators.RegistrateRecipeProvider;
 import com.tterrag.registrate.providers.loot.RegistrateBlockLootTables;
 import com.tterrag.registrate.util.nullness.*;
 
@@ -62,6 +64,13 @@ public class GTBlockBuilder<T extends Block, P> extends BlockBuilder<T, P> {
     @SuppressWarnings("unchecked")
     public GTBlockBuilder<T, P> blockstate(NonNullBiConsumer<? super DataGenContext<Block, T>, GTBlockstateProvider> cons) {
         return gtBlockstate((ctx, prov) -> cons.accept((DataGenContext<Block, T>) ctx, prov));
+    }
+
+    /**
+     * Tints the block on the client with a GT block tint, which covers every tint index GT models use.
+     */
+    public GTBlockBuilder<T, P> tint(NonNullSupplier<Supplier<GTBlockTint>> tint) {
+        return color(() -> () -> tint.get().get().toSources());
     }
 
     // region default overrides

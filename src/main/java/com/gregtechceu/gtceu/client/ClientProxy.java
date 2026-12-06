@@ -7,7 +7,9 @@ import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.IGTTool;
 import com.gregtechceu.gtceu.api.item.armor.BaseArmorItem;
 import com.gregtechceu.gtceu.api.item.armor.GTArmorClientExtensions;
-import com.gregtechceu.gtceu.client.model.item.CustomItemRendererWrapperModel;
+import com.gregtechceu.gtceu.client.color.GTItemTintSource;
+import com.gregtechceu.gtceu.client.item.GTItemPropertyRange;
+import com.gregtechceu.gtceu.client.item.LampItemProperty;
 import com.gregtechceu.gtceu.client.model.GTUnbakedBlockStateModel;
 import com.gregtechceu.gtceu.client.model.item.FacadeUnbakedModel;
 import com.gregtechceu.gtceu.client.model.machine.MachineModelLoader;
@@ -47,6 +49,9 @@ import com.gregtechceu.gtceu.utils.data.RuntimeBlockstateProvider;
 import com.gregtechceu.gtceu.utils.input.SyncedKeyMapping;
 
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.client.renderer.entity.BoatRenderer;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.object.boat.BoatModel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -58,6 +63,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.event.RegisterBlockStateModels;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
+import net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent;
+import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -89,6 +98,30 @@ public class ClientProxy {
         event.registerEntityRenderer(GTEntityTypes.DYNAMITE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(GTEntityTypes.POWDERBARREL.get(), GTExplosiveRenderer::new);
         event.registerEntityRenderer(GTEntityTypes.INDUSTRIAL_TNT.get(), GTExplosiveRenderer::new);
+        event.registerEntityRenderer(GTEntityTypes.RUBBER_BOAT.get(), c -> new BoatRenderer(c, RUBBER_BOAT_LAYER));
+        event.registerEntityRenderer(GTEntityTypes.RUBBER_CHEST_BOAT.get(),
+                c -> new BoatRenderer(c, RUBBER_CHEST_BOAT_LAYER));
+        event.registerEntityRenderer(GTEntityTypes.TREATED_WOOD_BOAT.get(),
+                c -> new BoatRenderer(c, TREATED_WOOD_BOAT_LAYER));
+        event.registerEntityRenderer(GTEntityTypes.TREATED_WOOD_CHEST_BOAT.get(),
+                c -> new BoatRenderer(c, TREATED_WOOD_CHEST_BOAT_LAYER));
+    }
+
+    // the boat renderer textures are textures/entity/<layer path>.png
+    private static final ModelLayerLocation RUBBER_BOAT_LAYER = new ModelLayerLocation(GTCEu.id("boat/rubber"), "main");
+    private static final ModelLayerLocation RUBBER_CHEST_BOAT_LAYER = new ModelLayerLocation(
+            GTCEu.id("chest_boat/rubber"), "main");
+    private static final ModelLayerLocation TREATED_WOOD_BOAT_LAYER = new ModelLayerLocation(
+            GTCEu.id("boat/treated_wood"), "main");
+    private static final ModelLayerLocation TREATED_WOOD_CHEST_BOAT_LAYER = new ModelLayerLocation(
+            GTCEu.id("chest_boat/treated_wood"), "main");
+
+    @SubscribeEvent
+    public static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(RUBBER_BOAT_LAYER, BoatModel::createBoatModel);
+        event.registerLayerDefinition(RUBBER_CHEST_BOAT_LAYER, BoatModel::createChestBoatModel);
+        event.registerLayerDefinition(TREATED_WOOD_BOAT_LAYER, BoatModel::createBoatModel);
+        event.registerLayerDefinition(TREATED_WOOD_CHEST_BOAT_LAYER, BoatModel::createChestBoatModel);
     }
 
     @SubscribeEvent
@@ -154,7 +187,26 @@ public class ClientProxy {
         event.register(MachineModelLoader.ID, MachineModelLoader.INSTANCE);
         event.register(PipeModelLoader.ID, PipeModelLoader.INSTANCE);
         event.register(GTCEu.id("facade"), FacadeUnbakedModel.Loader.INSTANCE);
-        event.register(CustomItemRendererWrapperModel.ID, CustomItemRendererWrapperModel.Loader.INSTANCE);
+    }
+
+    @SubscribeEvent
+    public static void registerDebugEntries(RegisterDebugEntriesEvent event) {
+        GTDebugEntries.register(event);
+    }
+
+    @SubscribeEvent
+    public static void registerItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
+        event.register(GTItemTintSource.ID, GTItemTintSource.MAP_CODEC);
+    }
+
+    @SubscribeEvent
+    public static void registerRangeProperties(RegisterRangeSelectItemModelPropertyEvent event) {
+        event.register(GTItemPropertyRange.ID, GTItemPropertyRange.MAP_CODEC);
+    }
+
+    @SubscribeEvent
+    public static void registerConditionalProperties(RegisterConditionalItemModelPropertyEvent event) {
+        event.register(LampItemProperty.ID, LampItemProperty.MAP_CODEC);
     }
 
     @SubscribeEvent

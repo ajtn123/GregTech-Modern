@@ -4,6 +4,9 @@ import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.client.util.ExtendedBlockModelRotation;
+import com.gregtechceu.gtceu.client.color.GTItemTints;
+import com.gregtechceu.gtceu.client.item.GTItemProperties;
+import com.gregtechceu.gtceu.client.item.GTItemPropertyRange;
 import com.gregtechceu.gtceu.client.util.VariantRotationHelpers;
 import com.gregtechceu.gtceu.data.model.generator.*;
 
@@ -339,7 +342,8 @@ public class GTBlockstateProvider implements RegistrateProvider, ModelSerializer
      * Adds a client item definition that renders a model.
      */
     public void simpleItem(Item item, Identifier model) {
-        itemDefinitions.put(BuiltInRegistries.ITEM.getKey(item), clientItem(plainItemModel(model)));
+        itemDefinitions.put(BuiltInRegistries.ITEM.getKey(item),
+                clientItem(GTItemTints.withTints(item, plainItemModel(model))));
     }
 
     /**
@@ -359,7 +363,7 @@ public class GTBlockstateProvider implements RegistrateProvider, ModelSerializer
 
         Identifier modelId = itemId.withPrefix(ModelProvider.ITEM_FOLDER + "/");
         ItemModelBuilder model = itemModels.generatedModels.get(modelId);
-        JsonObject itemModel = plainItemModel(modelId);
+        JsonObject itemModel = GTItemTints.withTints(item, plainItemModel(modelId));
         if (model != null && !model.getOverrides().isEmpty()) {
             itemModel = rangeDispatch(itemModel, model.getOverrides());
         }
@@ -372,6 +376,13 @@ public class GTBlockstateProvider implements RegistrateProvider, ModelSerializer
         return definition;
     }
 
+    /** A copy of an item model, tints included, that renders another model. */
+    private static JsonObject copyWithModel(JsonObject itemModel, Identifier model) {
+        JsonObject json = itemModel.deepCopy();
+        json.addProperty("model", model.toString());
+        return json;
+    }
+
     private static JsonObject plainItemModel(Identifier model) {
         JsonObject json = new JsonObject();
         json.addProperty("type", "minecraft:model");
@@ -380,8 +391,8 @@ public class GTBlockstateProvider implements RegistrateProvider, ModelSerializer
     }
 
     /**
-     * Turns old-style model overrides on one numeric property into a {@code range_dispatch} item model. The property
-     * id is used as the range property's type; GT registers its properties under those ids.
+     * Turns old-style model overrides on one numeric property into a {@code range_dispatch} item model over the
+     * {@link GTItemProperties} property of that name.
      */
     private static JsonObject rangeDispatch(JsonObject fallback, List<ItemModelBuilder.OverrideBuilder> overrides) {
         Identifier property = null;
@@ -405,12 +416,13 @@ public class GTBlockstateProvider implements RegistrateProvider, ModelSerializer
 
         JsonObject json = new JsonObject();
         json.addProperty("type", "minecraft:range_dispatch");
-        json.addProperty("property", Objects.requireNonNull(property).toString());
+        json.addProperty("property", GTItemPropertyRange.ID.toString());
+        json.addProperty("name", Objects.requireNonNull(property).toString());
         com.google.gson.JsonArray entriesJson = new com.google.gson.JsonArray();
         byThreshold.forEach((threshold, model) -> {
             JsonObject entry = new JsonObject();
             entry.addProperty("threshold", threshold);
-            entry.add("model", plainItemModel(model));
+            entry.add("model", copyWithModel(fallback, model));
             entriesJson.add(entry);
         });
         json.add("entries", entriesJson);

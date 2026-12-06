@@ -1,8 +1,8 @@
 package com.gregtechceu.gtceu.api.item;
 
 import com.gregtechceu.gtceu.api.block.MaterialPipeBlock;
+import com.gregtechceu.gtceu.client.color.GTItemTint;
 
-import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -23,7 +23,7 @@ public class MaterialPipeBlockItem extends PipeBlockItem {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static ItemColor tintColor() {
+    public static GTItemTint tintColor() {
         return (itemStack, index) -> {
             if (itemStack.getItem() instanceof MaterialPipeBlockItem materialBlockItem) {
                 return materialBlockItem.getBlock().tinted(materialBlockItem.getBlock().defaultBlockState(), null, null,

@@ -6,8 +6,8 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.DustProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.client.color.GTItemTint;
 
-import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -42,7 +42,7 @@ public class MaterialBlockItem extends BlockItem {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static ItemColor tintColor(Material material) {
+    public static GTItemTint tintColor(Material material) {
         return (itemStack, index) -> material.getLayerARGB(index);
     }
 
