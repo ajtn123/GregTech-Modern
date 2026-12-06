@@ -15,7 +15,6 @@ import com.gregtechceu.gtceu.common.data.GTBlocks;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import com.gregtechceu.gtceu.client.model.BlockStateModelView;
 import com.gregtechceu.gtceu.client.model.GTBakedModel;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
@@ -97,13 +96,13 @@ public class BoilerMultiPartRender extends DynamicRender<MultiblockControllerMac
                                 Direction frontFacing, @Nullable Direction side, RandomSource rand,
                                 ModelData modelData, @Nullable ChunkSectionLayer renderType) {
         if (this.fireboxIdleModel == null) {
-            this.fireboxIdleModel = BlockStateModelView.forState(fireboxIdle);
+            this.fireboxIdleModel = RenderUtil.getModelForState(fireboxIdle);
         }
         if (this.fireboxActiveModel == null) {
-            this.fireboxActiveModel = BlockStateModelView.forState(fireboxActive);
+            this.fireboxActiveModel = RenderUtil.getModelForState(fireboxActive);
         }
         if (this.casingModel == null) {
-            this.casingModel = BlockStateModelView.forState(casing);
+            this.casingModel = RenderUtil.getModelForState(casing);
         }
 
         BlockPos partPos = part.getBlockPos();

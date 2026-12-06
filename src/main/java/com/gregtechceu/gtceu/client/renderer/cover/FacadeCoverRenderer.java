@@ -1,7 +1,7 @@
 package com.gregtechceu.gtceu.client.renderer.cover;
 
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
-import com.gregtechceu.gtceu.client.model.BlockStateModelView;
+import com.gregtechceu.gtceu.client.util.RenderUtil;
 import com.gregtechceu.gtceu.client.model.FaceLayer;
 import com.gregtechceu.gtceu.client.model.GTBakedModel;
 import com.gregtechceu.gtceu.client.model.quad.MeshBuilder;
@@ -73,7 +73,7 @@ public class FacadeCoverRenderer implements ICoverRenderer {
     @OnlyIn(Dist.CLIENT)
     public static @Nullable GTBakedModel getFacadeModel(BlockState facadeState) {
         if (facadeState.getRenderShape() != RenderShape.MODEL) return null;
-        return BlockStateModelView.forState(facadeState);
+        return RenderUtil.getModelForState(facadeState);
     }
 
     @Override

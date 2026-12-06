@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.client.model;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -23,13 +22,6 @@ import java.util.List;
  * {@link GTModelProperties#LEVEL} and {@link GTModelProperties#POS} in the model data, when present.
  */
 public record BlockStateModelView(BlockStateModel model) implements GTBakedModel {
-
-    /**
-     * @return the model of a block state, as the block renderer would draw it
-     */
-    public static GTBakedModel forState(BlockState state) {
-        return of(Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state));
-    }
 
     public static GTBakedModel of(BlockStateModel model) {
         return model instanceof GTBlockStateModel gtModel ? gtModel.getModel() : new BlockStateModelView(model);
