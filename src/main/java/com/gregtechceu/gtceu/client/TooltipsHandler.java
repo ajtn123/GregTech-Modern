@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.client;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.block.ITooltipBlock;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
@@ -33,6 +34,7 @@ import net.neoforged.neoforge.fluids.FluidType;
 
 import com.mojang.datafixers.util.Either;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
@@ -45,6 +47,13 @@ public class TooltipsHandler {
 
     public static void appendTooltips(ItemStack stack, TooltipFlag flag, List<Component> tooltips,
                                       Item.TooltipContext context) {
+        // Block tooltips go right after the name, where Item#appendHoverText used to put them
+        if (stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof ITooltipBlock block) {
+            List<Component> lines = new ArrayList<>();
+            lines.add(tooltips.isEmpty() ? Component.empty() : tooltips.getFirst());
+            block.appendHoverText(stack, context, lines, flag);
+            tooltips.addAll(Math.min(1, tooltips.size()), lines.subList(1, lines.size()));
+        }
         // Formula
         var materialEntry = ChemicalHelper.getMaterialEntry(stack.getItem());
         if (materialEntry != null) {

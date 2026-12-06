@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.block.explosive;
 
+import com.gregtechceu.gtceu.api.block.ITooltipBlock;
 import com.gregtechceu.gtceu.common.entity.GTExplosiveEntity;
 
 import net.minecraft.core.BlockPos;
@@ -35,7 +36,7 @@ import java.util.Collections;
 import java.util.List;
 
 @SuppressWarnings("deprecation")
-public abstract class GTExplosiveBlock extends Block {
+public abstract class GTExplosiveBlock extends Block implements ITooltipBlock {
 
     private final boolean canRedstoneActivate;
     private final boolean explodeOnMine;
@@ -164,7 +165,6 @@ public abstract class GTExplosiveBlock extends Block {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip,
                                 TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
         if (explodeOnMine) {
             tooltip.add(Component.translatable("block.gtceu.explosive.breaking_tooltip"));
         }

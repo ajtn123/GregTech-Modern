@@ -1,6 +1,9 @@
 package com.gregtechceu.gtceu.api.item;
 
 import com.gregtechceu.gtceu.GTCEu;
+import java.util.ArrayList;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.DustProperty;
@@ -53,11 +56,13 @@ public class TagPrefixItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents,
-                                TooltipFlag isAdvanced) {
-        super.appendHoverText(stack, context, tooltipComponents, isAdvanced);
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> tooltipAdder, TooltipFlag isAdvanced) {
+        super.appendHoverText(stack, context, display, tooltipAdder, isAdvanced);
         if (this.tagPrefix.tooltip() != null) {
+            List<Component> tooltipComponents = new ArrayList<>();
             this.tagPrefix.tooltip().accept(material, tooltipComponents);
+            tooltipComponents.forEach(tooltipAdder);
         }
     }
 

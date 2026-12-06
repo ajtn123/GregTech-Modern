@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.client.color.GTBlockTint;
 import com.gregtechceu.gtceu.data.GTProviderTypes;
 
 import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -71,6 +72,15 @@ public class GTBlockBuilder<T extends Block, P> extends BlockBuilder<T, P> {
      */
     public GTBlockBuilder<T, P> tint(NonNullSupplier<Supplier<GTBlockTint>> tint) {
         return color(() -> () -> tint.get().get().toSources());
+    }
+
+    /**
+     * Tags the block. {@link #tag} is final in Registrate and returns a plain {@link BlockBuilder}, which loses GT's
+     * builder methods for the rest of the chain.
+     */
+    @SafeVarargs
+    public final GTBlockBuilder<T, P> blockTags(TagKey<Block>... tags) {
+        return (GTBlockBuilder<T, P>) tag(tags);
     }
 
     // region default overrides

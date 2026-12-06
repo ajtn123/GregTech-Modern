@@ -22,7 +22,6 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
@@ -811,7 +810,7 @@ public class TagPrefix {
             .unificationEnabled(true)
             .enableRecycling()
             .generateBlock(true)
-            .blockProperties(() -> RenderType::translucent, BlockBehaviour.Properties::noOcclusion)
+            .blockProperties(BlockBehaviour.Properties::noOcclusion)
             .generationCondition(material -> material.hasProperty(PropertyKey.DUST) &&
                     material.hasFlag(MaterialFlags.GENERATE_FRAME))
             .register();
@@ -1049,8 +1048,10 @@ public class TagPrefix {
                           Supplier<BlockBehaviour.Properties> template, Identifier baseModelLocation,
                           boolean isDoubleDrops, boolean isSand, boolean shouldDropAsItem) {}
 
-    public record BlockProperties(@NotNull Supplier<Supplier<RenderType>> renderType,
-                                  @NotNull UnaryOperator<BlockBehaviour.Properties> properties) {}
+    /**
+     * @param properties adjusts the properties of the prefix's blocks. Their chunk layer comes from their textures.
+     */
+    public record BlockProperties(@NotNull UnaryOperator<BlockBehaviour.Properties> properties) {}
 
     @Getter
     public final Identifier id;
@@ -1087,8 +1088,7 @@ public class TagPrefix {
     @Setter
     private BlockItemConstructor blockItemConstructor = MaterialBlockItem::new;
     @Getter
-    private BlockProperties blockProperties = new BlockProperties(() -> RenderType::translucent,
-            UnaryOperator.identity());
+    private BlockProperties blockProperties = new BlockProperties(UnaryOperator.identity());
 
     @Getter
     @Setter
@@ -1135,8 +1135,6 @@ public class TagPrefix {
     }
 
     public TagPrefix blockProperties(BlockProperties blockProperties) {
-        Objects.requireNonNull(blockProperties.renderType(),
-                "Could not set blockProperties with null renderType in TagPrefix " + this.id());
         Objects.requireNonNull(blockProperties.properties(),
                 "Could not set blockProperties with null properties in TagPrefix " + this.id());
         this.blockProperties = blockProperties;

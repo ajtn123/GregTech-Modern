@@ -9,7 +9,6 @@ import com.gregtechceu.gtceu.api.data.tag.TagType;
 import com.gregtechceu.gtceu.api.item.MaterialBlockItem;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -68,8 +67,7 @@ public class TagPrefixBuilderJS extends BuilderBase<TagPrefix> {
     @Setter
     private TagPrefix.BlockItemConstructor blockItemConstructor = MaterialBlockItem::new;
     @Getter
-    private TagPrefix.BlockProperties blockProperties = new TagPrefix.BlockProperties(() -> RenderType::translucent,
-            UnaryOperator.identity());
+    private TagPrefix.BlockProperties blockProperties = new TagPrefix.BlockProperties(UnaryOperator.identity());
 
     @Getter
     @Setter
@@ -151,17 +149,14 @@ public class TagPrefixBuilderJS extends BuilderBase<TagPrefix> {
     }
 
     public TagPrefixBuilderJS blockProperties(TagPrefix.BlockProperties blockProperties) {
-        Objects.requireNonNull(blockProperties.renderType(),
-                "Could not set blockProperties with null renderType in TagPrefix " + id);
         Objects.requireNonNull(blockProperties.properties(),
                 "Could not set blockProperties with null properties in TagPrefix " + id);
         this.blockProperties = blockProperties;
         return this;
     }
 
-    public TagPrefixBuilderJS blockProperties(Supplier<Supplier<RenderType>> renderType,
-                                              UnaryOperator<BlockBehaviour.Properties> properties) {
-        return this.blockProperties(new TagPrefix.BlockProperties(renderType, properties));
+    public TagPrefixBuilderJS blockProperties(UnaryOperator<BlockBehaviour.Properties> properties) {
+        return this.blockProperties(new TagPrefix.BlockProperties(properties));
     }
 
     public TagPrefix create(Identifier id) {

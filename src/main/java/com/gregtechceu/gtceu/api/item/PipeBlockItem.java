@@ -1,6 +1,9 @@
 package com.gregtechceu.gtceu.api.item;
 
 import com.gregtechceu.gtceu.api.block.PipeBlock;
+import java.util.ArrayList;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.pipenet.IPipeNode;
 import com.gregtechceu.gtceu.config.ConfigHolder;
@@ -34,14 +37,14 @@ public class PipeBlockItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip,
-                                TooltipFlag isAdvanced) {
-        super.appendHoverText(stack, context, tooltip, isAdvanced);
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> tooltipAdder, TooltipFlag isAdvanced) {
+        super.appendHoverText(stack, context, display, tooltipAdder, isAdvanced);
         if (GTUtil.isShiftDown()) {
             var tool = getBlock().getPipeTuneTool();
-            tooltip.add(Component.translatable("gtceu.tool_action." + tool.name + ".connect"));
+            tooltipAdder.accept(Component.translatable("gtceu.tool_action." + tool.name + ".connect"));
         } else {
-            tooltip.add(Component.translatable("gtceu.tool_action.show_tooltips"));
+            tooltipAdder.accept(Component.translatable("gtceu.tool_action.show_tooltips"));
         }
     }
 

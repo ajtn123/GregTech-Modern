@@ -73,7 +73,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @SuppressWarnings("deprecation")
 @NullMarked
 @ParametersAreNonnullByDefault
-public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
+public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyncEntityBlock {
 
     @Getter
     public final MachineDefinition definition;
