@@ -46,16 +46,6 @@ public class NanoSaberBehavior extends ToggleEnergyConsumerBehavior implements I
     }
 
     @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return true;
-    }
-
-    @Override
-    public int getEnchantmentValue(ItemStack stack) {
-        return 33;
-    }
-
-    @Override
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
         return enchantment.value().getEffects(EnchantmentEffectComponents.REPAIR_WITH_XP).isEmpty() &&
                 enchantment.value().getEffects(EnchantmentEffectComponents.ITEM_DAMAGE).isEmpty() &&

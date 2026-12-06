@@ -32,6 +32,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.common.ItemAbility;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import io.netty.buffer.ByteBuf;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -43,7 +44,7 @@ public class ToolModeSwitchBehavior implements IToolBehavior<ToolModeSwitchBehav
 
     public static final ToolModeSwitchBehavior INSTANCE = new ToolModeSwitchBehavior();
 
-    public static final Codec<ToolModeSwitchBehavior> CODEC = Codec.unit(INSTANCE);
+    public static final Codec<ToolModeSwitchBehavior> CODEC = MapCodec.unitCodec(INSTANCE);
     public static final StreamCodec<ByteBuf, ToolModeSwitchBehavior> STREAM_CODEC = StreamCodec.unit(INSTANCE);
 
     protected ToolModeSwitchBehavior() {}

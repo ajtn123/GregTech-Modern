@@ -1,6 +1,9 @@
 package com.gregtechceu.gtceu.api.capability;
 
 import com.gregtechceu.gtceu.GTCEu;
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.server.level.ServerLevel;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.compat.FeCompat;
 import com.gregtechceu.gtceu.config.ConfigHolder;
@@ -127,7 +130,7 @@ public interface IElectricItem {
         return InteractionResult.PASS;
     }
 
-    default void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
+    default void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         if (!level.isClientSide() && entity instanceof Player player &&
                 canProvideChargeExternally() &&
                 isDischargeMode() && getCharge() > 0L) {

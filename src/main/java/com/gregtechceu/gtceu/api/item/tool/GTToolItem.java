@@ -1,6 +1,12 @@
 package com.gregtechceu.gtceu.api.item.tool;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.common.item.tool.behavior.DisableShieldBehavior;
+import net.minecraft.world.item.component.Weapon;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.ItemInstance;
+import net.minecraft.core.component.DataComponents;
 import java.util.ArrayList;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -47,9 +53,7 @@ public class GTToolItem extends Item implements IGTTool {
 
     public GTToolItem(GTToolType toolType, MaterialToolTier tier, Material material, IGTToolDefinition definition,
                       Properties properties) {
-        // TieredItem, removed in 26.1, took the durability from the tier
-        super((material.hasFlag(MaterialFlags.FIRE_RESISTANT) ? properties.fireResistant() : properties)
-                .durability(tier.getUses()));
+        super(toolProperties(tier, material, definition, properties));
         this.tier = tier;
         this.toolType = toolType;
         this.material = material;
@@ -61,14 +65,35 @@ public class GTToolItem extends Item implements IGTTool {
         definition$init();
     }
 
+    /**
+     * Adds what 26.1 keeps in item components: durability (TieredItem, removed in 26.1, took it from the tier),
+     * enchantability, and the weapon component that makes hits count and lets axes disable shields. GT tools take
+     * their own damage per hit, so the weapon component deals none.
+     */
+    private static Properties toolProperties(MaterialToolTier tier, Material material, IGTToolDefinition definition,
+                                             Properties properties) {
+        if (material.hasFlag(MaterialFlags.FIRE_RESISTANT)) {
+            properties.fireResistant();
+        }
+        properties.durability(tier.getUses());
+        if (definition.isEnchantable(ItemStack.EMPTY) && tier.getEnchantmentValue() > 0) {
+            properties.enchantable(tier.getEnchantmentValue());
+        }
+        boolean disablesShields = definition.getBehaviors().stream()
+                .anyMatch(behavior -> behavior instanceof DisableShieldBehavior);
+        properties.component(DataComponents.WEAPON,
+                new Weapon(0, disablesShields ? DisableShieldBehavior.DISABLE_SECONDS : 0.0F));
+        return properties;
+    }
+
     @Override
     public ItemStack getDefaultInstance() {
         return get();
     }
 
     @Override
-    public boolean canPerformAction(ItemStack stack, ItemAbility action) {
-        return definition$canPerformAction(stack, action);
+    public boolean canPerformAction(ItemInstance instance, ItemAbility action) {
+        return definition$canPerformAction(GTUtil.asStack(instance), action);
     }
 
     @Override
@@ -81,12 +106,6 @@ public class GTToolItem extends Item implements IGTTool {
         return definition$onItemUse(context);
     }
 
-    @Override
-    public String getDescriptionId() {
-        return toolType.getUnlocalizedName();
-    }
-
-    @Override
     public Component getDescription() {
         return Component.translatable(toolType.getUnlocalizedName(), material.getLocalizedName());
     }
@@ -125,8 +144,8 @@ public class GTToolItem extends Item implements IGTTool {
     }
 
     @Override
-    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        return definition$hurtEnemy(stack, target, attacker);
+    public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        definition$hurtEnemy(stack, target, attacker);
     }
 
     @Override
@@ -135,16 +154,6 @@ public class GTToolItem extends Item implements IGTTool {
         List<Component> tooltipComponents = new ArrayList<>();
         definition$appendHoverText(stack, context, tooltipComponents, isAdvanced);
         tooltipComponents.forEach(tooltipAdder);
-    }
-
-    @Override
-    public int getEnchantmentValue(ItemStack stack) {
-        return getTotalEnchantability(stack);
-    }
-
-    @Override
-    public boolean isValidRepairItem(ItemStack stack, ItemStack repairCandidate) {
-        return definition$isValidRepairItem(stack, repairCandidate);
     }
 
     @Override
@@ -158,13 +167,8 @@ public class GTToolItem extends Item implements IGTTool {
     }
 
     @Override
-    public int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
-        return definition$getEnchantmentLevel(stack, enchantment);
-    }
-
-    @Override
-    public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
-        return definition$canDisableShield(shield, shield, entity, attacker);
+    public int getEnchantmentLevel(ItemInstance instance, Holder<Enchantment> enchantment) {
+        return definition$getEnchantmentLevel(GTUtil.asStack(instance), enchantment);
     }
 
     @Override
@@ -178,13 +182,11 @@ public class GTToolItem extends Item implements IGTTool {
     }
 
     @Override
-    public boolean hasCraftingRemainingItem(ItemStack stack) {
-        return definition$hasCraftingRemainingItem(stack);
-    }
-
-    @Override
-    public ItemStack getCraftingRemainingItem(ItemStack itemStack) {
-        return definition$getCraftingRemainingItem(itemStack);
+    public @Nullable ItemStackTemplate getCraftingRemainder(ItemInstance instance) {
+        ItemStack stack = GTUtil.asStack(instance);
+        if (!definition$hasCraftingRemainingItem(stack)) return null;
+        ItemStack remainder = definition$getCraftingRemainingItem(stack);
+        return remainder.isEmpty() ? null : ItemStackTemplate.fromNonEmptyStack(remainder);
     }
 
     @Override

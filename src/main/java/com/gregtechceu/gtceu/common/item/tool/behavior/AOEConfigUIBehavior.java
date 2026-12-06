@@ -23,6 +23,7 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.ButtonWidget;
 import brachy.modularui.widgets.layout.Flow;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import io.netty.buffer.ByteBuf;
 import org.jetbrains.annotations.NotNull;
 
@@ -31,7 +32,7 @@ import static com.gregtechceu.gtceu.api.item.tool.ToolHelper.getAoEStateMutable;
 public class AOEConfigUIBehavior implements IToolUIBehavior<AOEConfigUIBehavior> {
 
     public static final AOEConfigUIBehavior INSTANCE = new AOEConfigUIBehavior();
-    public static final Codec<AOEConfigUIBehavior> CODEC = Codec.unit(INSTANCE);
+    public static final Codec<AOEConfigUIBehavior> CODEC = MapCodec.unitCodec(INSTANCE);
     public static final StreamCodec<ByteBuf, AOEConfigUIBehavior> STREAM_CODEC = StreamCodec.unit(INSTANCE);
 
     @Override

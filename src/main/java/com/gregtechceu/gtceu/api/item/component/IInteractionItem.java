@@ -45,9 +45,7 @@ public interface IInteractionItem extends IItemComponent {
         return stack.getFoodProperties(null) != null ? ItemUseAnimation.EAT : ItemUseAnimation.NONE;
     }
 
-    default boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        return false;
-    }
+    default void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {}
 
     default InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity interactionTarget,
                                                    InteractionHand usedHand) {

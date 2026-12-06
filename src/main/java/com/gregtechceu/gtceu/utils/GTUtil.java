@@ -1,6 +1,8 @@
 package com.gregtechceu.gtceu.utils;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.client.util.RenderUtil;
+import net.minecraft.world.level.block.entity.FuelValues;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
@@ -15,7 +17,6 @@ import com.gregtechceu.gtceu.integration.recipeviewer.jei.recipe.GTRecipeJEICate
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -32,7 +33,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
@@ -45,7 +48,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -360,23 +362,32 @@ public class GTUtil {
         return (Class<T>) ((ParameterizedType) type).getActualTypeArguments()[index];
     }
 
+    /**
+     * @return the stack an item instance stands for: the stack itself, or a new stack made from a template
+     */
+    public static ItemStack asStack(ItemInstance instance) {
+        if (instance instanceof ItemStack stack) return stack;
+        if (instance instanceof ItemStackTemplate template) return template.create();
+        return new ItemStack(instance.typeHolder(), instance.count());
+    }
+
     public static boolean isShiftDown() {
         if (GTCEu.isClientSide()) {
-            return Screen.hasShiftDown();
+            return Minecraft.getInstance().hasShiftDown();
         }
         return false;
     }
 
     public static boolean isCtrlDown() {
         if (GTCEu.isClientSide()) {
-            return Screen.hasControlDown();
+            return Minecraft.getInstance().hasControlDown();
         }
         return false;
     }
 
     public static boolean isAltDown() {
         if (GTCEu.isClientSide()) {
-            return Screen.hasAltDown();
+            return Minecraft.getInstance().hasAltDown();
         }
         return false;
     }
@@ -426,7 +437,12 @@ public class GTUtil {
     }
 
     public static int getItemBurnTime(Item item) {
-        return item.getDefaultInstance().getBurnTime(RecipeType.SMELTING);
+        // the server's fuel values, or the client's copy of them
+        FuelValues fuelValues = GTCEu.getMinecraftServer() != null ? GTCEu.getMinecraftServer().fuelValues() :
+                GTCEu.isClientSide() && Minecraft.getInstance().level != null ?
+                        Minecraft.getInstance().level.fuelValues() : null;
+        if (fuelValues == null) return 0;
+        return item.getDefaultInstance().getBurnTime(RecipeType.SMELTING, fuelValues);
     }
 
     public static int getPumpBiomeModifier(Holder<Biome> biome) {
@@ -464,7 +480,7 @@ public class GTUtil {
      * Determines map color nearest to specified RGB color
      */
     public static MapColor determineMapColor(int rgbColor) {
-        return closestColor(rgbColor, MAP_COLORS, c -> c.calculateRGBColor(MapColor.Brightness.NORMAL));
+        return closestColor(rgbColor, MAP_COLORS, c -> c.calculateARGBColor(MapColor.Brightness.NORMAL) & 0xFFFFFF);
     }
 
     private static <T> T closestColor(int rgbColor, T[] colors, Function<T, Integer> extractRgbColor) {
@@ -496,8 +512,11 @@ public class GTUtil {
         return opacity << 24 | colorValue;
     }
 
+    /**
+     * @return the tint of a fluid stack on the client, or -1 on the server or if it has none
+     */
     public static int getFluidColor(FluidStack fluid) {
-        return IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid);
+        return GTCEu.isClientSide() ? RenderUtil.getFluidTint(fluid) : -1;
     }
 
     public static boolean canSeeSunClearly(Level world, BlockPos blockPos) {
@@ -507,7 +526,8 @@ public class GTUtil {
 
         Holder<Biome> biome = world.getBiome(blockPos.above());
         if (world.isRaining()) {
-            if (biome.value().warmEnoughToRain(blockPos.above()) || biome.value().coldEnoughToSnow(blockPos.above())) {
+            if (biome.value().warmEnoughToRain(blockPos.above(), world.getSeaLevel()) ||
+                    biome.value().coldEnoughToSnow(blockPos.above(), world.getSeaLevel())) {
                 return false;
             }
         }
@@ -613,7 +633,7 @@ public class GTUtil {
     public static Direction cross(Direction a, Direction b) {
         if (a.getAxis() == b.getAxis()) return null;
 
-        return Direction.getNearest(
+        return Direction.getApproximateNearest(
                 a.getStepY() * b.getStepZ() - a.getStepZ() * b.getStepY(),
                 a.getStepZ() * b.getStepX() - a.getStepX() * b.getStepZ(),
                 a.getStepX() * b.getStepY() - a.getStepY() * b.getStepX());
@@ -723,7 +743,8 @@ public class GTUtil {
     private static class JeiCallWrapper {
 
         public static void openRecipeCategory(GTRecipeCategory category) {
-            List<mezz.jei.api.recipe.RecipeType<?>> categories = category.getRecipeType().getCategories().stream()
+            List<mezz.jei.api.recipe.types.IRecipeType<?>> categories = category.getRecipeType().getCategories()
+                    .stream()
                     .map(GTRecipeJEICategory::machineType)
                     .collect(Collectors.toList());
             IRecipesGui recipesGui = GTJEIPlugin.getRuntime().getRecipesGui();

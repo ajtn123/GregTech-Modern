@@ -39,6 +39,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import net.neoforged.neoforge.model.data.ModelData;
@@ -321,6 +322,16 @@ public class RenderUtil {
      */
     public static GTBakedModel getModelForState(BlockState state) {
         return BlockStateModelView.of(getBlockStateModel(state));
+    }
+
+    /**
+     * @return the tint of a fluid stack, from its fluid's model, or -1 if it has none
+     */
+    public static int getFluidTint(FluidStack stack) {
+        if (stack.isEmpty()) return -1;
+        FluidTintSource tintSource = Minecraft.getInstance().getModelManager().getFluidStateModelSet()
+                .get(stack.getFluid().defaultFluidState()).fluidTintSource();
+        return tintSource != null ? tintSource.colorAsStack(stack) : -1;
     }
 
     /**

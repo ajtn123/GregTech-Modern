@@ -1738,7 +1738,7 @@ public class GTItems {
 
     public static ItemEntry<ComponentItem> NANO_SABER = REGISTRATE.item("nano_saber", ComponentItem::new)
             .lang("Nano Saber")
-            .properties(p -> p.stacksTo(1))
+            .properties(p -> p.stacksTo(1).enchantable(33))
             .onRegister(attach(new NanoSaberBehavior(), ElectricStats.createElectricItem(4_000_000L, GTValues.HV)))
             .transform(gtItemModel((ctx, prov) -> {
                 var rootModel = prov.generated(ctx::getEntry, prov.modLoc("item/nano_saber/normal"));

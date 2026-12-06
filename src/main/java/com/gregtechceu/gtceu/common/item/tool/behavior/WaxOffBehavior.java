@@ -26,6 +26,7 @@ import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import io.netty.buffer.ByteBuf;
 import org.jetbrains.annotations.NotNull;
 
@@ -34,7 +35,7 @@ import java.util.List;
 public class WaxOffBehavior implements IToolBehavior<WaxOffBehavior> {
 
     public static final WaxOffBehavior INSTANCE = new WaxOffBehavior();
-    public static final Codec<WaxOffBehavior> CODEC = Codec.unit(INSTANCE);
+    public static final Codec<WaxOffBehavior> CODEC = MapCodec.unitCodec(INSTANCE);
     public static final StreamCodec<ByteBuf, WaxOffBehavior> STREAM_CODEC = StreamCodec.unit(INSTANCE);
 
     protected WaxOffBehavior() {/**/}

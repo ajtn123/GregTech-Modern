@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.item.armor;
 
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
+import net.minecraft.server.level.ServerLevel;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.component.*;
@@ -36,8 +37,8 @@ public class ModularArmorItem extends ArmorComponentItem implements IComponentIt
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        super.inventoryTick(stack, level, entity, slotId, isSelected);
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        super.inventoryTick(stack, level, entity, slot);
         if (level.isClientSide() || getEquipmentSlot() != EquipmentSlot.CHEST ||
                 !(entity instanceof Player player) || player.getItemBySlot(EquipmentSlot.CHEST) != stack ||
                 !stack.getOrDefault(GTDataComponents.ARMOR_DATA, GTArmor.EMPTY).canShare())

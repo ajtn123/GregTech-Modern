@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.item;
 
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
@@ -257,11 +258,10 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
         return getMaterialHarvestLevel() + getToolStats().getBaseQuality();
     }
 
-    default boolean definition$hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+    default void definition$hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         getBehaviorsComponent(stack).behaviors()
                 .forEach((key, behavior) -> behavior.hitEntity(stack, target, attacker));
         damageItem(stack, attacker, getToolStats().getToolDamagePerAttack(stack));
-        return true;
     }
 
     default void definition$onBlockStartBreak(ItemStack stack, BlockPos pos, Player player) {
@@ -368,12 +368,6 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
     default int definition$getHarvestLevel(ItemStack stack, GTToolType toolClass, @Nullable Player player,
                                            @Nullable BlockState blockState) {
         return getToolClasses(stack).contains(toolClass) ? getTotalHarvestLevel() : -1;
-    }
-
-    default boolean definition$canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity,
-                                                LivingEntity attacker) {
-        return getBehaviorsComponent(stack).behaviors().values().stream()
-                .anyMatch(behavior -> behavior.canDisableShield(stack, shield, entity, attacker));
     }
 
     default boolean definition$doesSneakBypassUse(ItemStack stack, BlockGetter world, BlockPos pos, Player player) {
@@ -635,7 +629,8 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
             tooltip.add(CommonComponents.EMPTY);
 
             tooltip.add(Component.translatable("item.gtceu.tool.tooltip.innate_enchantments"));
-            stack.addToTooltip(GTDataComponents.INNATE_ENCHANTMENTS, context, tooltip::add, flag);
+            stack.addToTooltip(GTDataComponents.INNATE_ENCHANTMENTS, context, TooltipDisplay.DEFAULT, tooltip::add,
+                    flag);
         }
 
         tooltip.add(CommonComponents.EMPTY);

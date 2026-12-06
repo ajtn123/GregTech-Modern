@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.item;
 
 import com.gregtechceu.gtceu.api.fluids.GTFluid;
+import net.minecraft.world.level.block.entity.FuelValues;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BucketItem;
@@ -42,7 +43,7 @@ public class GTBucketItem extends BucketItem {
     }
 
     @Override
-    public int getBurnTime(ItemStack itemStack, @Nullable RecipeType<?> recipeType) {
+    public int getBurnTime(ItemStack itemStack, @Nullable RecipeType<?> recipeType, FuelValues fuelValues) {
         if (this.content instanceof GTFluid gtFluid) {
             return gtFluid.getBurnTime();
         }
