@@ -26,13 +26,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.equipment.Equippable;
-import net.neoforged.neoforge.capabilities.ItemCapability;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.value.sync.PanelSyncManager;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Function;
 
 public class BatteryItemModule extends CapabilityProviderItemModule<IElectricItem> implements IHUDProviderItemModule {
 
@@ -41,8 +42,19 @@ public class BatteryItemModule extends CapabilityProviderItemModule<IElectricIte
     }
 
     @Override
-    public ItemCapability<IElectricItem, Void> getCapability() {
+    public Object getCapabilityKey() {
         return GTCapability.CAPABILITY_ELECTRIC_ITEM;
+    }
+
+    @Override
+    public @Nullable IElectricItem getCapability(ItemStack stack) {
+        return GTCapabilityHelper.getElectricItem(stack);
+    }
+
+    @Override
+    protected void registerCapability(RegisterCapabilitiesEvent event, Item item,
+                                      Function<ItemStack, @Nullable IElectricItem> provider) {
+        event.registerItem(GTCapability.CAPABILITY_ELECTRIC_ITEM, (stack, context) -> provider.apply(stack), item);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.client.renderer.item.decorator;
 
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.client.gui.Font;
@@ -19,7 +20,7 @@ import lombok.Setter;
 import org.jetbrains.annotations.Range;
 
 /**
- * An Item Decorator to render contained fluid icons for items with {@link Capabilities.FluidHandler#ITEM}.
+ * An Item Decorator to render contained fluid icons for items with {@link Capabilities.Fluid#ITEM}.
  * <p>
  * The fluid type count can be up to 4, set by {@link #setMaxRenderCount(int)}, 1 by default.
  *
@@ -82,7 +83,7 @@ public class GTTankItemFluidPreview implements IItemDecorator {
             return false;
         }
 
-        IFluidHandlerItem fluidHandler = itemStack.getCapability(Capabilities.FluidHandler.ITEM);
+        IFluidHandlerItem fluidHandler = GTCapabilityHelper.getFluidHandlerItem(itemStack);
         if (fluidHandler == null) {
             return false;
         }

@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.api.item.component;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidPipeProperties;
 import com.gregtechceu.gtceu.api.misc.forge.SimpleThermalFluidHandlerItemStack;
 import com.gregtechceu.gtceu.api.misc.forge.ThermalFluidHandlerItemStack;
+import com.gregtechceu.gtceu.api.transfer.resource.FluidItemResourceHandler;
 import com.gregtechceu.gtceu.client.TooltipsHandler;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
@@ -54,14 +55,14 @@ public class ThermalFluidStats implements IItemComponent, IComponentCapability, 
 
     @Override
     public void attachCapabilities(RegisterCapabilitiesEvent event, Item item) {
-        event.registerItem(Capabilities.FluidHandler.ITEM, (stack, unused) -> {
+        event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess, stack -> {
             if (allowPartialFill) {
                 return new ThermalFluidHandlerItemStack(stack, capacity, maxFluidTemperature, gasProof, acidProof,
                         cryoProof, plasmaProof);
             }
             return new SimpleThermalFluidHandlerItemStack(stack, capacity, maxFluidTemperature, gasProof, acidProof,
                     cryoProof, plasmaProof);
-        }, item);
+        }), item);
     }
 
     @Override

@@ -101,7 +101,7 @@ public class SpoilUtils {
     }
 
     public static void updateBlock(Level level, BlockPos pos, @Nullable Direction side) {
-        var cap = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
+        var cap = GTCapabilityHelper.getItemHandler(level, pos, side);
         if (cap != null) updateBlockItemHandler(cap, level, pos);
     }
 
@@ -125,7 +125,7 @@ public class SpoilUtils {
                     new SpoilContext(entity.level(), entity.blockPosition(), entity, itemEntity::setItem));
         }
 
-        var cap = entity.getCapability(Capabilities.ItemHandler.ENTITY);
+        var cap = GTCapabilityHelper.getItemHandler(entity);
         if (cap != null) updateEntityItemHandler(cap, entity);
     }
 

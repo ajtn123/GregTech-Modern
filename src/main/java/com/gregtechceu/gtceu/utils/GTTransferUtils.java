@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.utils;
 
 import com.gregtechceu.gtceu.api.capability.GTCapability;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.transfer.fluid.FluidHandlerList;
@@ -66,7 +67,7 @@ public class GTTransferUtils {
      * @return LazyOpt of ItemHandler of given block
      */
     public static Optional<IItemHandler> getItemHandler(Level level, BlockPos pos, @Nullable Direction side) {
-        return Optional.ofNullable(level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side));
+        return Optional.ofNullable(GTCapabilityHelper.getItemHandler(level, pos, side));
     }
 
     // Same as getAdjacentFluidHandler, but for ItemHandler

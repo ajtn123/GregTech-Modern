@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.capability.GTCapability;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.compat.EUToFEProvider;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
@@ -43,6 +44,7 @@ import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.fluid.FluidTagMapIngre
 import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.item.*;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
+import com.gregtechceu.gtceu.api.transfer.resource.FluidItemResourceHandler;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.common.block.*;
 import com.gregtechceu.gtceu.common.data.*;
@@ -96,7 +98,6 @@ import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.Capabilities.FluidHandler;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.crafting.IntersectionIngredient;
@@ -105,13 +106,13 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.wrappers.FluidBucketWrapper;
 import net.neoforged.neoforge.fluids.crafting.*;
 import net.neoforged.neoforge.fluids.crafting.SimpleFluidIngredient;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import net.neoforged.neoforge.transfer.fluid.BucketResourceHandler;
 
 import brachy.modularui.factory.GuiManager;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -420,29 +421,29 @@ public class CommonProxy {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerItem(FluidHandler.ITEM, BottleItemFluidHandler::new, Items.GLASS_BOTTLE);
+        event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess, BottleItemFluidHandler::new), Items.GLASS_BOTTLE);
 
         Stream<MachineEntry<MachineDefinition>> quantumTanks = Stream.of(GTMachines.SUPER_TANK, GTMachines.QUANTUM_TANK)
                 .flatMap(Arrays::stream);
         quantumTanks = Stream.concat(quantumTanks, Stream.of(GTMachines.CREATIVE_FLUID));
-        event.registerItem(FluidHandler.ITEM, (stack, ctx) -> {
-            if (!(stack.getItem() instanceof MetaMachineItem machineItem)) {
+        event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> {
+            if (!(capStack.getItem() instanceof MetaMachineItem machineItem)) {
                 return null;
             }
             long capacity = QuantumTankMachine.TANK_CAPACITY.getLong(machineItem.getDefinition());
             if (capacity == -1) {
                 return null;
             }
-            return new QuantumFluidHandlerItemStack(stack, capacity);
+            return FluidItemResourceHandler.of(capAccess, stack -> new QuantumFluidHandlerItemStack(stack, capacity));
         }, quantumTanks.filter(Objects::nonNull).map(MachineEntry::asItem).toArray(Item[]::new));
 
         for (Block block : BuiltInRegistries.BLOCK) {
             if (ConfigHolder.INSTANCE.compat.energy.nativeEUToFE &&
-                    event.isBlockRegistered(Capabilities.EnergyStorage.BLOCK, block)) {
+                    event.isBlockRegistered(Capabilities.Energy.BLOCK, block)) {
                 event.registerBlock(GTCapability.CAPABILITY_ENERGY_CONTAINER,
                         (level, pos, state, blockEntity, side) -> {
-                            IEnergyStorage forgeEnergy = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos,
-                                    state, blockEntity, side);
+                            IEnergyStorage forgeEnergy = GTCapabilityHelper.asEnergyStorage(
+                                    level.getCapability(Capabilities.Energy.BLOCK, pos, state, blockEntity, side));
                             if (forgeEnergy != null) {
                                 return new EUToFEProvider(forgeEnergy);
                             }
@@ -475,10 +476,9 @@ public class CommonProxy {
             } else if (item instanceof DrumMachineItem drum) {
                 drum.attachCapabilities(event);
             } else if (item instanceof GTBucketItem) {
-                event.registerItem(Capabilities.FluidHandler.ITEM,
-                        (stack, ctx) -> new FluidBucketWrapper(stack), item);
+                event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> new BucketResourceHandler(capAccess), item);
             } else if (item instanceof PotionItem) {
-                event.registerItem(Capabilities.FluidHandler.ITEM, PotionItemFluidHandler::new, item);
+                event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess, PotionItemFluidHandler::new), item);
             }
         }
     }

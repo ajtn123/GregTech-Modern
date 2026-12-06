@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.ItemPipePrope
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.pipenet.IPipeNode;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
+import com.gregtechceu.gtceu.api.transfer.resource.ItemHandlerResourceHandler;
 import com.gregtechceu.gtceu.client.model.pipe.PipeModel;
 import com.gregtechceu.gtceu.common.blockentity.ItemPipeBlockEntity;
 import com.gregtechceu.gtceu.common.data.GTBlockEntities;
@@ -40,13 +41,13 @@ public class ItemPipeBlock extends MaterialPipeBlock<ItemPipeType, ItemPipePrope
     }
 
     public void attachCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, blockEntity, side) -> {
+        event.registerBlock(Capabilities.Item.BLOCK, (level, pos, state, blockEntity, side) -> {
             if (level.isClientSide()) return null;
             if (blockEntity instanceof ItemPipeBlockEntity itemPipeBlockEntity) {
                 if (side != null && itemPipeBlockEntity.isConnected(side)) {
                     itemPipeBlockEntity.ensureHandlersInitialized();
                     itemPipeBlockEntity.checkNetwork();
-                    return itemPipeBlockEntity.getHandler(side, true);
+                    return ItemHandlerResourceHandler.of(itemPipeBlockEntity.getHandler(side, true));
                 }
             }
             return null;
@@ -105,6 +106,6 @@ public class ItemPipeBlock extends MaterialPipeBlock<ItemPipeType, ItemPipePrope
     @Override
     public boolean canPipeConnectToBlock(IPipeNode<ItemPipeType, ItemPipeProperties> selfTile, Direction side,
                                          Level level, BlockPos pos) {
-        return level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side.getOpposite()) != null;
+        return level.getCapability(Capabilities.Item.BLOCK, pos, side.getOpposite()) != null;
     }
 }

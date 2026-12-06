@@ -1,11 +1,13 @@
 package com.gregtechceu.gtceu.common.module;
 
 import com.gregtechceu.gtceu.api.item.IComponentItem;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.item.component.ThermalFluidStats;
 import com.gregtechceu.gtceu.api.item.module.CapabilityProviderItemModule;
 import com.gregtechceu.gtceu.api.item.module.ModuleContext;
 import com.gregtechceu.gtceu.api.misc.forge.SimpleThermalFluidHandlerItemStack;
 import com.gregtechceu.gtceu.api.misc.forge.ThermalFluidHandlerItemStack;
+import com.gregtechceu.gtceu.api.transfer.resource.FluidItemResourceHandler;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 
 import net.minecraft.network.chat.Component;
@@ -14,7 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.ItemCapability;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -23,6 +25,8 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
 
 public class FluidStorageModule extends CapabilityProviderItemModule<IFluidHandlerItem> {
 
@@ -31,13 +35,25 @@ public class FluidStorageModule extends CapabilityProviderItemModule<IFluidHandl
     }
 
     @Override
-    public ItemCapability<IFluidHandlerItem, @Nullable Void> getCapability() {
-        return Capabilities.FluidHandler.ITEM;
+    public Object getCapabilityKey() {
+        return Capabilities.Fluid.ITEM;
+    }
+
+    @Override
+    public @Nullable IFluidHandlerItem getCapability(ItemStack stack) {
+        return GTCapabilityHelper.getFluidHandlerItem(stack);
+    }
+
+    @Override
+    protected void registerCapability(RegisterCapabilitiesEvent event, Item item,
+                                      Function<ItemStack, @Nullable IFluidHandlerItem> provider) {
+        event.registerItem(Capabilities.Fluid.ITEM, (stack, access) -> provider.apply(stack) == null ? null :
+                FluidItemResourceHandler.of(access, copy -> Objects.requireNonNull(provider.apply(copy))), item);
     }
 
     @Override
     public void applyInitialCapabilityData(IFluidHandlerItem newCap, ModuleContext context) {
-        var moduleItemData = context.getData().getModuleItem().getCapability(Capabilities.FluidHandler.ITEM);
+        var moduleItemData = GTCapabilityHelper.getFluidHandlerItem(context.getData().getModuleItem());
         if (moduleItemData != null) newCap.fill(moduleItemData.getFluidInTank(0), IFluidHandler.FluidAction.EXECUTE);
     }
 
@@ -80,7 +96,7 @@ public class FluidStorageModule extends CapabilityProviderItemModule<IFluidHandl
                                 TooltipFlag isAdvanced) {
         super.appendHoverText(moduleContext, context, tooltips, isAdvanced);
         tooltips.add(moduleContext.getData().getModuleItem().getHoverName());
-        IFluidHandlerItem fluidHandler = moduleContext.getAppliedTo().getCapability(Capabilities.FluidHandler.ITEM);
+        IFluidHandlerItem fluidHandler = GTCapabilityHelper.getFluidHandlerItem(moduleContext.getAppliedTo());
         if (fluidHandler != null) {
             FluidStack fluid = fluidHandler.getFluidInTank(0);
             int capacity = fluidHandler.getTankCapacity(0);

@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.item.component.IComponentCapability;
 import com.gregtechceu.gtceu.api.item.datacomponents.GTArmor;
 import com.gregtechceu.gtceu.api.recipe.content.SerializerFluidIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
+import com.gregtechceu.gtceu.api.transfer.resource.FluidItemResourceHandler;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.data.lang.LangUtils;
@@ -260,8 +261,7 @@ public class PowerlessJetpack implements IArmorLogic, IJetpack, IItemHUDProvider
 
         @Override
         public void attachCapabilities(RegisterCapabilitiesEvent event, Item item) {
-            event.registerItem(Capabilities.FluidHandler.ITEM,
-                    (stack, unused) -> new FluidHandlerItemStack(GTDataComponents.FLUID_CONTENT, stack, maxCapacity) {
+            event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess, stack -> new FluidHandlerItemStack(GTDataComponents.FLUID_CONTENT, stack, maxCapacity) {
 
                         private SizedFluidIngredient currentFuel = SerializerFluidIngredient.EMPTY;
 
@@ -281,7 +281,7 @@ public class PowerlessJetpack implements IArmorLogic, IJetpack, IItemHUDProvider
                             }
                             return found;
                         }
-                    }, item);
+                    }), item);
         }
 
         @Override

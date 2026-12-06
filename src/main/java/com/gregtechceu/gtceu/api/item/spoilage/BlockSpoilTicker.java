@@ -129,7 +129,7 @@ public class BlockSpoilTicker {
     }
 
     private @Nullable IItemHandlerModifiable resolveHandler(Level level, BlockPos pos, @Nullable Direction side) {
-        IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
+        IItemHandler handler = GTCapabilityHelper.getItemHandler(level, pos, side);
         return handler instanceof IItemHandlerModifiable m ? m : null;
     }
 
@@ -139,7 +139,7 @@ public class BlockSpoilTicker {
 
         final Block block = state.getBlock();
         if (BLACKLISTED_BLOCKS.stream().anyMatch(v -> v.isAssignableFrom(block.getClass()))) return false;
-        if (!GTCapabilityHelper.isBlockRegistered(Capabilities.ItemHandler.BLOCK, block)) return false;
+        if (!GTCapabilityHelper.isBlockRegistered(Capabilities.Item.BLOCK, block)) return false;
 
         return true;
     }

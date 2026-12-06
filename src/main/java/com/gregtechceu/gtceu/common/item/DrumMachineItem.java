@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidPipeProp
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
 import com.gregtechceu.gtceu.api.misc.forge.ThermalFluidHandlerItemStack;
+import com.gregtechceu.gtceu.api.transfer.resource.FluidItemResourceHandler;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.data.machines.GTMachineUtils;
 
@@ -32,18 +33,14 @@ public class DrumMachineItem extends MetaMachineItem {
     public void attachCapabilities(RegisterCapabilitiesEvent event) {
         if (mat.hasProperty(PropertyKey.FLUID_PIPE)) {
             FluidPipeProperties property = mat.getProperty(PropertyKey.FLUID_PIPE);
-            event.registerItem(Capabilities.FluidHandler.ITEM,
-                    (stack, ignored) -> new ThermalFluidHandlerItemStack(stack,
+            event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess, stack -> new ThermalFluidHandlerItemStack(stack,
                             GTMachineUtils.DRUM_CAPACITY.getInt(getDefinition()),
                             property.getMaxFluidTemperature(), property.isGasProof(), property.isAcidProof(),
                             property.isCryoProof(),
-                            property.isPlasmaProof()),
-                    this);
+                            property.isPlasmaProof())), this);
         } else {
-            event.registerItem(Capabilities.FluidHandler.ITEM,
-                    (stack, ignored) -> new FluidHandlerItemStack(GTDataComponents.FLUID_CONTENT, stack,
-                            GTMachineUtils.DRUM_CAPACITY.getInt(getDefinition())),
-                    this);
+            event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess, stack -> new FluidHandlerItemStack(GTDataComponents.FLUID_CONTENT, stack,
+                            GTMachineUtils.DRUM_CAPACITY.getInt(getDefinition()))), this);
         }
     }
 }

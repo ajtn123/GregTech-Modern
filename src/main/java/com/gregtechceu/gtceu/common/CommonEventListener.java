@@ -148,7 +148,7 @@ public class CommonEventListener {
             return;
         }
 
-        IItemHandler inventory = player.getCapability(Capabilities.ItemHandler.ENTITY, null);
+        IItemHandler inventory = GTCapabilityHelper.getItemHandler(player);
         if (inventory == null) {
             return;
         }

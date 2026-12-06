@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.machine.mui;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
@@ -423,9 +424,7 @@ public class TestMuiMachine extends MetaMachine implements IMuiMachine {
                                                                         index -> ItemSlot.create(index >= 2)
                                                                                 .slot(new ModularSlot(this.mixerItems, index)
                                                                                         .slotGroup("mixer_items")
-                                                                                        .filter(stack -> !(stack.getCapability(
-                                                                                                        Capabilities.ItemHandler.ITEM)
-                                                                                                == null))))
+                                                                                        .filter(stack -> !(GTCapabilityHelper.getItemHandlerItem(stack) == null))))
                                                                 .build().name("mixer inv")
                                                                 .disableSortButtons())
                                                         .child(Flow.row()

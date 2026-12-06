@@ -17,6 +17,9 @@ import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.api.misc.EnergyInfoProviderList;
 import com.gregtechceu.gtceu.api.misc.LaserContainerList;
 import com.gregtechceu.gtceu.api.sync_system.managed.ManagedSyncEntityBlock;
+import com.gregtechceu.gtceu.api.transfer.resource.ItemHandlerResourceHandler;
+import com.gregtechceu.gtceu.api.transfer.resource.EnergyStorageEnergyHandler;
+import com.gregtechceu.gtceu.api.transfer.resource.FluidHandlerResourceHandler;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 
@@ -438,27 +441,28 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
             }
             return null;
         }, this);
-        event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, blockEntity, side) -> {
+        event.registerBlock(Capabilities.Item.BLOCK, (level, pos, state, blockEntity, side) -> {
             if (blockEntity instanceof MetaMachine machine) {
-                return machine.getItemHandlerCap(side, true);
+                return ItemHandlerResourceHandler.of(machine.getItemHandlerCap(side, true));
             }
             return null;
         }, this);
-        event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, blockEntity, side) -> {
+        event.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, blockEntity, side) -> {
             if (blockEntity instanceof MetaMachine machine) {
-                return machine.getFluidHandlerCap(side, true);
+                return FluidHandlerResourceHandler.of(machine.getFluidHandlerCap(side, true));
             }
             return null;
         }, this);
-        event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, blockEntity, side) -> {
+        event.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, blockEntity, side) -> {
             if (blockEntity instanceof MetaMachine machine) {
                 if (machine instanceof IEnergyStorage energyStorage) {
-                    return energyStorage;
+                    return EnergyStorageEnergyHandler.of(energyStorage);
                 }
                 var list = getCapabilitiesFromTraits(machine.getTraitHolder().getAllTraits(), side,
                         IEnergyStorage.class);
                 if (!list.isEmpty()) {
-                    return list.size() == 1 ? list.getFirst() : new EnergyStorageList(list);
+                    return EnergyStorageEnergyHandler.of(list.size() == 1 ? list.getFirst() :
+                            new EnergyStorageList(list));
                 }
             }
             return null;

@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -43,8 +44,9 @@ public class AutoEatModule extends ItemModule {
     public static void supplyFood(@NotNull IElectricItem item, Player player, long energyPerUse) {
         if (item.canUse(energyPerUse / 10) && player.getFoodData().needsFood()) {
             int slotId = -1;
-            IItemHandler playerInv = player.getCapability(Capabilities.ItemHandler.ENTITY);
-            if (playerInv instanceof IItemHandlerModifiable items) {
+            // the entity item capability is not modifiable in 26.1, so wrap the inventory directly
+            IItemHandlerModifiable items = new PlayerInvWrapper(player.getInventory());
+            {
                 for (int i = 0; i < items.getSlots(); i++) {
                     ItemStack current = items.getStackInSlot(i);
                     if (current.getFoodProperties(player) != null) {

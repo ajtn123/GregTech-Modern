@@ -109,7 +109,7 @@ public class WirelessChargerMachine extends TieredEnergyMachine {
             }
         }
         // charge all slots including armor
-        IItemHandler inventory = player.getCapability(Capabilities.ItemHandler.ENTITY, null);
+        IItemHandler inventory = GTCapabilityHelper.getItemHandler(player);
         if (inventory != null) {
             for (int slot = 0; slot < inventory.getSlots(); slot++) {
                 chargeItem(inventory.getStackInSlot(slot), chargeAmount);
