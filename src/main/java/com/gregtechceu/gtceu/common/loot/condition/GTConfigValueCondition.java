@@ -31,8 +31,9 @@ public class GTConfigValueCondition implements LootItemCondition {
     protected GTConfigValueCondition(String configField) {
         this.configField = configField;
 
+        // the field is written with dots, as in loot tables made before Configuration 4, which separates paths with '/'
         Optional<IConfigValue<Boolean>> configEntry = ConfigHolder.INTERNAL_INSTANCE
-                .getConfigValue(configField, Boolean.class);
+                .getConfigValue(configField.replace('.', '/'), Boolean.class);
         this.configValueGetter = () -> configEntry.map(IConfigValue::get).orElse(false);
     }
 

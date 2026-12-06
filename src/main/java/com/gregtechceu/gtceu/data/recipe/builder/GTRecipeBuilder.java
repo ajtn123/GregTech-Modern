@@ -348,14 +348,14 @@ public class GTRecipeBuilder {
     }
 
     public GTRecipeBuilder inputItems(Ingredient input) {
-        if (missingIngredientError(0, true, ItemRecipeCapability.CAP, input::isEmpty)) {
+        if (missingIngredientError(0, true, ItemRecipeCapability.CAP, () -> isMissing(input))) {
             return this;
         }
         return input(ItemRecipeCapability.CAP, new SizedIngredient(input, 1));
     }
 
     public GTRecipeBuilder inputItems(Ingredient input, int count) {
-        if (missingIngredientError(0, true, ItemRecipeCapability.CAP, input::isEmpty)) {
+        if (missingIngredientError(0, true, ItemRecipeCapability.CAP, () -> isMissing(input))) {
             return this;
         }
         return input(ItemRecipeCapability.CAP, new SizedIngredient(input, count));
@@ -365,7 +365,7 @@ public class GTRecipeBuilder {
         List<SizedIngredient> ingredients = new ArrayList<>();
         for (int i = 0; i < inputs.length; i++) {
             var ingredient = inputs[i];
-            if (missingIngredientError(i, true, ItemRecipeCapability.CAP, ingredient::isEmpty)) {
+            if (missingIngredientError(i, true, ItemRecipeCapability.CAP, () -> isMissing(ingredient))) {
                 return this;
             } else {
                 ingredients.add(new SizedIngredient(ingredient, 1));
@@ -375,7 +375,7 @@ public class GTRecipeBuilder {
     }
 
     public GTRecipeBuilder inputItems(SizedIngredient input) {
-        if (missingIngredientError(0, true, ItemRecipeCapability.CAP, input.ingredient()::isEmpty)) {
+        if (missingIngredientError(0, true, ItemRecipeCapability.CAP, () -> isMissing(input.ingredient()))) {
             return this;
         }
         return input(ItemRecipeCapability.CAP, input);
@@ -385,7 +385,7 @@ public class GTRecipeBuilder {
         List<SizedIngredient> ingredients = new ArrayList<>();
         for (int i = 0; i < inputs.length; i++) {
             var ingredient = inputs[i];
-            if (missingIngredientError(i, true, ItemRecipeCapability.CAP, ingredient.ingredient()::isEmpty)) {
+            if (missingIngredientError(i, true, ItemRecipeCapability.CAP, () -> isMissing(ingredient.ingredient()))) {
                 return this;
             } else {
                 ingredients.add(ingredient);
@@ -1727,6 +1727,23 @@ public class GTRecipeBuilder {
             String io = isInput ? "inputs" : "outputs";
             GTCEu.LOGGER.warn("Recipe {} is trying to add more {} than its recipe type can support, Max {} {}: {}",
                     id, io, capability.id, io, max);
+        }
+    }
+
+    /**
+     * Whether an item ingredient matches nothing. A tag ingredient counts as present: it is written as its tag, and
+     * on a world's first load in 26.1 GT's recipes are generated before item tags are bound, when its contents cannot
+     * be read.
+     */
+    private static boolean isMissing(Ingredient ingredient) {
+        if (!ingredient.isCustom() && ingredient.getValues().unwrapKey().isPresent()) {
+            return false;
+        }
+        try {
+            return ingredient.isEmpty();
+        } catch (UnsupportedOperationException e) {
+            // a custom ingredient over an unbound tag
+            return false;
         }
     }
 

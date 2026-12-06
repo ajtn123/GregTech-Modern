@@ -10,15 +10,20 @@ import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.LayeredRegistryAccess;
+import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponentInitializers;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.ReloadableServerResources;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.neoforged.neoforge.common.conditions.ICondition;
 
@@ -27,25 +32,33 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
+import java.util.List;
 
 @Mixin(value = ReloadableServerResources.class, priority = 2000)
 public abstract class ReloadableServerResourcesMixin {
 
-    @Inject(method = "loadResources", at = @At("HEAD"))
-    private static void gtceu$init(ResourceManager resourceManager, LayeredRegistryAccess<RegistryLayer> access,
-                                   FeatureFlagSet featureFlags, Commands.CommandSelection commands,
-                                   int functionCompilationLevel, Executor backgroundExecutor, Executor gameExecutor,
-                                   CallbackInfoReturnable<CompletableFuture<ReloadableServerResources>> cir) {
-        // load and loot tables recipes *before* other data so that we have the registries loaded
-        // before saving recipes to JSON.
-        // because it breaks if we don't do that.
+    /**
+     * Generates GT's recipes and loot into its dynamic pack, before the reload listeners read the pack.
+     * <p>
+     * In 26.1 the tags of built-in registries and the default item components are loaded for each reload and bound
+     * only once it is done. GT's recipes are made of item stacks and tag ingredients, which need them; on the first load
+     * nothing is bound yet, so the tags and components of this reload, which vanilla binds again afterwards, are bound
+     * now. A later reload generates against the ones already bound, as before 26.1.
+     */
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void gtceu$init(LayeredRegistryAccess<RegistryLayer> fullLayers, HolderLookup.Provider loadingContext,
+                            FeatureFlagSet enabledFeatures, Commands.CommandSelection commandSelection,
+                            List<Registry.PendingTags<?>> postponedTags,
+                            PermissionSet functionCompilationPermissions,
+                            List<DataComponentInitializers.PendingComponents<?>> newComponents, CallbackInfo ci) {
+        if (!BuiltInRegistries.ITEM.wrapAsHolder(Items.AIR).areComponentsBound()) {
+            postponedTags.forEach(Registry.PendingTags::apply);
+            newComponents.forEach(DataComponentInitializers.PendingComponents::apply);
+        }
 
-        // this doesn't have dynamic registries available, by the way.
-        RegistryAccess.Frozen frozen = access.compositeAccess();
+        RegistryAccess.Frozen frozen = fullLayers.compositeAccess();
 
         // Register recipes & unification data again
         long startTime = System.currentTimeMillis();
