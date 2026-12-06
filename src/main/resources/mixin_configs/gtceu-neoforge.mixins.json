@@ -11,8 +11,6 @@
     "client": [],
     "mixins": [
         "neoforge.BlockCapabilityAccessor",
-        "neoforge.ConfiguredModelBuilderAccessor",
-        "neoforge.ConfiguredModelListAccessor",
         "neoforge.GameDataMixin"
     ],
     "injectors": {

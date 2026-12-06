@@ -38,7 +38,7 @@ public abstract class ServerLevelMixin extends Level implements WorldGenLevel {
     @Shadow
     public abstract @NotNull MinecraftServer getServer();
 
-    @Inject(method = "onBlockStateChange", at = @At(value = "TAIL"))
+    @Inject(method = "updatePOIOnBlockStateChange", at = @At(value = "TAIL"))
     public void gtceu$updateSpoilageOnBlockStateChange(BlockPos pos, BlockState blockState, BlockState newState, CallbackInfo ci) {
         // skip adding ticks during worldgen, they'll be processed later
         if (!this.isLoaded(pos)) return;

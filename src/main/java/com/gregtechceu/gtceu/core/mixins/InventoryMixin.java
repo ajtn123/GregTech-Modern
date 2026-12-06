@@ -24,7 +24,8 @@ public abstract class InventoryMixin {
     @Final
     public Player player;
 
-    @WrapOperation(method = "findSlotMatchingUnusedItem",
+    // 26.1 split the recipe book's slot lookup into findSlotMatchingCraftingIngredient and isUsableForCrafting
+    @WrapOperation(method = "findSlotMatchingCraftingIngredient",
                    at = @At(value = "INVOKE",
                             target = "Lnet/minecraft/world/item/ItemStack;isSameItemSameComponents(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z"))
     private boolean gtceu$ignoreGTToolNbt(ItemStack stack, ItemStack other, Operation<Boolean> original) {
@@ -34,20 +35,20 @@ public abstract class InventoryMixin {
         return original.call(stack, other);
     }
 
-    @WrapOperation(method = "findSlotMatchingUnusedItem",
+    @WrapOperation(method = "isUsableForCrafting",
                    at = @At(value = "INVOKE",
                             target = "Lnet/minecraft/world/item/ItemStack;isDamaged()Z"))
-    private boolean gtceu$ignoreGTToolDamage(ItemStack instance, Operation<Boolean> original) {
+    private static boolean gtceu$ignoreGTToolDamage(ItemStack instance, Operation<Boolean> original) {
         if (instance.getItem() instanceof IGTTool) {
             return false;
         }
         return original.call(instance);
     }
 
-    @WrapOperation(method = "findSlotMatchingUnusedItem",
+    @WrapOperation(method = "isUsableForCrafting",
                    at = @At(value = "INVOKE",
                             target = "Lnet/minecraft/world/item/ItemStack;isEnchanted()Z"))
-    private boolean gtceu$ignoreGTToolEnchants(ItemStack instance, Operation<Boolean> original) {
+    private static boolean gtceu$ignoreGTToolEnchants(ItemStack instance, Operation<Boolean> original) {
         if (instance.getItem() instanceof IGTTool) {
             return false;
         }

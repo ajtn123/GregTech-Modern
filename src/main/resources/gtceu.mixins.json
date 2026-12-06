@@ -23,6 +23,7 @@
         "client.MultiPlayerGameModeMixin",
         "client.TextureAtlasMixin",
         "dev.client.KeyboardHandlerMixin",
+        "dev.datagen.ModelProviderMixin",
     ],
     "mixins": [
         "BlockBehaviourAccessor",
@@ -32,7 +33,6 @@
         "ChunkGeneratorMixin",
         "CollectingNeighborUpdaterMixin",
         "EntityMixin",
-        "FluidStackAccessor",
         "GrowingPlantBlockAccessor",
         "IntegerPropertyAccessor",
         "ItemStackMixin",
@@ -58,7 +58,6 @@
         "StemBlockAccessor",
         "TagLoaderMixin",
         "WorldLoaderMixin",
-        "dev.datagen.FixParallelKeyMappingRegistrationMixin",
         "mui.ModularUIJeiRecipeAccessor",
         "registrate.AbstractRegistrateAccessor",
         "spoilage.AbstractContainerMenuMixin",

@@ -2,10 +2,7 @@ package com.gregtechceu.gtceu.core.mixins;
 
 import com.gregtechceu.gtceu.api.item.IGTTool;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
@@ -63,27 +60,18 @@ public abstract class RepairItemRecipeMixin extends CustomRecipe {
     }
 
     @Inject(
-            method = "assemble(Lnet/minecraft/world/item/crafting/CraftingInput;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack;",
+            method = "assemble(Lnet/minecraft/world/item/crafting/CraftingInput;)Lnet/minecraft/world/item/ItemStack;",
             at = @At(value = "RETURN", ordinal = 1),
             cancellable = true)
-    public void gtceu$assemble(CraftingInput input, HolderLookup.Provider registries,
-                               CallbackInfoReturnable<ItemStack> cir,
+    public void gtceu$assemble(CraftingInput input, CallbackInfoReturnable<ItemStack> cir,
                                @Local(ordinal = 0) ItemStack itemstack,
                                @Local(ordinal = 0) int maxItemDamage,
                                @Local(ordinal = 3) int calculatedDamage) {
         if (itemstack.getItem() instanceof IGTTool tool) {
-            ItemStack ret = cir.getReturnValue();
-            ItemEnchantments doneEnchants = EnchantmentHelper.getEnchantmentsForCrafting(ret);
-            ret = tool.get();
-            // re-apply the enchantments to the new item
-            EnchantmentHelper.updateEnchantments(
-                    ret,
-                    itemEnchants -> registries.lookupOrThrow(Registries.ENCHANTMENT)
-                            .listElements()
-                            .filter(enchant -> enchant.is(EnchantmentTags.CURSE))
-                            .forEach(enchant -> {
-                                itemEnchants.upgrade(enchant, doneEnchants.getLevel(enchant));
-                            }));
+            // the vanilla result keeps only the curses, so they are carried over to the new tool
+            ItemEnchantments curses = EnchantmentHelper.getEnchantmentsForCrafting(cir.getReturnValue());
+            ItemStack ret = tool.get();
+            EnchantmentHelper.setEnchantments(ret, curses);
             ret.setDamageValue(Math.max(maxItemDamage - calculatedDamage, 0));
 
             cir.setReturnValue(ret);

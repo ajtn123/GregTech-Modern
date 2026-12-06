@@ -64,6 +64,7 @@ import dev.latvian.mods.kubejs.util.RegistryAccessContainer;
 import org.apache.logging.log4j.util.TriConsumer;
 import org.jetbrains.annotations.ApiStatus;
 
+import java.util.Optional;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -331,7 +332,7 @@ public class MixinHelpers {
                     }
                     lootTables.accept(lootTableId, builder.setParamSet(LootContextParamSets.BLOCK).build(), access);
                     ((BlockBehaviourAccessor) blockEntry.get())
-                            .setDrops(ResourceKey.create(Registries.LOOT_TABLE, lootTableId));
+                            .setDrops(Optional.of(ResourceKey.create(Registries.LOOT_TABLE, lootTableId)));
                 });
             } else {
                 MixinHelpers.addMaterialBlockLootTables(lootTables, prefix, map, blockLoot, access);
@@ -355,14 +356,14 @@ public class MixinHelpers {
                     .apply(ApplyBonusCount.addUniformBonusCount(fortune));
             lootTables.accept(lootTableId, builder.setParamSet(LootContextParamSets.BLOCK).build(), access);
             ((BlockBehaviourAccessor) blockEntry.get())
-                    .setDrops(ResourceKey.create(Registries.LOOT_TABLE, lootTableId));
+                    .setDrops(Optional.of(ResourceKey.create(Registries.LOOT_TABLE, lootTableId)));
         });
         GTRegistries.MACHINES.forEach(machine -> {
             Block block = machine.getBlock();
             Identifier id = machine.getId();
             Identifier lootTableId = Identifier.fromNamespaceAndPath(id.getNamespace(),
                     "blocks/" + id.getPath());
-            ((BlockBehaviourAccessor) block).setDrops(ResourceKey.create(Registries.LOOT_TABLE, lootTableId));
+            ((BlockBehaviourAccessor) block).setDrops(Optional.of(ResourceKey.create(Registries.LOOT_TABLE, lootTableId)));
             lootTables.accept(lootTableId,
                     blockLoot.createSingleItemTable(block).setParamSet(LootContextParamSets.BLOCK).build(), access);
         });
@@ -375,7 +376,7 @@ public class MixinHelpers {
         map.forEach((material, blockEntry) -> {
             Identifier lootTableId = blockEntry.getId().withPrefix("blocks/");
             ((BlockBehaviourAccessor) blockEntry.get())
-                    .setDrops(ResourceKey.create(Registries.LOOT_TABLE, lootTableId));
+                    .setDrops(Optional.of(ResourceKey.create(Registries.LOOT_TABLE, lootTableId)));
             lootTables.accept(lootTableId,
                     blockLoot.createSingleItemTable(blockEntry.get()).setParamSet(LootContextParamSets.BLOCK).build(),
                     access);

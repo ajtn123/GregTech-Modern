@@ -26,9 +26,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LivingEntityMixin {
 
     @Shadow
-    public abstract Iterable<ItemStack> getArmorSlots();
-
-    @Shadow
     public abstract void setItemSlot(EquipmentSlot slot, ItemStack stack);
 
     @Inject(method = "getDamageAfterArmorAbsorb",
@@ -38,7 +35,7 @@ public abstract class LivingEntityMixin {
                                              CallbackInfoReturnable<Float> cir) {
         float armorDamage = Math.max(1.0F, damageAmount / 4.0F);
         int i = 0;
-        for (ItemStack itemStack : this.getArmorSlots()) {
+        for (ItemStack itemStack : ArmorUtils.getArmorStacks((LivingEntity) (Object) this)) {
             if (itemStack.getItem() instanceof ArmorComponentItem armorItem) {
                 armorItem.damageItem(itemStack, (int) armorDamage, (LivingEntity) (Object) this, entity -> {});
             }
@@ -54,7 +51,7 @@ public abstract class LivingEntityMixin {
     @ModifyReturnValue(method = "getJumpPower(F)F", at = @At("RETURN"))
     private float gtceu$adjustJumpHeight(float original) {
         float height = 0;
-        for (ItemStack stack : this.getArmorSlots()) {
+        for (ItemStack stack : ArmorUtils.getArmorStacks((LivingEntity) (Object) this)) {
             IModularItem modularItem = GTCapabilityHelper.getModularItem(stack);
             if (modularItem == null) continue;
             for (ModuleContext module : modularItem.getAllModuleInstances()) {
