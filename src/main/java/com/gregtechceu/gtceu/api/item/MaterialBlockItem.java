@@ -47,12 +47,6 @@ public class MaterialBlockItem extends BlockItem {
         return (itemStack, index) -> material.getLayerARGB(index);
     }
 
-    @Override
-    public @NotNull String getDescriptionId() {
-        return getBlock().getDescriptionId();
-    }
-
-    @Override
     public Component getDescription() {
         return getBlock().getName();
     }

@@ -51,7 +51,7 @@ public record ContentOverlay(Content content, boolean perTick)
                 s = "X-Y";
                 color = ChatFormatting.GOLD.getColor(); // Orange?
             }
-            graphics.drawString(fontRenderer, s, (int) ((x + (width / 3f)) * 2 - fontRenderer.width(s) + 21),
+            graphics.text(fontRenderer, s, (int) ((x + (width / 3f)) * 2 - fontRenderer.width(s) + 21),
                     (int) ((y + (height / 3f) + 6) * 2), color, true);
             graphics.pose().popPose();
         }
@@ -78,7 +78,7 @@ public record ContentOverlay(Content content, boolean perTick)
                 if (fontRenderer.width(s) > 32)
                     s = FormattingUtil.formatNumberReadable(amount, true, FormattingUtil.DECIMAL_FORMAT_0F, "B");
             }
-            graphics.drawString(fontRenderer, s, (int) ((x + (width / 3f)) * 2 - fontRenderer.width(s) + 22),
+            graphics.text(fontRenderer, s, (int) ((x + (width / 3f)) * 2 - fontRenderer.width(s) + 22),
                     (int) ((y + (height / 3f) + 6) * 2), color, true);
             graphics.pose().popPose();
         }
@@ -97,7 +97,7 @@ public record ContentOverlay(Content content, boolean perTick)
 
         int color = content.chance() == 0 ? 0xFF0000 : GradientUtil.toRGB(Mth.lerp(chanceFloat, 29f, 167f), 100f, 50f);
         Font fontRenderer = Minecraft.getInstance().font;
-        graphics.drawString(fontRenderer, s, (int) ((x + (width / 3f)) * 2 - fontRenderer.width(s) + 23),
+        graphics.text(fontRenderer, s, (int) ((x + (width / 3f)) * 2 - fontRenderer.width(s) + 23),
                 (int) ((y + (height / 3f) + 6) * 2 - height), color, true);
         graphics.pose().popPose();
     }
@@ -112,7 +112,7 @@ public record ContentOverlay(Content content, boolean perTick)
 
         int color = 0xFFFF00;
         Font fontRenderer = Minecraft.getInstance().font;
-        graphics.drawString(fontRenderer, s, (int) ((x + (width / 3f)) * 2 - fontRenderer.width(s) + 23),
+        graphics.text(fontRenderer, s, (int) ((x + (width / 3f)) * 2 - fontRenderer.width(s) + 23),
                 (int) ((y + (height / 3f) + 6) * 2 - height +
                         (content.chance() == ChanceLogic.getMaxChancedValue() ? 0 : 10)),
                 color);

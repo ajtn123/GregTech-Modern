@@ -69,7 +69,7 @@ public abstract class ProspectorMode<T> {
             var oreTag = TagUtil.createBlockTag("ores");
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
-                    for (int y = chunk.getMaxBuildHeight() - 1; y >= chunk.getMinBuildHeight(); y--) {
+                    for (int y = chunk.getMaxY(); y >= chunk.getMinY(); y--) {
                         pos.set(x, y, z);
                         BlockState state = chunk.getBlockState(pos);
                         if (!state.is(oreTag)) continue;
@@ -133,7 +133,7 @@ public abstract class ProspectorMode<T> {
         @Override
         public String getUniqueId(Either<Material, BlockState> item) {
             return item.map(material -> MATERIAL_PREFIX + material.getResourceLocation(),
-                    state -> state.getBlockHolder().unwrapKey()
+                    state -> state.typeHolder().unwrapKey()
                             .map(ResourceKey::identifier)
                             .map(Identifier::toString)
                             .orElse("Unknown entry ???"));
@@ -157,7 +157,7 @@ public abstract class ProspectorMode<T> {
             } else {
                 CompoundTag tag = buf.readNbt();
                 assert tag != null;
-                return Either.right(NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), tag));
+                return Either.right(NbtUtils.readBlockState(BuiltInRegistries.BLOCK, tag));
             }
         }
 

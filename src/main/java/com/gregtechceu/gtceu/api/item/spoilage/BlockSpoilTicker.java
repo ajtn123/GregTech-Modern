@@ -62,7 +62,7 @@ public class BlockSpoilTicker {
         }
 
         this.level = sLvl;
-        this.blockTicks = new LevelTicks<>(this::isPositionTickingWithEntitiesLoaded, level.getProfilerSupplier());
+        this.blockTicks = new LevelTicks<>(this::isPositionTickingWithEntitiesLoaded);
     }
 
     public static void blacklistBlockClass(Class<? extends Block> clazz) {

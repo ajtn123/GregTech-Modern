@@ -92,12 +92,12 @@ public class FakeBlockTintGetter implements BlockAndTintGetter {
 
     @Override
     public int getMinBuildHeight() {
-        return parent.getMinBuildHeight();
+        return parent.getMinY();
     }
 
     @Override
     public int getMaxBuildHeight() {
-        return parent.getMaxBuildHeight();
+        return parent.getMaxY() + 1;
     }
 
     @Override
@@ -107,12 +107,12 @@ public class FakeBlockTintGetter implements BlockAndTintGetter {
 
     @Override
     public int getMinSection() {
-        return parent.getMinSection();
+        return parent.getMinSectionY();
     }
 
     @Override
     public int getMaxSection() {
-        return parent.getMaxSection();
+        return parent.getMaxSectionY() + 1;
     }
 
     @Override

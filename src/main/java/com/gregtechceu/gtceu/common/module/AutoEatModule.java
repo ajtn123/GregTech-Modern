@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.module;
 
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
+import net.minecraft.core.component.DataComponents;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
 import com.gregtechceu.gtceu.api.item.armor.ArmorUtils;
 import com.gregtechceu.gtceu.api.item.module.ItemModule;
@@ -49,7 +50,7 @@ public class AutoEatModule extends ItemModule {
             {
                 for (int i = 0; i < items.getSlots(); i++) {
                     ItemStack current = items.getStackInSlot(i);
-                    if (current.getFoodProperties(player) != null) {
+                    if (current.get(DataComponents.FOOD) != null) {
                         slotId = i;
                         break;
                     }

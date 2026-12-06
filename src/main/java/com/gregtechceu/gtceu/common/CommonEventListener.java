@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common;
 
 import com.gregtechceu.gtceu.GTCEu;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.cosmetics.CapeRegistry;
 import com.gregtechceu.gtceu.api.cosmetics.event.RegisterGTCapesEvent;
@@ -112,7 +113,6 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Either;
 import org.jetbrains.annotations.NotNull;
 
@@ -196,7 +196,7 @@ public class CommonEventListener {
         }
 
         ItemStack usedItem = event.getItem();
-        if (usedItem.getItem().getFoodProperties(usedItem, player) != null) {
+        if (usedItem.has(DataComponents.FOOD)) {
             return;
         }
         MedicalConditionTracker tracker = GTCapabilityHelper.getMedicalConditionTracker(player);
@@ -295,7 +295,7 @@ public class CommonEventListener {
         PacketDistributor.sendToPlayer(serverPlayer, new SPacketSendWorldID());
 
         if (ConfigHolder.INSTANCE.gameplay.environmentalHazards) {
-            ServerLevel level = serverPlayer.serverLevel();
+            ServerLevel level = serverPlayer.level();
             var data = EnvironmentalHazardSavedData.getOrCreate(level);
             PacketDistributor.sendToPlayer(serverPlayer, new SPacketSyncLevelHazards(data.getHazardZones()));
         }
@@ -340,7 +340,7 @@ public class CommonEventListener {
             entity.clearFire();
         }
 
-        for (ItemStack stack : entity.getArmorSlots()) {
+        for (ItemStack stack : ArmorUtils.getArmorStacks(entity)) {
             IModularItem modularItem = GTCapabilityHelper.getModularItem(stack);
             if (modularItem == null) continue;
             if (entity.level().isClientSide() && entity instanceof Player player && player.isLocalPlayer())
@@ -350,15 +350,14 @@ public class CommonEventListener {
 
         if (entity instanceof Player player && !entity.level().isClientSide()) {
             var inv = player.getInventory();
-            for (var group : ImmutableList.of(inv.items, inv.armor, inv.offhand)) {
-                for (ItemStack stack : group) {
-                    IModularItem modularItem = GTCapabilityHelper.getModularItem(stack);
-                    if (modularItem == null) continue;
-                    modularItem.runForEachModule((m, a) -> {
-                        if (m.isEnabled(a)) m.onInventoryTick(a, player);
-                        m.onTickRaw(a, player, player.level(), player.getOnPos());
-                    });
-                }
+            // the main inventory, then the equipment
+            for (int slot = 0; slot < inv.getContainerSize(); slot++) {
+                IModularItem modularItem = GTCapabilityHelper.getModularItem(inv.getItem(slot));
+                if (modularItem == null) continue;
+                modularItem.runForEachModule((m, a) -> {
+                    if (m.isEnabled(a)) m.onInventoryTick(a, player);
+                    m.onTickRaw(a, player, player.level(), player.getOnPos());
+                });
             }
         }
     }
@@ -418,7 +417,7 @@ public class CommonEventListener {
     public static void onModuleJump(LivingEvent.LivingJumpEvent event) {
         var entity = event.getEntity();
         if (entity.level().isClientSide()) return;
-        for (var stack : entity.getArmorSlots()) {
+        for (var stack : ArmorUtils.getArmorStacks(entity)) {
             var modular = GTCapabilityHelper.getModularItem(stack);
             if (modular == null) continue;
             for (var context : modular.getAllModuleInstances()) {
@@ -433,14 +432,14 @@ public class CommonEventListener {
     @SubscribeEvent
     public static void onModuleMeleeHit(LivingDamageEvent.Post event) {
         if (event.getEntity().level().isClientSide() ||
-                event.getNewDamage() + event.getReduction(DamageContainer.Reduction.ABSORPTION) <= 0)
+                event.getHealthDamage() + event.getReduction(DamageContainer.Reduction.ABSORPTION) <= 0)
             return;
         var source = event.getSource();
         if (!(source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK) ||
                 source.is(DamageTypes.MOB_ATTACK_NO_AGGRO)) ||
                 !(source.getDirectEntity() instanceof LivingEntity attacker))
             return;
-        for (var stack : attacker.getArmorSlots()) {
+        for (var stack : ArmorUtils.getArmorStacks(attacker)) {
             var modular = GTCapabilityHelper.getModularItem(stack);
             if (modular == null) continue;
             for (var context : modular.getAllModuleInstances()) {
@@ -468,7 +467,7 @@ public class CommonEventListener {
             return;
         }
 
-        for (final ItemStack stack : entity.getArmorSlots()) {
+        for (final ItemStack stack : ArmorUtils.getArmorStacks(entity)) {
             float amount = event.getAmount();
             IModularItem modularItem = GTCapabilityHelper.getModularItem(stack);
             if (modularItem == null) continue;
@@ -510,7 +509,7 @@ public class CommonEventListener {
             return;
         }
 
-        ServerLevel newLevel = event.getEntity().getServer().getLevel(event.getTo());
+        ServerLevel newLevel = ((ServerPlayer) event.getEntity()).level().getServer().getLevel(event.getTo());
         var data = EnvironmentalHazardSavedData.getOrCreate(newLevel);
         PacketDistributor.sendToPlayer((ServerPlayer) event.getEntity(),
                 new SPacketSyncLevelHazards(data.getHazardZones()));
@@ -548,7 +547,7 @@ public class CommonEventListener {
     @SubscribeEvent
     public static void modifyBreakSpeed(PlayerEvent.BreakSpeed event) {
         Player player = event.getEntity();
-        for (ItemStack stack : player.getArmorSlots()) {
+        for (ItemStack stack : ArmorUtils.getArmorStacks(player)) {
             boolean removesPenalty = stack.getItem() instanceof ArmorComponentItem componentItem &&
                     componentItem.getArmorLogic() instanceof IJetpack jetpack && jetpack.removeMiningSpeedPenalty();
             var modular = GTCapabilityHelper.getModularItem(stack);
@@ -587,9 +586,9 @@ public class CommonEventListener {
     public static void onAttributeTooltipEvent(AddAttributeTooltipsEvent event) {
         ItemStack stack = event.getStack();
 
-        stack.addToTooltip(GTDataComponents.BINDING_DATA, event.getContext(),
+        stack.addToTooltip(GTDataComponents.BINDING_DATA, event.getContext(), TooltipDisplay.DEFAULT,
                 event::addTooltipLines, event.getContext().flag());
-        stack.addToTooltip(GTDataComponents.COMPUTER_MONITOR_CONFIG, event.getContext(),
+        stack.addToTooltip(GTDataComponents.COMPUTER_MONITOR_CONFIG, event.getContext(), TooltipDisplay.DEFAULT,
                 event::addTooltipLines, event.getContext().flag());
 
         if (stack.has(GTDataComponents.MONITOR_TARGET)) {
@@ -618,7 +617,7 @@ public class CommonEventListener {
                     GTStringUtils.toCompactedComponent(list.lines())));
         }
         if (!stack.has(GTDataComponents.DATA_COPY_POS)) {
-            stack.addToTooltip(GTDataComponents.RESEARCH_ITEM, event.getContext(),
+            stack.addToTooltip(GTDataComponents.RESEARCH_ITEM, event.getContext(), TooltipDisplay.DEFAULT,
                     event::addTooltipLines, event.getContext().flag());
         }
     }

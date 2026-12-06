@@ -55,7 +55,7 @@ public final class AEGuiHelper {
         graphics.pose().scale(0.5f, 0.5f, 1f);
         int textX = (x + 16) * 2 - font.width(text);
         int textY = (y + 16) * 2 - font.lineHeight;
-        graphics.drawString(font, text, textX, textY, 0xFFFFFF, true);
+        graphics.text(font, text, textX, textY, 0xFFFFFFFF, true);
         graphics.pose().popPose();
     }
 

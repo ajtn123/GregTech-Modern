@@ -54,7 +54,7 @@ public interface IMaterialPartItem extends IItemComponent, IDurabilityBar, IAddI
     @Nullable
     default Component getItemName(ItemStack stack) {
         var material = getPartMaterial(stack);
-        return Component.translatable(stack.getDescriptionId(), material.getLocalizedName());
+        return Component.translatable(stack.getItem().getDescriptionId(), material.getLocalizedName());
     }
 
     @Override

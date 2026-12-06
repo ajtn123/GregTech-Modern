@@ -1,6 +1,8 @@
 package com.gregtechceu.gtceu.api.item.armor;
 
 import com.gregtechceu.gtceu.GTCEu;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.core.component.DataComponents;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
@@ -50,6 +52,10 @@ import java.util.Comparator;
 import java.util.List;
 
 public class ArmorUtils {
+
+    /** The armor slots, feet first, as LivingEntity#getArmorSlots gave them before 26.1. */
+    private static final EquipmentSlot[] ARMOR_SLOTS = { EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST,
+            EquipmentSlot.HEAD };
 
     public static final int MIN_NIGHTVISION_CHARGE = 4;
     public static final int NIGHTVISION_DURATION = 20 * 20; // 20 seconds
@@ -122,7 +128,7 @@ public class ArmorUtils {
         if (player.isPassenger() || player.isSpectator() || player.isSleeping() || player.isFallFlying() ||
                 player.isInWater() || player.isSwimming())
             return false;
-        for (ItemStack stack : player.getArmorSlots()) {
+        for (ItemStack stack : getArmorStacks(player)) {
             IModularItem modular = GTCapabilityHelper.getModularItem(stack);
             if (modular == null) continue;
             for (ModuleContext context : modular.getAllModuleInstances()) {
@@ -213,59 +219,6 @@ public class ArmorUtils {
         return false;
     }
 
-    /**
-     * Searches all three player inventories for items that can be charged
-     *
-     * @param tier of charger
-     * @return Map of the inventory and a list of the index of a chargable item
-     */
-    public static List<Pair<NonNullList<ItemStack>, IntList>> getChargeableItem(Player player, int tier) {
-        List<Pair<NonNullList<ItemStack>, IntList>> inventorySlotMap = new ArrayList<>();
-
-        IntList openMainSlots = new IntArrayList();
-        for (int i = 0; i < player.getInventory().items.size(); i++) {
-            ItemStack current = player.getInventory().getNonEquipmentItems().get(i);
-            IElectricItem item = GTCapabilityHelper.getElectricItem(current);
-            if (item == null) continue;
-
-            if (isPossibleToCharge(current) && item.getTier() <= tier) {
-                openMainSlots.add(i);
-            }
-        }
-
-        if (!openMainSlots.isEmpty()) {
-            inventorySlotMap.add(Pair.of(player.getInventory().items, openMainSlots));
-        }
-
-        IntList openArmorSlots = new IntArrayList();
-        for (int i = 0; i < player.getInventory().armor.size(); i++) {
-            ItemStack current = player.getInventory().armor.get(i);
-            IElectricItem item = GTCapabilityHelper.getElectricItem(current);
-            if (item == null) {
-                continue;
-            }
-
-            if (isPossibleToCharge(current) && item.getTier() <= tier) {
-                openArmorSlots.add(i);
-            }
-        }
-
-        if (!openArmorSlots.isEmpty()) {
-            inventorySlotMap.add(Pair.of(player.getInventory().armor, openArmorSlots));
-        }
-
-        ItemStack offHand = player.getInventory().offhand.getFirst();
-        IElectricItem offHandItem = GTCapabilityHelper.getElectricItem(offHand);
-        if (offHandItem == null) {
-            return inventorySlotMap;
-        }
-
-        if (isPossibleToCharge(offHand) && offHandItem.getTier() <= tier) {
-            inventorySlotMap.add(Pair.of(player.getInventory().offhand, new IntArrayList(new int[] { 0 })));
-        }
-
-        return inventorySlotMap;
-    }
 
     /**
      * Spawn particle behind player with speedY speed
@@ -305,17 +258,28 @@ public class ArmorUtils {
     }
 
     /**
+     * @return the stacks an entity wears in its armor slots, feet first
+     */
+    public static List<ItemStack> getArmorStacks(LivingEntity entity) {
+        List<ItemStack> stacks = new ArrayList<>(ARMOR_SLOTS.length);
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            stacks.add(entity.getItemBySlot(slot));
+        }
+        return stacks;
+    }
+
+    /**
      * This method feeds player with food, if food heal amount more than
      * empty food gaps, then reminder adds to saturation
      *
      * @return result of eating food
      */
     public static InteractionResult eat(Player player, ItemStack food) {
-        if (food.getFoodProperties(player) == null) {
+        if (food.get(DataComponents.FOOD) == null) {
             return InteractionResult.FAIL;
         }
 
-        FoodProperties foodItem = food.getFoodProperties(player);
+        FoodProperties foodItem = food.get(DataComponents.FOOD);
         if (foodItem != null && player.getFoodData().needsFood()) {
             ItemStack result = EventHooks.onItemUseFinish(player, food.copy(), player.getUseItemRemainingTicks(),
                     food.finishUsingItem(player.level(), player));
@@ -362,11 +326,11 @@ public class ArmorUtils {
                 int x = coords.firstInt();
                 for (int column = 0; column < line.columns().length; column++) {
                     Component text = line.columns()[column];
-                    guiGraphics.drawString(mc.font, text, x + line.columnWidth() - mc.font.width(text),
-                            coords.secondInt(), 0xFFFFFF, false);
+                    guiGraphics.text(mc.font, text, x + line.columnWidth() - mc.font.width(text),
+                            coords.secondInt(), 0xFFFFFFFF, false);
                     x += line.columnWidth();
                     if (column < line.columns().length - 1) {
-                        guiGraphics.drawString(mc.font, line.separator(), x, coords.secondInt(), 0xFFFFFF, false);
+                        guiGraphics.text(mc.font, line.separator(), x, coords.secondInt(), 0xFFFFFFFF, false);
                         x += separatorWidth;
                     }
                 }
