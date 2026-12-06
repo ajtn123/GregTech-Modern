@@ -4,7 +4,7 @@ import com.gregtechceu.gtceu.api.data.DimensionMarker;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
-import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
@@ -46,7 +46,7 @@ public class GTDimensionMarkers {
                         prov.modLoc("block/dim_markers/%s/east".formatted(name)),
                         prov.modLoc("block/dim_markers/%s/west".formatted(name)))
                         .texture("particle", "#north")
-                        .guiLight(BlockModel.GuiLight.FRONT)))
+                        .guiLight(UnbakedModel.GuiLight.FRONT)))
                 .simpleItem()
                 .register();
     }

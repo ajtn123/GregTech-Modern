@@ -18,11 +18,12 @@ import com.gregtechceu.gtceu.common.data.GTAttributeModifierIds;
 import com.gregtechceu.gtceu.common.data.GTMobEffects;
 import com.gregtechceu.gtceu.common.module.MovementSpeedItemModule;
 import com.gregtechceu.gtceu.common.module.SpeedItemModule;
-import com.gregtechceu.gtceu.core.mixins.client.AbstractClientPlayerAccessor;
-import com.gregtechceu.gtceu.core.mixins.client.PlayerSkinAccessor;
 import com.gregtechceu.gtceu.integration.map.ClientCacheManager;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.ClientAsset;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -56,12 +57,9 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 @EventBusSubscriber(modid = GTCEu.MOD_ID, value = Dist.CLIENT)
 @OnlyIn(Dist.CLIENT)
@@ -86,26 +84,18 @@ public class ClientEventListener {
         FacadeCoverRenderer.clearItemModelCache();
     }
 
-    private static final Map<UUID, Identifier> DEFAULT_CAPES = new Object2ObjectOpenHashMap<>();
-
     @SubscribeEvent
-    public static void onPlayerRender(RenderPlayerEvent.Pre event) {
-        Player player = event.getEntity();
-        AbstractClientPlayerAccessor clientPlayer = (AbstractClientPlayerAccessor) player;
-        if (clientPlayer.gtceu$getPlayerInfo() != null) {
-            PlayerSkin playerSkin = clientPlayer.gtceu$getPlayerInfo().getSkin();
-
-            UUID uuid = player.getUUID();
-            Identifier defaultPlayerCape;
-            if (!DEFAULT_CAPES.containsKey(uuid)) {
-                defaultPlayerCape = playerSkin.capeTexture();
-                DEFAULT_CAPES.put(uuid, defaultPlayerCape);
-            } else {
-                defaultPlayerCape = DEFAULT_CAPES.get(uuid);
-            }
-            Identifier cape = CapeRegistry.getPlayerCapeTexture(uuid);
-            ((PlayerSkinAccessor) (Object) playerSkin).gtceu$setCapeTexture(cape == null ? defaultPlayerCape : cape);
-        }
+    public static void onPlayerRender(RenderPlayerEvent.Pre<?> event) {
+        // 26.1 renders from a per-frame state, so the GT cape replaces the skin's cape there
+        AvatarRenderState state = event.getRenderState();
+        ClientLevel level = Minecraft.getInstance().level;
+        Entity entity = level == null ? null : level.getEntity(state.id);
+        if (entity == null) return;
+        Identifier cape = CapeRegistry.getPlayerCapeTexture(entity.getUUID());
+        if (cape == null) return;
+        PlayerSkin skin = state.skin;
+        state.skin = new PlayerSkin(skin.body(), new ClientAsset.ResourceTexture(cape, cape), skin.elytra(),
+                skin.model(), skin.secure());
     }
 
     @SubscribeEvent

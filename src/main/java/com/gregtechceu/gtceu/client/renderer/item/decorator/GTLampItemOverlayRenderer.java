@@ -12,7 +12,6 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.IItemDecorator;
 
 import brachy.modularui.drawable.GuiDraw;
-import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)
@@ -33,21 +32,19 @@ public class GTLampItemOverlayRenderer implements IItemDecorator {
             return false;
         }
 
-        RenderSystem.disableDepthTest();
         if (!lampData.bloom()) {
             var texture = GTGuiTextures.LAMP_NO_BLOOM;
-            GuiDraw.drawTexture(graphics.pose().last().pose(), texture.location, xPosition, yPosition, xPosition + 16,
+            GuiDraw.drawTexture(graphics, texture.location, xPosition, yPosition, xPosition + 16,
                     yPosition + 16, texture.u0, texture.v0,
                     texture.u1, texture.v1);
         }
 
         if (!lampData.lit()) {
             var texture = GTGuiTextures.LAMP_NO_LIGHT;
-            GuiDraw.drawTexture(graphics.pose().last().pose(), texture.location, xPosition, yPosition, xPosition + 16,
+            GuiDraw.drawTexture(graphics, texture.location, xPosition, yPosition, xPosition + 16,
                     yPosition + 16, texture.u0, texture.v0,
                     texture.u1, texture.v1);
         }
-        RenderSystem.enableDepthTest();
         return true;
     }
 }

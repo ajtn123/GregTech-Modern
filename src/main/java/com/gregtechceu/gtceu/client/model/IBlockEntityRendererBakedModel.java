@@ -27,6 +27,14 @@ public interface IBlockEntityRendererBakedModel<T extends BlockEntity> {
     default void renderByItem(ItemStack stack, ItemDisplayContext displayContext,
                               PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {}
 
+    default boolean shouldRenderOffScreen(T blockEntity) {
+        return false;
+    }
+
+    default int getViewDistance() {
+        return 64;
+    }
+
     default boolean shouldRender(T blockEntity, Vec3 cameraPos) {
         return Vec3.atCenterOf(blockEntity.getBlockPos()).closerThan(cameraPos, this.getViewDistance());
     }

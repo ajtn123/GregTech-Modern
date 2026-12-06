@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.client.renderer.machine.impl;
 
 import com.gregtechceu.gtceu.api.item.datacomponents.LargeItemContent;
+import com.gregtechceu.gtceu.client.renderer.RecordingBufferSource;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRender;
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRenderType;
@@ -12,6 +13,7 @@ import com.gregtechceu.gtceu.common.machine.storage.QuantumChestMachine;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -24,7 +26,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
 import org.jetbrains.annotations.Nullable;
@@ -61,7 +62,7 @@ public class QuantumChestItemRender extends DynamicRender<QuantumChestMachine, Q
             ItemStack itemStack = content.stored();
             long storedAmount = content.amount();
             float totalTick = Minecraft.getInstance().player.tickCount +
-                    Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+                    Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
             // Don't need to handle locked items here since they don't get saved to the item
             renderChestItem(poseStack, buffer, totalTick, Direction.NORTH,
                     itemStack, storedAmount, ItemStack.EMPTY, stack.is(CREATIVE_CHEST_ITEM));
@@ -89,7 +90,6 @@ public class QuantumChestItemRender extends DynamicRender<QuantumChestMachine, Q
                                 ItemStack stored, long storedAmount, ItemStack locked, boolean isCreative) {
         ItemStack itemStack = !stored.isEmpty() ? stored : locked;
         if (itemStack.isEmpty()) return;
-        var itemRenderer = Minecraft.getInstance().getItemRenderer();
 
         poseStack.pushPose();
         poseStack.translate(0.5f, 0.5f, 0.5f);
@@ -100,10 +100,13 @@ public class QuantumChestItemRender extends DynamicRender<QuantumChestMachine, Q
         poseStack.mulPose(new Quaternionf().rotateY(totalTick * Mth.TWO_PI / 80));
         poseStack.scale(0.6f, 0.6f, 0.6f);
 
-        itemRenderer.renderStatic(itemStack, ItemDisplayContext.FIXED,
-                LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                poseStack, buffer, Minecraft.getInstance().level,
+        // 26.1 items are submitted, not drawn into buffers
+        ItemStackRenderState itemState = new ItemStackRenderState();
+        Minecraft.getInstance().getItemModelResolver().updateForTopItem(itemState, itemStack,
+                ItemDisplayContext.FIXED, Minecraft.getInstance().level, null,
                 Item.getId(itemStack.getItem()) + itemStack.getDamageValue());
+        RecordingBufferSource.defer(buffer, poseStack, (pose, collector) -> itemState.submit(pose, collector,
+                LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0));
         poseStack.popPose();
 
         drawAmountText(poseStack, buffer, frontFacing, storedAmount, isCreative);
@@ -124,7 +127,6 @@ public class QuantumChestItemRender extends DynamicRender<QuantumChestMachine, Q
     public static void drawAmountText(PoseStack poseStack, MultiBufferSource buffer, Direction frontFacing,
                                       long storedAmount, boolean isCreative) {
         poseStack.pushPose();
-        RenderSystem.disableDepthTest();
         poseStack.translate(frontFacing.getStepX() * -1 / 16f, frontFacing.getStepY() * -1 / 16f,
                 frontFacing.getStepZ() * -1 / 16f);
 
@@ -155,7 +157,6 @@ public class QuantumChestItemRender extends DynamicRender<QuantumChestMachine, Q
                 0xffffffff, false,
                 poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, LightCoordsUtil.FULL_BRIGHT);
         poseStack.popPose();
-        RenderSystem.enableDepthTest();
         poseStack.popPose();
     }
 }

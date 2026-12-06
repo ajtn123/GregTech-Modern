@@ -141,6 +141,9 @@ public final class GTParticleManager {
         poseStack.popPose();
     }
 
+    /** Untextured, translucent position-color quads for particles without their own render setup. */
+    private static final RenderType DEFAULT_RENDER_TYPE = RenderTypes.lightning();
+
     private static void renderParticlesInLayer(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource,
                                                Map<@Nullable IRenderSetup, Queue<GTParticle>> renderQueue,
                                                EffectRenderContext context) {

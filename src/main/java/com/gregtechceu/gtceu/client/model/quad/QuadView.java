@@ -18,7 +18,7 @@ package com.gregtechceu.gtceu.client.model.quad;
 import com.gregtechceu.gtceu.client.util.quad.GeometryHelper;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -393,8 +393,8 @@ public class QuadView {
 
     @SuppressWarnings("deprecation")
     public BakedQuad toBlockBakedQuad() {
-        var finder = SpriteFinder.get(Minecraft.getInstance().getModelManager()
-                .getAtlas(TextureAtlas.LOCATION_BLOCKS));
+        var finder = SpriteFinder.get(Minecraft.getInstance().getAtlasManager()
+                .getAtlasOrThrow(AtlasIds.BLOCKS));
         return toBakedQuad(finder.find(this));
     }
 }

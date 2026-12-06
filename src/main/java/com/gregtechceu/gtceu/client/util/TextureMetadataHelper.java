@@ -43,7 +43,7 @@ public class TextureMetadataHelper {
     }
 
     public static Optional<GTTextureMetadata> getMetadata(Material material) {
-        return getMetadata(spriteToAbsolute(material.texture()));
+        return getMetadata(spriteToAbsolute(material.sprite()));
     }
 
     public static Optional<GTTextureMetadata> getMetadataFromRelativeLocation(Identifier relativeLocation) {

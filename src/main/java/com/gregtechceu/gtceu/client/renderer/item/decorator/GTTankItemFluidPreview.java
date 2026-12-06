@@ -13,7 +13,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 
 import brachy.modularui.drawable.GuiDraw;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -88,9 +87,7 @@ public class GTTankItemFluidPreview implements IItemDecorator {
             return false;
         }
 
-        if (isRenderOnTopOfItem()) {
-            RenderSystem.disableDepthTest();
-        }
+        // 26.1 GUI decorations are drawn after the item, so they always render on top of it
 
         for (int index = 0, renderedCount = 0; index < fluidHandler.getTanks() &&
                 renderedCount < getMaxRenderCount(); index++) {

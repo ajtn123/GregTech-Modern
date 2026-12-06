@@ -9,8 +9,11 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 /**
  * Records what immediate-mode code writes into a {@link MultiBufferSource}, to submit it later. 26.1 block entity and
@@ -23,6 +26,8 @@ import java.util.Map;
 public class RecordingBufferSource implements MultiBufferSource {
 
     private final Map<RenderType, Recording> recordings = new LinkedHashMap<>();
+    private final List<Runnable> deferred = new ArrayList<>();
+    private SubmitNodeCollector target;
 
     @Override
     public VertexConsumer getBuffer(RenderType renderType) {
@@ -30,7 +35,30 @@ public class RecordingBufferSource implements MultiBufferSource {
     }
 
     public boolean isEmpty() {
-        return recordings.values().stream().allMatch(Recording::isEmpty);
+        return deferred.isEmpty() && recordings.values().stream().allMatch(Recording::isEmpty);
+    }
+
+    /**
+     * Defers a submission that cannot be written into a buffer, such as an item, to {@link #submit}, at a copy of the
+     * current pose.
+     */
+    public void defer(PoseStack poseStack, BiConsumer<PoseStack, SubmitNodeCollector> submission) {
+        PoseStack.Pose pose = poseStack.last().copy();
+        deferred.add(() -> {
+            PoseStack copy = new PoseStack();
+            copy.last().set(pose);
+            submission.accept(copy, target);
+        });
+    }
+
+    /**
+     * Writes a submission into a buffer source: deferred when it records, skipped otherwise.
+     */
+    public static void defer(MultiBufferSource buffer, PoseStack poseStack,
+                             BiConsumer<PoseStack, SubmitNodeCollector> submission) {
+        if (buffer instanceof RecordingBufferSource recording) {
+            recording.defer(poseStack, submission);
+        }
     }
 
     /**
@@ -44,6 +72,13 @@ public class RecordingBufferSource implements MultiBufferSource {
             collector.submitCustomGeometry(identity, entry.getKey(), (pose, buffer) -> recording.replay(buffer));
         }
         recordings.clear();
+        target = collector;
+        try {
+            deferred.forEach(Runnable::run);
+        } finally {
+            deferred.clear();
+            target = null;
+        }
     }
 
     private static final class Recording implements VertexConsumer {

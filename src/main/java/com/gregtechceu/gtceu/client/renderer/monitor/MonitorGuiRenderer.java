@@ -9,6 +9,8 @@ import com.gregtechceu.gtceu.common.machine.multiblock.part.monitor.AdvancedMoni
 import com.gregtechceu.gtceu.common.machine.multiblock.part.monitor.MonitorPartMachine;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
@@ -40,7 +42,7 @@ public class MonitorGuiRenderer implements IMonitorRenderer {
     private int mouseX = -1, mouseY = -1;
     private final Level targetLevel;
     private final BlockPos targetPos;
-    private final RenderTarget renderTarget = new TextureTarget(width, height, true, Minecraft.ON_OSX);
+    private final RenderTarget renderTarget = new TextureTarget("GT monitor GUI", width, height, true);
 
     public MonitorGuiRenderer(Pair<Level, BlockPos> target) {
         NeoForge.EVENT_BUS.register(this);
@@ -211,7 +213,8 @@ public class MonitorGuiRenderer implements IMonitorRenderer {
                         mouseX <= width && mouseY <= height) {
                     if (advancedMonitor.isClickedThisFrame()) {
                         this.screen.mousePressed(GLFW.GLFW_MOUSE_BUTTON_LEFT);
-                        this.vanillaScreen.mouseClicked(mouseX * 256, mouseY * 256, GLFW.GLFW_MOUSE_BUTTON_LEFT);
+                        this.vanillaScreen.mouseClicked(new MouseButtonEvent(mouseX * 256, mouseY * 256,
+                                new MouseButtonInfo(GLFW.GLFW_MOUSE_BUTTON_LEFT, 0)), false);
                         advancedMonitor.setClickedThisFrame(false);
                     }
                 }

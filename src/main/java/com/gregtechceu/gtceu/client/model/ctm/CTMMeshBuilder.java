@@ -39,7 +39,7 @@ public class CTMMeshBuilder {
         // noinspection ForLoopReplaceableByForEach
         for (int i = 0; i < base.size(); i++) {
             BakedQuad originalQuad = base.get(i);
-            TextureAtlasSprite originalSprite = originalQuad.getSprite();
+            TextureAtlasSprite originalSprite = originalQuad.materialInfo().sprite();
 
             TextureAtlasSprite connectionSprite = CTM_SPRITE_CACHE.get(originalSprite.contents().name());
             if (connectionSprite == null) {
