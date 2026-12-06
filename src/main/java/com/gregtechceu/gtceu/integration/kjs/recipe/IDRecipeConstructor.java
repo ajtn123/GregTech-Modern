@@ -10,7 +10,7 @@ import dev.latvian.mods.kubejs.recipe.schema.RecipeSchemaType;
 import dev.latvian.mods.kubejs.script.SourceLine;
 import dev.latvian.mods.kubejs.util.Cast;
 import dev.latvian.mods.kubejs.util.ErrorStack;
-import dev.latvian.mods.kubejs.util.KubeResourceLocation;
+import dev.latvian.mods.kubejs.util.KubeIdentifier;
 import dev.latvian.mods.rhino.Context;
 
 import java.util.Collections;
@@ -28,7 +28,7 @@ public class IDRecipeConstructor extends RecipeConstructor {
     public KubeRecipe create(Context cx, SourceLine sourceLine, RecipeTypeFunction type, RecipeSchemaType schemaType,
                              ComponentValueMap from) {
         var r = super.create(cx, sourceLine, type, schemaType, from);
-        r.id(KubeResourceLocation
+        r.id(KubeIdentifier
                 .wrap(from.getValue(new RecipeScriptContext.Impl(cx, r, new ErrorStack()), GTRecipeSchema.ID)));
         return r;
     }

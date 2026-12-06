@@ -22,6 +22,7 @@ import com.gregtechceu.gtceu.utils.GTMath;
 import net.minecraft.core.component.DataComponentPatch;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.*;
+import net.neoforged.neoforge.fluids.crafting.SimpleFluidIngredient;
 
 import brachy.modularui.integration.recipeviewer.entry.fluid.FluidEntryList;
 import brachy.modularui.integration.recipeviewer.entry.fluid.FluidStackList;
@@ -363,8 +364,9 @@ public class FluidRecipeCapability extends RecipeCapability<SizedFluidIngredient
 
         if (ingredient.ingredient() instanceof IntersectionFluidIngredient intersection) {
             return mapIntersection(intersection, amount);
-        } else if (ingredient.ingredient() instanceof TagFluidIngredient tag) {
-            return FluidTagList.of(tag.tag(), amount, DataComponentPatch.EMPTY);
+        } else if (ingredient.ingredient() instanceof SimpleFluidIngredient simple &&
+                simple.fluidSet().unwrapKey().isPresent()) {
+            return FluidTagList.of(simple.fluidSet().unwrapKey().get(), amount, DataComponentPatch.EMPTY);
         } else if (ingredient.ingredient() instanceof DataComponentFluidIngredient component) {
             var key = component.fluids().unwrapKey();
             if (key.isPresent()) {

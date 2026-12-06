@@ -32,14 +32,12 @@ import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
-import lombok.experimental.ExtensionMethod;
 
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
 import static com.gregtechceu.gtceu.api.recipe.OverclockingLogic.*;
 
-@ExtensionMethod(SizedIngredientExtensions.class)
 public class GTRecipeModifiers {
 
     /**
@@ -76,8 +74,8 @@ public class GTRecipeModifiers {
 
                 for (Object inObject : inputs.getConsumedInputs(ItemRecipeCapability.CAP)) {
                     if (!(inObject instanceof SizedIngredient ingredient)) continue;
-                    if (ingredient.getItems().length == 0) continue;
-                    ItemStack in = ingredient.getItems()[0];
+                    if (SizedIngredientExtensions.getItems(ingredient).length == 0) continue;
+                    ItemStack in = SizedIngredientExtensions.getItems(ingredient)[0];
                     ISpoilableItem spoilable = GTCapabilityHelper.getSpoilable(in);
                     if (spoilable != null && spoilable.shouldSpoil()) {
                         spoilableCount += in.getCount();

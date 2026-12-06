@@ -32,7 +32,6 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.objects.*;
-import lombok.experimental.ExtensionMethod;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -40,7 +39,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@ExtensionMethod(SizedIngredientExtensions.class)
 public class RecipeHelper {
 
     public static EnergyStack getRealEUt(@NotNull GTRecipe recipe) {
@@ -116,7 +114,7 @@ public class RecipeHelper {
     public static List<ItemStack> getInputItems(GTRecipe recipe) {
         return recipe.getInputContents(ItemRecipeCapability.CAP).stream()
                 .map(content -> ItemRecipeCapability.CAP.of(content.content()))
-                .map(ingredient -> ingredient.getItems()[0])
+                .map(ingredient -> SizedIngredientExtensions.getItems(ingredient)[0])
                 .collect(Collectors.toList());
     }
 
@@ -129,7 +127,7 @@ public class RecipeHelper {
     public static List<FluidStack> getInputFluids(GTRecipe recipe) {
         return recipe.getInputContents(FluidRecipeCapability.CAP).stream()
                 .map(content -> FluidRecipeCapability.CAP.of(content.content()))
-                .map(ingredient -> ingredient.getFluids()[0])
+                .map(ingredient -> SizedIngredientExtensions.getFluids(ingredient)[0])
                 .collect(Collectors.toList());
     }
 
@@ -142,7 +140,7 @@ public class RecipeHelper {
     public static List<ItemStack> getOutputItems(GTRecipe recipe) {
         return recipe.getOutputContents(ItemRecipeCapability.CAP).stream()
                 .map(content -> ItemRecipeCapability.CAP.of(content.content()))
-                .map(ingredient -> ingredient.getItems()[0])
+                .map(ingredient -> SizedIngredientExtensions.getItems(ingredient)[0])
                 .collect(Collectors.toList());
     }
 
@@ -155,7 +153,7 @@ public class RecipeHelper {
     public static List<ItemStack> getOutputItems(GTRecipeBuilder builder) {
         return builder.output.getOrDefault(ItemRecipeCapability.CAP, Collections.emptyList()).stream()
                 .map(content -> ItemRecipeCapability.CAP.of(content.content()))
-                .map(ingredient -> ingredient.getItems()[0])
+                .map(ingredient -> SizedIngredientExtensions.getItems(ingredient)[0])
                 .collect(Collectors.toList());
     }
 
@@ -168,7 +166,7 @@ public class RecipeHelper {
     public static List<FluidStack> getOutputFluids(GTRecipe recipe) {
         return recipe.getOutputContents(FluidRecipeCapability.CAP).stream()
                 .map(content -> FluidRecipeCapability.CAP.of(content.content()))
-                .map(ingredient -> ingredient.getFluids()[0])
+                .map(ingredient -> SizedIngredientExtensions.getFluids(ingredient)[0])
                 .collect(Collectors.toList());
     }
 
@@ -181,7 +179,7 @@ public class RecipeHelper {
     public static List<FluidStack> getOutputFluids(GTRecipeBuilder builder) {
         return builder.output.getOrDefault(FluidRecipeCapability.CAP, Collections.emptyList()).stream()
                 .map(content -> FluidRecipeCapability.CAP.of(content.content()))
-                .map(ingredient -> ingredient.getFluids()[0])
+                .map(ingredient -> SizedIngredientExtensions.getFluids(ingredient)[0])
                 .collect(Collectors.toList());
     }
 

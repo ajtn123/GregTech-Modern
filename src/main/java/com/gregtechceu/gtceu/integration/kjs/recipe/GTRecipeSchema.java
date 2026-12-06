@@ -53,7 +53,7 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
-import net.neoforged.neoforge.fluids.crafting.TagFluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.SimpleFluidIngredient;
 
 import dev.ftb.mods.ftbquests.quest.QuestObjectBase;
 import dev.latvian.mods.kubejs.error.KubeRuntimeException;
@@ -64,7 +64,7 @@ import dev.latvian.mods.kubejs.recipe.component.TimeComponent;
 import dev.latvian.mods.kubejs.recipe.schema.KubeRecipeFactory;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeConstructor;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
-import dev.latvian.mods.kubejs.util.KubeResourceLocation;
+import dev.latvian.mods.kubejs.util.KubeIdentifier;
 import dev.latvian.mods.kubejs.util.TickDuration;
 import dev.latvian.mods.rhino.util.HideFromJS;
 import lombok.Getter;
@@ -81,6 +81,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -119,7 +120,7 @@ public interface GTRecipeSchema {
 
         @HideFromJS
         @Override
-        public GTKubeRecipe id(KubeResourceLocation _id) {
+        public GTKubeRecipe id(KubeIdentifier _id) {
             String namespace = _id.wrapped().getNamespace();
             if (namespace.equals("kubejs")) {
                 namespace = this.type.id.getNamespace();
@@ -729,9 +730,10 @@ public interface GTRecipeSchema {
                 }
                 if (stack.ingredient().getItems().length == 0) {
                     String tagInfo = "";
-                    var values = (stack.ingredient()).getValues();
-                    if (values.length == 1 && values[0] instanceof Ingredient.TagValue(TagKey<Item> tag)) {
-                        tagInfo = " (empty or unknown tag: #" + tag.location() + ")";
+                    var tag = stack.ingredient().isCustom() ? Optional.<TagKey<Item>>empty() :
+                            stack.ingredient().getValues().unwrapKey();
+                    if (tag.isPresent()) {
+                        tagInfo = " (empty or unknown tag: #" + tag.get().location() + ")";
                     }
                     throw new KubeRuntimeException(
                             String.format("Invalid or empty %s item (recipe ID: %s)%s", type, id, tagInfo));
@@ -789,8 +791,9 @@ public interface GTRecipeSchema {
                                 String.format("Invalid or empty %s fluid (recipe ID: %s)", type, id));
                     }
                 }
-                if (fluid instanceof TagFluidIngredient tagFluidIngredient && tagFluidIngredient.hasNoFluids()) {
-                    String tagInfo = " (empty or unknown tag: #" + tagFluidIngredient.tag().location() + ")";
+                if (fluid instanceof SimpleFluidIngredient simple && simple.fluidSet().unwrapKey().isPresent() &&
+                        SizedIngredientExtensions.hasNoFluids(simple)) {
+                    String tagInfo = " (empty or unknown tag: #" + simple.fluidSet().unwrapKey().get().location() + ")";
                     throw new KubeRuntimeException(String.format(
                             "Invalid or empty %s fluid (recipe ID: %s)%s", type, id, tagInfo));
                 }

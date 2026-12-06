@@ -11,6 +11,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Collections;
 
 public class ItemTagMapIngredient extends AbstractMapIngredient {
 
@@ -22,13 +23,10 @@ public class ItemTagMapIngredient extends AbstractMapIngredient {
 
     @NotNull
     public static List<AbstractMapIngredient> from(Ingredient ingredient) {
-        List<AbstractMapIngredient> ingredients = new ObjectArrayList<>();
-        for (Ingredient.Value value : ingredient.getValues()) {
-            if (value instanceof Ingredient.TagValue(TagKey<Item> tag)) {
-                ingredients.add(new ItemTagMapIngredient(tag));
-            }
-        }
-        return ingredients;
+        if (ingredient.isCustom()) return Collections.emptyList();
+        return ingredient.getValues().unwrapKey()
+                .<List<AbstractMapIngredient>>map(tag -> Collections.singletonList(new ItemTagMapIngredient(tag)))
+                .orElse(Collections.emptyList());
     }
 
     @NotNull

@@ -32,13 +32,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
-import lombok.experimental.ExtensionMethod;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.function.Consumer;
 
-@ExtensionMethod(SizedIngredientExtensions.class)
 public final class ResearchManager {
 
     public static ItemStack getDefaultScannerItem() {
@@ -145,9 +143,8 @@ public final class ResearchManager {
             Collection<ItemStack> added = new ObjectOpenHashSet<>();
             outer:
             for (GTRecipe recipe : recipes) {
-                ItemStack output = ItemRecipeCapability.CAP
-                        .of(recipe.getOutputContents(ItemRecipeCapability.CAP).getFirst().content())
-                        .getItems()[0];
+                ItemStack output = SizedIngredientExtensions.getItems(ItemRecipeCapability.CAP
+                        .of(recipe.getOutputContents(ItemRecipeCapability.CAP).getFirst().content()))[0];
                 for (var item : added) {
                     if (output.is(item.getItem())) continue outer;
                 }

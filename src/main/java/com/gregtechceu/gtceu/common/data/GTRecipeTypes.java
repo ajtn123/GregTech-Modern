@@ -41,14 +41,12 @@ import brachy.modularui.drawable.progress.ProgressDrawable;
 import brachy.modularui.widgets.ProgressWidget;
 import brachy.modularui.widgets.layout.Flow;
 import com.tterrag.registrate.util.entry.RegistryEntry;
-import lombok.experimental.ExtensionMethod;
 
 import java.util.Collections;
 import java.util.List;
 
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
-@ExtensionMethod(SizedIngredientExtensions.class)
 public class GTRecipeTypes {
 
     public static final String STEAM = "steam";
@@ -671,9 +669,8 @@ public class GTRecipeTypes {
                     Content inputContent = recipeBuilder.input.get(FluidRecipeCapability.CAP).getFirst();
                     SizedFluidIngredient input = FluidRecipeCapability.CAP.of(inputContent.content());
                     ItemStack[] outputs = recipeBuilder.output.containsKey(ItemRecipeCapability.CAP) ?
-                            ItemRecipeCapability.CAP
-                                    .of(recipeBuilder.output.get(ItemRecipeCapability.CAP).getFirst().content())
-                                    .getItems() :
+                            SizedIngredientExtensions.getItems(ItemRecipeCapability.CAP
+                                    .of(recipeBuilder.output.get(ItemRecipeCapability.CAP).getFirst().content())) :
                             null;
                     ItemStack outputItem = outputs == null || outputs.length == 0 ? ItemStack.EMPTY : outputs[0];
                     if (input.ingredient().isEmpty()) return;
@@ -681,10 +678,10 @@ public class GTRecipeTypes {
                     for (int i = 0; i < contents.size(); ++i) {
                         Content outputContent = contents.get(i);
                         SizedFluidIngredient output = FluidRecipeCapability.CAP.of(outputContent.content());
-                        if (output.ingredient().hasNoFluids()) continue;
+                        if (SizedIngredientExtensions.hasNoFluids(output.ingredient())) continue;
                         GTRecipeBuilder builder = DISTILLERY_RECIPES
                                 .recipeBuilder(recipeBuilder.id.getPath() + "_to_" +
-                                        BuiltInRegistries.FLUID.getKey(output.getFluids()[0].getFluid()).getPath())
+                                        BuiltInRegistries.FLUID.getKey(SizedIngredientExtensions.getFluids(output)[0].getFluid()).getPath())
                                 .EUt(Math.max(1, recipeBuilder.EUt().voltage() / 4), recipeBuilder.EUt().amperage())
                                 .circuitMeta(i + 1);
 

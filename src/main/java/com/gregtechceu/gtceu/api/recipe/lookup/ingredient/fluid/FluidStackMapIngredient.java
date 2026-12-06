@@ -6,11 +6,12 @@ import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.AbstractMapIngredient;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.crafting.SingleFluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.SimpleFluidIngredient;
 
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 
 public class FluidStackMapIngredient extends AbstractMapIngredient {
@@ -26,8 +27,14 @@ public class FluidStackMapIngredient extends AbstractMapIngredient {
     }
 
     @NotNull
-    public static List<AbstractMapIngredient> from(@NotNull SingleFluidIngredient ingredient) {
-        return Collections.singletonList(new FluidStackMapIngredient(ingredient.fluid()));
+    public static List<AbstractMapIngredient> from(@NotNull SimpleFluidIngredient ingredient) {
+        // tag-backed ingredients are matched by FluidTagMapIngredient
+        if (ingredient.fluidSet().unwrapKey().isPresent()) return Collections.emptyList();
+        List<AbstractMapIngredient> ingredients = new ArrayList<>();
+        for (Holder<Fluid> fluid : ingredient.fluidSet()) {
+            ingredients.add(new FluidStackMapIngredient(fluid));
+        }
+        return ingredients;
     }
 
     @NotNull
