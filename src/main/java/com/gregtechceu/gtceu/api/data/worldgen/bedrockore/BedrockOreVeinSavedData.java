@@ -65,7 +65,7 @@ public class BedrockOreVeinSavedData extends SavedData {
         var oreList = new ListTag();
         for (var entry : veinOres.entrySet()) {
             var tag = new CompoundTag();
-            tag.putLong("pos", entry.getKey().toLong());
+            tag.putLong("pos", entry.getKey().pack());
             tag.put("data", entry.getValue().writeToNBT());
             oreList.add(tag);
         }
@@ -103,7 +103,7 @@ public class BedrockOreVeinSavedData extends SavedData {
             if (totalWeight > 0) {
                 int weight = Math.abs(query % totalWeight);
                 var registry = serverLevel.registryAccess()
-                        .registryOrThrow(GTRegistries.Keys.BEDROCK_ORE)
+                        .lookupOrThrow(GTRegistries.Keys.BEDROCK_ORE)
                         .asHolderIdMap();
                 for (var holder : registry) {
                     var oreDefinition = holder.value();
@@ -176,7 +176,7 @@ public class BedrockOreVeinSavedData extends SavedData {
     public int getTotalWeight(Holder<Biome> biome) {
         return biomeWeights.computeIfAbsent(biome, b -> {
             int totalWeight = 0;
-            for (var definition : serverLevel.registryAccess().registryOrThrow(GTRegistries.Keys.BEDROCK_ORE)) {
+            for (var definition : serverLevel.registryAccess().lookupOrThrow(GTRegistries.Keys.BEDROCK_ORE)) {
                 if (!definition.canGenerate()) {
                     continue;
                 }

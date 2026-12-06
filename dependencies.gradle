@@ -1,3 +1,19 @@
+configurations {
+    xaeroMap { transitive = false }
+}
+
+dependencies {
+    xaeroMap(forge.xaerosworldmap)
+}
+
+// Xaero's maps need XaeroLib, which is not published on its own: the map jars embed it under META-INF/jarjar.
+def extractXaeroLib = tasks.register("extractXaeroLib", Sync) {
+    from({ zipTree(configurations.xaeroMap.singleFile).matching { include "META-INF/jarjar/xaerolib-*.jar" } })
+    into(layout.buildDirectory.dir("xaerolib"))
+    eachFile { path = name }
+    includeEmptyDirs = false
+}
+
 dependencies {
     compileOnly(libs.jetbrains.annotations)
 
@@ -39,6 +55,9 @@ dependencies {
     compileOnly(forge.ftbchunks)
     compileOnly(forge.xaerosminimap)
     compileOnly(forge.xaerosworldmap)
+    // XaeroLib is only shipped nested in the Xaero map jars (jarJar); see extractXaeroLib below
+    compileOnly(files(layout.buildDirectory.dir("xaerolib").map { it.asFileTree.matching { include "*.jar" } })
+            .builtBy(extractXaeroLib))
 
     compileOnly(forge.curios)
     localRuntime(forge.curios)

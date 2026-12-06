@@ -28,8 +28,8 @@ import com.gregtechceu.gtceu.api.sound.SoundEntry;
 
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.neoforged.neoforge.registries.RegistryBuilder;
 
 import com.mojang.serialization.MapCodec;
@@ -145,7 +145,7 @@ public final class GTRegistries {
 
     @SuppressWarnings("unchecked")
     private static void addRegistryToLoadOrder(ResourceKey<? extends Registry<?>> key, @Nullable Registry<?> registry) {
-        LOAD_ORDER.add(key.location());
+        LOAD_ORDER.add(key.identifier());
         if (registry != null) {
             REGISTRIES.put((ResourceKey<Registry<?>>) key, registry);
         }

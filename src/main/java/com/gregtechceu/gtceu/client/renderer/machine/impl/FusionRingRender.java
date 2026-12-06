@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.client.renderer.machine.impl;
 
-import net.minecraft.util.ARGB;
-
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.client.bloom.*;
 import com.gregtechceu.gtceu.client.renderer.GTRenderTypes;

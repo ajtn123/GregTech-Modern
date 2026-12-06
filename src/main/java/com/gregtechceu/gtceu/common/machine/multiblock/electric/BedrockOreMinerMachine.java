@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.common.machine.multiblock.electric;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
@@ -33,6 +31,7 @@ import brachy.modularui.value.sync.*;
 import brachy.modularui.widgets.ListWidget;
 import brachy.modularui.widgets.dynamic.DynamicWidget;
 import lombok.Getter;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.ArrayList;
 import java.util.List;

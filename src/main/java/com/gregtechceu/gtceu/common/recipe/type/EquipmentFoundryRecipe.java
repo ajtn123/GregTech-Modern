@@ -9,14 +9,16 @@ import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.RegistryFixedCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -45,6 +47,8 @@ public class EquipmentFoundryRecipe implements Recipe<RecipeWrapper> {
             EquipmentFoundryRecipe::new
     );
     //spotless:on
+    public static final RecipeSerializer<EquipmentFoundryRecipe> SERIALIZER = new RecipeSerializer<>(CODEC,
+            STREAM_CODEC);
 
     @Getter
     private final Ingredient equipment;
@@ -102,7 +106,7 @@ public class EquipmentFoundryRecipe implements Recipe<RecipeWrapper> {
     }
 
     @Override
-    public ItemStack assemble(RecipeWrapper container, HolderLookup.Provider registryAccess) {
+    public ItemStack assemble(RecipeWrapper container) {
         ItemStack applyTo = container.getItem(0);
         ItemStack ingredient = container.getItem(1);
         applyToItem(applyTo, ingredient, 0);
@@ -123,23 +127,46 @@ public class EquipmentFoundryRecipe implements Recipe<RecipeWrapper> {
         }
     }
 
-    @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return true;
-    }
-
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider registryAccess) {
+    /**
+     * @return a representative result, for recipe viewers
+     */
+    public ItemStack getResultItem() {
         return GTItems.QUANTUM_CHESTPLATE.asStack();
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
+    public boolean showNotification() {
+        return false;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public RecipeBookCategory recipeBookCategory() {
+        // unused: this recipe has no recipe displays, so it never reaches the recipe book
+        return RecipeBookCategories.CRAFTING_MISC;
+    }
+
+    @Override
+    public RecipeSerializer<EquipmentFoundryRecipe> getSerializer() {
         return GTRecipeTypes.EQUIPMENT_FOUNDRY_SERIALIZER.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<EquipmentFoundryRecipe> getType() {
         return GTRecipeTypes.EQUIPMENT_FOUNDRY_RECIPES.get();
     }
 
@@ -157,18 +184,5 @@ public class EquipmentFoundryRecipe implements Recipe<RecipeWrapper> {
                 TierEntry::new
         );
         //spotless:on
-    }
-
-    public static class Serializer implements RecipeSerializer<EquipmentFoundryRecipe> {
-
-        @Override
-        public MapCodec<EquipmentFoundryRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, EquipmentFoundryRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
     }
 }

@@ -1,10 +1,10 @@
 package com.gregtechceu.gtceu.api.recipe.content;
 
+import com.gregtechceu.gtceu.api.recipe.ingredient.EmptyFluidIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import com.mojang.serialization.Codec;
@@ -13,7 +13,7 @@ import lombok.experimental.ExtensionMethod;
 @ExtensionMethod(SizedIngredientExtensions.class)
 public class SerializerFluidIngredient implements IContentSerializer<SizedFluidIngredient> {
 
-    public static final SizedFluidIngredient EMPTY = new SizedFluidIngredient(FluidIngredient.empty(), 1);
+    public static final SizedFluidIngredient EMPTY = new SizedFluidIngredient(EmptyFluidIngredient.INSTANCE, 1);
 
     public static SerializerFluidIngredient INSTANCE = new SerializerFluidIngredient();
 
@@ -35,7 +35,7 @@ public class SerializerFluidIngredient implements IContentSerializer<SizedFluidI
             return ingredient.copy();
         }
         if (o instanceof FluidStack stack) {
-            return SizedFluidIngredient.of(stack.copy());
+            return SizedIngredientExtensions.sizedOf(stack);
         }
         return EMPTY;
     }
@@ -52,6 +52,6 @@ public class SerializerFluidIngredient implements IContentSerializer<SizedFluidI
 
     @Override
     public Codec<SizedFluidIngredient> codec() {
-        return SizedFluidIngredient.NESTED_CODEC;
+        return SizedFluidIngredient.CODEC;
     }
 }

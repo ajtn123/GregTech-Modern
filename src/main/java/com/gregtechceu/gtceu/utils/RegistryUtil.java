@@ -1,8 +1,8 @@
 package com.gregtechceu.gtceu.utils;
 
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 
 import java.util.Arrays;
 import java.util.List;

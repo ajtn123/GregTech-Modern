@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.utils;
 
 import net.minecraft.util.ARGB;
 
-
 import it.unimi.dsi.fastutil.ints.IntIntPair;
 
 public class GradientUtil {

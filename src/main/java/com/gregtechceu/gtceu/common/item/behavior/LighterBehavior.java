@@ -83,7 +83,7 @@ public class LighterBehavior implements IDurabilityBar, IInteractionItem, IAddIn
 
     @Override
     public InteractionResult use(ItemStack item, Level level, Player player,
-                                                  InteractionHand usedHand) {
+                                 InteractionHand usedHand) {
         if (!canOpen || !player.isSecondaryUseActive()) {
             return IInteractionItem.super.use(item, level, player, usedHand);
         }

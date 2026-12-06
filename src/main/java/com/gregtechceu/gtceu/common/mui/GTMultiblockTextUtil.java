@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.IntProviderFluidIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.IntProviderIngredient;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.client.renderer.AABBHighlightRenderer;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ParallelHatchPartMachine;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
@@ -39,6 +40,7 @@ import brachy.modularui.widgets.ButtonWidget;
 import brachy.modularui.widgets.TextWidget;
 import brachy.modularui.widgets.dynamic.DynamicWidget;
 import brachy.modularui.widgets.layout.Flow;
+import lombok.experimental.ExtensionMethod;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -47,6 +49,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
+@ExtensionMethod(SizedIngredientExtensions.class)
 public class GTMultiblockTextUtil {
 
     public static DynamicWidget<?> addUnformedWarning(MultiblockControllerMachine controller,
@@ -593,8 +596,8 @@ public class GTMultiblockTextUtil {
             rounded = true;
             stack = provider.getMaxSizeStack();
             displaycount = Component.translatable("gtceu.gui.content.range",
-                    provider.getCountProvider().getMinValue(),
-                    provider.getCountProvider().getMaxValue());
+                    provider.getCountProvider().minInclusive(),
+                    provider.getCountProvider().maxInclusive());
             if (itemOutput.chance() < itemOutput.maxChance()) {
                 countD = countD * runs * itemOutput.chance() / itemOutput.maxChance();
             }
@@ -661,8 +664,8 @@ public class GTMultiblockTextUtil {
             rounded = true;
             stack = provider.getMaxSizeStack();
             displaycount = Component.translatable("gtceu.gui.content.range",
-                    provider.getCountProvider().getMinValue(),
-                    provider.getCountProvider().getMaxValue());
+                    provider.getCountProvider().minInclusive(),
+                    provider.getCountProvider().maxInclusive());
             if (fluidOutput.chance() < fluidOutput.maxChance()) {
                 amountD = amountD * runs * fluidOutput.chance() / fluidOutput.maxChance();
             }

@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.gametest.util;
 
-import net.minecraft.world.InteractionResult;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
@@ -37,6 +36,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -464,7 +464,7 @@ public class TestUtils {
     }
 
     public static InteractionResult useItem(GameTestHelper helper, Player player, ItemStack item,
-                                                             InteractionHand hand) {
+                                            InteractionHand hand) {
         return item.use(helper.getLevel(), player, hand);
     }
 

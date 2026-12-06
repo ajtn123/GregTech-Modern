@@ -1,8 +1,8 @@
 package com.gregtechceu.gtceu.client.util.quad.transformers;
 
 import net.minecraft.client.renderer.FaceInfo;
-import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.client.model.IQuadTransformer;
 import net.neoforged.neoforge.client.model.QuadTransformers;

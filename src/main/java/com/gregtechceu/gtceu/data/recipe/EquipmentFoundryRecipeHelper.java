@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.data.recipe;
 
 import com.gregtechceu.gtceu.api.item.module.ItemModule;
 import com.gregtechceu.gtceu.data.recipe.builder.EquipmentFoundryRecipeBuilder;
+import com.gregtechceu.gtceu.utils.TagUtil;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -24,7 +25,7 @@ public class EquipmentFoundryRecipeHelper {
         } else if (ingredient instanceof ItemStack itemStack) {
             return Ingredient.of(itemStack);
         } else if (ingredient instanceof TagKey<?> key) {
-            return Ingredient.of(key.cast(Registries.ITEM).orElseThrow(
+            return TagUtil.ingredient(key.cast(Registries.ITEM).orElseThrow(
                     () -> new ClassCastException("Cannot add %s tag as ingredient".formatted(key.registry()))));
         } else if (ingredient instanceof ItemLike itemLike) {
             return Ingredient.of(itemLike);

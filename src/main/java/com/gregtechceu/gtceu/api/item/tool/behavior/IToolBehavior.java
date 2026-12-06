@@ -123,7 +123,7 @@ public interface IToolBehavior<T extends IToolBehavior<T>> {
      */
     @NotNull
     default InteractionResult onItemRightClick(@NotNull Level world, @NotNull Player player,
-                                                                @NotNull InteractionHand hand) {
+                                               @NotNull InteractionHand hand) {
         return InteractionResult.PASS;
     }
 

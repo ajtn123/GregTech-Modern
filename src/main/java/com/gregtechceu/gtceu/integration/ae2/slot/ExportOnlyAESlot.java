@@ -1,8 +1,9 @@
 package com.gregtechceu.gtceu.integration.ae2.slot;
 
+import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
+
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
 
 import appeng.api.stacks.GenericStack;
 import lombok.Getter;

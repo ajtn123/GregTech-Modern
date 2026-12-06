@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.common.machine.multiblock.electric;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.IControllable;
@@ -50,6 +48,7 @@ import brachy.modularui.widgets.ToggleButton;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.ArrayList;
 import java.util.Collections;

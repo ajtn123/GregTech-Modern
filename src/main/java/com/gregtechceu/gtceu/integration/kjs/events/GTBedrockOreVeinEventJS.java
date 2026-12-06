@@ -7,8 +7,8 @@ import com.gregtechceu.gtceu.integration.kjs.builders.worldgen.BedrockOreDefinit
 
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.WritableRegistry;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 
 import dev.latvian.mods.kubejs.error.KubeRuntimeException;
 import dev.latvian.mods.kubejs.event.KubeEvent;

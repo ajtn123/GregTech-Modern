@@ -69,7 +69,7 @@ public class ModularItemComponent implements IItemComponent, IComponentCapabilit
 
     @Override
     public InteractionResult use(ItemStack item, Level level, Player player,
-                                                  InteractionHand usedHand) {
+                                 InteractionHand usedHand) {
         IModularItem modularItem = GTCapabilityHelper.getModularItem(player.getItemInHand(usedHand));
         if (modularItem != null) {
             for (ModuleContext module : modularItem.getAllModuleInstances()) {

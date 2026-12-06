@@ -25,7 +25,7 @@ public interface IItemUIHolder extends IUIHolder<PlayerInventoryGuiData<?>>, IIn
 
     @Override
     default InteractionResult use(ItemStack item, Level level, Player player,
-                                                   InteractionHand usedHand) {
+                                  InteractionHand usedHand) {
         if (!shouldOpenUI()) return IInteractionItem.super.use(item, level, player, usedHand);
 
         if (!level.isClientSide()) {

@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.api.machine.trait.notifiable;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
@@ -26,6 +24,7 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.Collections;
 import java.util.List;

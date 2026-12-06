@@ -1,9 +1,7 @@
 package com.gregtechceu.gtceu.utils.memoization;
 
-import org.jspecify.annotations.NullMarked;
-
-
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
 
 import java.io.Serial;
 import java.lang.ref.Reference;

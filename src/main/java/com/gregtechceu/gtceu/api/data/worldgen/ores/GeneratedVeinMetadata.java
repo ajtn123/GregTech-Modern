@@ -62,7 +62,7 @@ public final class GeneratedVeinMetadata {
     }
 
     public void writeToPacket(RegistryFriendlyByteBuf buf) {
-        buf.writeVarLong(this.originChunk.toLong());
+        buf.writeVarLong(this.originChunk.pack());
         buf.writeVarLong(this.center.asLong());
         GTOreDefinition.STREAM_CODEC.encode(buf, this.definition);
     }

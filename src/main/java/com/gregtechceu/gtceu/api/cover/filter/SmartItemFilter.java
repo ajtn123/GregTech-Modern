@@ -1,13 +1,12 @@
 package com.gregtechceu.gtceu.api.cover.filter;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.utils.ItemStackHashStrategy;
 
@@ -35,13 +34,16 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
 import lombok.Getter;
+import lombok.experimental.ExtensionMethod;
 import org.jetbrains.annotations.Range;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Objects;
 import java.util.function.Supplier;
 
+@ExtensionMethod(SizedIngredientExtensions.class)
 public class SmartItemFilter extends Filter<ItemStack> {
 
     public static final Codec<SmartItemFilter> CODEC = RecordCodecBuilder.create(instance -> instance.group(

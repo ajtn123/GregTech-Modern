@@ -1,12 +1,11 @@
 package com.gregtechceu.gtceu.common.machine.steam;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.steam.SteamBoilerMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.config.ConfigHolder;
@@ -33,6 +32,8 @@ import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.slot.FluidSlot;
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
+import lombok.experimental.ExtensionMethod;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -40,6 +41,7 @@ import java.util.Objects;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+@ExtensionMethod(SizedIngredientExtensions.class)
 @ParametersAreNonnullByDefault
 @NullMarked
 public class SteamLiquidBoilerMachine extends SteamBoilerMachine {

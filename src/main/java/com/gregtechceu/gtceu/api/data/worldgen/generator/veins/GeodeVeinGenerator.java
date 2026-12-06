@@ -10,7 +10,6 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.worldgen.GTVeinGenerators;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
-import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -22,6 +21,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -143,7 +143,7 @@ public class GeodeVeinGenerator extends VeinGenerator {
         WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(level.getSeed()));
         NormalNoise normalNoise = NormalNoise.create(worldgenRandom, -4, 1.0);
         List<BlockPos> list2 = new ArrayList<>(3);
-        double wallDistance = (double) distributionSample / (double) this.outerWallDistance.getMaxValue();
+        double wallDistance = (double) distributionSample / (double) this.outerWallDistance.maxInclusive();
         double fillingSize = 1.0 / Math.sqrt(geodeLayerSettings.filling);
         double innerSize = 1.0 / Math.sqrt(geodeLayerSettings.innerLayer + wallDistance);
         double middleSize = 1.0 / Math.sqrt(geodeLayerSettings.middleLayer + wallDistance);

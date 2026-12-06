@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.common.machine.steam;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -33,6 +31,7 @@ import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.ModularSlot;
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.Collections;
 

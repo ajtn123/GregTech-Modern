@@ -1,9 +1,8 @@
 package com.gregtechceu.gtceu.common.cover.data;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 
+import org.jspecify.annotations.NullMarked;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 

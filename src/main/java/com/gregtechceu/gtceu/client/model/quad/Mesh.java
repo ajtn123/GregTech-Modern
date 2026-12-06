@@ -1,8 +1,8 @@
 package com.gregtechceu.gtceu.client.model.quad;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 
 import java.util.ArrayList;
 import java.util.List;

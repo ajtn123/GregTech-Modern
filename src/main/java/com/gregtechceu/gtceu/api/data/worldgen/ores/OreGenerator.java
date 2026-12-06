@@ -60,7 +60,7 @@ public class OreGenerator {
                                                         ChunkPos chunkPos) {
         return metadata.stream()
                 .map(data -> new VeinConfiguration(data,
-                        new XoroshiroRandomSource(level.getSeed() ^ chunkPos.toLong())))
+                        new XoroshiroRandomSource(level.getSeed() ^ chunkPos.pack())))
                 .map(config -> generateIndicators(config, level, chunkPos))
                 .toList();
     }
@@ -93,7 +93,7 @@ public class OreGenerator {
         return metadata.stream()
                 .map(data -> new VeinConfiguration(
                         data,
-                        new XoroshiroRandomSource(level.getSeed() ^ chunkPos.toLong())))
+                        new XoroshiroRandomSource(level.getSeed() ^ chunkPos.pack())))
                 .flatMap(config -> generateOres(config, level, chunkPos).stream())
                 .toList();
     }
@@ -112,7 +112,7 @@ public class OreGenerator {
     }
 
     private List<VeinConfiguration> createConfigs(WorldGenLevel level, ChunkGenerator generator, ChunkPos chunkPos) {
-        var random = new XoroshiroRandomSource(level.getSeed() ^ chunkPos.toLong());
+        var random = new XoroshiroRandomSource(level.getSeed() ^ chunkPos.pack());
 
         return OreVeinUtil.getVeinCenter(chunkPos, random).stream()
                 .flatMap(veinCenter -> getEntries(level, veinCenter, random).map(entry -> {
@@ -128,7 +128,7 @@ public class OreGenerator {
 
     private Stream<Holder<GTOreDefinition>> getEntries(WorldGenLevel level, BlockPos veinCenter,
                                                        XoroshiroRandomSource random) {
-        return level.registryAccess().registryOrThrow(GTRegistries.Keys.WORLD_GEN_LAYER).stream()
+        return level.registryAccess().lookupOrThrow(GTRegistries.Keys.WORLD_GEN_LAYER).stream()
                 .filter(layer -> layer.isApplicableForLevel(level.getLevel().dimension()))
                 .map(layer -> {
                     int quartX = QuartPos.fromBlock(veinCenter.getX());
@@ -153,7 +153,7 @@ public class OreGenerator {
     private static Optional<BlockPos> computeVeinOrigin(WorldGenLevel level, ChunkGenerator generator, ChunkPos pos,
                                                         RandomSource random, BlockPos veinCenter,
                                                         GTOreDefinition entry) {
-        int layerSeed = level.getLevel().registryAccess().registryOrThrow(GTRegistries.Keys.WORLD_GEN_LAYER)
+        int layerSeed = level.getLevel().registryAccess().lookupOrThrow(GTRegistries.Keys.WORLD_GEN_LAYER)
                 .getKey(entry.layer()).hashCode();
 
         var layeredRandom = new XoroshiroRandomSource(random.nextLong() ^ ((long) layerSeed));

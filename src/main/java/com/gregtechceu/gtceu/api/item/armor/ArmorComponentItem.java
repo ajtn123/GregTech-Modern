@@ -128,7 +128,7 @@ public class ArmorComponentItem extends ArmorItem implements IComponentItem {
 
     @Override
     public @Nullable Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot,
-                                                      ArmorMaterial.Layer layer, boolean innerModel) {
+                                                ArmorMaterial.Layer layer, boolean innerModel) {
         if (armorLogic == null) return super.getArmorTexture(stack, entity, slot, layer, innerModel);
         return armorLogic.getArmorTexture(stack, entity, slot, layer);
     }

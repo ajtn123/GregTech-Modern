@@ -75,7 +75,7 @@ public class GTRegistryKubeEvent<T> implements KubeStartupEvent, AdditionalObjec
 
         if (t == null) {
             throw new KubeRuntimeException(
-                    "Registry '" + registryKey.location() + "' doesn't have a default type registered!")
+                    "Registry '" + registryKey.identifier() + "' doesn't have a default type registered!")
                     .source(sourceLine);
         }
 
@@ -125,18 +125,18 @@ public class GTRegistryKubeEvent<T> implements KubeStartupEvent, AdditionalObjec
     private <R> void addBuilder(BuilderBase<? extends R> builder) {
         if (builder == null) {
             throw new IllegalArgumentException(
-                    "Can't add null builder in registry '" + builder.registryKey.location() + "'!");
+                    "Can't add null builder in registry '" + builder.registryKey.identifier() + "'!");
         }
 
         if (DevProperties.get().logRegistryEventObjects) {
-            ConsoleJS.STARTUP.info("~ " + builder.registryKey.location() + " | " + builder.id);
+            ConsoleJS.STARTUP.info("~ " + builder.registryKey.identifier() + " | " + builder.id);
         }
 
         var objStorage = RegistryObjectStorage.of(builder.registryKey);
 
         if (objStorage.objects.containsKey(builder.id)) {
             throw new IllegalArgumentException(
-                    "Duplicate key '" + builder.id + "' in registry '" + builder.registryKey.location() + "'!");
+                    "Duplicate key '" + builder.id + "' in registry '" + builder.registryKey.identifier() + "'!");
         }
 
         objStorage.objects.put(builder.id, (BuilderBase) builder);

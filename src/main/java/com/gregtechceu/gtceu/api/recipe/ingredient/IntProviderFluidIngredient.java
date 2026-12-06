@@ -1,12 +1,14 @@
 package com.gregtechceu.gtceu.api.recipe.ingredient;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.data.recipe.GTIngredientTypes;
 
+import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.util.valueproviders.IntProviders;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredientType;
@@ -19,6 +21,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 /**
@@ -33,7 +36,7 @@ public class IntProviderFluidIngredient extends FluidIngredient implements IRang
     // spotless:off
     public static final MapCodec<IntProviderFluidIngredient> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             FluidIngredient.CODEC.fieldOf("inner").forGetter(IntProviderFluidIngredient::getInner),
-            IntProvider.CODEC.fieldOf("count_provider").forGetter(IntProviderFluidIngredient::getCountProvider),
+            IntProviders.CODEC.fieldOf("count_provider").forGetter(IntProviderFluidIngredient::getCountProvider),
             Codec.INT.optionalFieldOf("sampled_count", -1).forGetter(IRangedIngredient::getSampledCount)
     ).apply(instance, IntProviderFluidIngredient::new));
     // spotless:on
@@ -71,9 +74,8 @@ public class IntProviderFluidIngredient extends FluidIngredient implements IRang
     }
 
     @Override
-    public Stream<FluidStack> generateStacks() {
-        GTCEu.LOGGER.warn("Cannot generate stacks of a Ranged Fluid Ingredient!");
-        return Stream.of(EMPTY_STACK_ARRAY);
+    protected Stream<Holder<Fluid>> generateFluids() {
+        return inner.fluids().stream();
     }
 
     /**
@@ -84,9 +86,9 @@ public class IntProviderFluidIngredient extends FluidIngredient implements IRang
      * @return a {@link FluidStack} with amount {@link IntProvider#getMaxValue()}
      */
     public @NotNull FluidStack getMaxSizeStack() {
-        FluidStack[] in = inner.getStacks();
-        if (in.length == 0) return FluidStack.EMPTY;
-        return in[0].copyWithAmount(countProvider.getMaxValue());
+        List<Holder<Fluid>> in = inner.fluids();
+        if (in.isEmpty()) return FluidStack.EMPTY;
+        return new FluidStack(in.getFirst(), countProvider.maxInclusive());
     }
 
     /**
@@ -113,7 +115,7 @@ public class IntProviderFluidIngredient extends FluidIngredient implements IRang
      * @return the average roll of this ranged amount
      */
     public double getMidRoll() {
-        return ((countProvider.getMaxValue() + countProvider.getMinValue()) / 2.0);
+        return ((countProvider.maxInclusive() + countProvider.minInclusive()) / 2.0);
     }
 
     @Override
@@ -128,8 +130,8 @@ public class IntProviderFluidIngredient extends FluidIngredient implements IRang
 
     public static boolean intProviderEqual(IntProvider o1, IntProvider o2) {
         if (o1 == o2) return true;
-        if (o1.getType() != o2.getType()) return false;
-        return o1.getMinValue() == o2.getMinValue() && o1.getMaxValue() == o2.getMaxValue();
+        if (o1.codec() != o2.codec()) return false;
+        return o1.minInclusive() == o2.minInclusive() && o1.maxInclusive() == o2.maxInclusive();
     }
 
     /**

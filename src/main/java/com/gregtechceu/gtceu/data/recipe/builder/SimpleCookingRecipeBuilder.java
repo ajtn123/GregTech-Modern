@@ -1,8 +1,9 @@
 package com.gregtechceu.gtceu.data.recipe.builder;
 
 import com.gregtechceu.gtceu.api.recipe.ingredient.ExDataComponentIngredient;
+import com.gregtechceu.gtceu.utils.TagUtil;
 
-import net.minecraft.core.component.DataComponentPredicate;
+import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -63,10 +64,10 @@ public class SimpleCookingRecipeBuilder<T extends AbstractCookingRecipe> {
     }
 
     public SimpleCookingRecipeBuilder<T> input(TagKey<Item> tag) {
-        return input(Ingredient.of(tag));
+        return input(TagUtil.ingredient(tag));
     }
 
-    public SimpleCookingRecipeBuilder<T> input(TagKey<Item> tag, DataComponentPredicate components, boolean strict) {
+    public SimpleCookingRecipeBuilder<T> input(TagKey<Item> tag, DataComponentExactPredicate components, boolean strict) {
         return input(ExDataComponentIngredient.of(strict, components, tag));
     }
 

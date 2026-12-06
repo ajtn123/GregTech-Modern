@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.common.machine.multiblock.electric;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
@@ -32,6 +30,7 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import lombok.Getter;
 import lombok.experimental.Accessors;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.*;
 

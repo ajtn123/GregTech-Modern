@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.utils;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.utils.math.ParseResult;
 import com.gregtechceu.gtceu.utils.math.PostfixPercentOperator;
 import com.gregtechceu.gtceu.utils.math.SIPrefix;
@@ -25,6 +23,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.NullMarked;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;

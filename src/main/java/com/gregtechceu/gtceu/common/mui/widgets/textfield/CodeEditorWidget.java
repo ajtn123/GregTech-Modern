@@ -2,11 +2,11 @@ package com.gregtechceu.gtceu.common.mui.widgets.textfield;
 
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
-import net.minecraft.util.Util;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.Util;
 
 import brachy.modularui.api.value.IStringValue;
 import brachy.modularui.api.value.ISyncOrValue;

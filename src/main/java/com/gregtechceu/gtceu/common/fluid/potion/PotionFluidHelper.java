@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.fluid.potion;
 
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.common.data.GTFluids;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTMath;
@@ -35,6 +36,7 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
+import lombok.experimental.ExtensionMethod;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -42,6 +44,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+@ExtensionMethod(SizedIngredientExtensions.class)
 public class PotionFluidHelper {
 
     private static final Component NO_EFFECT = Component.translatable("effect.none").withStyle(ChatFormatting.GRAY);

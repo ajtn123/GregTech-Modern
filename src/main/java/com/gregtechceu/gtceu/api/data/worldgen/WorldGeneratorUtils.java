@@ -39,7 +39,7 @@ public class WorldGeneratorUtils {
         private final Map<Holder<Biome>, List<WeightedVein>> biomeVeins = new Object2ObjectOpenHashMap<>();
 
         public WorldOreVeinCache(ServerLevel level) {
-            this.worldVeins = level.registryAccess().registryOrThrow(GTRegistries.Keys.ORE_VEIN).holders()
+            this.worldVeins = level.registryAccess().lookupOrThrow(GTRegistries.Keys.ORE_VEIN).holders()
                     .filter(vein -> !(vein.value().veinGenerator() instanceof NoopVeinGenerator))
                     .filter(entry -> entry.value().dimensionFilter().stream()
                             .anyMatch(dim -> WorldGeneratorUtils.isSameDimension(dim, level.dimension())))

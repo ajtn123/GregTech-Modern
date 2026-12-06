@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.api.item.armor;
 
-import net.minecraft.world.InteractionResult;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
 import com.gregtechceu.gtceu.api.item.component.ElectricStats;
@@ -9,6 +8,7 @@ import com.gregtechceu.gtceu.api.item.component.IItemHUDProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -86,7 +86,7 @@ public abstract class ArmorLogicSuite implements IArmorLogic, IItemHUDProvider {
 
             @Override
             public InteractionResult use(ItemStack item, Level level, Player player,
-                                                          InteractionHand usedHand) {
+                                         InteractionHand usedHand) {
                 return onRightClick(level, player, usedHand);
             }
 
@@ -117,7 +117,7 @@ public abstract class ArmorLogicSuite implements IArmorLogic, IItemHUDProvider {
     @Nullable
     @Override
     public Identifier getArmorTexture(ItemStack stack, Entity entity,
-                                            EquipmentSlot slot, ArmorMaterial.Layer layer) {
+                                      EquipmentSlot slot, ArmorMaterial.Layer layer) {
         return null;
     }
 

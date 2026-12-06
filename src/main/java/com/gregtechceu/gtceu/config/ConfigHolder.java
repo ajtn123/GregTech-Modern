@@ -4,8 +4,6 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.client.bloom.BloomType;
 
-import net.minecraft.commands.Commands;
-
 import brachy.modularui.screen.RichTooltip;
 import dev.toma.configuration.Configuration;
 import dev.toma.configuration.config.Config;
@@ -606,9 +604,10 @@ public class ConfigHolder {
         public boolean onlyOwnerBreak = false;
         @Configurable
         @Configurable.Comment({ "Minimum op level to bypass the ownership checks", "Default: 2" })
-        @Configurable.Range(min = Commands.LEVEL_ALL, max = Commands.LEVEL_OWNERS)
+        // permission levels: 0 all, 1 moderators, 2 game masters, 3 admins, 4 owners
+        @Configurable.Range(min = 0, max = 4)
         @Configurable.Synchronized
-        public int ownerOPBypass = Commands.LEVEL_GAMEMASTERS;
+        public int ownerOPBypass = 2;
 
         /**
          * <strong>Addons mods should not reference this config directly.</strong>

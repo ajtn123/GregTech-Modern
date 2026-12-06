@@ -189,8 +189,8 @@ public class AutobuildHelper {
         printBlockList(Component.translatable("gtceu.autobuild.missing_blocks").withStyle(ChatFormatting.RED),
                 whatWeWant, player);
 
-        if (!canNotPlaceBlocks.isEmpty()) player.displayClientMessage(
-                Component.translatable("gtceu.autobuild.unplaced_blocks").withStyle(ChatFormatting.RED), false);
+        if (!canNotPlaceBlocks.isEmpty())
+            player.sendSystemMessage(Component.translatable("gtceu.autobuild.unplaced_blocks").withStyle(ChatFormatting.RED));
         if (!canNotPlaceBlocks.isEmpty())
             PacketDistributor.sendToPlayer(player,
                     new SPacketAutobuildHighlight(canNotPlaceBlocks.keySet().toLongArray()));
@@ -215,8 +215,7 @@ public class AutobuildHelper {
 
     public static void printBlockList(Component firstMessage, Map<Item, Integer> blockList, Player player) {
         if (!blockList.isEmpty()) {
-            player.displayClientMessage(
-                    firstMessage, false);
+            player.sendSystemMessage(firstMessage);
             MutableComponent toPrint = Component.empty();
             boolean first = true;
             for (var entry : blockList.entrySet()) {
@@ -225,7 +224,7 @@ public class AutobuildHelper {
                 toPrint = toPrint.append(entry.getValue() + "x ").append(entry.getKey().getDescription());
                 first = false;
             }
-            player.displayClientMessage(toPrint, false);
+            player.sendSystemMessage(toPrint);
         }
     }
 
@@ -239,25 +238,25 @@ public class AutobuildHelper {
 
             var linkedPos = stack.get(AEComponents.WIRELESS_LINK_TARGET);
             if (linkedPos == null) {
-                player.displayClientMessage(Component.translatable("gtceu.terminal.not_linked"), true);
+                player.sendOverlayMessage(Component.translatable("gtceu.terminal.not_linked"));
                 return null;
             }
 
             var linkedLevel = serverLevel.getServer().getLevel(linkedPos.dimension());
             if (linkedLevel == null) {
-                player.displayClientMessage(Component.translatable("gtceu.terminal.network_missing"), true);
+                player.sendOverlayMessage(Component.translatable("gtceu.terminal.network_missing"));
                 return null;
             }
 
             var be = Platform.getTickingBlockEntity(linkedLevel, linkedPos.pos());
             if (!(be instanceof IWirelessAccessPoint accessPoint)) {
-                player.displayClientMessage(Component.translatable("gtceu.terminal.network_missing"), true);
+                player.sendOverlayMessage(Component.translatable("gtceu.terminal.network_missing"));
                 return null;
             }
 
             var grid = accessPoint.getGrid();
             if (grid == null) {
-                player.displayClientMessage(Component.translatable("gtceu.terminal.network_missing"), true);
+                player.sendOverlayMessage(Component.translatable("gtceu.terminal.network_missing"));
                 return null;
             }
             return grid;

@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.common.cover;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
@@ -41,6 +39,7 @@ import brachy.modularui.value.sync.SyncHandlers;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.*;
 import java.util.function.Supplier;

@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.common.cover.detector;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.IMuiCover;
@@ -29,6 +27,7 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.ToggleButton;
 import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
 

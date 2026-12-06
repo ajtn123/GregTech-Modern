@@ -7,8 +7,8 @@ import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -57,7 +57,7 @@ public class FluidVeinWorldEntry {
 
         Holder<BedrockFluidDefinition> def = getDefinition();
         if (def != null && def.unwrapKey().isPresent()) {
-            tag.putString("vein", def.unwrapKey().get().location().toString());
+            tag.putString("vein", def.unwrapKey().get().identifier().toString());
         }
         return tag;
     }

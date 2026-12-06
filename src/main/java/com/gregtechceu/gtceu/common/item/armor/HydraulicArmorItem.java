@@ -8,9 +8,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.ArmorMaterial;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -22,7 +22,7 @@ public class HydraulicArmorItem extends ModularArmorItem {
 
     @Override
     public @Nullable Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot,
-                                                      ArmorMaterial.Layer layer, boolean innerModel) {
+                                                ArmorMaterial.Layer layer, boolean innerModel) {
         var texture = super.getArmorTexture(stack, entity, slot, layer, innerModel);
         if (texture != null) return texture;
 

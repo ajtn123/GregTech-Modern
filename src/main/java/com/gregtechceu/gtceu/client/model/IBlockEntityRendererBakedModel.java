@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.client.model;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +16,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.Nullable;
 
 public interface IBlockEntityRendererBakedModel<T extends BlockEntity>
-                                               extends IDynamicBakedModel, BlockEntityRenderer<T> {
+                                               extends IDynamicBakedModel, BlockEntityRenderer<T, BlockEntityRenderState> {
 
     @Nullable
     BlockEntityType<? extends T> getBlockEntityType();

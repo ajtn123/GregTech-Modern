@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.common.machine.electric;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.IWorkable;
@@ -53,6 +51,7 @@ import brachy.modularui.widgets.slot.ModularSlot;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -194,7 +193,7 @@ public class FisherMachine extends TieredEnergyMachine
 
         drainEnergy(false);
         if (progress >= maxProgress) {
-            var lootTableRegistry = getLevel().registryAccess().registryOrThrow(Registries.LOOT_TABLE);
+            var lootTableRegistry = getLevel().registryAccess().lookupOrThrow(Registries.LOOT_TABLE);
             LootTable lootTable = lootTableRegistry.get(BuiltInLootTables.FISHING);
             if (!this.junkEnabled) {
                 lootTable = lootTableRegistry.get(BuiltInLootTables.FISHING_FISH);

@@ -2,16 +2,55 @@ package com.gregtechceu.gtceu.utils;
 
 import com.gregtechceu.gtceu.GTCEu;
 
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 public class TagUtil {
+
+    /**
+     * The holder set of a tag in a built-in registry. Minecraft 26.1 no longer creates unbound tags on demand in
+     * frozen registries, so a tag that is not loaded yet (datagen, static initialisers) gets an unbound named set.
+     * It serialises as the tag, but its contents can only be read once the tag is loaded; code that runs during a
+     * reload should take holder sets from the reload's {@link net.minecraft.core.HolderLookup.Provider} instead.
+     */
+    @SuppressWarnings("deprecation")
+    public static <T> HolderSet<T> holderSet(Registry<T> registry, TagKey<T> tag) {
+        return registry.get(tag).<HolderSet<T>>map(set -> set).orElseGet(() -> HolderSet.emptyNamed(registry, tag));
+    }
+
+    /**
+     * Minecraft 26.1 removed {@code Ingredient.of(TagKey)}.
+     */
+    public static Ingredient ingredient(TagKey<Item> tag) {
+        return Ingredient.of(holderSet(BuiltInRegistries.ITEM, tag));
+    }
+
+    /**
+     * NeoForge 26.1 removed {@code FluidIngredient.tag(TagKey)}.
+     */
+    public static FluidIngredient fluidIngredient(TagKey<Fluid> tag) {
+        return FluidIngredient.of(holderSet(BuiltInRegistries.FLUID, tag));
+    }
+
+    public static SizedIngredient sizedIngredient(TagKey<Item> tag, int count) {
+        return new SizedIngredient(ingredient(tag), count);
+    }
+
+    public static SizedFluidIngredient sizedFluidIngredient(TagKey<Fluid> tag, int amount) {
+        return new SizedFluidIngredient(fluidIngredient(tag), amount);
+    }
 
     /**
      * Creates a tag under the {@code c} or {@code minecraft} namespace

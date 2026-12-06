@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.common.machine.electric;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.compat.FeCompat;
@@ -27,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import brachy.modularui.drawable.UITexture;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.Set;
 

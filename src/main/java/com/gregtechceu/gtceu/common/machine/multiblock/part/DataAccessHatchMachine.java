@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.common.machine.multiblock.part;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.IDataAccessHatch;
@@ -14,6 +12,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
@@ -40,11 +39,14 @@ import brachy.modularui.widget.ParentWidget;
 import it.unimi.dsi.fastutil.objects.ObjectOpenCustomHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import lombok.Getter;
+import lombok.experimental.ExtensionMethod;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.*;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+@ExtensionMethod(SizedIngredientExtensions.class)
 @NullMarked
 @ParametersAreNonnullByDefault
 public class DataAccessHatchMachine extends TieredPartMachine

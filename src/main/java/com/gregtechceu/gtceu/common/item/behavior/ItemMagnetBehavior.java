@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.common.item.behavior;
 
-import net.minecraft.world.InteractionResult;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
@@ -26,6 +25,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -195,12 +195,12 @@ public class ItemMagnetBehavior implements IInteractionItem, IItemLifeCycle, IAd
 
     @Override
     public InteractionResult use(ItemStack item, Level level, @NotNull Player player,
-                                                  InteractionHand usedHand) {
+                                 InteractionHand usedHand) {
         ItemStack heldItem = player.getItemInHand(usedHand);
         if (player.isShiftKeyDown()) {
             if (!level.isClientSide()) {
-                player.displayClientMessage(Component.translatable(toggleActive(heldItem) ?
-                        "behavior.item_magnet.enabled" : "behavior.item_magnet.disabled"), true);
+                player.sendOverlayMessage(Component.translatable(toggleActive(heldItem) ?
+                        "behavior.item_magnet.enabled" : "behavior.item_magnet.disabled"));
             }
             return InteractionResult.SUCCESS.heldItemTransformedTo(heldItem);
         }

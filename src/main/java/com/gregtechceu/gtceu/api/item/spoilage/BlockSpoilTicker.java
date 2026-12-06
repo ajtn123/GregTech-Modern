@@ -8,16 +8,15 @@ import com.gregtechceu.gtceu.utils.LevelAttached;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.ticks.*;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
@@ -26,11 +25,13 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import lombok.Getter;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -169,21 +170,26 @@ public class BlockSpoilTicker {
         return level.areEntitiesLoaded(chunkPos) && level.getChunkSource().isPositionTicking(chunkPos);
     }
 
-    public static class ChunkTickSerializer implements IAttachmentSerializer<ListTag, LevelChunkTicks<Block>> {
+    public static class ChunkTickSerializer implements IAttachmentSerializer<LevelChunkTicks<Block>> {
 
         public static final ChunkTickSerializer INSTANCE = new ChunkTickSerializer();
+        private static final Codec<List<SavedTick<Block>>> CODEC = SavedTick.codec(BuiltInRegistries.BLOCK.byNameCodec())
+                .listOf();
+        private static final String KEY = "ticks";
 
         @Override
-        public LevelChunkTicks<Block> read(IAttachmentHolder holder, ListTag tag, HolderLookup.Provider provider) {
+        public LevelChunkTicks<Block> read(IAttachmentHolder holder, ValueInput input) {
             if (!(holder instanceof LevelChunk chunk)) return new LevelChunkTicks<>();
-            return LevelChunkTicks.load(tag, v -> BuiltInRegistries.BLOCK.getOptional(Identifier.tryParse(v)), chunk.getPos());
+            List<SavedTick<Block>> ticks = input.read(KEY, CODEC).orElse(List.of());
+            return new LevelChunkTicks<>(SavedTick.filterTickListForChunk(ticks, chunk.getPos()));
         }
 
         @Override
-        public @Nullable ListTag write(LevelChunkTicks<Block> attachment, HolderLookup.Provider provider) {
+        public boolean write(LevelChunkTicks<Block> attachment, ValueOutput output) {
             var server = ServerLifecycleHooks.getCurrentServer();
-            if (server == null) return null;
-            return attachment.save(server.overworld().getGameTime(), v -> BuiltInRegistries.BLOCK.getKey(v).toString());
+            if (server == null) return false;
+            output.store(KEY, CODEC, attachment.pack(server.overworld().getGameTime()));
+            return true;
         }
     }
 }

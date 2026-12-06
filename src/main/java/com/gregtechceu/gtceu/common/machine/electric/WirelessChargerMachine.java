@@ -83,7 +83,7 @@ public class WirelessChargerMachine extends TieredEnergyMachine {
             if (player == null || !bounds.intersects(player.getBoundingBox())) continue;
             players.add(member);
             if (!previousPlayers.contains(member)) {
-                player.displayClientMessage(Component.translatable("gtceu.machine.wireless_charger.enter_range"), true);
+                player.sendOverlayMessage(Component.translatable("gtceu.machine.wireless_charger.enter_range"));
             }
             chargeInventory(player, chargeAmount);
         }
@@ -91,7 +91,7 @@ public class WirelessChargerMachine extends TieredEnergyMachine {
             if (players.contains(id)) continue;
             var player = level.getServer().getPlayerList().getPlayer(id);
             if (player != null) {
-                player.displayClientMessage(Component.translatable("gtceu.machine.wireless_charger.left_range"), true);
+                player.sendOverlayMessage(Component.translatable("gtceu.machine.wireless_charger.left_range"));
             }
         }
         previousPlayers = players;
@@ -140,10 +140,10 @@ public class WirelessChargerMachine extends TieredEnergyMachine {
             turbo = !turbo;
             setChanged();
             if (context.getPlayer() != null) {
-                context.getPlayer().displayClientMessage(Component.translatable(
+                context.getPlayer().sendSystemMessage(Component.translatable(
                         turbo ? "gtceu.machine.wireless_charger.mode.turbo" :
                                 "gtceu.machine.wireless_charger.mode.standard",
-                        FormattingUtil.formatNumbers(getRange(getTier(), turbo))), false);
+                        FormattingUtil.formatNumbers(getRange(getTier(), turbo))));
             }
         }
         return InteractionResult.CONSUME;

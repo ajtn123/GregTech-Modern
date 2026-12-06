@@ -145,7 +145,7 @@ public record MaterialIconType(String name) {
     }
 
     public Identifier getBlockTexturePath(@NotNull MaterialIconSet materialIconSet, @Nullable String suffix,
-                                                boolean doReadCache) {
+                                          boolean doReadCache) {
         if (doReadCache) {
             if (suffix == null || suffix.isBlank()) {
                 if (BLOCK_TEXTURE_CACHE.contains(this, materialIconSet))
@@ -262,7 +262,7 @@ public record MaterialIconType(String name) {
 
     @Nullable
     public Identifier getItemTexturePath(@NotNull MaterialIconSet materialIconSet, String suffix,
-                                               boolean doReadCache) {
+                                         boolean doReadCache) {
         if (doReadCache) {
             if (suffix == null || suffix.isBlank()) {
                 if (ITEM_TEXTURE_CACHE.contains(this, materialIconSet))

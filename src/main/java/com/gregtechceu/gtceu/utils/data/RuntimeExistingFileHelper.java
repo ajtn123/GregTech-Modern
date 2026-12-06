@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.utils.data;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.GTCEu;
 
 import net.minecraft.client.Minecraft;
@@ -14,6 +12,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
 
 import java.io.FileNotFoundException;
 import java.util.Collections;

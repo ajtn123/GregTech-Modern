@@ -14,11 +14,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.level.Level;
 
 import brachy.modularui.api.drawable.Text;
@@ -170,7 +170,7 @@ public abstract class ItemModule {
                           @Nullable BlockPos pos) {}
 
     public InteractionResult use(ModuleContext moduleContext, Level level, Player player,
-                                                  InteractionHand hand) {
+                                 InteractionHand hand) {
         return InteractionResult.PASS;
     }
 
@@ -196,7 +196,7 @@ public abstract class ItemModule {
 
     // Allows a custom armour texture to be used.
     public @Nullable Identifier getArmorTexture(ModuleContext context, Entity entity, EquipmentSlot slot,
-                                                      ArmorMaterial.Layer layer, boolean innerModel) {
+                                                ArmorMaterial.Layer layer, boolean innerModel) {
         return null;
     }
 

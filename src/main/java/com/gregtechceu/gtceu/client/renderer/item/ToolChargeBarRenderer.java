@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.client.renderer.item;
 
-import net.minecraft.util.ARGB;
-
 import com.gregtechceu.gtceu.api.item.IGTTool;
 import com.gregtechceu.gtceu.api.item.component.IDurabilityBar;
 import com.gregtechceu.gtceu.client.util.RenderUtil;
@@ -10,6 +8,7 @@ import com.gregtechceu.gtceu.core.mixins.client.GuiGraphicsAccessor;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 
 import brachy.modularui.drawable.GuiDraw;

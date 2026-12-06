@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeCategories;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
+import com.gregtechceu.gtceu.utils.TagUtil;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -16,7 +17,6 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.crafting.IntersectionIngredient;
@@ -642,8 +642,8 @@ public class VanillaStandardRecipes {
 
         CHEMICAL_BATH_RECIPES.recipeBuilder("decolor_wool")
                 .inputItems(IntersectionIngredient.of(
-                        Ingredient.of(ItemTags.WOOL),
-                        Ingredient.of(Tags.Items.DYED)))
+                        TagUtil.ingredient(ItemTags.WOOL),
+                        TagUtil.ingredient(Tags.Items.DYED)))
                 .inputFluids(Chlorine.getFluid(50))
                 .outputItems(new ItemStack(Blocks.WHITE_WOOL))
                 .category(GTRecipeCategories.CHEM_DYES)
@@ -651,8 +651,8 @@ public class VanillaStandardRecipes {
 
         CHEMICAL_BATH_RECIPES.recipeBuilder("decolor_carpet")
                 .inputItems(IntersectionIngredient.of(
-                        Ingredient.of(ItemTags.WOOL_CARPETS),
-                        Ingredient.of(Tags.Items.DYED)))
+                        TagUtil.ingredient(ItemTags.WOOL_CARPETS),
+                        TagUtil.ingredient(Tags.Items.DYED)))
                 .inputFluids(Chlorine.getFluid(25))
                 .outputItems(new ItemStack(Blocks.WHITE_CARPET))
                 .category(GTRecipeCategories.CHEM_DYES)
@@ -660,8 +660,8 @@ public class VanillaStandardRecipes {
 
         CHEMICAL_BATH_RECIPES.recipeBuilder("decolor_terracotta")
                 .inputItems(IntersectionIngredient.of(
-                        Ingredient.of(ItemTags.TERRACOTTA),
-                        Ingredient.of(Tags.Items.DYED)))
+                        TagUtil.ingredient(ItemTags.TERRACOTTA),
+                        TagUtil.ingredient(Tags.Items.DYED)))
                 .inputFluids(Chlorine.getFluid(50))
                 .outputItems(Items.TERRACOTTA)
                 .category(GTRecipeCategories.CHEM_DYES)
@@ -669,8 +669,8 @@ public class VanillaStandardRecipes {
 
         CHEMICAL_BATH_RECIPES.recipeBuilder("decolor_stained_glass")
                 .inputItems(IntersectionIngredient.of(
-                        Ingredient.of(Tags.Items.GLASS_BLOCKS),
-                        Ingredient.of(Tags.Items.DYED)))
+                        TagUtil.ingredient(Tags.Items.GLASS_BLOCKS),
+                        TagUtil.ingredient(Tags.Items.DYED)))
                 .inputFluids(Chlorine.getFluid(50))
                 .outputItems(Items.GLASS)
                 .category(GTRecipeCategories.CHEM_DYES)
@@ -678,8 +678,8 @@ public class VanillaStandardRecipes {
 
         CHEMICAL_BATH_RECIPES.recipeBuilder("decolor_stained_glass_pane")
                 .inputItems(IntersectionIngredient.of(
-                        Ingredient.of(Tags.Items.GLASS_PANES),
-                        Ingredient.of(Tags.Items.DYED)))
+                        TagUtil.ingredient(Tags.Items.GLASS_PANES),
+                        TagUtil.ingredient(Tags.Items.DYED)))
                 .inputFluids(Chlorine.getFluid(20))
                 .outputItems(Items.GLASS_PANE)
                 .category(GTRecipeCategories.CHEM_DYES)

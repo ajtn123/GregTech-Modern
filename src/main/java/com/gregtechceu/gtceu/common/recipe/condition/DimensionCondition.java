@@ -12,8 +12,8 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -68,7 +68,7 @@ public class DimensionCondition extends RecipeCondition<DimensionCondition> {
     @Override
     public RecipeUIModifier modifyUI() {
         return (recipe, widget) -> {
-            DimensionMarker dimMarker = GTRegistries.DIMENSION_MARKERS.getOptional(this.dimension.location()).orElse(
+            DimensionMarker dimMarker = GTRegistries.DIMENSION_MARKERS.getOptional(this.dimension.identifier()).orElse(
                     new DimensionMarker(DimensionMarker.MAX_TIER, () -> Blocks.BARRIER,
                             Component.literal(this.dimension.toString())));
             ItemStack icon = dimMarker.getIcon();
@@ -96,7 +96,7 @@ public class DimensionCondition extends RecipeCondition<DimensionCondition> {
     @Override
     public boolean testCondition(@NotNull GTRecipe recipe, @NotNull RecipeLogic recipeLogic) {
         Level level = recipeLogic.getLevel();
-        return dimension.location().equals(level.dimension().location());
+        return dimension.identifier().equals(level.dimension().identifier());
     }
 
     @Override
@@ -105,7 +105,7 @@ public class DimensionCondition extends RecipeCondition<DimensionCondition> {
     }
 
     public static Component getDimensionName(ResourceKey<Level> dimension) {
-        return getDimensionName(dimension.location());
+        return getDimensionName(dimension.identifier());
     }
 
     public static Component getDimensionName(Identifier dimension) {

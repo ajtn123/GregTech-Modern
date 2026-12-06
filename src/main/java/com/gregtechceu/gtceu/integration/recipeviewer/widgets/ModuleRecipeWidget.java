@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapability;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.item.module.*;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.common.recipe.type.EquipmentFoundryRecipe;
 
 import net.minecraft.network.chat.Component;
@@ -21,11 +22,13 @@ import brachy.modularui.value.IntValue;
 import brachy.modularui.widgets.CycleButtonWidget;
 import brachy.modularui.widgets.TextWidget;
 import brachy.modularui.widgets.layout.Flow;
+import lombok.experimental.ExtensionMethod;
 
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
+@ExtensionMethod(SizedIngredientExtensions.class)
 public class ModuleRecipeWidget extends Flow {
 
     private final EquipmentFoundryRecipe recipe;

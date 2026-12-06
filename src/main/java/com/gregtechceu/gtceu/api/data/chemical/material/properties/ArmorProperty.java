@@ -5,20 +5,21 @@ import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
+import com.gregtechceu.gtceu.utils.TagUtil;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
-import net.minecraft.util.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.equipment.ArmorMaterial;
 
 import com.google.common.base.Preconditions;
 import lombok.Getter;
@@ -99,7 +100,7 @@ public class ArmorProperty implements IMaterialProperty {
             this.repairIngredient = () -> null;
         } else if (this.repairIngredient == null) {
             this.repairIngredient = GTMemoizer
-                    .memoize(() -> Ingredient.of(ChemicalHelper.getTag(TagPrefix.plate, material)));
+                    .memoize(() -> TagUtil.ingredient(ChemicalHelper.getTag(TagPrefix.plate, material)));
         }
 
         if (this.layers == null) {
@@ -242,6 +243,6 @@ public class ArmorProperty implements IMaterialProperty {
     public interface CustomTextureGetter {
 
         Identifier getCustomTexture(ItemStack stack, Entity entity, EquipmentSlot slot,
-                                          ArmorMaterial.Layer layer);
+                                    ArmorMaterial.Layer layer);
     }
 }

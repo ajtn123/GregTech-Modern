@@ -241,10 +241,8 @@ public class ProspectorMapHandler<T> extends Widget<ProspectorMapHandler<T>> imp
         WaypointManager.setWaypoint(clickedItem.uniqueId,
                 clickedItem.name.getString(), clickedItem.color,
                 player.level().dimension(), clickedItem.position);
-        player.displayClientMessage(
-                Component.translatable("behavior.prospector.added_waypoint",
-                        clickedItem.name.copy().withStyle(style -> style.withColor(clickedItem.color))),
-                false);
+        player.sendSystemMessage(Component.translatable("behavior.prospector.added_waypoint",
+                clickedItem.name.copy().withStyle(style -> style.withColor(clickedItem.color))));
         this.getContext().getScreen().getMainPanel().closeIfOpen();
 
         Interactable.playButtonClickSound();

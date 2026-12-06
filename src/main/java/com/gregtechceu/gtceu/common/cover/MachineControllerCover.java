@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.common.cover;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
@@ -41,6 +39,7 @@ import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.Arrays;
 import java.util.List;

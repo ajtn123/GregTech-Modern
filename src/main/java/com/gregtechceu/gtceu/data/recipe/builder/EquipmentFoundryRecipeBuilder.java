@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.data.recipe.builder;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.item.module.ItemModule;
 import com.gregtechceu.gtceu.common.recipe.type.EquipmentFoundryRecipe;
+import com.gregtechceu.gtceu.utils.TagUtil;
 
 import net.minecraft.core.Holder;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -63,11 +64,11 @@ public class EquipmentFoundryRecipeBuilder {
     }
 
     public EquipmentFoundryRecipeBuilder ingredient(int tier, TagKey<Item> itemTag) {
-        return ingredient(tier, Ingredient.of(itemTag));
+        return ingredient(tier, TagUtil.ingredient(itemTag));
     }
 
     public EquipmentFoundryRecipeBuilder ingredient(TagKey<Item> itemTag) {
-        return ingredient(0, Ingredient.of(itemTag));
+        return ingredient(0, TagUtil.ingredient(itemTag));
     }
 
     public EquipmentFoundryRecipeBuilder ingredient(int tier, ItemStack itemStack) {

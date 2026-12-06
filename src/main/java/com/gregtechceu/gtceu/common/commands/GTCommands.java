@@ -12,8 +12,8 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.ResourceKeyArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -80,11 +80,11 @@ public class GTCommands {
                         .then(literal("give")
                                 .requires(ctx -> ctx.hasPermission(LEVEL_GAMEMASTERS))
                                 .then(argument("targets", EntityArgument.players())
-                                        .then(argument("cape", ResourceLocationArgument.id())
+                                        .then(argument("cape", IdentifierArgument.id())
                                                 .suggests(NOT_OWNED_CAPES)
                                                 .executes(ctx -> {
                                                     Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "targets");
-                                                    Collection<Identifier> cape = Collections.singleton(ResourceLocationArgument.getId(ctx, "cape"));
+                                                    Collection<Identifier> cape = Collections.singleton(IdentifierArgument.getId(ctx, "cape"));
                                                     return giveCapes(ctx.getSource(), players, cape);
                                                 }))
                                         .then(literal("*")
@@ -95,11 +95,11 @@ public class GTCommands {
                         .then(literal("take")
                                 .requires(ctx -> ctx.hasPermission(LEVEL_GAMEMASTERS))
                                 .then(argument("targets", EntityArgument.players())
-                                        .then(argument("cape", ResourceLocationArgument.id())
+                                        .then(argument("cape", IdentifierArgument.id())
                                                 .suggests(OWNED_CAPES)
                                                 .executes(ctx -> {
                                                     Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "targets");
-                                                    Collection<Identifier> cape = Collections.singleton(ResourceLocationArgument.getId(ctx, "cape"));
+                                                    Collection<Identifier> cape = Collections.singleton(IdentifierArgument.getId(ctx, "cape"));
                                                     return takeCapes(ctx.getSource(), players, cape);
                                                 }))
                                         .then(literal("*")
@@ -110,11 +110,11 @@ public class GTCommands {
                         .then(literal("use")
                                 .then(argument("target", EntityArgument.player())
                                         .requires(ctx -> ctx.hasPermission(LEVEL_ADMINS))
-                                        .then(argument("cape", ResourceLocationArgument.id())
+                                        .then(argument("cape", IdentifierArgument.id())
                                                 .suggests(OWNED_CAPES)
                                                 .executes(ctx -> {
                                                     ServerPlayer player = EntityArgument.getPlayer(ctx, "target");
-                                                    Identifier cape = ResourceLocationArgument.getId(ctx, "cape");
+                                                    Identifier cape = IdentifierArgument.getId(ctx, "cape");
                                                     return setActiveCape(ctx.getSource(), player, cape);
                                                 }))
                                         .then(literal("none")
@@ -122,11 +122,11 @@ public class GTCommands {
                                                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                                                     return setActiveCape(ctx.getSource(), player, null);
                                                 })))
-                                .then(argument("cape", ResourceLocationArgument.id())
+                                .then(argument("cape", IdentifierArgument.id())
                                         .suggests(OWNED_CAPES)
                                         .executes(ctx -> {
                                             ServerPlayer player = ctx.getSource().getPlayerOrException();
-                                            Identifier cape = ResourceLocationArgument.getId(ctx, "cape");
+                                            Identifier cape = IdentifierArgument.getId(ctx, "cape");
                                             return setActiveCape(ctx.getSource(), player, cape);
                                         }))
                                 .then(literal("none")
@@ -192,7 +192,7 @@ public class GTCommands {
 
     public static int giveCapes(CommandSourceStack source,
                                 Collection<ServerPlayer> targets, Collection<Identifier> capes)
-                                                                                                      throws CommandSyntaxException {
+                                                                                                throws CommandSyntaxException {
         int successes = 0;
 
         for (var player : targets) {
@@ -227,7 +227,7 @@ public class GTCommands {
 
     private static int takeCapes(CommandSourceStack source,
                                  Collection<ServerPlayer> targets, Collection<Identifier> capes)
-                                                                                                       throws CommandSyntaxException {
+                                                                                                 throws CommandSyntaxException {
         int successes = 0;
 
         for (var player : targets) {
@@ -256,7 +256,7 @@ public class GTCommands {
     }
 
     private static int setActiveCape(CommandSourceStack source, ServerPlayer player, Identifier cape)
-                                                                                                            throws CommandSyntaxException {
+                                                                                                      throws CommandSyntaxException {
         if (CapeRegistry.setActiveCape(player.getUUID(), cape)) {
             if (cape != null) {
                 source.sendSuccess(() -> Component.translatable(
@@ -277,7 +277,7 @@ public class GTCommands {
                                  BlockPos sourcePos) throws CommandSyntaxException {
         Holder.Reference<GTOreDefinition> vein = ResourceKeyArgument.resolveKey(context, "vein",
                 GTRegistries.Keys.ORE_VEIN, ERROR_INVALID_VEIN);
-        Identifier id = vein.key().location();
+        Identifier id = vein.key().identifier();
 
         ChunkPos chunkPos = ChunkPos.containing(sourcePos);
         ServerLevel level = context.getSource().getLevel();

@@ -12,8 +12,8 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -177,7 +177,7 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
 
     public static DimensionMarker[] getDimensionMarkers(Set<ResourceKey<Level>> dimensionFilter) {
         return dimensionFilter.stream()
-                .map(ResourceKey::location)
+                .map(ResourceKey::identifier)
                 .map(loc -> GTRegistries.DIMENSION_MARKERS.getOptional(loc).orElse(
                         new DimensionMarker(DimensionMarker.MAX_TIER, () -> Blocks.BARRIER,
                                 Component.literal(loc.toString()))))
@@ -187,19 +187,19 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
 
     public static String getOreName(GTOreDefinition oreDefinition) {
         Identifier id = Minecraft.getInstance().level.registryAccess()
-                .registryOrThrow(GTRegistries.Keys.ORE_VEIN).getKey(oreDefinition);
+                .lookupOrThrow(GTRegistries.Keys.ORE_VEIN).getKey(oreDefinition);
         return "gtceu.jei.ore_vein." + id.getPath();
     }
 
     public static String getFluidName(BedrockFluidDefinition fluid) {
         Identifier id = Minecraft.getInstance().level.registryAccess()
-                .registryOrThrow(GTRegistries.Keys.BEDROCK_FLUID).getKey(fluid);
+                .lookupOrThrow(GTRegistries.Keys.BEDROCK_FLUID).getKey(fluid);
         return "gtceu.jei.bedrock_fluid." + id.getPath();
     }
 
     public static String getBedrockOreName(BedrockOreDefinition oreDefinition) {
         Identifier id = Minecraft.getInstance().level.registryAccess()
-                .registryOrThrow(GTRegistries.Keys.BEDROCK_ORE).getKey(oreDefinition);
+                .lookupOrThrow(GTRegistries.Keys.BEDROCK_ORE).getKey(oreDefinition);
         return "gtceu.jei.bedrock_ore." + id.getPath();
     }
 
@@ -216,8 +216,8 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
 
     private static String veinYield(BedrockOreDefinition oreDefinition) {
         IntProvider yieldProvider = oreDefinition.yield();
-        int minYield = yieldProvider.getMinValue();
-        int maxYield = yieldProvider.getMaxValue();
+        int minYield = yieldProvider.minInclusive();
+        int maxYield = yieldProvider.maxInclusive();
         return String.format("%d - %d", minYield, maxYield);
     }
 

@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.common.machine.multiblock.part.hpca;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
@@ -16,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 
 import brachy.modularui.api.drawable.IDrawable;
 import lombok.Getter;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
 

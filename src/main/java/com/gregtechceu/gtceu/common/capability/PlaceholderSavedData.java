@@ -1,13 +1,13 @@
 package com.gregtechceu.gtceu.common.capability;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.api.placeholder.Placeholder;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+
+import org.jspecify.annotations.NullMarked;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;

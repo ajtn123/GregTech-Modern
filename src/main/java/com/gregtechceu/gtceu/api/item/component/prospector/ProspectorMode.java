@@ -22,8 +22,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -134,7 +134,7 @@ public abstract class ProspectorMode<T> {
         public String getUniqueId(Either<Material, BlockState> item) {
             return item.map(material -> MATERIAL_PREFIX + material.getResourceLocation(),
                     state -> state.getBlockHolder().unwrapKey()
-                            .map(ResourceKey::location)
+                            .map(ResourceKey::identifier)
                             .map(Identifier::toString)
                             .orElse("Unknown entry ???"));
         }
@@ -143,7 +143,7 @@ public abstract class ProspectorMode<T> {
         public void serialize(Either<Material, BlockState> item, FriendlyByteBuf buf) {
             item.ifLeft(material -> {
                 buf.writeBoolean(true);
-                buf.writeResourceLocation(material.getResourceLocation());
+                buf.writeIdentifier(material.getResourceLocation());
             }).ifRight(state -> {
                 buf.writeBoolean(false);
                 buf.writeNbt(NbtUtils.writeBlockState(state));
@@ -153,7 +153,7 @@ public abstract class ProspectorMode<T> {
         @Override
         public Either<Material, BlockState> deserialize(FriendlyByteBuf buf) {
             if (buf.readBoolean()) {
-                return Either.left(GTRegistries.MATERIALS.getValue(buf.readResourceLocation()));
+                return Either.left(GTRegistries.MATERIALS.getValue(buf.readIdentifier()));
             } else {
                 CompoundTag tag = buf.readNbt();
                 assert tag != null;
@@ -359,7 +359,7 @@ public abstract class ProspectorMode<T> {
 
         @Override
         public void serialize(BedrockOreInfo item, FriendlyByteBuf buf) {
-            buf.writeResourceLocation(item.material.getResourceLocation());
+            buf.writeIdentifier(item.material.getResourceLocation());
             buf.writeVarInt(item.weight);
             buf.writeVarInt(item.left);
             buf.writeVarInt(item.yield);
@@ -367,7 +367,7 @@ public abstract class ProspectorMode<T> {
 
         @Override
         public BedrockOreInfo deserialize(FriendlyByteBuf buf) {
-            Identifier materialId = buf.readResourceLocation();
+            Identifier materialId = buf.readIdentifier();
             return new BedrockOreInfo(
                     GTRegistries.MATERIALS.getValue(materialId),
                     buf.readVarInt(), buf.readVarInt(), buf.readVarInt());

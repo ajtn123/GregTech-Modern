@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.data.recipe.builder;
 
 import com.gregtechceu.gtceu.api.recipe.StrictShapedRecipe;
+import com.gregtechceu.gtceu.utils.TagUtil;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeBuilder;
@@ -57,7 +58,7 @@ public class ShapedRecipeBuilder {
     }
 
     public ShapedRecipeBuilder define(char cha, TagKey<Item> itemStack) {
-        key.put(cha, Ingredient.of(itemStack));
+        key.put(cha, TagUtil.ingredient(itemStack));
         return this;
     }
 

@@ -138,7 +138,7 @@ public class Predicates {
 
     private static String blockToString(Block block) {
         return BuiltInRegistries.BLOCK.get(BuiltInRegistries.BLOCK.getResourceKey(block).orElseThrow())
-                .map(r -> r.key().location().toString())
+                .map(r -> r.key().identifier().toString())
                 .orElse("unknown block");
     }
 
@@ -193,7 +193,7 @@ public class Predicates {
                     for (Fluid fluid : fluids) {
                         joiner.add(BuiltInRegistries.FLUID
                                 .get(BuiltInRegistries.FLUID.getResourceKey(fluid).orElseThrow())
-                                .map(r -> r.key().location().toString())
+                                .map(r -> r.key().identifier().toString())
                                 .orElse("unknown"));
                     }
                     builder.append(joiner);

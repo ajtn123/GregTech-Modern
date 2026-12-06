@@ -83,7 +83,7 @@ public class ModularArmorItem extends ArmorComponentItem implements IComponentIt
 
     @Override
     public @Nullable Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot,
-                                                      ArmorMaterial.Layer layer, boolean innerModel) {
+                                                ArmorMaterial.Layer layer, boolean innerModel) {
         var modular = GTCapabilityHelper.getModularItem(stack);
         if (modular == null) return super.getArmorTexture(stack, entity, slot, layer, innerModel);
 

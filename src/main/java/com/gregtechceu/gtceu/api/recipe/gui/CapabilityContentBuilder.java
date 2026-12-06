@@ -83,7 +83,7 @@ public interface CapabilityContentBuilder {
             if (innerContent.ingredient().getCustomIngredient() instanceof IntProviderIngredient ingredient) {
                 IntProvider countProvider = ingredient.getCountProvider();
                 tooltip.add(Component.translatable("gtceu.gui.content.count_range",
-                        countProvider.getMinValue(), countProvider.getMaxValue())
+                        countProvider.minInclusive(), countProvider.maxInclusive())
                         .withStyle(ChatFormatting.GOLD));
             }
             if (perTick) {
@@ -110,7 +110,7 @@ public interface CapabilityContentBuilder {
             if (ingredient.ingredient() instanceof IRangedIngredient provider) {
                 IntProvider countProvider = provider.getCountProvider();
                 tooltip.addLine(Component.translatable("gtceu.gui.content.fluid_range",
-                        countProvider.getMinValue(), countProvider.getMaxValue())
+                        countProvider.minInclusive(), countProvider.maxInclusive())
                         .withStyle(ChatFormatting.GOLD));
             }
             if (perTick) {

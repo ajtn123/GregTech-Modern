@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.data.recipe.builder;
 
+import com.gregtechceu.gtceu.utils.TagUtil;
+
 import net.minecraft.core.NonNullList;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -33,7 +35,7 @@ public class ShapelessRecipeBuilder {
     }
 
     public ShapelessRecipeBuilder requires(TagKey<Item> itemStack) {
-        return requires(Ingredient.of(itemStack));
+        return requires(TagUtil.ingredient(itemStack));
     }
 
     public ShapelessRecipeBuilder requires(ItemStack itemStack) {

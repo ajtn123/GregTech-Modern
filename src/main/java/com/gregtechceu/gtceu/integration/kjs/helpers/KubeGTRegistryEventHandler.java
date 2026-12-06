@@ -32,7 +32,7 @@ public class KubeGTRegistryEventHandler {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void registerAll(RegisterEvent event) {
         // only post the GT registry event for GT registries (excluding the recipe type registry)
-        if (!GTRegistries.getRegistryOrder().contains(event.getRegistryKey().location())) {
+        if (!GTRegistries.getRegistryOrder().contains(event.getRegistryKey().identifier())) {
             if (event.getRegistryKey().equals(Registries.RECIPE_TYPE)) {
                 handleRegistryEvent((ResourceKey) event.getRegistryKey(), event);
             }
@@ -50,14 +50,14 @@ public class KubeGTRegistryEventHandler {
 
         if (objStorage.objects.isEmpty()) {
             if (DevProperties.get().logRegistryEventObjects) {
-                GTCEu.LOGGER.info("Skipping {} registry - no objects to build", registryKey.location());
+                GTCEu.LOGGER.info("Skipping {} registry - no objects to build", registryKey.identifier());
             }
 
             return;
         }
 
         if (DevProperties.get().logRegistryEventObjects) {
-            GTCEu.LOGGER.info("Building {} objects of {} registry", objStorage.objects.size(), registryKey.location());
+            GTCEu.LOGGER.info("Building {} objects of {} registry", objStorage.objects.size(), registryKey.identifier());
         }
 
         int added = 0;
@@ -71,7 +71,7 @@ public class KubeGTRegistryEventHandler {
             }
 
             if (DevProperties.get().logRegistryEventObjects) {
-                ConsoleJS.STARTUP.info("+ " + registryKey.location() + " | " + builder.id);
+                ConsoleJS.STARTUP.info("+ " + registryKey.identifier() + " | " + builder.id);
             }
             added++;
 
@@ -84,7 +84,7 @@ public class KubeGTRegistryEventHandler {
 
         if (!objStorage.objects.isEmpty() && DevProperties.get().logRegistryEventObjects) {
             KubeJS.LOGGER.info("Registered {}/{} objects of {}", added, objStorage.objects.size(),
-                    registryKey.location());
+                    registryKey.identifier());
         }
     }
 }

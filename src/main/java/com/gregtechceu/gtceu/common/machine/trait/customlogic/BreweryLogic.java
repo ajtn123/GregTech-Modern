@@ -14,12 +14,12 @@ import com.gregtechceu.gtceu.common.fluid.potion.PotionFluidHelper;
 import com.gregtechceu.gtceu.core.mixins.PotionBrewingAccessor;
 import com.gregtechceu.gtceu.utils.TagUtil;
 
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionBrewing;
@@ -231,7 +231,7 @@ public enum BreweryLogic implements GTRecipeType.ICustomRecipeLogic {
         if (output != PotionContents.EMPTY) {
             name = Potion.getName(output.potion(), "");
         } else {
-            name = toFluid.getFluid().builtInRegistryHolder().key().location().getPath();
+            name = toFluid.getFluid().builtInRegistryHolder().key().identifier().getPath();
         }
 
         return GTRecipeTypes.BREWING_RECIPES.recipeBuilder("potion_forge_" + name)
@@ -315,7 +315,7 @@ public enum BreweryLogic implements GTRecipeType.ICustomRecipeLogic {
             FluidStack toFluid = PotionFluidHelper.getFluidFromPotionItem(impl.getOutput(),
                     PotionFluidHelper.MB_PER_RECIPE);
 
-            String name = toFluid.getFluid().builtInRegistryHolder().key().location().getPath();
+            String name = toFluid.getFluid().builtInRegistryHolder().key().identifier().getPath();
 
             Optional<Holder<Potion>> output = impl.getOutput()
                     .getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY)

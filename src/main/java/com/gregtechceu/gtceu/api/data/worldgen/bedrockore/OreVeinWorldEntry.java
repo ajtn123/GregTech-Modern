@@ -6,8 +6,8 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -48,7 +48,7 @@ public class OreVeinWorldEntry {
         tag.putInt("oreYield", oreYield);
         tag.putInt("operationsRemaining", operationsRemaining);
         if (definition != null && definition.unwrapKey().isPresent()) {
-            tag.putString("vein", definition.unwrapKey().get().location().toString());
+            tag.putString("vein", definition.unwrapKey().get().identifier().toString());
         }
         return tag;
     }

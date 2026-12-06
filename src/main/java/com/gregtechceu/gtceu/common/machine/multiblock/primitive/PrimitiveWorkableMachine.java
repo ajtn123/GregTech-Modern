@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.common.machine.multiblock.primitive;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -18,6 +16,7 @@ import com.gregtechceu.gtceu.common.machine.trait.hazard.EnvironmentalHazardEmit
 import net.neoforged.neoforge.fluids.FluidType;
 
 import lombok.Getter;
+import org.jspecify.annotations.NullMarked;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 

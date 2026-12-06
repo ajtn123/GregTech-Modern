@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.common.item.behavior;
 
-import net.minecraft.world.InteractionResult;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.cover.filter.Filters;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
@@ -8,6 +7,7 @@ import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +32,7 @@ public record FilterBehaviour<T, S extends Filter<T>>(Class<T> filterableObjectT
 
     @Override
     public InteractionResult use(ItemStack item, Level level, Player player,
-                                                  InteractionHand usedHand) {
+                                 InteractionHand usedHand) {
         if (!level.isClientSide()) {
             if (player.isCrouching()) {
                 UIFactories.playerInventory().openFromHand(player, usedHand);

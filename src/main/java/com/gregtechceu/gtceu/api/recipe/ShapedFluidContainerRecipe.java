@@ -8,23 +8,41 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.IntObjectPair;
 import org.jetbrains.annotations.NotNullByDefault;
 import org.jetbrains.annotations.Nullable;
 
-// TODO shapeless fluid container recipes
+import java.util.Optional;
+
 @NotNullByDefault
 public class ShapedFluidContainerRecipe extends ShapedRecipe {
 
-    public ShapedFluidContainerRecipe(String group, CraftingBookCategory category,
-                                      ShapedRecipePattern pattern, ItemStack result,
-                                      boolean showNotification) {
-        super(group, category, pattern, result, showNotification);
+    public static final MapCodec<ShapedFluidContainerRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance
+            .group(
+                    Recipe.CommonInfo.MAP_CODEC.forGetter(val -> val.commonInfo),
+                    CraftingRecipe.CraftingBookInfo.MAP_CODEC.forGetter(val -> val.bookInfo),
+                    ShapedRecipePattern.MAP_CODEC.forGetter(val -> val.pattern),
+                    ItemStackTemplate.CODEC.fieldOf("result")
+                            .forGetter(val -> ((ShapedRecipeAccessor) val).getResult()))
+            .apply(instance, ShapedFluidContainerRecipe::new));
+    public static final StreamCodec<RegistryFriendlyByteBuf, ShapedFluidContainerRecipe> STREAM_CODEC = StreamCodec
+            .composite(
+                    Recipe.CommonInfo.STREAM_CODEC, val -> val.commonInfo,
+                    CraftingRecipe.CraftingBookInfo.STREAM_CODEC, val -> val.bookInfo,
+                    ShapedRecipePattern.STREAM_CODEC, val -> val.pattern,
+                    ItemStackTemplate.STREAM_CODEC, val -> ((ShapedRecipeAccessor) val).getResult(),
+                    ShapedFluidContainerRecipe::new);
+    public static final RecipeSerializer<ShapedFluidContainerRecipe> SERIALIZER = new RecipeSerializer<>(CODEC,
+            STREAM_CODEC);
+
+    public ShapedFluidContainerRecipe(Recipe.CommonInfo commonInfo, CraftingRecipe.CraftingBookInfo bookInfo,
+                                      ShapedRecipePattern pattern, ItemStackTemplate result) {
+        super(commonInfo, bookInfo, pattern, result);
     }
 
     @Override
@@ -56,9 +74,9 @@ public class ShapedFluidContainerRecipe extends ShapedRecipe {
             if (i == replacedSlot) {
                 continue;
             }
-            ItemStack item = inv.getItem(i);
-            if (item.hasCraftingRemainingItem()) {
-                items.set(i, item.getCraftingRemainingItem());
+            ItemStackTemplate remainder = inv.getItem(i).getCraftingRemainder();
+            if (remainder != null) {
+                items.set(i, remainder.create());
             }
         }
 
@@ -74,17 +92,18 @@ public class ShapedFluidContainerRecipe extends ShapedRecipe {
             for (int y = 0; y < inv.height(); ++y) {
                 int offsetX = x - width;
                 int offsetY = y - height;
-                Ingredient ingredient = Ingredient.EMPTY;
+                Optional<Ingredient> ingredient = Optional.empty();
                 if (offsetX >= 0 && offsetY >= 0 && offsetX < this.getWidth() && offsetY < this.getHeight()) {
                     if (mirrored) {
-                        ingredient = this.getIngredients()
+                        ingredient = this.pattern.ingredients()
                                 .get(this.getWidth() - offsetX - 1 + offsetY * this.getWidth());
                     } else {
-                        ingredient = this.getIngredients().get(offsetX + offsetY * this.getWidth());
+                        ingredient = this.pattern.ingredients().get(offsetX + offsetY * this.getWidth());
                     }
                 }
 
-                if (ingredient.getCustomIngredient() instanceof FluidContainerIngredient fluidContainerIngredient) {
+                if (ingredient.isPresent() &&
+                        ingredient.get().getCustomIngredient() instanceof FluidContainerIngredient fluidContainerIngredient) {
                     int slot = x + y * inv.width();
                     ItemStack stack = inv.getItem(slot);
                     if (fluidContainerIngredient.test(stack)) {
@@ -98,51 +117,9 @@ public class ShapedFluidContainerRecipe extends ShapedRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
-        return GTRecipeSerializers.CRAFTING_SHAPED_FLUID_CONTAINER.get();
-    }
-
-    public static class Serializer implements RecipeSerializer<ShapedFluidContainerRecipe> {
-
-        // spotless:off
-        public static final MapCodec<ShapedFluidContainerRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
-                CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
-                ShapedRecipePattern.MAP_CODEC.forGetter(i -> i.pattern),
-                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(val -> ((ShapedRecipeAccessor) val).getResult()),
-                Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(val -> ((ShapedRecipeAccessor) val).getShowNotification())
-        ).apply(instance, ShapedFluidContainerRecipe::new));
-
-        public static final StreamCodec<RegistryFriendlyByteBuf, ShapedFluidContainerRecipe> STREAM_CODEC = StreamCodec.of(
-                ShapedFluidContainerRecipe.Serializer::toNetwork, ShapedFluidContainerRecipe.Serializer::fromNetwork
-        );
-        // spotless:on
-
-        @Override
-        public MapCodec<ShapedFluidContainerRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, ShapedFluidContainerRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-
-        private static ShapedFluidContainerRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
-            String group = buffer.readUtf();
-            CraftingBookCategory category = buffer.readEnum(CraftingBookCategory.class);
-            ShapedRecipePattern pattern = ShapedRecipePattern.STREAM_CODEC.decode(buffer);
-            ItemStack output = ItemStack.STREAM_CODEC.decode(buffer);
-            boolean showNotification = buffer.readBoolean();
-            return new ShapedFluidContainerRecipe(group, category, pattern, output, showNotification);
-        }
-
-        private static void toNetwork(RegistryFriendlyByteBuf buffer, ShapedFluidContainerRecipe recipe) {
-            buffer.writeUtf(recipe.getGroup());
-            buffer.writeEnum(recipe.category());
-            ShapedRecipePattern.STREAM_CODEC.encode(buffer, recipe.pattern);
-            ItemStack.STREAM_CODEC.encode(buffer, ((ShapedRecipeAccessor) recipe).getResult());
-            buffer.writeBoolean(((ShapedRecipeAccessor) recipe).getShowNotification());
-        }
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    public RecipeSerializer<ShapedRecipe> getSerializer() {
+        // ShapedRecipe pins the serializer's type argument; the codec still receives this subclass
+        return (RecipeSerializer) GTRecipeSerializers.CRAFTING_SHAPED_FLUID_CONTAINER.get();
     }
 }

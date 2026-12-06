@@ -19,8 +19,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
@@ -50,10 +50,10 @@ public class NightvisionGoggles extends ArmorLogicSuite {
                 toggleTimer = 5;
                 if (item.getCharge() < ArmorUtils.MIN_NIGHTVISION_CHARGE) {
                     nightVision = false;
-                    player.displayClientMessage(Component.translatable("armor.gtceu.night_vision.error"), true);
+                    player.sendOverlayMessage(Component.translatable("armor.gtceu.night_vision.error"));
                 } else {
-                    player.displayClientMessage(Component
-                            .translatable(LangUtils.enabledBoolean("armor.gtceu.night_vision", nightVision)), true);
+                    player.sendOverlayMessage(Component
+                            .translatable(LangUtils.enabledBoolean("armor.gtceu.night_vision", nightVision)));
                 }
             }
 
@@ -86,13 +86,13 @@ public class NightvisionGoggles extends ArmorLogicSuite {
         if (!world.isClientSide()) {
             player.removeEffect(MobEffects.NIGHT_VISION);
             if (sendMsg)
-                player.displayClientMessage(Component.translatable("armor.gtceu.night_vision.disabled"), true);
+                player.sendOverlayMessage(Component.translatable("armor.gtceu.night_vision.disabled"));
         }
     }
 
     @Override
     public Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot,
-                                            ArmorMaterial.Layer layer) {
+                                      ArmorMaterial.Layer layer) {
         return GTCEu.id("textures/armor/nightvision_goggles.png");
     }
 

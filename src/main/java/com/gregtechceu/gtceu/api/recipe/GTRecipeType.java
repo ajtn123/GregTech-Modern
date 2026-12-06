@@ -1,8 +1,8 @@
 package com.gregtechceu.gtceu.api.recipe;
 
-import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.*;
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
 import com.gregtechceu.gtceu.api.recipe.lookup.RecipeAdditionHandler;
@@ -13,14 +13,13 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
@@ -42,7 +41,7 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
     public static final String LANGUAGE_KEY_PATH = "recipe_type";
 
     @Getter
-    public GTRecipeSerializer serializer;
+    public RecipeSerializer<GTRecipe> serializer;
 
     @Getter
     public final Identifier id;
@@ -89,7 +88,7 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
         this.group = properties.group();
         this.category = GTRecipeCategory.registerDefault(this);
         this.serializer = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, this.id,
-                new GTRecipeSerializer());
+                GTRecipeSerializer.create());
 
         this.maxInputs.putAll(properties.maxInputs());
         this.maxOutputs.putAll(properties.maxOutputs());
@@ -218,17 +217,21 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
     }
 
     public RecipeHolder<GTRecipe> toGTRecipe(RecipeHolder<?> holder) {
-        var builder = recipeBuilder(holder.id());
+        var builder = recipeBuilder(holder.id().identifier());
         Recipe<?> recipe = holder.value();
-        for (var ingredient : recipe.getIngredients()) {
-            builder.inputItems(new SizedIngredient(ingredient, 1));
+        // Recipes no longer expose their ingredients and result generically; proxy recipe types are the
+        // single-input cooking recipes.
+        if (recipe instanceof SingleItemRecipe singleItemRecipe) {
+            Ingredient input = singleItemRecipe.input();
+            builder.inputItems(new SizedIngredient(input, 1));
+            ItemStack sample = input.items().findFirst().map(ItemStack::new).orElse(ItemStack.EMPTY);
+            builder.outputItems(singleItemRecipe.assemble(new SingleRecipeInput(sample)));
         }
-        builder.outputItems(recipe.getResultItem(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)));
-        if (recipe instanceof SmeltingRecipe smeltingRecipe) {
-            builder.duration(smeltingRecipe.getCookingTime());
+        if (recipe instanceof AbstractCookingRecipe cookingRecipe) {
+            builder.duration(cookingRecipe.cookingTime());
         }
         GTRecipe built = builder.build();
-        return new RecipeHolder<>(built.id, built);
+        return new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, built.id), built);
     }
 
     public void buildRepresentativeRecipes() {

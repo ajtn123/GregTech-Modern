@@ -2,11 +2,11 @@ package com.gregtechceu.gtceu.integration.kjs.helpers;
 
 import com.gregtechceu.gtceu.GTCEu;
 
-import net.minecraft.ResourceLocationException;
+import net.minecraft.IdentifierException;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.Codec;
@@ -29,8 +29,8 @@ public record GTResourceLocation(Identifier wrapped) {
         Identifier inner = switch (o) {
             case null -> null;
             case Identifier id -> id;
-            case ResourceKey<?> key -> key.location();
-            case Holder<?> holder -> holder.getKey() == null ? null : holder.getKey().location();
+            case ResourceKey<?> key -> key.identifier();
+            case Holder<?> holder -> holder.getKey() == null ? null : holder.getKey().identifier();
             case RegistryObjectKJS<?> key -> key.kjs$getIdLocation();
             default -> {
                 var s = o instanceof JsonPrimitive p ? p.getAsString() : o.toString();
@@ -38,7 +38,7 @@ public record GTResourceLocation(Identifier wrapped) {
 
                 try {
                     yield Identifier.parse(s);
-                } catch (ResourceLocationException ex) {
+                } catch (IdentifierException ex) {
                     throw new KubeRuntimeException("Could not create ID from '%s'!".formatted(s));
                 }
             }

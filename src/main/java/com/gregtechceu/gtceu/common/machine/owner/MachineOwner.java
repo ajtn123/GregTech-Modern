@@ -6,6 +6,8 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.neoforge.common.UsernameCache;
@@ -86,9 +88,14 @@ public abstract sealed class MachineOwner permits PlayerOwner, FTBOwner, Argonau
         return PLAYER_OWNERS.computeIfAbsent(playerUUID, PlayerOwner::new);
     }
 
+    private static boolean hasBypassLevel(Player player) {
+        PermissionLevel level = PermissionLevel.byId(ConfigHolder.INSTANCE.machines.ownerOPBypass);
+        return player.permissions().hasPermission(new Permission.HasCommandLevel(level));
+    }
+
     public static boolean canOpenOwnerMachine(Player player, MetaMachine machine) {
         if (!ConfigHolder.INSTANCE.machines.onlyOwnerGUI) return true;
-        if (player.hasPermissions(ConfigHolder.INSTANCE.machines.ownerOPBypass)) return true;
+        if (hasBypassLevel(player)) return true;
         var owner = machine.getOwner();
         if (owner == null) return true;
         return owner.isPlayerInTeam(player) || owner.isPlayerFriendly(player);
@@ -96,7 +103,7 @@ public abstract sealed class MachineOwner permits PlayerOwner, FTBOwner, Argonau
 
     public static boolean canBreakOwnerMachine(Player player, MetaMachine machine) {
         if (!ConfigHolder.INSTANCE.machines.onlyOwnerBreak) return true;
-        if (player.hasPermissions(ConfigHolder.INSTANCE.machines.ownerOPBypass)) return true;
+        if (hasBypassLevel(player)) return true;
         var owner = machine.getOwner();
         if (owner == null) return true;
         return owner.isPlayerInTeam(player);

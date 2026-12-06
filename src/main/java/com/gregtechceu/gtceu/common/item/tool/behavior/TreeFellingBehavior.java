@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.common.item.tool.behavior;
 
-import net.minecraft.world.InteractionResult;
 import com.gregtechceu.gtceu.api.item.IGTTool;
 import com.gregtechceu.gtceu.api.item.datacomponents.ToolBehaviors;
 import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
@@ -14,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -64,7 +64,7 @@ public class TreeFellingBehavior implements IToolBehavior<TreeFellingBehavior> {
 
     @Override
     public @NotNull InteractionResult onItemRightClick(@NotNull Level level,
-                                                                        Player player, @NotNull InteractionHand hand) {
+                                                       Player player, @NotNull InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         if (level.isClientSide() || !player.isShiftKeyDown()) {
             return InteractionResult.PASS;

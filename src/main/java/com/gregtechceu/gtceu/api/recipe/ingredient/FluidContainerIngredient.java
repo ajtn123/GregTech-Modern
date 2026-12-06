@@ -1,9 +1,13 @@
 package com.gregtechceu.gtceu.api.recipe.ingredient;
 
 import com.gregtechceu.gtceu.data.recipe.GTIngredientTypes;
+import com.gregtechceu.gtceu.utils.TagUtil;
 
+import net.minecraft.core.Holder;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
@@ -20,13 +24,12 @@ import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Arrays;
 import java.util.stream.Stream;
 
 public class FluidContainerIngredient implements ICustomIngredient {
 
     // spotless:off
-    public static final MapCodec<FluidContainerIngredient> CODEC = SizedFluidIngredient.NESTED_CODEC.fieldOf("fluid")
+    public static final MapCodec<FluidContainerIngredient> CODEC = SizedFluidIngredient.CODEC.fieldOf("fluid")
             .xmap(FluidContainerIngredient::new, FluidContainerIngredient::getFluid);
     // spotless:on
     @Getter
@@ -37,19 +40,16 @@ public class FluidContainerIngredient implements ICustomIngredient {
     }
 
     public FluidContainerIngredient(TagKey<Fluid> tag, int amount) {
-        this(SizedFluidIngredient.of(tag, amount));
+        this(TagUtil.sizedFluidIngredient(tag, amount));
     }
-
-    private Stream<ItemStack> cachedStacks;
 
     @NotNull
     @Override
-    public Stream<ItemStack> getItems() {
-        if (cachedStacks == null)
-            cachedStacks = Arrays.stream(this.fluid.getFluids())
-                    .map(stack -> stack.getFluid().getBucket().getDefaultInstance())
-                    .filter(s -> !s.isEmpty());
-        return this.cachedStacks;
+    public Stream<Holder<Item>> items() {
+        return this.fluid.ingredient().fluids().stream()
+                .map(fluid -> fluid.value().getBucket())
+                .filter(bucket -> bucket != Items.AIR)
+                .map(Item::builtInRegistryHolder);
     }
 
     @Override

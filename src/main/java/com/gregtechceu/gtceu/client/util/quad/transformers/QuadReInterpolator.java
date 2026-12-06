@@ -21,8 +21,8 @@ import com.gregtechceu.gtceu.client.model.quad.MutableQuadView;
 import com.gregtechceu.gtceu.client.model.quad.QuadView;
 import com.gregtechceu.gtceu.client.model.quad.transform.QuadTransform;
 
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.core.Direction;
+import net.minecraft.util.LightCoordsUtil;
 
 /**
  * This transformer Re-Interpolates the Color, UV's and LightMaps. Use this after all transformations that translate

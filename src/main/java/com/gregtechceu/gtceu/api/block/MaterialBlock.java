@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.api.block;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.blockentity.PipeBlockEntity;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
@@ -49,6 +47,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+
+import org.jspecify.annotations.NullMarked;
 
 import java.util.Set;
 
@@ -157,7 +157,7 @@ public class MaterialBlock extends Block {
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-                                              Player player, InteractionHand hand, BlockHitResult hit) {
+                                          Player player, InteractionHand hand, BlockHitResult hit) {
         if (this.tagPrefix != TagPrefix.frameGt.value()) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }

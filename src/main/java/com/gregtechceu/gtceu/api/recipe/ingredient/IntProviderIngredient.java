@@ -4,9 +4,12 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.data.recipe.GTIngredientTypes;
 
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.util.valueproviders.IntProviders;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
@@ -22,7 +25,6 @@ import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Arrays;
 import java.util.stream.Stream;
 
 import static com.gregtechceu.gtceu.api.recipe.ingredient.IntProviderFluidIngredient.intProviderEqual;
@@ -39,7 +41,7 @@ public class IntProviderIngredient implements ICustomIngredient, IRangedIngredie
     // spotless:off
     public static final MapCodec<IntProviderIngredient> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Ingredient.CODEC.fieldOf("inner").forGetter(IntProviderIngredient::getInner),
-            IntProvider.CODEC.fieldOf("count_provider").forGetter(IntProviderIngredient::getCountProvider),
+            IntProviders.CODEC.fieldOf("count_provider").forGetter(IntProviderIngredient::getCountProvider),
             Codec.INT.optionalFieldOf("sampled_count", -1).forGetter(IRangedIngredient::getSampledCount)
     ).apply(instance, IntProviderIngredient::new));
     // spotless:on
@@ -80,7 +82,7 @@ public class IntProviderIngredient implements ICustomIngredient, IRangedIngredie
      * @param countProvider usually as {@link net.minecraft.util.valueproviders.UniformInt#of(int, int)}
      */
     public static IntProviderIngredient of(Ingredient inner, IntProvider countProvider) {
-        Preconditions.checkArgument(countProvider.getMinValue() >= 0,
+        Preconditions.checkArgument(countProvider.minInclusive() >= 0,
                 "IntProviderIngredient must have a min value of at least 0.");
         return new IntProviderIngredient(inner, countProvider);
     }
@@ -90,7 +92,7 @@ public class IntProviderIngredient implements ICustomIngredient, IRangedIngredie
      * @param countProvider usually as {@link net.minecraft.util.valueproviders.UniformInt#of(int, int)}
      */
     public static IntProviderIngredient of(ItemStack stack, IntProvider countProvider) {
-        Ingredient inner = Ingredient.of(stack);
+        Ingredient inner = Ingredient.of(stack.getItem());
         return of(inner, countProvider);
     }
 
@@ -111,8 +113,8 @@ public class IntProviderIngredient implements ICustomIngredient, IRangedIngredie
     }
 
     @Override
-    public Stream<ItemStack> getItems() {
-        return Arrays.stream(getItemStacks());
+    public Stream<Holder<Item>> items() {
+        return inner.items();
     }
 
     @Override
@@ -148,8 +150,9 @@ public class IntProviderIngredient implements ICustomIngredient, IRangedIngredie
      * @return a {@link ItemStack} with count {@link IntProvider#getMaxValue()}
      */
     public @NotNull ItemStack getMaxSizeStack() {
-        if (inner.getItems().length == 0) return ItemStack.EMPTY;
-        else return inner.getItems()[0].copyWithCount(countProvider.getMaxValue());
+        return inner.items().findFirst()
+                .map(item -> new ItemStack(item, countProvider.maxInclusive()))
+                .orElse(ItemStack.EMPTY);
     }
 
     /**

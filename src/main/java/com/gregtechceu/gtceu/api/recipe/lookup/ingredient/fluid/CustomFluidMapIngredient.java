@@ -1,16 +1,19 @@
 package com.gregtechceu.gtceu.api.recipe.lookup.ingredient.fluid;
 
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.AbstractMapIngredient;
 
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 
+import lombok.experimental.ExtensionMethod;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+@ExtensionMethod(SizedIngredientExtensions.class)
 public class CustomFluidMapIngredient extends AbstractMapIngredient {
 
     protected FluidStack stack;

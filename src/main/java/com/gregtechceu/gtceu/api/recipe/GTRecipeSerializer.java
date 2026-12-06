@@ -34,7 +34,7 @@ import java.util.function.Function;
 import static com.gregtechceu.gtceu.utils.codec.GTCodecUtils.quietExceptionCodec;
 
 @SuppressWarnings("DataFlowIssue")
-public class GTRecipeSerializer implements RecipeSerializer<GTRecipe> {
+public final class GTRecipeSerializer {
 
     // spotless:off
     public static final Codec<GTRecipeType> GT_RECIPE_TYPE_CODEC = BuiltInRegistries.RECIPE_TYPE.byNameCodec()
@@ -48,7 +48,7 @@ public class GTRecipeSerializer implements RecipeSerializer<GTRecipe> {
     public static final StreamCodec<ByteBuf, GTRecipeType> GT_RECIPE_TYPE_STREAM_CODEC = new StreamCodec<>() {
 
         private static final StreamCodec<ByteBuf, RecipeType<?>> STREAM_CODEC = Identifier.STREAM_CODEC
-                .map(BuiltInRegistries.RECIPE_TYPE::get, BuiltInRegistries.RECIPE_TYPE::getKey);
+                .map(BuiltInRegistries.RECIPE_TYPE::getValue, BuiltInRegistries.RECIPE_TYPE::getKey);
 
         @Override
         public @NotNull GTRecipeType decode(@NotNull ByteBuf buffer) {
@@ -75,14 +75,14 @@ public class GTRecipeSerializer implements RecipeSerializer<GTRecipe> {
             .of(GTRecipeSerializer::toNetwork, GTRecipeSerializer::datapackSyncFromNetwork);
     // spotless:on
 
-    @Override
-    public @NotNull MapCodec<GTRecipe> codec() {
-        return CODEC;
-    }
+    private GTRecipeSerializer() {}
 
-    @Override
-    public @NotNull StreamCodec<RegistryFriendlyByteBuf, GTRecipe> streamCodec() {
-        return DATAPACK_SYNC_STREAM_CODEC;
+    /**
+     * Minecraft 26.1 made {@link RecipeSerializer} a record of codecs. Each GT recipe type registers its own instance
+     * because the serializer registry keys values by identity.
+     */
+    public static RecipeSerializer<GTRecipe> create() {
+        return new RecipeSerializer<>(CODEC, DATAPACK_SYNC_STREAM_CODEC);
     }
 
     public static Tuple<RecipeCapability<?>, List<Content>> entryReader(RegistryFriendlyByteBuf buf) {
@@ -132,8 +132,8 @@ public class GTRecipeSerializer implements RecipeSerializer<GTRecipe> {
     }
 
     public static GTRecipe fromNetwork(RegistryFriendlyByteBuf buf) {
-        Identifier recipeType = buf.readResourceLocation();
-        Identifier id = buf.readResourceLocation();
+        Identifier recipeType = buf.readIdentifier();
+        Identifier id = buf.readIdentifier();
         Map<RecipeCapability<?>, List<Content>> inputs = tuplesToMap(
                 readCollection(buf, GTRecipeSerializer::entryReader));
         Map<RecipeCapability<?>, List<Content>> tickInputs = tuplesToMap(
@@ -168,7 +168,7 @@ public class GTRecipeSerializer implements RecipeSerializer<GTRecipe> {
         int batchParallels = buf.readVarInt();
 
         int groupColor = buf.readInt();
-        Identifier categoryLoc = buf.readResourceLocation();
+        Identifier categoryLoc = buf.readIdentifier();
 
         GTRecipeType type = (GTRecipeType) BuiltInRegistries.RECIPE_TYPE.getValue(recipeType);
         GTRecipeCategory category = GTRegistries.RECIPE_CATEGORIES.getValue(categoryLoc);
@@ -201,8 +201,8 @@ public class GTRecipeSerializer implements RecipeSerializer<GTRecipe> {
     }
 
     public static void toNetwork(RegistryFriendlyByteBuf buf, @Nullable GTRecipe recipe) {
-        buf.writeResourceLocation(recipe.recipeType.id);
-        buf.writeResourceLocation(recipe.id);
+        buf.writeIdentifier(recipe.recipeType.id);
+        buf.writeIdentifier(recipe.id);
         writeCollection(recipe.inputs.entrySet(), buf, GTRecipeSerializer::entryWriter);
         writeCollection(recipe.tickInputs.entrySet(), buf, GTRecipeSerializer::entryWriter);
         writeCollection(recipe.outputs.entrySet(), buf, GTRecipeSerializer::entryWriter);
@@ -227,7 +227,7 @@ public class GTRecipeSerializer implements RecipeSerializer<GTRecipe> {
         buf.writeVarInt(recipe.subtickParallels);
         buf.writeVarInt(recipe.batchParallels);
         buf.writeInt(recipe.groupColor);
-        buf.writeResourceLocation(recipe.recipeCategory.id);
+        buf.writeIdentifier(recipe.recipeCategory.id);
         buf.writeBoolean(recipe.keepSpoilingProgress);
     }
 

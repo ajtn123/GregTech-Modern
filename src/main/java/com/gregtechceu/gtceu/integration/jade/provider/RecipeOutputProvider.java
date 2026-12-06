@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.ingredient.IntProviderFluidIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.IntProviderIngredient;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.integration.jade.GTElementHelper;
 import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;
 
@@ -30,6 +31,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
+import lombok.experimental.ExtensionMethod;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
@@ -42,6 +44,7 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+@ExtensionMethod(SizedIngredientExtensions.class)
 @ParametersAreNonnullByDefault
 public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, CompoundTag> {
 
@@ -207,8 +210,8 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
             MutableComponent text = CommonComponents.space();
             if (itemOutput.ingredient().getCustomIngredient() instanceof IntProviderFluidIngredient provider) {
                 text.append(Component.translatable("gtceu.gui.content.range",
-                        provider.getCountProvider().getMinValue(),
-                        provider.getCountProvider().getMaxValue()));
+                        provider.getCountProvider().minInclusive(),
+                        provider.getCountProvider().maxInclusive()));
             } else {
                 text.append(String.valueOf(itemOutput.count()));
             }
@@ -230,8 +233,8 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
             MutableComponent text = CommonComponents.space();
             if (fluidOutput.ingredient() instanceof IntProviderFluidIngredient provider) {
                 text.append(Component.translatable("gtceu.gui.content.range",
-                        FluidTextHelper.getUnicodeMillibuckets(provider.getCountProvider().getMinValue(), true),
-                        FluidTextHelper.getUnicodeMillibuckets(provider.getCountProvider().getMaxValue(), true)));
+                        FluidTextHelper.getUnicodeMillibuckets(provider.getCountProvider().minInclusive(), true),
+                        FluidTextHelper.getUnicodeMillibuckets(provider.getCountProvider().maxInclusive(), true)));
             } else {
                 text.append(FluidTextHelper.getUnicodeMillibuckets(fluidOutput.amount(), true));
             }

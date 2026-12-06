@@ -1,10 +1,10 @@
 package com.gregtechceu.gtceu.client.model.quad;
 
 import net.minecraft.client.renderer.FaceInfo;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.renderer.block.model.*;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BlockModelRotation;
-import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.core.BlockMath;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -16,10 +16,9 @@ import net.neoforged.neoforge.client.model.QuadTransformers;
 import com.mojang.math.Transformation;
 import org.jetbrains.annotations.Nullable;
 import org.joml.*;
+import org.joml.Vector3f;
 
 import java.lang.Math;
-
-import static net.minecraft.client.renderer.block.model.FaceBakery.calculateFacing;
 
 public class StaticFaceBakery {
 
@@ -362,5 +361,34 @@ public class StaticFaceBakery {
                 }
             }
         }
+    }
+
+    /**
+     * Minecraft 26.1 made {@code FaceBakery.calculateFacing} private and changed it to vertex positions; this is the
+     * 1.21.1 version for the packed vertex array used here (8 ints per vertex, position first).
+     */
+    private static Direction calculateFacing(int[] faceData) {
+        Vector3f v0 = new Vector3f(Float.intBitsToFloat(faceData[0]), Float.intBitsToFloat(faceData[1]),
+                Float.intBitsToFloat(faceData[2]));
+        Vector3f v1 = new Vector3f(Float.intBitsToFloat(faceData[8]), Float.intBitsToFloat(faceData[9]),
+                Float.intBitsToFloat(faceData[10]));
+        Vector3f v2 = new Vector3f(Float.intBitsToFloat(faceData[16]), Float.intBitsToFloat(faceData[17]),
+                Float.intBitsToFloat(faceData[18]));
+        Vector3f a = new Vector3f(v0).sub(v1);
+        Vector3f b = new Vector3f(v2).sub(v1);
+        Vector3f normal = b.cross(a).normalize();
+        if (!normal.isFinite()) {
+            return Direction.UP;
+        }
+        Direction best = null;
+        float closest = 0.0F;
+        for (Direction candidate : Direction.values()) {
+            float product = normal.dot(candidate.getUnitVec3f());
+            if (product >= 0.0F && product > closest) {
+                closest = product;
+                best = candidate;
+            }
+        }
+        return best == null ? Direction.UP : best;
     }
 }

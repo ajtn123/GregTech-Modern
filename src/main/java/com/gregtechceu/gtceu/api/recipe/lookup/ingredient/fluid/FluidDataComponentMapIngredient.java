@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.recipe.lookup.ingredient.fluid;
 
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.AbstractMapIngredient;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -8,10 +9,12 @@ import net.neoforged.neoforge.fluids.crafting.DataComponentFluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import lombok.experimental.ExtensionMethod;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
+@ExtensionMethod(SizedIngredientExtensions.class)
 public class FluidDataComponentMapIngredient extends FluidStackMapIngredient {
 
     protected DataComponentFluidIngredient componentIngredient;

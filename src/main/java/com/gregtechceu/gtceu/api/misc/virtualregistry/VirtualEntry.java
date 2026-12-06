@@ -1,8 +1,9 @@
 package com.gregtechceu.gtceu.api.misc.virtualregistry;
 
+import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
+
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
 
 import lombok.Getter;
 import lombok.Setter;

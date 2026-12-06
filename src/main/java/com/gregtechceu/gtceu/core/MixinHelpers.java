@@ -35,8 +35,8 @@ import net.minecraft.core.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.packs.VanillaBlockLoot;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.*;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
@@ -235,7 +235,7 @@ public class MixinHelpers {
 
                     TagLoader.EntryWithSource entry = makeFluidEntry(fluid);
 
-                    Identifier fluidIdTag = fluid.builtInRegistryHolder().key().location();
+                    Identifier fluidIdTag = fluid.builtInRegistryHolder().key().identifier();
                     fluidIdTag = Identifier.fromNamespaceAndPath("c", fluidIdTag.getPath());
                     tagMap.computeIfAbsent(fluidIdTag, path -> new ArrayList<>()).add(entry);
 
@@ -266,7 +266,7 @@ public class MixinHelpers {
     }
 
     public static TagLoader.EntryWithSource makeItemEntry(ItemLike item) {
-        return makeElementEntry(item.asItem().builtInRegistryHolder().key().location());
+        return makeElementEntry(item.asItem().builtInRegistryHolder().key().identifier());
     }
 
     public static TagLoader.EntryWithSource makeBlockEntry(Supplier<? extends Block> block) {
@@ -274,11 +274,11 @@ public class MixinHelpers {
     }
 
     public static TagLoader.EntryWithSource makeBlockEntry(Block block) {
-        return makeElementEntry(block.builtInRegistryHolder().key().location());
+        return makeElementEntry(block.builtInRegistryHolder().key().identifier());
     }
 
     public static TagLoader.EntryWithSource makeFluidEntry(Fluid fluid) {
-        return makeElementEntry(fluid.builtInRegistryHolder().key().location());
+        return makeElementEntry(fluid.builtInRegistryHolder().key().identifier());
     }
 
     public static TagLoader.EntryWithSource makeElementEntry(Identifier id) {
@@ -293,7 +293,7 @@ public class MixinHelpers {
                                              final RegistryAccess.Frozen access) {
         final VanillaBlockLoot blockLoot = new VanillaBlockLoot(access);
 
-        Holder<Enchantment> fortune = access.registryOrThrow(Registries.ENCHANTMENT)
+        Holder<Enchantment> fortune = access.lookupOrThrow(Registries.ENCHANTMENT)
                 .getHolderOrThrow(Enchantments.FORTUNE);
         GTMaterialBlocks.MATERIAL_BLOCKS.rowMap().forEach((prefix, map) -> {
             if (TagPrefix.ORES.containsKey(prefix)) {
@@ -391,13 +391,13 @@ public class MixinHelpers {
         KJSCallWrapper.updateRegistryAccessContainer(registries);
 
         KJSCallWrapper.postEventWithRegistry(KJSCallWrapper::postOreVeinEvent,
-                registries.registryOrThrow(GTRegistries.Keys.ORE_VEIN));
+                registries.lookupOrThrow(GTRegistries.Keys.ORE_VEIN));
 
         KJSCallWrapper.postEventWithRegistry(KJSCallWrapper::postBedrockFluidEvent,
-                registries.registryOrThrow(GTRegistries.Keys.BEDROCK_FLUID));
+                registries.lookupOrThrow(GTRegistries.Keys.BEDROCK_FLUID));
 
         KJSCallWrapper.postEventWithRegistry(KJSCallWrapper::postBedrockOreEvent,
-                registries.registryOrThrow(GTRegistries.Keys.BEDROCK_ORE));
+                registries.lookupOrThrow(GTRegistries.Keys.BEDROCK_ORE));
     }
 
     public static void addFluidTexture(Material material, FluidStorage.FluidEntry value) {

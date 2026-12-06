@@ -15,9 +15,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -159,7 +159,7 @@ public class SpoilUtils {
             }
         }
         for (int i = 0; i < count; i++) {
-            type.spawn(level, pos, MobSpawnType.CONVERSION);
+            type.spawn(level, pos, EntitySpawnReason.CONVERSION);
         }
     }
 

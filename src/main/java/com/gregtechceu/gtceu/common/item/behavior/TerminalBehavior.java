@@ -40,6 +40,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+
 import appeng.api.ids.AEComponents;
 import brachy.modularui.factory.ClientGUI;
 import brachy.modularui.factory.PlayerInventoryGuiData;
@@ -172,7 +173,7 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
         }
 
         if (level.isClientSide()) {
-            player.displayClientMessage(Component.literal("Loaded controller information"), false);
+            player.sendSystemMessage(Component.literal("Loaded controller information"));
         } else {
             itemStack.set(GTDataComponents.TERMINAL_CONTROLLER_INFO, new ControllerInfo(controller));
             itemStack.remove(GTDataComponents.MULTI_SCHEMA_INFO);
@@ -186,10 +187,10 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
 
     @Override
     public InteractionResult use(ItemStack item, Level level, Player player,
-                                                  InteractionHand usedHand) {
+                                 InteractionHand usedHand) {
         if (!shouldOpenUI(player.getItemInHand(usedHand))) {
             if (level.isClientSide())
-                player.displayClientMessage(Component.literal("No controller information loaded"), false);
+                player.sendSystemMessage(Component.literal("No controller information loaded"));
             return InteractionResult.PASS;
         }
 

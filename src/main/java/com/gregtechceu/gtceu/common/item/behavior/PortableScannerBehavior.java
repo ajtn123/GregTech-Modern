@@ -117,7 +117,7 @@ public class PortableScannerBehavior implements IInteractionItem, IAddInformatio
 
     @Override
     public InteractionResult use(ItemStack item, Level level, Player player,
-                                                  InteractionHand usedHand) {
+                                 InteractionHand usedHand) {
         if (player.isShiftKeyDown()) {
             if (!level.isClientSide()) {
                 setNextMode(item);
@@ -168,7 +168,7 @@ public class PortableScannerBehavior implements IInteractionItem, IAddInformatio
                             .withStyle(ChatFormatting.AQUA),
                     Component.translatable(FormattingUtil.formatNumbers(pos.getZ()))
                             .withStyle(ChatFormatting.AQUA),
-                    Component.translatable(level.dimension().location().toString())
+                    Component.translatable(level.dimension().identifier().toString())
                             .withStyle(ChatFormatting.AQUA)));
 
             // Hardness and blast resistance

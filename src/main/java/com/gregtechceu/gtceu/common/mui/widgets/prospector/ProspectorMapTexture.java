@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.common.mui.widgets.prospector;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.api.item.component.prospector.ProspectingUpdatePacket;
 import com.gregtechceu.gtceu.api.item.component.prospector.ProspectorMode;
 import com.gregtechceu.gtceu.utils.GradientUtil;
@@ -27,6 +25,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
+import org.jspecify.annotations.NullMarked;
 import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;

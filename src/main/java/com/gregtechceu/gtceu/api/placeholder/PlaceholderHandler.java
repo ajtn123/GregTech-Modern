@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.api.placeholder;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.placeholder.exceptions.PlaceholderException;
 import com.gregtechceu.gtceu.api.placeholder.exceptions.UnclosedBracketException;
@@ -15,7 +13,7 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.ResourceLocationException;
+import net.minecraft.IdentifierException;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.*;
 import net.minecraft.network.chat.MutableComponent;
@@ -40,6 +38,7 @@ import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.textfield.TextFieldWidget;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.*;
 
@@ -93,7 +92,7 @@ public class PlaceholderHandler {
         try {
             return ResourceKey.create(GTRegistries.Keys.PLACEHOLDER,
                     GTCEu.id(FormattingUtil.toLowerCaseUnderscore(placeholder)));
-        } catch (ResourceLocationException e) {
+        } catch (IdentifierException e) {
             return null;
         }
     }

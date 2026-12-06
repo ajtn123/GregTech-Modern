@@ -1,9 +1,9 @@
 package com.gregtechceu.gtceu.api.item.datacomponents;
 
-import net.minecraft.util.Util;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Util;
 
 import com.google.common.base.Preconditions;
 import com.mojang.serialization.Codec;

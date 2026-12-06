@@ -90,7 +90,7 @@ public class ToolModeSwitchBehavior implements IToolBehavior<ToolModeSwitchBehav
 
     @Override
     public @NotNull InteractionResult onItemRightClick(@NotNull Level world, @NotNull Player player,
-                                                                        @NotNull InteractionHand hand) {
+                                                       @NotNull InteractionHand hand) {
         var itemStack = player.getItemInHand(hand);
         if (player.isShiftKeyDown()) {
             var toolTypes = ToolHelper.getToolTypes(itemStack);
@@ -98,9 +98,7 @@ public class ToolModeSwitchBehavior implements IToolBehavior<ToolModeSwitchBehav
                 var newMode = itemStack.getOrDefault(GTDataComponents.TOOL_MODE, ModeType.BOTH).nextMode();
                 itemStack.set(GTDataComponents.TOOL_MODE, newMode);
 
-                player.displayClientMessage(
-                        Component.translatable("metaitem.machine_configuration.mode", newMode.getName()),
-                        true);
+                player.sendOverlayMessage(Component.translatable("metaitem.machine_configuration.mode", newMode.getName()));
             }
             return InteractionResult.SUCCESS.heldItemTransformedTo(itemStack);
         }

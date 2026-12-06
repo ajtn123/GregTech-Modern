@@ -24,7 +24,7 @@ public class DataItemBehavior implements IInteractionItem {
 
     @Override
     public InteractionResult use(ItemStack item, Level level, Player player,
-                                                  InteractionHand usedHand) {
+                                 InteractionHand usedHand) {
         if (player.isShiftKeyDown()) {
             ItemStack stack = player.getItemInHand(usedHand);
             int permissionLevel = 0;

@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.integration.ae2;
 
-import org.jspecify.annotations.NullMarked;
-
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.cover.filter.Filters;
 import com.gregtechceu.gtceu.api.placeholder.*;
@@ -34,6 +32,7 @@ import appeng.api.stacks.KeyCounter;
 import appeng.me.helpers.IGridConnectedBlockEntity;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3i;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
 

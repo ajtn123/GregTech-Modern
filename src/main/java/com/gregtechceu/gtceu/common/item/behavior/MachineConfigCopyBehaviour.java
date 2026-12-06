@@ -89,11 +89,11 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
                 configTag.put(ITEMS_TO_PASTE, itemsTag);
             } else {
                 stack.remove(GTDataComponents.DATA_COPY_TAG);
-                player.displayClientMessage(Component.translatable("behaviour.memory_card.client_msg.cleared"), true);
+                player.sendOverlayMessage(Component.translatable("behaviour.memory_card.client_msg.cleared"));
                 return InteractionResult.SUCCESS;
             }
 
-            player.displayClientMessage(Component.translatable("behaviour.memory_card.client_msg.copied"), true);
+            player.sendOverlayMessage(Component.translatable("behaviour.memory_card.client_msg.copied"));
 
         } else {
             List<ItemStack> items = new ArrayList<>();
@@ -103,8 +103,7 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
             });
 
             if (!player.isCreative() && !GTTransferUtils.extractItemsFromPlayerInv(player, items, true)) {
-                player.displayClientMessage(Component.translatable("behaviour.memory_card.client_msg.missing_items"),
-                        true);
+                player.sendOverlayMessage(Component.translatable("behaviour.memory_card.client_msg.missing_items"));
                 return InteractionResult.FAIL;
             }
             if (!player.isCreative()) GTTransferUtils.extractItemsFromPlayerInv(player, items, false);
@@ -113,7 +112,7 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
                 copyable.pasteConfig((ServerPlayer) player, configTag);
             }
 
-            player.displayClientMessage(Component.translatable("behaviour.memory_card.client_msg.pasted"), true);
+            player.sendOverlayMessage(Component.translatable("behaviour.memory_card.client_msg.pasted"));
 
         }
 

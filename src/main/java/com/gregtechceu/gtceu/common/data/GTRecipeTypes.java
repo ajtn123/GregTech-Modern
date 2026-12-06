@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.recipe.*;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
 import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.sound.ExistingSoundEntry;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
@@ -40,12 +41,14 @@ import brachy.modularui.drawable.progress.ProgressDrawable;
 import brachy.modularui.widgets.ProgressWidget;
 import brachy.modularui.widgets.layout.Flow;
 import com.tterrag.registrate.util.entry.RegistryEntry;
+import lombok.experimental.ExtensionMethod;
 
 import java.util.Collections;
 import java.util.List;
 
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
+@ExtensionMethod(SizedIngredientExtensions.class)
 public class GTRecipeTypes {
 
     public static final String STEAM = "steam";
@@ -65,9 +68,9 @@ public class GTRecipeTypes {
                     })
             .register();
 
-    public static final RegistryEntry<RecipeSerializer<?>, EquipmentFoundryRecipe.Serializer> EQUIPMENT_FOUNDRY_SERIALIZER = REGISTRATE
+    public static final RegistryEntry<RecipeSerializer<?>, RecipeSerializer<EquipmentFoundryRecipe>> EQUIPMENT_FOUNDRY_SERIALIZER = REGISTRATE
             .generic("equipment_foundry",
-                    Registries.RECIPE_SERIALIZER, EquipmentFoundryRecipe.Serializer::new)
+                    Registries.RECIPE_SERIALIZER, () -> EquipmentFoundryRecipe.SERIALIZER)
             .register();
 
     //////////////////////////////////////

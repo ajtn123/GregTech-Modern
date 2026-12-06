@@ -236,7 +236,7 @@ public class MachineModelLoader implements IGeometryLoader<UnbakedMachineModel> 
     }
 
     public static Either<Identifier, UnbakedModel> parseVariant(JsonElement value,
-                                                                      JsonDeserializationContext context) throws JsonParseException {
+                                                                JsonDeserializationContext context) throws JsonParseException {
         if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()) {
             String modelName = value.getAsString();
             return Either.left(Identifier.parse(modelName));
