@@ -174,18 +174,11 @@ public class GTCEu {
     public static class Mods {
 
         public static boolean isAnyRecipeViewerLoaded() {
-            return isModLoaded(GTValues.MODID_EMI) || isModLoaded(GTValues.MODID_JEI) ||
-                    isModLoaded(GTValues.MODID_REI);
+            return isModLoaded(GTValues.MODID_JEI) || isModLoaded(GTValues.MODID_REI);
         }
 
         public static boolean isJEILoaded() {
-            return !(isModLoaded(GTValues.MODID_EMI) || isModLoaded(GTValues.MODID_REI)) &&
-                    isModLoaded(GTValues.MODID_JEI);
-        }
-
-        public static boolean isEMILoaded() {
-            // TODO 26.1: check isModLoaded(MODID_EMI) and EmiConfig.enabled when EMI has a 26.1 build
-            return false;
+            return !isModLoaded(GTValues.MODID_REI) && isModLoaded(GTValues.MODID_JEI);
         }
 
         public static boolean isKubeJSLoaded() {
@@ -196,8 +189,8 @@ public class GTCEu {
             return isModLoaded(GTValues.MODID_IRIS) || isModLoaded(GTValues.MODID_OCULUS);
         }
 
-        public static boolean isSodiumEmbeddiumLoaded() {
-            return isModLoaded(GTValues.MODID_SODIUM) || isModLoaded(GTValues.MODID_EMBEDDIUM);
+        public static boolean isSodiumLoaded() {
+            return isModLoaded(GTValues.MODID_SODIUM);
         }
 
         public static boolean isAE2Loaded() {

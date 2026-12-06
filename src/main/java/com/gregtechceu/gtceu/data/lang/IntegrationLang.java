@@ -19,7 +19,7 @@ public class IntegrationLang {
         initOwnershipLang(provider);
     }
 
-    /** JEI, REI, EMI */
+    /** JEI, REI */
     private static void initRecipeViewerLang(RegistrateLangProvider provider) {
         provider.add("gtceu.jei.multiblock_info", "Multiblock Info");
         provider.add("gtceu.jei.ore_processing_diagram", "Ore Processing Diagram");

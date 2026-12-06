@@ -28,7 +28,6 @@ public class CategoryIcon {
 
     public Object get() {
         if (wrappedValue != null) return wrappedValue;
-        // TODO 26.1: wrap the icon for EMI (EmiTexture, EmiStack) when EMI has a 26.1 build
         if (GTCEu.Mods.isJEILoaded()) {
             wrappedValue = texture.map(JeiCallWrapper::getRenderable, JeiCallWrapper::getRenderable);
         }

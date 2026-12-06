@@ -344,7 +344,6 @@ public class AEConfigWidget extends Widget<AEConfigWidget>
     @Override
     public boolean ingredientHandlingOverride(Object ingredient) {
         if (isAutoPull() || syncManager == null) return false;
-        // TODO 26.1: also accept EMI stacks when EMI has a 26.1 build
         if (isFluid) {
             if (!(ingredient instanceof FluidStack ingredientFluid) || ingredientFluid.isEmpty()) return false;
             FluidStack fluidStack = ingredientFluid.copy();

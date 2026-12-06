@@ -113,13 +113,11 @@ public class GTValues {
 
     public static final String MODID_JEI = "jei",
             MODID_REI = "roughlyenoughitems",
-            MODID_EMI = "emi",
             MODID_APPENG = "ae2",
             MODID_KUBEJS = "kubejs",
             MODID_IRIS = "iris",
             MODID_OCULUS = "oculus",
             MODID_SODIUM = "sodium",
-            MODID_EMBEDDIUM = "embeddium",
             MODID_OPTIFINE = "optifine",
             MODID_CREATE = "create",
             MODID_CURIOS = "curios",

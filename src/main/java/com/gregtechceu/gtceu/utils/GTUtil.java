@@ -715,7 +715,6 @@ public class GTUtil {
     }
 
     public static void openRecipeViewerCategory(GTRecipeCategory category) {
-        // TODO 26.1: open the EMI category when EMI has a 26.1 build
         if (GTCEu.Mods.isJEILoaded()) {
             JeiCallWrapper.openRecipeCategory(category);
         }

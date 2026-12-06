@@ -43,7 +43,6 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import static com.gregtechceu.gtceu.api.GTValues.MODID_EMBEDDIUM;
 import static com.gregtechceu.gtceu.api.GTValues.MODID_SODIUM;
 import static com.gregtechceu.gtceu.client.bloom.BloomShaderManager.BLOOM_TARGET;
 import static com.gregtechceu.gtceu.core.config.GTEarlyConfig.isModLoaded;
@@ -62,7 +61,7 @@ public class BloomRenderer {
     private static final ScopedValue.Object<Supplier<VertexConsumer>> bloomChunkContext = new ScopedValue.Object<>();
 
     public static boolean usesChunkPassBackend() {
-        return !SafeMode.enabled() && (isModLoaded(MODID_SODIUM) || isModLoaded(MODID_EMBEDDIUM));
+        return !SafeMode.enabled() && isModLoaded(MODID_SODIUM);
     }
 
     @ApiStatus.Internal

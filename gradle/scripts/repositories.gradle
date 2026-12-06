@@ -13,7 +13,7 @@ repositories {
         }
     }
 
-    exclusiveContent { // JEI, embeddium, ModernFix
+    exclusiveContent { // JEI, ModernFix
         forRepository { maven { url = "https://maven.blamejared.com" } }
         filter {
             includeGroup("mezz.jei")
@@ -76,10 +76,6 @@ repositories {
     exclusiveContent { // Curseforge Maven
         forRepository { maven { url = "https://cursemaven.com/" } }
         filter { includeGroup("curse.maven") }
-    }
-    exclusiveContent { // terraformers - EMI
-        forRepository { maven { url = "https://maven.terraformersmc.com/releases/" } }
-        filter { includeGroup("dev.emi") }
     }
     exclusiveContent { // architectury
         forRepository { maven { url = "https://maven.shedaniel.me/" } }

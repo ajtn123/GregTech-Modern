@@ -336,7 +336,6 @@ public class LangHandler {
         provider.add("item.gtceu.uxv_voltage_coil.tooltip", "Epic Coil");
         provider.add("item.gtceu.opv_voltage_coil.tooltip", "Legendary Coil");
         provider.add("item.gtceu.max_voltage_coil.tooltip", "Maximum Coil");
-        provider.add("emi.category.gtceu.equipment_foundry", "Equipment Foundry");
         provider.add("metaitem.record.sus.tooltip", "§7Leonz - Among Us Drip");
         provider.add("item.gtceu.nan_certificate.tooltip", "Challenge Accepted!");
         provider.add("item.gtceu.blacklight.tooltip", "Long-Wave §dUltraviolet§7 light source");

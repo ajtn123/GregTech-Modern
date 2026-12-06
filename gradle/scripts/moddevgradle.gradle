@@ -69,7 +69,7 @@ neoForge {
             systemProperty('neoforge.enabledGameTestNamespaces', project.mod_id)
         }
 
-        // Client with GTM + Jade, EMI, AE2
+        // Client with GTM + Jade, AE2
         cleanClient {
             client()
             sourceSet = sourceSets.client

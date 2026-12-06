@@ -18,7 +18,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
  * pipelines are registered with {@link #registerPipelines}.
  * <p>
  * The bloom and face layer render types of earlier versions are gone: bloom waits for a renderer port, and the
- * face layer pass only served Sodium and Embeddium, which have no 26.1 port yet.
+ * face layer pass only served Sodium, whose compatibility waits for the renderer port.
  */
 public final class GTRenderTypes {
 
