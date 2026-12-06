@@ -73,7 +73,7 @@ public class AutoChargeItemModule extends TieredItemModule {
     public void onInventoryTick(ModuleContext moduleContext, Player player) {
         super.onInventoryTick(moduleContext, player);
         if (!isEnabled(moduleContext)) return;
-        MetaMachine machine = getLinkedMachine(player.getServer(), moduleContext);
+        MetaMachine machine = getLinkedMachine(player.level().getServer(), moduleContext);
         IElectricItem electricItem = GTCapabilityHelper.getElectricItem(moduleContext.getAppliedTo());
         if (electricItem == null) return;
         AutoChargeModuleData data = moduleContext.getData(AutoChargeModuleData.class);
@@ -151,8 +151,8 @@ public class AutoChargeItemModule extends TieredItemModule {
         if (linkedPos == null) return null;
         Level level = server.getLevel(linkedPos.dimension());
 
-        var chunkPos = new ChunkPos(linkedPos.pos());
-        if (level == null || !level.hasChunk(chunkPos.x, chunkPos.z)) return null;
+        var chunkPos = ChunkPos.containing(linkedPos.pos());
+        if (level == null || !level.hasChunk(chunkPos.x(), chunkPos.z())) return null;
         if (level.getBlockEntity(linkedPos.pos()) instanceof MetaMachine m) {
             return m;
         }

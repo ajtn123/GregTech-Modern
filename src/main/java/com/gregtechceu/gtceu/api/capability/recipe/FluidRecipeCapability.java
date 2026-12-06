@@ -368,7 +368,7 @@ public class FluidRecipeCapability extends RecipeCapability<SizedFluidIngredient
                 simple.fluidSet().unwrapKey().isPresent()) {
             return FluidTagList.of(simple.fluidSet().unwrapKey().get(), amount, DataComponentPatch.EMPTY);
         } else if (ingredient.ingredient() instanceof DataComponentFluidIngredient component) {
-            var key = component.fluids().unwrapKey();
+            var key = component.fluidSet().unwrapKey();
             if (key.isPresent()) {
                 return FluidTagList.of(key.get(), amount, component.components().asPatch());
             }

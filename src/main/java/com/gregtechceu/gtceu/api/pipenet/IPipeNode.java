@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.client.model.GTModelProperties;
 
 import net.minecraft.core.Direction;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.model.data.ModelData;
 
@@ -124,8 +125,9 @@ public interface IPipeNode<PipeType extends Enum<PipeType> & IPipeType<NodeDataT
     @ApiStatus.Internal
     @Override
     default @NotNull ModelData getModelData() {
+        // only the client asks for model data, and its level is a tint getter
         return ModelData.builder()
-                .with(GTModelProperties.LEVEL, self().getLevel())
+                .with(GTModelProperties.LEVEL, (BlockAndTintGetter) self().getLevel())
                 .with(GTModelProperties.POS, self().getBlockPos())
                 .with(GTModelProperties.PIPE_CONNECTION_MASK, this.getVisualConnections())
                 .with(GTModelProperties.PIPE_BLOCKED_MASK, this.getBlockedConnections())

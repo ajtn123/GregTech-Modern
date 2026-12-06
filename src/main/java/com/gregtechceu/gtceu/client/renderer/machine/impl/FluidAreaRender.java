@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.client.renderer.machine.impl;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
+import com.gregtechceu.gtceu.client.util.LevelTintGetter;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.client.renderer.block.FluidBlockRenderer;
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRender;
@@ -118,7 +119,8 @@ public class FluidAreaRender extends DynamicRender<WorkableMultiblockMachine, Fl
             if (dir.getAxis() != Direction.Axis.Y) dir = dir.getOpposite();
 
             fluidBlockRenderer.drawPlane(dir, trait.getFluidOffsets(), poseStack, consumer, cachedFluid,
-                    RenderUtil.FluidTextureType.STILL, packedOverlay, machine.getBlockPos(), machine.getLevel());
+                    RenderUtil.FluidTextureType.STILL, packedOverlay, machine.getBlockPos(),
+                    LevelTintGetter.of(machine.getLevel()));
             poseStack.popPose();
         }
     }

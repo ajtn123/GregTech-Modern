@@ -276,7 +276,7 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
                     }
                 }
             } else if (stack.isDamageableItem()) {
-                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+                stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
                 shouldActivate = true;
             } else {
                 stack.shrink(1);

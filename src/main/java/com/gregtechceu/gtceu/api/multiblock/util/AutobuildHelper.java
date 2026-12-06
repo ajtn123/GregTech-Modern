@@ -198,7 +198,7 @@ public class AutobuildHelper {
     }
 
     private static boolean placeAsPlayer(ServerPlayer player, BlockPos pos, BlockState state, ItemStack stack) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, Direction.UP, stack)) return false;
 
         BlockSnapshot snapshot = BlockSnapshot.create(level.dimension(), level, pos);

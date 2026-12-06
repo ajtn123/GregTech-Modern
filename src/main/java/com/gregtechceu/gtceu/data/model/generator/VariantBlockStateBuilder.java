@@ -76,7 +76,7 @@ public class VariantBlockStateBuilder implements IGeneratedBlockState {
                                                        Property<?>... ignored) {
         Set<PartialBlockstate> seen = new HashSet<>();
         for (BlockState fullState : owner.getStateDefinition().getPossibleStates()) {
-            Map<Property<?>, Comparable<?>> propertyValues = new LinkedHashMap<>(fullState.getValues());
+            Map<Property<?>, Comparable<?>> propertyValues = GTUtil.stateValues(fullState);
             for (Property<?> p : ignored) {
                 propertyValues.remove(p);
             }

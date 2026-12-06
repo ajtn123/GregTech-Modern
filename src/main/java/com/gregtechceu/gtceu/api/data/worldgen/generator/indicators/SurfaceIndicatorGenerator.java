@@ -1,6 +1,8 @@
 package com.gregtechceu.gtceu.api.data.worldgen.generator.indicators;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import net.minecraft.util.valueproviders.IntProviders;
+import net.minecraft.util.valueproviders.FloatProviders;
 import com.gregtechceu.gtceu.api.data.worldgen.WorldGeneratorUtils;
 import com.gregtechceu.gtceu.api.data.worldgen.generator.IndicatorGenerator;
 import com.gregtechceu.gtceu.api.data.worldgen.ores.GeneratedVeinMetadata;
@@ -48,8 +50,8 @@ public class SurfaceIndicatorGenerator extends IndicatorGenerator {
             .group(
                     Codec.either(BlockState.CODEC, GTRegistries.MATERIALS.byNameCodec()).fieldOf("block")
                             .forGetter(ext -> ext.block),
-                    IntProvider.codec(1, 32).fieldOf("radius").forGetter(ext -> ext.radius),
-                    FloatProvider.codec(0.0f, 2.0f).fieldOf("density").forGetter(ext -> ext.density),
+                    IntProviders.codec(1, 32).fieldOf("radius").forGetter(ext -> ext.radius),
+                    FloatProviders.codec(0.0f, 2.0f).fieldOf("density").forGetter(ext -> ext.density),
                     IndicatorPlacement.CODEC.fieldOf("placement").forGetter(ext -> ext.placement))
             .apply(instance, SurfaceIndicatorGenerator::new));
 

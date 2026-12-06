@@ -170,14 +170,14 @@ public class NotifiableFluidTank extends NotifiableRecipeHandlerTrait<SizedFluid
                                         RecipeLogic logic = controller.getTrait(RecipeLogic.class);
                                         if (logic != null && logic.getStartingRecipe() == recipe) {
                                             logic.getConsumedInputs().addConsumedInput(FluidRecipeCapability.CAP,
-                                                    SizedFluidIngredient.of(copied));
+                                                    SizedIngredientExtensions.sizedOf(copied));
                                         }
                                     }
                                 } else {
                                     getMachine().getTraitOptional(RecipeLogic.class)
                                             .map(RecipeLogic::getConsumedInputs)
                                             .ifPresent(inputs -> inputs.addConsumedInput(FluidRecipeCapability.CAP,
-                                                    SizedFluidIngredient.of(copied)));
+                                                    SizedIngredientExtensions.sizedOf(copied)));
                                 }
                             }
                         }

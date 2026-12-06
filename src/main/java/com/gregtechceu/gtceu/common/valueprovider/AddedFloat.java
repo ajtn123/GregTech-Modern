@@ -41,7 +41,7 @@ public class AddedFloat implements FloatProvider {
     @Override
     public float max() {
         return this.source.max() +
-                (this.modifier instanceof ConstantFloat c ? c.getValue() : this.modifier.max());
+                (this.modifier instanceof ConstantFloat c ? c.min() : this.modifier.max());
     }
 
     @Override

@@ -21,7 +21,6 @@ import com.gregtechceu.gtceu.utils.ISubscription;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -193,11 +192,10 @@ public class FisherMachine extends TieredEnergyMachine
 
         drainEnergy(false);
         if (progress >= maxProgress) {
-            var lootTableRegistry = getLevel().registryAccess().lookupOrThrow(Registries.LOOT_TABLE);
-            LootTable lootTable = lootTableRegistry.get(BuiltInLootTables.FISHING);
-            if (!this.junkEnabled) {
-                lootTable = lootTableRegistry.get(BuiltInLootTables.FISHING_FISH);
-            }
+            // loot tables live in the server's reloadable registries
+            var lootTables = getLevel().getServer().reloadableRegistries();
+            LootTable lootTable = lootTables.getLootTable(this.junkEnabled ? BuiltInLootTables.FISHING :
+                    BuiltInLootTables.FISHING_FISH);
 
             FishingHook simulatedHook = new FishingHook(EntityType.FISHING_BOBBER, getLevel()) {
 

@@ -59,7 +59,7 @@ public final class RecipeManagerHandler {
                 continue;
             }
             if (r.value() instanceof GTRecipe recipe) {
-                recipe.setId(r.id());
+                recipe.setId(r.id().identifier());
                 lookup.addStaging(recipe);
             }
         }

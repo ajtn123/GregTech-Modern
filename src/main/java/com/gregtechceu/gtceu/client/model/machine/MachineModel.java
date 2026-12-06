@@ -371,7 +371,7 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
                 packedOverlay);
         if (dynamicRenders.isEmpty()) return;
 
-        Vec3 cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        Vec3 cameraPos = Minecraft.getInstance().gameRenderer.getMainCamera().position();
         for (DynamicRender model : dynamicRenders) {
             if (!model.shouldRender(machine, cameraPos)) {
                 continue;

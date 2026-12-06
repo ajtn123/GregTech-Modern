@@ -2,6 +2,14 @@ package com.gregtechceu.gtceu.utils;
 
 import com.gregtechceu.gtceu.GTCEu;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.block.state.StateHolder;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.HolderLookup;
@@ -70,6 +78,7 @@ import org.joml.Vector3f;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -485,13 +494,50 @@ public class GTUtil {
                 itemStack.getCount() / divisor != 0;
     }
 
+    /**
+     * @return a state's property values in property order, as {@code StateHolder#getValues()} returned them before
+     *         26.1 made it a stream
+     */
+    public static Map<Property<?>, Comparable<?>> stateValues(StateHolder<?, ?> state) {
+        Map<Property<?>, Comparable<?>> values = new LinkedHashMap<>();
+        state.getValues().forEach(value -> values.put(value.property(), value.value()));
+        return values;
+    }
+
+    /** Runs a 26.1 ValueOutput writer into a new compound tag. */
+    public static CompoundTag writeToTag(HolderLookup.Provider registries, Consumer<ValueOutput> writer) {
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        writer.accept(output);
+        return output.buildResult();
+    }
+
+    /** @return a 26.1 ValueInput over a compound tag */
+    public static ValueInput readFromTag(HolderLookup.Provider registries, CompoundTag tag) {
+        return TagValueInput.create(ProblemReporter.DISCARDING, registries, tag);
+    }
+
+    /** Writes a 26.1 ValueIO-serializable object (such as a NeoForge handler template) to a compound tag. */
+    public static CompoundTag serializeToTag(ValueIOSerializable object, HolderLookup.Provider registries) {
+        return writeToTag(registries, object::serialize);
+    }
+
+    /** Reads a 26.1 ValueIO-serializable object from a compound tag. */
+    public static void deserializeFromTag(ValueIOSerializable object, HolderLookup.Provider registries,
+                                          CompoundTag tag) {
+        object.deserialize(readFromTag(registries, tag));
+    }
+
     public static int getItemBurnTime(Item item) {
+        return getItemBurnTime(item.getDefaultInstance());
+    }
+
+    public static int getItemBurnTime(ItemStack stack) {
         // the server's fuel values, or the client's copy of them
         FuelValues fuelValues = GTCEu.getMinecraftServer() != null ? GTCEu.getMinecraftServer().fuelValues() :
                 GTCEu.isClientSide() && Minecraft.getInstance().level != null ?
                         Minecraft.getInstance().level.fuelValues() : null;
         if (fuelValues == null) return 0;
-        return item.getDefaultInstance().getBurnTime(RecipeType.SMELTING, fuelValues);
+        return stack.getBurnTime(RecipeType.SMELTING, fuelValues);
     }
 
     public static int getPumpBiomeModifier(Holder<Biome> biome) {

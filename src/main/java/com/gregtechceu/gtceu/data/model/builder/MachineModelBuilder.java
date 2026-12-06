@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.data.model.builder;
 
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
+import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
 import com.gregtechceu.gtceu.client.model.machine.MachineModelLoader;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
@@ -271,7 +272,7 @@ public class MachineModelBuilder<T extends ModelBuilder<T>> extends CustomLoader
                                                      Property<?>... ignored) {
         Set<PartialState<T>> seen = new HashSet<>();
         for (MachineRenderState fullState : owner.getStateDefinition().getPossibleStates()) {
-            Map<Property<?>, Comparable<?>> propertyValues = Maps.newLinkedHashMap(fullState.getValues());
+            Map<Property<?>, Comparable<?>> propertyValues = GTUtil.stateValues(fullState);
             for (Property<?> p : ignored) {
                 propertyValues.remove(p);
             }
@@ -292,7 +293,7 @@ public class MachineModelBuilder<T extends ModelBuilder<T>> extends CustomLoader
                                                             Property<?>... ignored) {
         Set<PartialState<T>> seen = new HashSet<>();
         for (MachineRenderState fullState : owner.getStateDefinition().getPossibleStates()) {
-            Map<Property<?>, Comparable<?>> propertyValues = Maps.newLinkedHashMap(fullState.getValues());
+            Map<Property<?>, Comparable<?>> propertyValues = GTUtil.stateValues(fullState);
             for (Property<?> p : ignored) {
                 propertyValues.remove(p);
             }
@@ -607,7 +608,7 @@ public class MachineModelBuilder<T extends ModelBuilder<T>> extends CustomLoader
         protected boolean matchesState(MachineRenderState state, boolean useOr,
                                        Multimap<Property<?>, Comparable<?>> conditions,
                                        List<ConditionGroup> nestedConditionGroups) {
-            var stateValues = state.getValues();
+            var stateValues = GTUtil.stateValues(state);
             boolean matched = !useOr;
 
             if (!conditions.isEmpty()) {

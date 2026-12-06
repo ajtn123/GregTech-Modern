@@ -12,11 +12,6 @@ public class MaterialFluidBlock extends LiquidBlock {
     }
 
     @Override
-    public String getDescriptionId() {
-        return this.fluid.getFluidType().getDescriptionId();
-    }
-
-    @Override
     public MutableComponent getName() {
         return this.fluid.getFluidType().getDescription().copy();
     }

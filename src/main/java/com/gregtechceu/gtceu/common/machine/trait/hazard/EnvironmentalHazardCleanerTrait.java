@@ -117,7 +117,7 @@ public class EnvironmentalHazardCleanerTrait extends MachineTrait implements IRe
                     removedLastSecond += toClean;
                     zone.removeStrength(toClean);
                     if (zone.strength() <= 0) {
-                        if (serverLevel.hasChunk(chunkPos.x, chunkPos.z)) {
+                        if (serverLevel.hasChunk(chunkPos.x(), chunkPos.z())) {
                             PacketDistributor.sendToPlayersTrackingChunk(serverLevel, chunkPos,
                                     new SPacketRemoveHazardZone(chunkPos));
                         }

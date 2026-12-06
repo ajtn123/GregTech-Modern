@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.client.renderer.machine.impl;
 
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
+import com.gregtechceu.gtceu.client.util.LevelTintGetter;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
@@ -121,15 +122,15 @@ public class BoilerMultiPartRender extends DynamicRender<MultiblockControllerMac
             var recipeLogic = controller.getTrait(RecipeLogic.class);
 
             if (recipeLogic != null && recipeLogic.isWorking()) {
-                emitQuads(quads, fireboxActiveModel, controller.getLevel(), partPos, fireboxActive,
+                emitQuads(quads, fireboxActiveModel, LevelTintGetter.of(controller.getLevel()), partPos, fireboxActive,
                         side, rand, modelData, renderType);
             } else {
-                emitQuads(quads, fireboxIdleModel, controller.getLevel(), partPos, fireboxIdle,
+                emitQuads(quads, fireboxIdleModel, LevelTintGetter.of(controller.getLevel()), partPos, fireboxIdle,
                         side, rand, modelData, renderType);
             }
         } else {
             // Not exactly one below the controller, so not a firebox
-            emitQuads(quads, casingModel, controller.getLevel(), partPos, casing,
+            emitQuads(quads, casingModel, LevelTintGetter.of(controller.getLevel()), partPos, casing,
                     side, rand, modelData, renderType);
         }
     }

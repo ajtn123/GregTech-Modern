@@ -36,6 +36,8 @@ import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.math.ParseResult;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -71,7 +73,8 @@ public class GTPlaceholders {
         int cnt = 0;
         for (int i = 0; i < itemHandler.getSlots(); i++) {
             ItemStack itemStack = itemHandler.getStackInSlot(i);
-            String itemId = "%s:%s".formatted(itemStack.getItem().getCreatorModId(itemStack),
+            String itemId = "%s:%s".formatted(
+                    itemStack.getItem().getCreatorModId(GTCEu.getMinecraftServer().registryAccess(), itemStack),
                     itemStack.getItem().toString());
             if (itemId.equals(id)) cnt += itemStack.getCount();
         }
@@ -865,7 +868,7 @@ public class GTPlaceholders {
                         ctx.pos() == null ? Vec3.ZERO : ctx.pos().getCenter(),
                         Vec2.ZERO,
                         serverLevel,
-                        bindingData.permissionLevel(),
+                        LevelBasedPermissionSet.forLevel(PermissionLevel.byId(bindingData.permissionLevel())),
                         displayName.getString(),
                         displayName,
                         server,

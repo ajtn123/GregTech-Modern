@@ -41,7 +41,7 @@ public class MultipliedFloat implements FloatProvider {
     @Override
     public float max() {
         return this.source.max() *
-                (this.multiplier instanceof ConstantFloat c ? c.getValue() : this.multiplier.max());
+                (this.multiplier instanceof ConstantFloat c ? c.min() : this.multiplier.max());
     }
 
     @Override

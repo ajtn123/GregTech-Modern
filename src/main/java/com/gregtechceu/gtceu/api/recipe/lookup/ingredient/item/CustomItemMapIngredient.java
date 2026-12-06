@@ -70,7 +70,7 @@ public class CustomItemMapIngredient extends AbstractMapIngredient {
 
     @Override
     protected int hash() {
-        return stack.getItemHolder().hashCode() * 31;
+        return stack.typeHolder().hashCode() * 31;
     }
 
     @Override

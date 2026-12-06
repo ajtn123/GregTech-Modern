@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.capability;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
@@ -14,6 +15,9 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
 
 import net.minecraft.core.Holder;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -31,7 +35,7 @@ import org.jetbrains.annotations.VisibleForTesting;
 
 import java.util.*;
 
-public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
+public class MedicalConditionTracker implements INBTSerializable<CompoundTag>, ValueIOSerializable {
 
     @Getter
     @VisibleForTesting
@@ -214,6 +218,17 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
             return;
         }
         activeMobEffects.mergeInt(effect, amplifier, Math::max);
+    }
+
+    // NeoForge 26.1 attachments save through ValueIO; the tracker's fields sit in the attachment's tag as before
+    @Override
+    public void serialize(ValueOutput output) {
+        output.store(GTCodecUtils.FLAT_COMPOUND, serializeNBT(player.registryAccess()));
+    }
+
+    @Override
+    public void deserialize(ValueInput input) {
+        deserializeNBT(input.lookup(), input.read(GTCodecUtils.FLAT_COMPOUND).orElseGet(CompoundTag::new));
     }
 
     @Override
