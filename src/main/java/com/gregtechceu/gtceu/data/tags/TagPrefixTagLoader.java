@@ -9,15 +9,15 @@ public class TagPrefixTagLoader {
 
     public static void init(RegistrateTagsProvider.IntrinsicImpl<TagPrefix> provider) {
         provider.tag(CustomTags.INHALATION_TRIGGER_PREFIXES)
-                .add(TagPrefix.dust.getKey(),
-                        TagPrefix.dustSmall.getKey(),
-                        TagPrefix.dustTiny.getKey(),
-                        TagPrefix.dustPure.getKey(),
-                        TagPrefix.dustImpure.getKey());
+                .add(TagPrefix.dust.value(),
+                        TagPrefix.dustSmall.value(),
+                        TagPrefix.dustTiny.value(),
+                        TagPrefix.dustPure.value(),
+                        TagPrefix.dustImpure.value());
 
         provider.tag(CustomTags.SKIN_CONTACT_TRIGGER_PREFIXES)
-                .add(TagPrefix.dust.getKey(),
-                        TagPrefix.dustSmall.getKey(),
-                        TagPrefix.dustTiny.getKey());
+                .add(TagPrefix.dust.value(),
+                        TagPrefix.dustSmall.value(),
+                        TagPrefix.dustTiny.value());
     }
 }

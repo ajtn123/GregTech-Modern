@@ -14,6 +14,8 @@ import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import net.minecraft.resources.ResourceKey;
@@ -31,6 +33,7 @@ import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Optional;
 
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTItems.*;
@@ -46,9 +49,10 @@ public class CraftingRecipeLoader {
             result.set(GTDataComponents.NETHERITE_PLATED, Unit.INSTANCE);
             Ingredient base = DifferenceIngredient.of(Ingredient.of(armor.get()),
                     DataComponentIngredient.of(false, GTDataComponents.NETHERITE_PLATED, Unit.INSTANCE, armor.get()));
-            provider.accept(GTCEu.id("netherite_plated_" + armor.getId().getPath()),
-                    new SmithingTransformRecipe(Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE), base,
-                            Ingredient.of(Items.NETHERITE_INGOT), result),
+            provider.accept(ResourceKey.create(Registries.RECIPE, GTCEu.id("netherite_plated_" + armor.getId().getPath())),
+                    new SmithingTransformRecipe(new Recipe.CommonInfo(true),
+                            Optional.of(Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE)), base,
+                            Optional.of(Ingredient.of(Items.NETHERITE_INGOT)), ItemStackTemplate.fromNonEmptyStack(result)),
                     null);
         }
     }

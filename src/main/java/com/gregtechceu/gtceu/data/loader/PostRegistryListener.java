@@ -44,9 +44,8 @@ public class PostRegistryListener extends ContextAwareReloadListener implements 
     }
 
     @Override
-    public CompletableFuture<Void> reload(PreparationBarrier stage, ResourceManager resourceManager,
-                                          ProfilerFiller preparationsProfiler, ProfilerFiller reloadProfiler,
-                                          Executor backgroundExecutor, Executor gameExecutor) {
-        return stage.wait(null).thenRunAsync(this::apply);
+    public CompletableFuture<Void> reload(SharedState currentReload, Executor backgroundExecutor,
+                                          PreparationBarrier stage, Executor gameExecutor) {
+        return stage.wait(null).thenRunAsync(this::apply, gameExecutor);
     }
 }

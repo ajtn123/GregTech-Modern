@@ -29,9 +29,9 @@ import java.util.function.Supplier;
 public abstract class ServerLevelMixin extends Level implements WorldGenLevel {
 
     protected ServerLevelMixin(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess,
-                               Holder<DimensionType> dimensionTypeRegistration, Supplier<ProfilerFiller> profiler, boolean isClientSide,
+                               Holder<DimensionType> dimensionTypeRegistration, boolean isClientSide,
                                boolean isDebug, long biomeZoomSeed, int maxChainedNeighborUpdates) {
-        super(levelData, dimension, registryAccess, dimensionTypeRegistration, profiler, isClientSide,
+        super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide,
                 isDebug, biomeZoomSeed, maxChainedNeighborUpdates);
     }
 

@@ -661,7 +661,7 @@ public class VanillaRecipeHelper {
         SmithingTransformRecipeBuilder
                 .smithing(Ingredient.of(template), Ingredient.of(baseInput), Ingredient.of(addition), category, result)
                 .unlocks(String.format("has_%s", baseInput), InventoryChangeTrigger.TriggerInstance.hasItems(baseInput))
-                .save(provider, regName);
+                .save(provider, regName.toString());
     }
 
     public static void addSmithingTransformRecipe(RecipeOutput provider, @NotNull String regName,

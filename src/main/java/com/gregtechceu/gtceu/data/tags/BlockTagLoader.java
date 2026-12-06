@@ -7,6 +7,9 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.data.tags.TagAppender;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -80,13 +83,14 @@ public class BlockTagLoader {
                         Blocks.SMALL_DRIPLEAF, Blocks.TALL_GRASS, Blocks.TALL_SEAGRASS, Blocks.TRIPWIRE,
                         Blocks.TWISTING_VINES, Blocks.VINE, Blocks.WEEPING_VINES);
 
-        provider.tag(CustomTags.CLEANROOM_FLOORS)
-                .addOptionalTag(Identifier.fromNamespaceAndPath("elevatorid", "elevators"))
-                .addOptional(Identifier.fromNamespaceAndPath("enderio", "travel_anchor"))
-                .addOptional(Identifier.fromNamespaceAndPath("rftoolsutility", "matter_transmitter"))
-                .addOptional(Identifier.fromNamespaceAndPath("rftoolsutility", "matter_receiver"))
-                .addOptional(Identifier.fromNamespaceAndPath("rftoolsutility", "dialing_device"))
-                .addOptional(Identifier.fromNamespaceAndPath("travelanchors", "travel_anchor"));
+        // blocks from mods that may be absent are added by key
+        TagAppender.<Block>forBuilder(provider.rawBuilder(CustomTags.CLEANROOM_FLOORS))
+                .addOptionalTag(TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("elevatorid", "elevators")))
+                .addOptional(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("enderio", "travel_anchor")))
+                .addOptional(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("rftoolsutility", "matter_transmitter")))
+                .addOptional(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("rftoolsutility", "matter_receiver")))
+                .addOptional(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("rftoolsutility", "dialing_device")))
+                .addOptional(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("travelanchors", "travel_anchor")));
 
         provider.tag(CustomTags.CHARCOAL_PILE_IGNITER_WALLS)
                 .addTag(BlockTags.DIRT) // any dirt blocks

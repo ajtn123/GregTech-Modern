@@ -20,12 +20,4 @@ public class MaterialSubtypeInterpreter implements ISubtypeInterpreter<ItemStack
         return ingredient.get(GTDataComponents.ITEM_MATERIAL);
     }
 
-    @Override
-    public String getLegacyStringSubtypeInfo(ItemStack ingredient, UidContext context) {
-        Material material = ingredient.get(GTDataComponents.ITEM_MATERIAL);
-        if (material == null) {
-            return "";
-        }
-        return material.getUnlocalizedName();
-    }
 }

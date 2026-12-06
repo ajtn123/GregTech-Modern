@@ -19,12 +19,4 @@ public class CircuitSubtypeInterpreter implements ISubtypeInterpreter<ItemStack>
         return ingredient.getOrDefault(GTDataComponents.CIRCUIT_CONFIG, -100);
     }
 
-    @Override
-    public String getLegacyStringSubtypeInfo(ItemStack ingredient, UidContext context) {
-        int config = ingredient.getOrDefault(GTDataComponents.CIRCUIT_CONFIG, -100);
-        if (config == -100) {
-            return "";
-        }
-        return Integer.toString(config);
-    }
 }

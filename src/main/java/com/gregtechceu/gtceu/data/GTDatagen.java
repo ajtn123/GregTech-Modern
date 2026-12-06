@@ -49,32 +49,34 @@ public class GTDatagen {
     }
 
     @SubscribeEvent
-    public static void gatherData(GatherDataEvent event) {
+    public static void gatherClientData(GatherDataEvent.Client event) {
+        DataGenerator generator = event.getGenerator();
+        generator.addProvider(true, new SoundEntryBuilder.SoundEntryProvider(generator.getPackOutput(), GTCEu.MOD_ID));
+    }
+
+    // 26.1 splits data generation into client and server runs
+    @SubscribeEvent
+    public static void gatherServerData(GatherDataEvent.Server event) {
         DataGenerator generator = event.getGenerator();
         PackOutput packOutput = generator.getPackOutput();
         var registries = event.getLookupProvider();
-        if (event.includeClient()) {
-            generator.addProvider(true, new SoundEntryBuilder.SoundEntryProvider(packOutput, GTCEu.MOD_ID));
-        }
-        if (event.includeServer()) {
-            var set = Set.of(GTCEu.MOD_ID);
-            generator.addProvider(true, new BiomeTagsLoader(packOutput, registries));
-            DatapackBuiltinEntriesProvider provider = generator.addProvider(true, new DatapackBuiltinEntriesProvider(
-                    packOutput, registries, new RegistrySetBuilder()
-                            .add(Registries.DAMAGE_TYPE, GTDamageTypes::bootstrap)
-                            .add(Registries.CONFIGURED_FEATURE, GTConfiguredFeatures::bootstrap)
-                            .add(Registries.PLACED_FEATURE, GTPlacedFeatures::bootstrap)
-                            .add(Registries.DENSITY_FUNCTION, GTDensityFunctions::bootstrap)
-                            .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, GTBiomeModifiers::bootstrap)
-                            .add(Registries.JUKEBOX_SONG, GTJukeboxSongs::bootstrap)
-                            .add(Registries.ENCHANTMENT_PROVIDER, GTEnchantmentProviders::bootstrap)
-                            .add(GTRegistries.Keys.BEDROCK_FLUID, GTBedrockFluids::bootstrap)
-                            .add(GTRegistries.Keys.ORE_VEIN, GTOreVeins::bootstrap),
-                    set));
-            generator.addProvider(true,
-                    new DamageTypeTagsLoader(packOutput, provider.getRegistryProvider()));
-            generator.addProvider(true, new GTLootTables(packOutput, provider.getRegistryProvider()));
-            generator.addProvider(true, new GTLootModifications(packOutput, provider.getRegistryProvider()));
-        }
+        var set = Set.of(GTCEu.MOD_ID);
+        generator.addProvider(true, new BiomeTagsLoader(packOutput, registries));
+        DatapackBuiltinEntriesProvider provider = generator.addProvider(true, new DatapackBuiltinEntriesProvider(
+                packOutput, registries, new RegistrySetBuilder()
+                        .add(Registries.DAMAGE_TYPE, GTDamageTypes::bootstrap)
+                        .add(Registries.CONFIGURED_FEATURE, GTConfiguredFeatures::bootstrap)
+                        .add(Registries.PLACED_FEATURE, GTPlacedFeatures::bootstrap)
+                        .add(Registries.DENSITY_FUNCTION, GTDensityFunctions::bootstrap)
+                        .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, GTBiomeModifiers::bootstrap)
+                        .add(Registries.JUKEBOX_SONG, GTJukeboxSongs::bootstrap)
+                        .add(Registries.ENCHANTMENT_PROVIDER, GTEnchantmentProviders::bootstrap)
+                        .add(GTRegistries.Keys.BEDROCK_FLUID, GTBedrockFluids::bootstrap)
+                        .add(GTRegistries.Keys.ORE_VEIN, GTOreVeins::bootstrap),
+                set));
+        generator.addProvider(true,
+                new DamageTypeTagsLoader(packOutput, provider.getRegistryProvider()));
+        generator.addProvider(true, new GTLootTables(packOutput, provider.getRegistryProvider()));
+        generator.addProvider(true, new GTLootModifications(packOutput, provider.getRegistryProvider()));
     }
 }

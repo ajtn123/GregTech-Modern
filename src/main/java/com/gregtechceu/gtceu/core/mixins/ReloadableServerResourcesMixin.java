@@ -14,7 +14,7 @@ import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -60,9 +60,12 @@ public abstract class ReloadableServerResourcesMixin {
             }
 
             @Override
-            public void accept(@NotNull Identifier id, @NotNull Recipe<?> recipe,
+            public void includeRootAdvancement() {}
+
+            @Override
+            public void accept(@NotNull ResourceKey<Recipe<?>> id, @NotNull Recipe<?> recipe,
                                @Nullable AdvancementHolder advancement, ICondition @NotNull... conditions) {
-                GTDynamicDataPack.addRecipe(id, recipe, advancement, frozen);
+                GTDynamicDataPack.addRecipe(id.identifier(), recipe, advancement, frozen);
             }
         });
         MixinHelpers.generateGTDynamicLoot(GTDynamicDataPack::addLootTable, frozen);

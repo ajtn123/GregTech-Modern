@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.utils.fakeplayer;
 
 import net.minecraft.network.Connection;
-import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.PlayerChatMessage;
@@ -14,9 +13,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.Relative;
 
 import com.mojang.authlib.GameProfile;
+import io.netty.channel.ChannelFutureListener;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
@@ -122,7 +123,7 @@ public class FakeServerGamePacketListenerImpl extends ServerGamePacketListenerIm
     public void send(Packet<?> packet) {}
 
     @Override
-    public void send(Packet<?> packet, @Nullable PacketSendListener sendListener) {}
+    public void send(Packet<?> packet, @Nullable ChannelFutureListener listener) {}
 
     @Override
     public void handleSetCarriedItem(ServerboundSetCarriedItemPacket packet) {}
@@ -170,7 +171,7 @@ public class FakeServerGamePacketListenerImpl extends ServerGamePacketListenerIm
     public void handleLockDifficulty(ServerboundLockDifficultyPacket packet) {}
 
     @Override
-    public void teleport(double x, double y, double z, float yaw, float pitch, Set<Relative> relativeSet) {}
+    public void teleport(PositionMoveRotation destination, Set<Relative> relatives) {}
 
     @Override
     public void ackBlockChangesUpTo(int sequence) {}
@@ -180,9 +181,6 @@ public class FakeServerGamePacketListenerImpl extends ServerGamePacketListenerIm
 
     @Override
     public void handleChatAck(ServerboundChatAckPacket packet) {}
-
-    @Override
-    public void addPendingMessage(PlayerChatMessage message) {}
 
     @Override
     public void sendPlayerChatMessage(PlayerChatMessage message, ChatType.Bound boundChatType) {}

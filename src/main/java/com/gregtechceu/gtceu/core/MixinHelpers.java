@@ -430,7 +430,7 @@ public class MixinHelpers {
         }
 
         private static void updateRegistryAccessContainer(RegistryAccess.Frozen registriesWithEverything) {
-            if (RegistryAccessContainer.current.access().registries().count() <
+            if (RegistryAccessContainer.current.registries().count() <
                     registriesWithEverything.registries().count()) {
                 RegistryAccessContainer.current = new RegistryAccessContainer(registriesWithEverything);
             }

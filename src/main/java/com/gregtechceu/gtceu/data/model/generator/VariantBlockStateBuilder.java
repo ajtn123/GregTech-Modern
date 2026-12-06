@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.data.model.generator;
 
+import com.gregtechceu.gtceu.utils.GTUtil;
+
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;

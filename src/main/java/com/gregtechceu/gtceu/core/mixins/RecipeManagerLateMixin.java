@@ -11,21 +11,21 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeMap;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.common.conditions.ICondition;
 
-import com.google.common.collect.Multimap;
-import com.google.gson.JsonElement;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -38,25 +38,21 @@ import java.util.Map;
 public abstract class RecipeManagerLateMixin {
 
     @Shadow
-    private Multimap<RecipeType<?>, RecipeHolder<?>> byType;
+    private RecipeMap recipes;
 
-    @Shadow
-    private Map<Identifier, RecipeHolder<?>> byName;
-
-    @Shadow
-    public abstract void replaceRecipes(Iterable<RecipeHolder<?>> recipes);
-
-    @Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
-            at = @At(value = "TAIL"))
-    private void gtceu$cloneVanillaRecipes(Map<Identifier, JsonElement> map, ResourceManager resourceManager,
-                                           ProfilerFiller profiler, CallbackInfo ci) {
-        // use a linked hash map to keep the immutable map's order
-        Map<Identifier, RecipeHolder<?>> recipesByName = new LinkedHashMap<>(byName);
+    @Inject(method = "apply(Lnet/minecraft/world/item/crafting/RecipeMap;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", at = @At(value = "TAIL"))
+    private void gtceu$cloneVanillaRecipes(RecipeMap map, ResourceManager resourceManager, ProfilerFiller profiler,
+                                           CallbackInfo ci) {
+        // use a linked hash map to keep the recipes' order
+        Map<ResourceKey<Recipe<?>>, RecipeHolder<?>> recipesByName = new LinkedHashMap<>();
+        for (RecipeHolder<?> holder : this.recipes.values()) {
+            recipesByName.put(holder.id(), holder);
+        }
         // regenerate child recipes
-        byName.values().forEach(holder -> {
+        this.recipes.values().forEach(holder -> {
             if (holder.value() instanceof GTRecipe gtRecipe) {
                 new GTRecipeBuilder(gtRecipe, gtRecipe.recipeType)
-                        .id(holder.id().withPath(path -> path.substring(path.indexOf('/') + 1)))
+                        .id(holder.id().identifier().withPath(path -> path.substring(path.indexOf('/') + 1)))
                         .onSave(gtRecipe.recipeType.getRecipeBuilder().onSave)
                         .save(new RecipeOutput() {
 
@@ -68,7 +64,10 @@ public abstract class RecipeManagerLateMixin {
                             }
 
                             @Override
-                            public void accept(@NotNull Identifier id, @NotNull Recipe<?> recipe,
+                            public void includeRootAdvancement() {}
+
+                            @Override
+                            public void accept(@NotNull ResourceKey<Recipe<?>> id, @NotNull Recipe<?> recipe,
                                                @Nullable AdvancementHolder advancement,
                                                ICondition @NotNull... conditions) {
                                 recipesByName.put(id, new RecipeHolder<>(id, recipe));
@@ -76,7 +75,7 @@ public abstract class RecipeManagerLateMixin {
                         });
             }
         });
-        replaceRecipes(recipesByName.values());
+        this.recipes = RecipeMap.create(recipesByName.values());
 
         for (RecipeType<?> recipeType : BuiltInRegistries.RECIPE_TYPE) {
             if (!(recipeType instanceof GTRecipeType gtRecipeType)) {
@@ -84,16 +83,22 @@ public abstract class RecipeManagerLateMixin {
             }
             gtRecipeType.beginStagingRecipes();
             gtRecipeType.getProxyRecipes().forEach((type, list) -> {
-                Collection<RecipeHolder<?>> recipes = this.byType.get(type);
-                if (recipes.isEmpty()) {
+                Collection<RecipeHolder<?>> proxied = byType(type);
+                if (proxied.isEmpty()) {
                     return;
                 }
-                RecipeManagerHandler.addProxyRecipesToLookup(recipes, gtRecipeType, type, list);
+                RecipeManagerHandler.addProxyRecipesToLookup(proxied, gtRecipeType, type, list);
             });
-            Collection<RecipeHolder<?>> recipesByID = this.byType.get(gtRecipeType);
+            Collection<RecipeHolder<?>> recipesByID = byType(gtRecipeType);
             RecipeManagerHandler.addRecipesToLookup(recipesByID, gtRecipeType);
             gtRecipeType.getAdditionHandler().completeStaging();
         }
         MapIngredientPool.clear();
+    }
+
+    @Unique
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    private Collection<RecipeHolder<?>> byType(RecipeType<?> type) {
+        return (Collection<RecipeHolder<?>>) (Collection) this.recipes.byType((RecipeType) type);
     }
 }
