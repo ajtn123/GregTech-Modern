@@ -1,43 +1,19 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "loader": "gtceu:machine",
   "machine": "gtceu:hpca_computation_component",
   "variants": {
     "active=false,hpca_part_damaged=false": {
-      "model": {
-        "parent": "gtceu:block/hpca_computation_component_base",
-        "textures": {
-          "overlay": "gtceu:block/overlay/machine/hpca/computation",
-          "overlay_emissive": "gtceu:block/void"
-        }
-      }
+      "model": "gtceu:block/machine/hpca_computation_component/part_0"
     },
     "active=false,hpca_part_damaged=true": {
-      "model": {
-        "parent": "gtceu:block/hpca_computation_component_base",
-        "textures": {
-          "overlay": "gtceu:block/overlay/machine/hpca/damaged",
-          "overlay_emissive": "gtceu:block/void"
-        }
-      }
+      "model": "gtceu:block/machine/hpca_computation_component/part_2"
     },
     "active=true,hpca_part_damaged=false": {
-      "model": {
-        "parent": "gtceu:block/hpca_computation_component_base",
-        "textures": {
-          "overlay": "gtceu:block/overlay/machine/hpca/computation_active",
-          "overlay_emissive": "gtceu:block/overlay/machine/hpca/computation_active_emissive"
-        }
-      }
+      "model": "gtceu:block/machine/hpca_computation_component/part_1"
     },
     "active=true,hpca_part_damaged=true": {
-      "model": {
-        "parent": "gtceu:block/hpca_computation_component_base",
-        "textures": {
-          "overlay": "gtceu:block/overlay/machine/hpca/damaged_active",
-          "overlay_emissive": "gtceu:block/overlay/machine/hpca/damaged_active_emissive"
-        }
-      }
+      "model": "gtceu:block/machine/hpca_computation_component/part_3"
     }
   }
 }

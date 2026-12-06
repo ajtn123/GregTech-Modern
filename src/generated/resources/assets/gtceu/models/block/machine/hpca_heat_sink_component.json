@@ -1,43 +1,19 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "loader": "gtceu:machine",
   "machine": "gtceu:hpca_heat_sink_component",
   "variants": {
     "active=false,hpca_part_damaged=false": {
-      "model": {
-        "parent": "gtceu:block/hpca_heat_sink_component_base",
-        "textures": {
-          "overlay": "gtceu:block/overlay/machine/hpca/heat_sink",
-          "overlay_emissive": "gtceu:block/void"
-        }
-      }
+      "model": "gtceu:block/machine/hpca_heat_sink_component/part_0"
     },
     "active=false,hpca_part_damaged=true": {
-      "model": {
-        "parent": "gtceu:block/hpca_heat_sink_component_base",
-        "textures": {
-          "overlay": "gtceu:block/overlay/machine/hpca/damaged",
-          "overlay_emissive": "gtceu:block/void"
-        }
-      }
+      "model": "gtceu:block/machine/hpca_heat_sink_component/part_2"
     },
     "active=true,hpca_part_damaged=false": {
-      "model": {
-        "parent": "gtceu:block/hpca_heat_sink_component_base",
-        "textures": {
-          "overlay": "gtceu:block/overlay/machine/hpca/heat_sink",
-          "overlay_emissive": "gtceu:block/void"
-        }
-      }
+      "model": "gtceu:block/machine/hpca_heat_sink_component/part_1"
     },
     "active=true,hpca_part_damaged=true": {
-      "model": {
-        "parent": "gtceu:block/hpca_heat_sink_component_base",
-        "textures": {
-          "overlay": "gtceu:block/overlay/machine/hpca/damaged_active",
-          "overlay_emissive": "gtceu:block/overlay/machine/hpca/damaged_active_emissive"
-        }
-      }
+      "model": "gtceu:block/machine/hpca_heat_sink_component/part_3"
     }
   }
 }

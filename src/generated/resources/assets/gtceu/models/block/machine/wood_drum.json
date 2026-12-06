@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "loader": "gtceu:machine",
   "machine": "gtceu:wood_drum",
   "variants": {

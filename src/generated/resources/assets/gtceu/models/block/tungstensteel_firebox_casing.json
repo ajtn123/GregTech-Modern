@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/cube_bottom_top",
+  "parent": "block/cube_bottom_top",
   "textures": {
     "bottom": "gtceu:block/casings/solid/machine_casing_robust_tungstensteel",
     "side": "gtceu:block/casings/firebox/machine_casing_firebox_tungstensteel",

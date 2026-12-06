@@ -1,17 +1,21 @@
 {
   "variants": {
     "facing=east": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uev_fermenter",
       "y": 90
     },
     "facing=north": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uev_fermenter"
     },
     "facing=south": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uev_fermenter",
       "y": 180
     },
     "facing=west": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uev_fermenter",
       "y": 270
     }

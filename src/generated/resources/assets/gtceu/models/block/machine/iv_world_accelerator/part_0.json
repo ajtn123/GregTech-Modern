@@ -1,0 +1,18 @@
+{
+  "parent": "gtceu:block/machine/template/sided/sided",
+  "textures": {
+    "bottom": "gtceu:block/casings/voltage/iv/bottom",
+    "overlay_back": "gtceu:block/machines/world_accelerator_te/overlay_back",
+    "overlay_back_emissive": "gtceu:block/machines/world_accelerator_te/overlay_back_emissive",
+    "overlay_bottom": "gtceu:block/machines/world_accelerator_te/overlay_bottom",
+    "overlay_bottom_emissive": "gtceu:block/machines/world_accelerator_te/overlay_bottom_emissive",
+    "overlay_front": "gtceu:block/machines/world_accelerator_te/overlay_front",
+    "overlay_front_emissive": "gtceu:block/machines/world_accelerator_te/overlay_front_emissive",
+    "overlay_side": "gtceu:block/machines/world_accelerator_te/overlay_side",
+    "overlay_side_emissive": "gtceu:block/machines/world_accelerator_te/overlay_side_emissive",
+    "overlay_top": "gtceu:block/machines/world_accelerator_te/overlay_top",
+    "overlay_top_emissive": "gtceu:block/machines/world_accelerator_te/overlay_top_emissive",
+    "side": "gtceu:block/casings/voltage/iv/side",
+    "top": "gtceu:block/casings/voltage/iv/top"
+  }
+}

@@ -1,26 +1,32 @@
 {
   "variants": {
     "facing=down": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uhv_substation_output_hatch_64a",
       "x": 90
     },
     "facing=east": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uhv_substation_output_hatch_64a",
       "y": 90
     },
     "facing=north": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uhv_substation_output_hatch_64a"
     },
     "facing=south": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uhv_substation_output_hatch_64a",
       "y": 180
     },
     "facing=up": {
-      "gtceu:z": 180,
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uhv_substation_output_hatch_64a",
-      "x": 270
+      "x": 270,
+      "y": 180
     },
     "facing=west": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uhv_substation_output_hatch_64a",
       "y": 270
     }

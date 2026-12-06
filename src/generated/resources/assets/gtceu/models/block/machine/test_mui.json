@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "loader": "gtceu:machine",
   "machine": "gtceu:test_mui",
   "replaceable_textures": [
@@ -7,12 +7,7 @@
   ],
   "variants": {
     "": {
-      "model": {
-        "parent": "gtceu:block/machine/part/computer_monitor",
-        "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel"
-        }
-      }
+      "model": "gtceu:block/machine/test_mui/part_0"
     }
   }
 }

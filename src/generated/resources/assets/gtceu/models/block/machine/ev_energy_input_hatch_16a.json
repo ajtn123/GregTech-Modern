@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "loader": "gtceu:machine",
   "machine": "gtceu:ev_energy_input_hatch_16a",
   "replaceable_textures": [
@@ -9,14 +9,7 @@
   ],
   "variants": {
     "": {
-      "model": {
-        "parent": "gtceu:block/machine/part/energy_input_hatch_16a",
-        "textures": {
-          "bottom": "gtceu:block/casings/voltage/ev/bottom",
-          "side": "gtceu:block/casings/voltage/ev/side",
-          "top": "gtceu:block/casings/voltage/ev/top"
-        }
-      }
+      "model": "gtceu:block/machine/ev_energy_input_hatch_16a/part_0"
     }
   }
 }

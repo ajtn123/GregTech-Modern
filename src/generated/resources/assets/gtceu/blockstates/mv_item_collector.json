@@ -1,6 +1,7 @@
 {
   "variants": {
     "": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/mv_item_collector"
     }
   }

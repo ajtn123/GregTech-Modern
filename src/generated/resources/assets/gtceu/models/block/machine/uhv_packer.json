@@ -1,39 +1,19 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "loader": "gtceu:machine",
   "machine": "gtceu:uhv_packer",
   "variants": {
     "recipe_logic_status=idle": {
-      "model": {
-        "parent": "gtceu:block/casings/voltage/uhv",
-        "textures": {
-          "overlay_front": "gtceu:block/machines/packer/overlay_front"
-        }
-      }
+      "model": "gtceu:block/machine/uhv_packer/part_0"
     },
     "recipe_logic_status=suspend": {
-      "model": {
-        "parent": "gtceu:block/casings/voltage/uhv",
-        "textures": {
-          "overlay_front": "gtceu:block/machines/packer/overlay_front"
-        }
-      }
+      "model": "gtceu:block/machine/uhv_packer/part_3"
     },
     "recipe_logic_status=waiting": {
-      "model": {
-        "parent": "gtceu:block/casings/voltage/uhv",
-        "textures": {
-          "overlay_front": "gtceu:block/machines/packer/overlay_front_active"
-        }
-      }
+      "model": "gtceu:block/machine/uhv_packer/part_2"
     },
     "recipe_logic_status=working": {
-      "model": {
-        "parent": "gtceu:block/casings/voltage/uhv",
-        "textures": {
-          "overlay_front": "gtceu:block/machines/packer/overlay_front_active"
-        }
-      }
+      "model": "gtceu:block/machine/uhv_packer/part_1"
     }
   }
 }

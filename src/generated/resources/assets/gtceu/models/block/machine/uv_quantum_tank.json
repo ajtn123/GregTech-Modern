@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "dynamic_renders": [
     {
       "type": "gtceu:quantum_tank_fluid"
@@ -9,14 +9,7 @@
   "machine": "gtceu:uv_quantum_tank",
   "variants": {
     "": {
-      "model": {
-        "parent": "gtceu:block/machine/template/quantum/quantum_tank",
-        "textures": {
-          "bottom": "gtceu:block/casings/voltage/uv/bottom",
-          "side": "gtceu:block/casings/voltage/uv/side",
-          "top": "gtceu:block/casings/voltage/uv/top"
-        }
-      }
+      "model": "gtceu:block/machine/uv_quantum_tank/part_0"
     }
   }
 }

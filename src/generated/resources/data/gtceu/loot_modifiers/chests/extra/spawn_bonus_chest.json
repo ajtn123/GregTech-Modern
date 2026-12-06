@@ -10,5 +10,6 @@
       "loot_table_id": "minecraft:chests/spawn_bonus_chest"
     }
   ],
+  "priority": 0,
   "table": "gtceu:chests/extra/spawn_bonus_chest"
 }

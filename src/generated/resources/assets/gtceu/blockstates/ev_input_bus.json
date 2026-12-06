@@ -1,26 +1,32 @@
 {
   "variants": {
     "facing=down": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/ev_input_bus",
       "x": 90
     },
     "facing=east": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/ev_input_bus",
       "y": 90
     },
     "facing=north": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/ev_input_bus"
     },
     "facing=south": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/ev_input_bus",
       "y": 180
     },
     "facing=up": {
-      "gtceu:z": 180,
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/ev_input_bus",
-      "x": 270
+      "x": 270,
+      "y": 180
     },
     "facing=west": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/ev_input_bus",
       "y": 270
     }

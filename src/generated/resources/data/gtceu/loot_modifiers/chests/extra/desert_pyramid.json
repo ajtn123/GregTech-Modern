@@ -10,5 +10,6 @@
       "loot_table_id": "minecraft:chests/desert_pyramid"
     }
   ],
+  "priority": 0,
   "table": "gtceu:chests/extra/desert_pyramid"
 }

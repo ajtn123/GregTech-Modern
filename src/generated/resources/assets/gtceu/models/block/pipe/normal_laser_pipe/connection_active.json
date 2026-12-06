@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "elements": [
     {
       "faces": {
@@ -41,8 +41,7 @@
         "east": {
           "neoforge_data": {
             "ambient_occlusion": false,
-            "block_light": 15,
-            "sky_light": 15
+            "light_emission": 15
           },
           "texture": "#side_overlay",
           "tintindex": 2
@@ -50,8 +49,7 @@
         "north": {
           "neoforge_data": {
             "ambient_occlusion": false,
-            "block_light": 15,
-            "sky_light": 15
+            "light_emission": 15
           },
           "texture": "#side_overlay",
           "tintindex": 2
@@ -59,8 +57,7 @@
         "south": {
           "neoforge_data": {
             "ambient_occlusion": false,
-            "block_light": 15,
-            "sky_light": 15
+            "light_emission": 15
           },
           "texture": "#side_overlay",
           "tintindex": 2
@@ -68,8 +65,7 @@
         "west": {
           "neoforge_data": {
             "ambient_occlusion": false,
-            "block_light": 15,
-            "sky_light": 15
+            "light_emission": 15
           },
           "texture": "#side_overlay",
           "tintindex": 2
@@ -87,7 +83,6 @@
       ]
     }
   ],
-  "render_type": "minecraft:cutout_mipped",
   "textures": {
     "end": "gtceu:block/pipe/pipe_laser_in",
     "particle": "#side",

@@ -1,9 +1,11 @@
 {
   "variants": {
     "active=false": {
+      "type": "gtceu:model",
       "model": "gtceu:block/normal_laser_pipe"
     },
     "active=true": {
+      "type": "gtceu:model",
       "model": "gtceu:block/normal_laser_pipe_active"
     }
   }

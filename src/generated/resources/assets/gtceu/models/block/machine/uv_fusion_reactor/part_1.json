@@ -1,0 +1,16 @@
+{
+  "parent": "gtceu:block/machine/template/cube_all/sided",
+  "textures": {
+    "all": "gtceu:block/casings/fusion/fusion_casing_mk3",
+    "overlay_back": "gtceu:block/multiblock/fusion_reactor/overlay_back_active",
+    "overlay_back_emissive": "gtceu:block/multiblock/fusion_reactor/overlay_back_active_emissive",
+    "overlay_bottom": "gtceu:block/multiblock/fusion_reactor/overlay_bottom_active",
+    "overlay_bottom_emissive": "gtceu:block/multiblock/fusion_reactor/overlay_bottom_active_emissive",
+    "overlay_front": "gtceu:block/multiblock/fusion_reactor/overlay_front_active",
+    "overlay_front_emissive": "gtceu:block/multiblock/fusion_reactor/overlay_front_active_emissive",
+    "overlay_side": "gtceu:block/multiblock/fusion_reactor/overlay_side_active",
+    "overlay_side_emissive": "gtceu:block/multiblock/fusion_reactor/overlay_side_active_emissive",
+    "overlay_top": "gtceu:block/multiblock/fusion_reactor/overlay_top_active",
+    "overlay_top_emissive": "gtceu:block/multiblock/fusion_reactor/overlay_top_active_emissive"
+  }
+}

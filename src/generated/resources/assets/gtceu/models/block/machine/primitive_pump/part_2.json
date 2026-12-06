@@ -1,0 +1,18 @@
+{
+  "parent": "gtceu:block/machine/template/sided/sided",
+  "textures": {
+    "bottom": "gtceu:block/casings/pump_deck/bottom",
+    "overlay_back": "gtceu:block/multiblock/primitive_pump/overlay_back_active",
+    "overlay_back_emissive": "gtceu:block/multiblock/primitive_pump/overlay_back_active_emissive",
+    "overlay_bottom": "gtceu:block/multiblock/primitive_pump/overlay_bottom_active",
+    "overlay_bottom_emissive": "gtceu:block/multiblock/primitive_pump/overlay_bottom_active_emissive",
+    "overlay_front": "gtceu:block/multiblock/primitive_pump/overlay_front_active",
+    "overlay_front_emissive": "gtceu:block/multiblock/primitive_pump/overlay_front_active_emissive",
+    "overlay_side": "gtceu:block/multiblock/primitive_pump/overlay_side_active",
+    "overlay_side_emissive": "gtceu:block/multiblock/primitive_pump/overlay_side_active_emissive",
+    "overlay_top": "gtceu:block/multiblock/primitive_pump/overlay_top_active",
+    "overlay_top_emissive": "gtceu:block/multiblock/primitive_pump/overlay_top_active_emissive",
+    "side": "gtceu:block/casings/pump_deck/side",
+    "top": "gtceu:block/casings/pump_deck/top"
+  }
+}

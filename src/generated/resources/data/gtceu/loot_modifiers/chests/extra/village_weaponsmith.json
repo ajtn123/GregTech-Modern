@@ -10,5 +10,6 @@
       "loot_table_id": "minecraft:chests/village/village_weaponsmith"
     }
   ],
+  "priority": 0,
   "table": "gtceu:chests/extra/village_weaponsmith"
 }

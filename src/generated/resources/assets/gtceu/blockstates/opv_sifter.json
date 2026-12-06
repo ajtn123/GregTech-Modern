@@ -1,17 +1,21 @@
 {
   "variants": {
     "facing=east": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/opv_sifter",
       "y": 90
     },
     "facing=north": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/opv_sifter"
     },
     "facing=south": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/opv_sifter",
       "y": 180
     },
     "facing=west": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/opv_sifter",
       "y": 270
     }

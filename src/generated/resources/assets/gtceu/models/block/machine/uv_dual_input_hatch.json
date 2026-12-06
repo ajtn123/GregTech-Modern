@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "loader": "gtceu:machine",
   "machine": "gtceu:uv_dual_input_hatch",
   "replaceable_textures": [
@@ -9,14 +9,7 @@
   ],
   "variants": {
     "": {
-      "model": {
-        "parent": "gtceu:block/machine/part/dual_input_hatch",
-        "textures": {
-          "bottom": "gtceu:block/casings/voltage/uv/bottom",
-          "side": "gtceu:block/casings/voltage/uv/side",
-          "top": "gtceu:block/casings/voltage/uv/top"
-        }
-      }
+      "model": "gtceu:block/machine/uv_dual_input_hatch/part_0"
     }
   }
 }

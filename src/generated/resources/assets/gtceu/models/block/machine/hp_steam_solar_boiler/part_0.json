@@ -1,0 +1,15 @@
+{
+  "parent": "gtceu:block/casings/steam/bricked_steel",
+  "textures": {
+    "overlay_back": "gtceu:block/generators/boiler/solar/overlay_back",
+    "overlay_back_emissive": "gtceu:block/generators/boiler/solar/overlay_back_emissive",
+    "overlay_bottom": "gtceu:block/generators/boiler/solar/overlay_bottom",
+    "overlay_bottom_emissive": "gtceu:block/generators/boiler/solar/overlay_bottom_emissive",
+    "overlay_front": "gtceu:block/generators/boiler/solar/overlay_front",
+    "overlay_front_emissive": "gtceu:block/generators/boiler/solar/overlay_front_emissive",
+    "overlay_side": "gtceu:block/generators/boiler/solar/overlay_side",
+    "overlay_side_emissive": "gtceu:block/generators/boiler/solar/overlay_side_emissive",
+    "overlay_top": "gtceu:block/generators/boiler/solar/overlay_top",
+    "overlay_top_emissive": "gtceu:block/generators/boiler/solar/overlay_top_emissive"
+  }
+}

@@ -1,17 +1,11 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "loader": "gtceu:machine",
   "machine": "gtceu:lp_steam_liquid_boiler",
   "multipart": [
     {
       "apply": {
-        "model": {
-          "parent": "gtceu:block/casings/steam/bricked_bronze",
-          "textures": {
-            "overlay_front": "gtceu:block/generators/boiler/lava/overlay_front",
-            "overlay_front_emissive": "gtceu:block/generators/boiler/lava/overlay_front_emissive"
-          }
-        }
+        "model": "gtceu:block/machine/lp_steam_liquid_boiler/part_0"
       },
       "when": {
         "recipe_logic_status": "idle"
@@ -19,13 +13,7 @@
     },
     {
       "apply": {
-        "model": {
-          "parent": "gtceu:block/casings/steam/bricked_bronze",
-          "textures": {
-            "overlay_front": "gtceu:block/generators/boiler/lava/overlay_front_active",
-            "overlay_front_emissive": "gtceu:block/generators/boiler/lava/overlay_front_active_emissive"
-          }
-        }
+        "model": "gtceu:block/machine/lp_steam_liquid_boiler/part_1"
       },
       "when": {
         "recipe_logic_status": "working"
@@ -33,13 +21,7 @@
     },
     {
       "apply": {
-        "model": {
-          "parent": "gtceu:block/casings/steam/bricked_bronze",
-          "textures": {
-            "overlay_front": "gtceu:block/generators/boiler/lava/overlay_front_active",
-            "overlay_front_emissive": "gtceu:block/generators/boiler/lava/overlay_front_active_emissive"
-          }
-        }
+        "model": "gtceu:block/machine/lp_steam_liquid_boiler/part_2"
       },
       "when": {
         "recipe_logic_status": "waiting"
@@ -47,13 +29,7 @@
     },
     {
       "apply": {
-        "model": {
-          "parent": "gtceu:block/casings/steam/bricked_bronze",
-          "textures": {
-            "overlay_front": "gtceu:block/generators/boiler/lava/overlay_front",
-            "overlay_front_emissive": "gtceu:block/generators/boiler/lava/overlay_front_emissive"
-          }
-        }
+        "model": "gtceu:block/machine/lp_steam_liquid_boiler/part_3"
       },
       "when": {
         "recipe_logic_status": "suspend"

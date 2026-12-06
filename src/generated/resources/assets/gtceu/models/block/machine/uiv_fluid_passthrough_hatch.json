@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "loader": "gtceu:machine",
   "machine": "gtceu:uiv_fluid_passthrough_hatch",
   "replaceable_textures": [
@@ -9,14 +9,7 @@
   ],
   "variants": {
     "": {
-      "model": {
-        "parent": "gtceu:block/machine/part/fluid_passthrough_hatch",
-        "textures": {
-          "bottom": "gtceu:block/casings/voltage/uiv/bottom",
-          "side": "gtceu:block/casings/voltage/uiv/side",
-          "top": "gtceu:block/casings/voltage/uiv/top"
-        }
-      }
+      "model": "gtceu:block/machine/uiv_fluid_passthrough_hatch/part_0"
     }
   }
 }

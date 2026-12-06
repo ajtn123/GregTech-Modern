@@ -10,5 +10,6 @@
       "loot_table_id": "minecraft:chests/jungle_temple"
     }
   ],
+  "priority": 0,
   "table": "gtceu:chests/extra/jungle_temple"
 }

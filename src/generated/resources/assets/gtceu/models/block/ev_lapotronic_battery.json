@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/cube_bottom_top",
+  "parent": "block/cube_bottom_top",
   "textures": {
     "bottom": "gtceu:block/casings/battery/ev_lapotronic/top",
     "side": "gtceu:block/casings/battery/ev_lapotronic/side",

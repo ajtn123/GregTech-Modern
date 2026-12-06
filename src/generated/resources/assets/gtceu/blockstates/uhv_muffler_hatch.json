@@ -1,26 +1,32 @@
 {
   "variants": {
     "facing=down": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uhv_muffler_hatch",
       "x": 90
     },
     "facing=east": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uhv_muffler_hatch",
       "y": 90
     },
     "facing=north": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uhv_muffler_hatch"
     },
     "facing=south": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uhv_muffler_hatch",
       "y": 180
     },
     "facing=up": {
-      "gtceu:z": 180,
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uhv_muffler_hatch",
-      "x": 270
+      "x": 270,
+      "y": 180
     },
     "facing=west": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/uhv_muffler_hatch",
       "y": 270
     }

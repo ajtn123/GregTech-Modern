@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "dynamic_renders": [
     {
       "type": "gtceu:quantum_chest_item"
@@ -9,14 +9,7 @@
   "machine": "gtceu:iv_quantum_chest",
   "variants": {
     "": {
-      "model": {
-        "parent": "gtceu:block/machine/template/quantum/quantum_chest",
-        "textures": {
-          "bottom": "gtceu:block/casings/voltage/iv/bottom",
-          "side": "gtceu:block/casings/voltage/iv/side",
-          "top": "gtceu:block/casings/voltage/iv/top"
-        }
-      }
+      "model": "gtceu:block/machine/iv_quantum_chest/part_0"
     }
   }
 }

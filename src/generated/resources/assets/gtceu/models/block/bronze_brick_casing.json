@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/cube_bottom_top",
+  "parent": "block/cube_bottom_top",
   "textures": {
     "bottom": "gtceu:block/casings/steam/bricked_bronze/bottom",
     "side": "gtceu:block/casings/steam/bricked_bronze/side",

@@ -1,19 +1,11 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "loader": "gtceu:machine",
   "machine": "gtceu:hp_steam_macerator",
   "multipart": [
     {
       "apply": {
-        "model": {
-          "parent": "gtceu:block/casings/steam/bricked_steel",
-          "textures": {
-            "overlay_front": "gtceu:block/machines/macerator/overlay_front",
-            "overlay_front_emissive": "gtceu:block/machines/macerator/overlay_front_emissive",
-            "overlay_top": "gtceu:block/machines/macerator/overlay_top",
-            "overlay_top_emissive": "gtceu:block/machines/macerator/overlay_top_emissive"
-          }
-        }
+        "model": "gtceu:block/machine/hp_steam_macerator/part_0"
       },
       "when": {
         "recipe_logic_status": "idle"
@@ -21,15 +13,7 @@
     },
     {
       "apply": {
-        "model": {
-          "parent": "gtceu:block/casings/steam/bricked_steel",
-          "textures": {
-            "overlay_front": "gtceu:block/machines/macerator/overlay_front_active",
-            "overlay_front_emissive": "gtceu:block/machines/macerator/overlay_front_active_emissive",
-            "overlay_top": "gtceu:block/machines/macerator/overlay_top_active",
-            "overlay_top_emissive": "gtceu:block/machines/macerator/overlay_top_active_emissive"
-          }
-        }
+        "model": "gtceu:block/machine/hp_steam_macerator/part_1"
       },
       "when": {
         "recipe_logic_status": "working"
@@ -37,15 +21,7 @@
     },
     {
       "apply": {
-        "model": {
-          "parent": "gtceu:block/casings/steam/bricked_steel",
-          "textures": {
-            "overlay_front": "gtceu:block/machines/macerator/overlay_front_active",
-            "overlay_front_emissive": "gtceu:block/machines/macerator/overlay_front_active_emissive",
-            "overlay_top": "gtceu:block/machines/macerator/overlay_top_active",
-            "overlay_top_emissive": "gtceu:block/machines/macerator/overlay_top_active_emissive"
-          }
-        }
+        "model": "gtceu:block/machine/hp_steam_macerator/part_2"
       },
       "when": {
         "recipe_logic_status": "waiting"
@@ -53,15 +29,7 @@
     },
     {
       "apply": {
-        "model": {
-          "parent": "gtceu:block/casings/steam/bricked_steel",
-          "textures": {
-            "overlay_front": "gtceu:block/machines/macerator/overlay_front",
-            "overlay_front_emissive": "gtceu:block/machines/macerator/overlay_front_emissive",
-            "overlay_top": "gtceu:block/machines/macerator/overlay_top",
-            "overlay_top_emissive": "gtceu:block/machines/macerator/overlay_top_emissive"
-          }
-        }
+        "model": "gtceu:block/machine/hp_steam_macerator/part_3"
       },
       "when": {
         "recipe_logic_status": "suspend"

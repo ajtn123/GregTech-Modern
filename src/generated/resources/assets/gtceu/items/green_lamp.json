@@ -1,0 +1,24 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "flag": "inverted",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "gtceu:block/green_lamp_off"
+    },
+    "on_true": {
+      "type": "minecraft:condition",
+      "flag": "bloom",
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "gtceu:block/green_lamp_on"
+      },
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "gtceu:block/green_lamp_bloom"
+      },
+      "property": "gtceu:lamp"
+    },
+    "property": "gtceu:lamp"
+  }
+}

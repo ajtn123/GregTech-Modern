@@ -1,17 +1,21 @@
 {
   "variants": {
     "facing=east": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/iv_electromagnetic_separator",
       "y": 90
     },
     "facing=north": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/iv_electromagnetic_separator"
     },
     "facing=south": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/iv_electromagnetic_separator",
       "y": 180
     },
     "facing=west": {
+      "type": "gtceu:model",
       "model": "gtceu:block/machine/iv_electromagnetic_separator",
       "y": 270
     }

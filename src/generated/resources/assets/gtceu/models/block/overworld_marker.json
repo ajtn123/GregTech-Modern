@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "block/cube",
   "gui_light": "front",
   "textures": {
     "down": "gtceu:block/dim_markers/overworld/down",

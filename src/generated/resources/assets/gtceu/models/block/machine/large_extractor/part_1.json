@@ -1,0 +1,16 @@
+{
+  "parent": "gtceu:block/machine/template/cube_all/sided",
+  "textures": {
+    "all": "gtceu:block/casings/gcym/watertight_casing",
+    "overlay_back": "gtceu:block/multiblock/gcym/large_extractor/overlay_back_active",
+    "overlay_back_emissive": "gtceu:block/multiblock/gcym/large_extractor/overlay_back_active_emissive",
+    "overlay_bottom": "gtceu:block/multiblock/gcym/large_extractor/overlay_bottom_active",
+    "overlay_bottom_emissive": "gtceu:block/multiblock/gcym/large_extractor/overlay_bottom_active_emissive",
+    "overlay_front": "gtceu:block/multiblock/gcym/large_extractor/overlay_front_active",
+    "overlay_front_emissive": "gtceu:block/multiblock/gcym/large_extractor/overlay_front_active_emissive",
+    "overlay_side": "gtceu:block/multiblock/gcym/large_extractor/overlay_side_active",
+    "overlay_side_emissive": "gtceu:block/multiblock/gcym/large_extractor/overlay_side_active_emissive",
+    "overlay_top": "gtceu:block/multiblock/gcym/large_extractor/overlay_top_active",
+    "overlay_top_emissive": "gtceu:block/multiblock/gcym/large_extractor/overlay_top_active_emissive"
+  }
+}

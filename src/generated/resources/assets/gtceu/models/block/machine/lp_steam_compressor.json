@@ -1,21 +1,11 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "loader": "gtceu:machine",
   "machine": "gtceu:lp_steam_compressor",
   "multipart": [
     {
       "apply": {
-        "model": {
-          "parent": "gtceu:block/casings/steam/bricked_bronze",
-          "textures": {
-            "overlay_front": "gtceu:block/machines/compressor/overlay_front",
-            "overlay_front_emissive": "gtceu:block/machines/compressor/overlay_front_emissive",
-            "overlay_side": "gtceu:block/machines/compressor/overlay_side",
-            "overlay_side_emissive": "gtceu:block/machines/compressor/overlay_side_emissive",
-            "overlay_top": "gtceu:block/machines/compressor/overlay_top",
-            "overlay_top_emissive": "gtceu:block/machines/compressor/overlay_top_emissive"
-          }
-        }
+        "model": "gtceu:block/machine/lp_steam_compressor/part_0"
       },
       "when": {
         "recipe_logic_status": "idle"
@@ -23,17 +13,7 @@
     },
     {
       "apply": {
-        "model": {
-          "parent": "gtceu:block/casings/steam/bricked_bronze",
-          "textures": {
-            "overlay_front": "gtceu:block/machines/compressor/overlay_front_active",
-            "overlay_front_emissive": "gtceu:block/machines/compressor/overlay_front_active_emissive",
-            "overlay_side": "gtceu:block/machines/compressor/overlay_side_active",
-            "overlay_side_emissive": "gtceu:block/machines/compressor/overlay_side_active_emissive",
-            "overlay_top": "gtceu:block/machines/compressor/overlay_top_active",
-            "overlay_top_emissive": "gtceu:block/machines/compressor/overlay_top_active_emissive"
-          }
-        }
+        "model": "gtceu:block/machine/lp_steam_compressor/part_1"
       },
       "when": {
         "recipe_logic_status": "working"
@@ -41,17 +21,7 @@
     },
     {
       "apply": {
-        "model": {
-          "parent": "gtceu:block/casings/steam/bricked_bronze",
-          "textures": {
-            "overlay_front": "gtceu:block/machines/compressor/overlay_front_active",
-            "overlay_front_emissive": "gtceu:block/machines/compressor/overlay_front_active_emissive",
-            "overlay_side": "gtceu:block/machines/compressor/overlay_side_active",
-            "overlay_side_emissive": "gtceu:block/machines/compressor/overlay_side_active_emissive",
-            "overlay_top": "gtceu:block/machines/compressor/overlay_top_active",
-            "overlay_top_emissive": "gtceu:block/machines/compressor/overlay_top_active_emissive"
-          }
-        }
+        "model": "gtceu:block/machine/lp_steam_compressor/part_2"
       },
       "when": {
         "recipe_logic_status": "waiting"
@@ -59,17 +29,7 @@
     },
     {
       "apply": {
-        "model": {
-          "parent": "gtceu:block/casings/steam/bricked_bronze",
-          "textures": {
-            "overlay_front": "gtceu:block/machines/compressor/overlay_front",
-            "overlay_front_emissive": "gtceu:block/machines/compressor/overlay_front_emissive",
-            "overlay_side": "gtceu:block/machines/compressor/overlay_side",
-            "overlay_side_emissive": "gtceu:block/machines/compressor/overlay_side_emissive",
-            "overlay_top": "gtceu:block/machines/compressor/overlay_top",
-            "overlay_top_emissive": "gtceu:block/machines/compressor/overlay_top_emissive"
-          }
-        }
+        "model": "gtceu:block/machine/lp_steam_compressor/part_3"
       },
       "when": {
         "recipe_logic_status": "suspend"

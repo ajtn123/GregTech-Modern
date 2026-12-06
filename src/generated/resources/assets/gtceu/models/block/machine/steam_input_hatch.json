@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "loader": "gtceu:machine",
   "machine": "gtceu:steam_input_hatch",
   "replaceable_textures": [
@@ -9,24 +9,10 @@
   ],
   "variants": {
     "steel=false": {
-      "model": {
-        "parent": "gtceu:block/machine/part/steam_hatch",
-        "textures": {
-          "bottom": "gtceu:block/casings/steam/bronze/bottom",
-          "side": "gtceu:block/casings/steam/bronze/side",
-          "top": "gtceu:block/casings/steam/bronze/top"
-        }
-      }
+      "model": "gtceu:block/machine/steam_input_hatch/part_0"
     },
     "steel=true": {
-      "model": {
-        "parent": "gtceu:block/machine/part/steam_hatch",
-        "textures": {
-          "bottom": "gtceu:block/casings/steam/steel/bottom",
-          "side": "gtceu:block/casings/steam/steel/side",
-          "top": "gtceu:block/casings/steam/steel/top"
-        }
-      }
+      "model": "gtceu:block/machine/steam_input_hatch/part_1"
     }
   }
 }

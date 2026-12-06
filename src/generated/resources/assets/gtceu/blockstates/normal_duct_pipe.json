@@ -1,6 +1,7 @@
 {
   "variants": {
     "": {
+      "type": "gtceu:model",
       "model": "gtceu:block/normal_duct_pipe"
     }
   }

@@ -1,0 +1,16 @@
+{
+  "parent": "gtceu:block/machine/template/cube_all/sided",
+  "textures": {
+    "all": "gtceu:block/casings/hpca/high_power_casing",
+    "overlay_back": "gtceu:block/multiblock/data_bank/overlay_back",
+    "overlay_back_emissive": "gtceu:block/multiblock/data_bank/overlay_back_emissive",
+    "overlay_bottom": "gtceu:block/multiblock/data_bank/overlay_bottom",
+    "overlay_bottom_emissive": "gtceu:block/multiblock/data_bank/overlay_bottom_emissive",
+    "overlay_front": "gtceu:block/multiblock/data_bank/overlay_front",
+    "overlay_front_emissive": "gtceu:block/multiblock/data_bank/overlay_front_emissive",
+    "overlay_side": "gtceu:block/multiblock/data_bank/overlay_side",
+    "overlay_side_emissive": "gtceu:block/multiblock/data_bank/overlay_side_emissive",
+    "overlay_top": "gtceu:block/multiblock/data_bank/overlay_top",
+    "overlay_top_emissive": "gtceu:block/multiblock/data_bank/overlay_top_emissive"
+  }
+}

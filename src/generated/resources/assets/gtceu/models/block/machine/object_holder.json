@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "loader": "gtceu:machine",
   "machine": "gtceu:object_holder",
   "replaceable_textures": [
@@ -9,38 +9,16 @@
   ],
   "variants": {
     "recipe_logic_status=idle": {
-      "model": {
-        "parent": "gtceu:block/casings/voltage/zpm",
-        "textures": {
-          "overlay_front": "gtceu:block/machines/object_holder/overlay_front"
-        }
-      }
+      "model": "gtceu:block/machine/object_holder/part_0"
     },
     "recipe_logic_status=suspend": {
-      "model": {
-        "parent": "gtceu:block/casings/voltage/zpm",
-        "textures": {
-          "overlay_front": "gtceu:block/machines/object_holder/overlay_front"
-        }
-      }
+      "model": "gtceu:block/machine/object_holder/part_3"
     },
     "recipe_logic_status=waiting": {
-      "model": {
-        "parent": "gtceu:block/casings/voltage/zpm",
-        "textures": {
-          "overlay_front": "gtceu:block/machines/object_holder/overlay_front_active",
-          "overlay_front_emissive": "gtceu:block/machines/object_holder/overlay_front_active_emissive"
-        }
-      }
+      "model": "gtceu:block/machine/object_holder/part_2"
     },
     "recipe_logic_status=working": {
-      "model": {
-        "parent": "gtceu:block/casings/voltage/zpm",
-        "textures": {
-          "overlay_front": "gtceu:block/machines/object_holder/overlay_front_active",
-          "overlay_front_emissive": "gtceu:block/machines/object_holder/overlay_front_active_emissive"
-        }
-      }
+      "model": "gtceu:block/machine/object_holder/part_1"
     }
   }
 }

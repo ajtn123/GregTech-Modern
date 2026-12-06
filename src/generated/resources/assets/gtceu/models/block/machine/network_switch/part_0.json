@@ -1,0 +1,18 @@
+{
+  "parent": "gtceu:block/machine/template/sided/sided",
+  "textures": {
+    "bottom": "gtceu:block/casings/hpca/computer_casing/bottom",
+    "overlay_back": "gtceu:block/multiblock/network_switch/overlay_back",
+    "overlay_back_emissive": "gtceu:block/multiblock/network_switch/overlay_back_emissive",
+    "overlay_bottom": "gtceu:block/multiblock/network_switch/overlay_bottom",
+    "overlay_bottom_emissive": "gtceu:block/multiblock/network_switch/overlay_bottom_emissive",
+    "overlay_front": "gtceu:block/multiblock/network_switch/overlay_front",
+    "overlay_front_emissive": "gtceu:block/multiblock/network_switch/overlay_front_emissive",
+    "overlay_side": "gtceu:block/multiblock/network_switch/overlay_side",
+    "overlay_side_emissive": "gtceu:block/multiblock/network_switch/overlay_side_emissive",
+    "overlay_top": "gtceu:block/multiblock/network_switch/overlay_top",
+    "overlay_top_emissive": "gtceu:block/multiblock/network_switch/overlay_top_emissive",
+    "side": "gtceu:block/casings/hpca/computer_casing/side",
+    "top": "gtceu:block/casings/hpca/computer_casing/top"
+  }
+}

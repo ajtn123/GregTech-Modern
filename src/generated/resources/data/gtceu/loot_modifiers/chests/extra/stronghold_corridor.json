@@ -10,5 +10,6 @@
       "loot_table_id": "minecraft:chests/stronghold_corridor"
     }
   ],
+  "priority": 0,
   "table": "gtceu:chests/extra/stronghold_corridor"
 }

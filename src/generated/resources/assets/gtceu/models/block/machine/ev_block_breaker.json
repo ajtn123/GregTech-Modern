@@ -1,39 +1,19 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "block/block",
   "loader": "gtceu:machine",
   "machine": "gtceu:ev_block_breaker",
   "variants": {
     "recipe_logic_status=idle": {
-      "model": {
-        "parent": "gtceu:block/casings/voltage/ev",
-        "textures": {
-          "overlay_front": "gtceu:block/machines/block_breaker/overlay_front"
-        }
-      }
+      "model": "gtceu:block/machine/ev_block_breaker/part_0"
     },
     "recipe_logic_status=suspend": {
-      "model": {
-        "parent": "gtceu:block/casings/voltage/ev",
-        "textures": {
-          "overlay_front": "gtceu:block/machines/block_breaker/overlay_front"
-        }
-      }
+      "model": "gtceu:block/machine/ev_block_breaker/part_3"
     },
     "recipe_logic_status=waiting": {
-      "model": {
-        "parent": "gtceu:block/casings/voltage/ev",
-        "textures": {
-          "overlay_front": "gtceu:block/machines/block_breaker/overlay_front_active"
-        }
-      }
+      "model": "gtceu:block/machine/ev_block_breaker/part_2"
     },
     "recipe_logic_status=working": {
-      "model": {
-        "parent": "gtceu:block/casings/voltage/ev",
-        "textures": {
-          "overlay_front": "gtceu:block/machines/block_breaker/overlay_front_active"
-        }
-      }
+      "model": "gtceu:block/machine/ev_block_breaker/part_1"
     }
   }
 }

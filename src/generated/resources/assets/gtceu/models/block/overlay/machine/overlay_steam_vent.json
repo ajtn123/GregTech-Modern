@@ -4,7 +4,13 @@
       "faces": {
         "north": {
           "cullface": "north",
-          "texture": "#steam_vent"
+          "texture": "#steam_vent",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
       },
       "from": [

@@ -1,0 +1,15 @@
+{
+  "parent": "gtceu:block/casings/voltage/uev",
+  "textures": {
+    "overlay_back": "gtceu:block/machines/wiremill/overlay_back",
+    "overlay_back_emissive": "gtceu:block/machines/wiremill/overlay_back_emissive",
+    "overlay_bottom": "gtceu:block/machines/wiremill/overlay_bottom",
+    "overlay_bottom_emissive": "gtceu:block/machines/wiremill/overlay_bottom_emissive",
+    "overlay_front": "gtceu:block/machines/wiremill/overlay_front",
+    "overlay_front_emissive": "gtceu:block/machines/wiremill/overlay_front_emissive",
+    "overlay_side": "gtceu:block/machines/wiremill/overlay_side",
+    "overlay_side_emissive": "gtceu:block/machines/wiremill/overlay_side_emissive",
+    "overlay_top": "gtceu:block/machines/wiremill/overlay_top",
+    "overlay_top_emissive": "gtceu:block/machines/wiremill/overlay_top_emissive"
+  }
+}
