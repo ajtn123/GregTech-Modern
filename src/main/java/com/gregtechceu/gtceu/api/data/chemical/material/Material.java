@@ -267,7 +267,7 @@ public final class Material {
     }
 
     public SizedFluidIngredient asFluidIngredient(int amount) {
-        return SizedFluidIngredient.of(getFluidTag(), amount);
+        return TagUtil.sizedFluidIngredient(getFluidTag(), amount);
     }
 
     public SizedFluidIngredient asSingleFluidIngredient(int amount) {

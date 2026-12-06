@@ -1,9 +1,14 @@
 package com.gregtechceu.gtceu.data.recipe.builder;
 
 import com.gregtechceu.gtceu.api.recipe.ingredient.ExDataComponentIngredient;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.utils.TagUtil;
 
 import net.minecraft.core.component.DataComponentExactPredicate;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -23,7 +28,7 @@ import java.util.Objects;
 @Accessors(chain = true, fluent = true)
 public class SimpleCookingRecipeBuilder<T extends AbstractCookingRecipe> {
 
-    private final RecipeConstructor<T> constructor;
+    private final AbstractCookingRecipe.Factory<T> constructor;
     protected final String folder;
 
     protected @Nullable Ingredient input;
@@ -41,7 +46,7 @@ public class SimpleCookingRecipeBuilder<T extends AbstractCookingRecipe> {
     protected @Nullable Identifier id;
 
     protected SimpleCookingRecipeBuilder(@Nullable Identifier id, String folder,
-                                         RecipeConstructor<T> constructor) {
+                                         AbstractCookingRecipe.Factory<T> constructor) {
         this.id = id;
         this.folder = folder;
         this.constructor = constructor;
@@ -75,7 +80,7 @@ public class SimpleCookingRecipeBuilder<T extends AbstractCookingRecipe> {
         if (!itemStack.getComponentsPatch().isEmpty()) {
             input = DataComponentIngredient.of(true, itemStack);
         } else {
-            input = Ingredient.of(itemStack);
+            input = SizedIngredientExtensions.ingredientOf(itemStack);
         }
         return this;
     }
@@ -105,18 +110,14 @@ public class SimpleCookingRecipeBuilder<T extends AbstractCookingRecipe> {
 
     private T create() {
         Objects.requireNonNull(input, "Input ingredient cannot be null");
-        return constructor.create(this.group, this.category, this.input, this.output,
-                this.experience, this.cookingTime);
+        return constructor.create(new Recipe.CommonInfo(true),
+                new AbstractCookingRecipe.CookingBookInfo(this.category, this.group), this.input,
+                ItemStackTemplate.fromNonEmptyStack(this.output), this.experience, this.cookingTime);
     }
 
     public void save(RecipeOutput consumer) {
-        consumer.accept(id == null ? defaultId() : id.withPrefix(folder + "/"), create(), null);
+        consumer.accept(ResourceKey.create(Registries.RECIPE, id == null ? defaultId() : id.withPrefix(folder + "/")),
+                create(), null);
     }
 
-    @FunctionalInterface
-    public interface RecipeConstructor<T extends AbstractCookingRecipe> {
-
-        T create(String group, CookingBookCategory category,
-                 Ingredient ingredient, ItemStack result, float experience, int cookingTime);
-    }
 }

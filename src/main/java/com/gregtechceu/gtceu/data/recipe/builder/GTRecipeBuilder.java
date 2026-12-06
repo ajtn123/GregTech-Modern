@@ -1,6 +1,8 @@
 package com.gregtechceu.gtceu.data.recipe.builder;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
+import com.gregtechceu.gtceu.utils.TagUtil;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.*;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
@@ -415,7 +417,7 @@ public class GTRecipeBuilder {
     }
 
     public GTRecipeBuilder inputItems(TagKey<Item> tag, int amount) {
-        return inputItems(SizedIngredient.of(tag, amount));
+        return inputItems(new SizedIngredient(TagUtil.ingredient(tag), amount));
     }
 
     public GTRecipeBuilder inputItems(TagKey<Item> tag) {
@@ -841,7 +843,7 @@ public class GTRecipeBuilder {
     }
 
     public GTRecipeBuilder chancedInput(FluidStack stack, int chance) {
-        return chancedInput(SizedFluidIngredient.of(stack), chance);
+        return chancedInput(SizedIngredientExtensions.sizedOf(stack), chance);
     }
 
     public GTRecipeBuilder chancedOutput(ItemStack stack, int chance) {
@@ -849,7 +851,7 @@ public class GTRecipeBuilder {
     }
 
     public GTRecipeBuilder chancedOutput(FluidStack stack, int chance) {
-        return chancedOutput(SizedFluidIngredient.of(stack), chance);
+        return chancedOutput(SizedIngredientExtensions.sizedOf(stack), chance);
     }
 
     public GTRecipeBuilder chancedOutput(TagPrefix tag, Material mat, int chance) {
@@ -1113,12 +1115,12 @@ public class GTRecipeBuilder {
     }
 
     public GTRecipeBuilder outputFluids(FluidStack output) {
-        return output(FluidRecipeCapability.CAP, SizedFluidIngredient.of(output));
+        return output(FluidRecipeCapability.CAP, SizedIngredientExtensions.sizedOf(output));
     }
 
     public GTRecipeBuilder outputFluids(FluidStack... outputs) {
         return output(FluidRecipeCapability.CAP,
-                Arrays.stream(outputs).map(SizedFluidIngredient::of).toArray(SizedFluidIngredient[]::new));
+                Arrays.stream(outputs).map(SizedIngredientExtensions::sizedOf).toArray(SizedFluidIngredient[]::new));
     }
 
     public GTRecipeBuilder outputFluids(SizedFluidIngredient... outputs) {
@@ -1594,7 +1596,7 @@ public class GTRecipeBuilder {
         tempItemMaterialStacks = null;
         tempFluidStacks = null;
 
-        output.accept(id.withPrefix(recipeType.id.getPath() + "/"), build(), null);
+        output.accept(ResourceKey.create(Registries.RECIPE, id.withPrefix(recipeType.id.getPath() + "/")), build(), null);
     }
 
     private void gatherMaterialInfoFromStack(ItemStack input) {

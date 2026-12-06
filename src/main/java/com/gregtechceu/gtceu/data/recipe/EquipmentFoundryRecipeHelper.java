@@ -1,6 +1,8 @@
 package com.gregtechceu.gtceu.data.recipe;
 
 import com.gregtechceu.gtceu.api.item.module.ItemModule;
+import com.gregtechceu.gtceu.api.recipe.ingredient.EmptyIngredient;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.data.recipe.builder.EquipmentFoundryRecipeBuilder;
 import com.gregtechceu.gtceu.utils.TagUtil;
 
@@ -23,14 +25,14 @@ public class EquipmentFoundryRecipeHelper {
         if (ingredient instanceof Ingredient ing) {
             return ing;
         } else if (ingredient instanceof ItemStack itemStack) {
-            return Ingredient.of(itemStack);
+            return SizedIngredientExtensions.ingredientOf(itemStack);
         } else if (ingredient instanceof TagKey<?> key) {
             return TagUtil.ingredient(key.cast(Registries.ITEM).orElseThrow(
                     () -> new ClassCastException("Cannot add %s tag as ingredient".formatted(key.registry()))));
         } else if (ingredient instanceof ItemLike itemLike) {
             return Ingredient.of(itemLike);
         }
-        return Ingredient.EMPTY;
+        return EmptyIngredient.INGREDIENT;
     }
 
     public static void addEquipmentFoundryRecipe(RecipeOutput provider, @NotNull Identifier regName,

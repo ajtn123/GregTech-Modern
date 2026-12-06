@@ -14,6 +14,7 @@ import com.gregtechceu.gtceu.data.recipe.misc.*;
 import com.gregtechceu.gtceu.data.recipe.serialized.chemistry.ChemistryRecipes;
 
 import net.minecraft.advancements.Advancement;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
@@ -50,9 +51,14 @@ public class GTRecipes {
             }
 
             @Override
-            public void accept(@NotNull Identifier id, @NotNull Recipe<?> recipe,
+            public void includeRootAdvancement() {
+                originalConsumer.includeRootAdvancement();
+            }
+
+            @Override
+            public void accept(@NotNull ResourceKey<Recipe<?>> id, @NotNull Recipe<?> recipe,
                                @Nullable AdvancementHolder advancement, ICondition @NotNull... conditions) {
-                if (!RECIPE_FILTERS.contains(id)) {
+                if (!RECIPE_FILTERS.contains(id.identifier())) {
                     originalConsumer.accept(id, recipe, advancement, conditions);
                 }
             }

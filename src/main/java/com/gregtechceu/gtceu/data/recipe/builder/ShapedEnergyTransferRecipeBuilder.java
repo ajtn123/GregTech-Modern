@@ -1,9 +1,16 @@
 package com.gregtechceu.gtceu.data.recipe.builder;
 
 import com.gregtechceu.gtceu.api.recipe.ShapedEnergyTransferRecipe;
+import com.gregtechceu.gtceu.api.recipe.ingredient.EmptyIngredient;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.utils.TagUtil;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -29,7 +36,7 @@ import java.util.Objects;
 public class ShapedEnergyTransferRecipeBuilder {
 
     @Setter
-    protected Ingredient chargeIngredient = Ingredient.EMPTY;
+    protected Ingredient chargeIngredient = EmptyIngredient.INGREDIENT;
     @Setter
     protected ItemStack output = ItemStack.EMPTY;
     @Setter
@@ -68,7 +75,7 @@ public class ShapedEnergyTransferRecipeBuilder {
         if (!itemStack.isComponentsPatchEmpty()) {
             key.put(cha, DataComponentIngredient.of(true, itemStack));
         } else {
-            key.put(cha, Ingredient.of(itemStack));
+            key.put(cha, SizedIngredientExtensions.ingredientOf(itemStack));
         }
         return this;
     }
@@ -90,9 +97,10 @@ public class ShapedEnergyTransferRecipeBuilder {
     }
 
     public ShapedEnergyTransferRecipe build() {
-        return new ShapedEnergyTransferRecipe(Objects.requireNonNullElse(this.group, ""), this.category,
+        return new ShapedEnergyTransferRecipe(new Recipe.CommonInfo(false),
+                new CraftingRecipe.CraftingBookInfo(this.category, Objects.requireNonNullElse(this.group, "")),
                 ShapedRecipePattern.of(this.key, this.rows), this.chargeIngredient, this.overrideCharge,
-                this.transferMaxCharge, this.output, false);
+                this.transferMaxCharge, ItemStackTemplate.fromNonEmptyStack(this.output));
     }
 
     protected Identifier defaultId() {
@@ -101,6 +109,6 @@ public class ShapedEnergyTransferRecipeBuilder {
 
     public void save(RecipeOutput consumer) {
         var recipeId = id == null ? defaultId() : id;
-        consumer.accept(recipeId.withPrefix("shaped/"), build(), null);
+        consumer.accept(ResourceKey.create(Registries.RECIPE, recipeId.withPrefix("shaped/")), build(), null);
     }
 }

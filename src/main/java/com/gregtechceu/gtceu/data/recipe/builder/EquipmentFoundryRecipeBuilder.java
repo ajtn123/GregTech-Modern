@@ -1,11 +1,14 @@
 package com.gregtechceu.gtceu.data.recipe.builder;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.api.item.module.ItemModule;
 import com.gregtechceu.gtceu.common.recipe.type.EquipmentFoundryRecipe;
 import com.gregtechceu.gtceu.utils.TagUtil;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -72,7 +75,7 @@ public class EquipmentFoundryRecipeBuilder {
     }
 
     public EquipmentFoundryRecipeBuilder ingredient(int tier, ItemStack itemStack) {
-        return ingredient(tier, Ingredient.of(itemStack));
+        return ingredient(tier, SizedIngredientExtensions.ingredientOf(itemStack));
     }
 
     public EquipmentFoundryRecipeBuilder ingredient(ItemStack itemStack) {
@@ -98,6 +101,7 @@ public class EquipmentFoundryRecipeBuilder {
 
     public void save(RecipeOutput consumer) {
         var finalId = (id == null ? defaultId() : id).withPrefix("equipment_foundry/");
-        consumer.accept(finalId, new EquipmentFoundryRecipe(equipment, ingredients, modules), null);
+        consumer.accept(ResourceKey.create(Registries.RECIPE, finalId),
+                new EquipmentFoundryRecipe(equipment, ingredients, modules), null);
     }
 }

@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.data.recipe.generated;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
@@ -354,7 +355,7 @@ public final class ToolRecipeHandler {
             VanillaRecipeHelper.addShapedEnergyTransferRecipe(provider,
                     true, true, true,
                     String.format("%s_%s", material.getName(), toolType.name),
-                    Ingredient.of(powerUnitStack),
+                    SizedIngredientExtensions.ingredientOf(powerUnitStack),
                     tool,
                     "wHd", " U ",
                     'H', new MaterialEntry(toolHead, material),
@@ -410,7 +411,7 @@ public final class ToolRecipeHandler {
         ItemStack toolStack = ToolHelper.get(tool, material);
         if (toolStack.isEmpty()) return;
         for (var color : DyeColor.values()) {
-            toolStack.set(DataComponents.DYED_COLOR, new DyedItemColor(color.getTextColor(), false));
+            toolStack.set(DataComponents.DYED_COLOR, new DyedItemColor(color.getTextColor()));
             Object[] recipeWithDye = ArrayUtils.addAll(recipe, 'D',
                     color.getTag());
 
