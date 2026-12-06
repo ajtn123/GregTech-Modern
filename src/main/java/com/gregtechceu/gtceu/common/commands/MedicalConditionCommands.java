@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.commands;
 
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
+import net.minecraft.commands.Commands;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.data.medicalcondition.Symptom;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -47,7 +48,7 @@ public class MedicalConditionCommands {
                                     return queryMedicalConditions(ctx.getSource(), ctx.getSource().getPlayerOrException());
                                 })
                                 .then(argument("target", EntityArgument.player())
-                                        .requires(source -> source.hasPermission(LEVEL_GAMEMASTERS))
+                                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                         .executes(context -> {
                                             return queryMedicalConditions(context.getSource(), EntityArgument.getPlayer(context, "target"));
                                         }))
@@ -56,12 +57,12 @@ public class MedicalConditionCommands {
                                             return querySymptoms(ctx.getSource(), ctx.getSource().getPlayerOrException());
                                         })
                                         .then(argument("target", EntityArgument.player())
-                                                .requires(source -> source.hasPermission(LEVEL_GAMEMASTERS))
+                                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                                 .executes(context -> {
                                                     return querySymptoms(context.getSource(), EntityArgument.getPlayer(context, "target"));
                                                 }))))
                         .then(literal("clear")
-                                .requires(ctx -> ctx.hasPermission(LEVEL_GAMEMASTERS))
+                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                 .executes(ctx -> {
                                     return clearMedicalConditions(ctx.getSource(), Collections.singleton(ctx.getSource().getPlayerOrException()), null);
                                 })
@@ -76,7 +77,7 @@ public class MedicalConditionCommands {
                                                     return clearMedicalConditions(ctx.getSource(), targets, condition.value());
                                                 }))))
                         .then(literal("apply")
-                                .requires(ctx -> ctx.hasPermission(LEVEL_GAMEMASTERS))
+                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                 .then(argument("targets", EntityArgument.players())
                                         .then(argument("condition", ResourceKeyArgument.key(GTRegistries.Keys.MEDICAL_CONDITION))
                                                 .executes(ctx -> {

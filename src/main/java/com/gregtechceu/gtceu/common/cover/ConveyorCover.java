@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.cover;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -500,7 +501,7 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
         tag.putInt("io", getIo().ordinal());
         tag.putInt("distributionMode", getDistributionMode().ordinal());
         tag.putInt("manualIO", getManualIOMode().ordinal());
-        tag.put("filter", filterHandler.getFilterItem().save(coverHolder.getLevel().registryAccess()));
+        tag.put("filter", GTUtil.saveItemStack(filterHandler.getFilterItem(), coverHolder.getLevel().registryAccess()));
     }
 
     @Override
@@ -509,8 +510,7 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
         setIo(IO.values()[tag.getIntOr("io", 0)]);
         setDistributionMode(DistributionMode.values()[tag.getIntOr("distributionMode", 0)]);
         setManualIOMode(ManualIOMode.values()[tag.getIntOr("manualIO", 0)]);
-        filterHandler.setFilterItem(ItemStack.parse(coverHolder.getLevel().registryAccess(), tag.getCompound("filter"))
-                .orElse(ItemStack.EMPTY));
+        filterHandler.setFilterItem(GTUtil.loadItemStack(coverHolder.getLevel().registryAccess(), tag.getCompoundOrEmpty("filter")));
         super.pasteConfig(player, tag);
     }
 }

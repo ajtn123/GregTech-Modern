@@ -61,7 +61,7 @@ public class VirtualTank extends VirtualEntry {
         this.capacity = nbt.getIntOr(CAPACITY_KEY, 0);
 
         if (nbt.contains(FLUID_KEY))
-            setFluid(FluidStack.CODEC.parse(NbtOps.INSTANCE, nbt.getCompound(FLUID_KEY)).getOrThrow());
+            setFluid(FluidStack.CODEC.parse(NbtOps.INSTANCE, nbt.getCompoundOrEmpty(FLUID_KEY)).getOrThrow());
     }
 
     @Override

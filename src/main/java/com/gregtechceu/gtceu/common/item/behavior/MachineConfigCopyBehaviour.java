@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.item.behavior;
 
 import com.gregtechceu.gtceu.api.blockentity.ICopyable;
+import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -10,7 +11,6 @@ import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -85,7 +85,7 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
 
                 ListTag itemsTag = new ListTag();
                 copyable.getItemsRequiredToPaste()
-                        .forEach(v -> itemsTag.add(v.save(context.getLevel().registryAccess())));
+                        .forEach(v -> itemsTag.add(GTUtil.saveItemStack(v, context.getLevel().registryAccess())));
                 configTag.put(ITEMS_TO_PASTE, itemsTag);
             } else {
                 stack.remove(GTDataComponents.DATA_COPY_TAG);
@@ -99,7 +99,7 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
             List<ItemStack> items = new ArrayList<>();
             configTag.getListOrEmpty(ITEMS_TO_PASTE).forEach(t -> {
                 if (t instanceof CompoundTag c)
-                    items.add(ItemStack.parse(context.getLevel().registryAccess(), c).orElse(ItemStack.EMPTY));
+                    items.add(GTUtil.loadItemStack(context.getLevel().registryAccess(), c));
             });
 
             if (!player.isCreative() && !GTTransferUtils.extractItemsFromPlayerInv(player, items, true)) {
@@ -142,19 +142,19 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
     private static void addConfigTooltips(List<Component> tooltip, CompoundTag tag, Item.TooltipContext context) {
         if (context.level() == null) return;
 
-        tooltip.add(Component.translatable("behaviour.memory_card.copy_target", tag.getString(COPY_SOURCE)));
+        tooltip.add(Component.translatable("behaviour.memory_card.copy_target", tag.getStringOr(COPY_SOURCE, "")));
         tooltip.add(Component.empty());
 
-        if (tag.contains(PIPE_CONNECTIONS) && tag.getInt(PIPE_CONNECTIONS) != 0)
+        if (tag.contains(PIPE_CONNECTIONS) && tag.getIntOr(PIPE_CONNECTIONS, 0) != 0)
             tooltip.add(Component.translatable("behaviour.setting.tooltip.pipe_connections",
                     directionListComponent(tag.getIntOr(PIPE_CONNECTIONS, 0))));
-        if (tag.contains(PIPE_BLOCKED_CONNECTIONS) && tag.getInt(PIPE_BLOCKED_CONNECTIONS) != 0)
+        if (tag.contains(PIPE_BLOCKED_CONNECTIONS) && tag.getIntOr(PIPE_BLOCKED_CONNECTIONS, 0) != 0)
             tooltip.add(Component.translatable("behaviour.setting.tooltip.pipe_blocked_connections",
                     directionListComponent(tag.getIntOr(PIPE_BLOCKED_CONNECTIONS, 0))));
 
         if (tag.contains(ITEM_OUTPUT_SIDE) && tag.contains(ITEM_AUTO_OUTPUT) && tag.contains(ALLOW_ITEM_IN_FROM_OUT)) {
             Component outputMode;
-            if (tag.getBoolean(ITEM_AUTO_OUTPUT) && tag.getBoolean(ALLOW_ITEM_IN_FROM_OUT))
+            if (tag.getBooleanOr(ITEM_AUTO_OUTPUT, false) && tag.getBooleanOr(ALLOW_ITEM_IN_FROM_OUT, false))
                 outputMode = Component.translatable("behaviour.setting.tooltip.auto_output_allow_input");
             else if (tag.getBooleanOr(ITEM_AUTO_OUTPUT, false))
                 outputMode = Component.translatable("behaviour.setting.tooltip.auto_output");
@@ -172,7 +172,7 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
         if (tag.contains(FLUID_OUTPUT_SIDE) && tag.contains(FLUID_AUTO_OUTPUT) &&
                 tag.contains(ALLOW_FLUID_IN_FROM_OUT)) {
             Component outputMode;
-            if (tag.getBoolean(FLUID_AUTO_OUTPUT) && tag.getBoolean(ALLOW_FLUID_IN_FROM_OUT))
+            if (tag.getBooleanOr(FLUID_AUTO_OUTPUT, false) && tag.getBooleanOr(ALLOW_FLUID_IN_FROM_OUT, false))
                 outputMode = Component.translatable("behaviour.setting.tooltip.auto_output_allow_input");
             else if (tag.getBooleanOr(FLUID_AUTO_OUTPUT, false))
                 outputMode = Component.translatable("behaviour.setting.tooltip.auto_output");
@@ -196,7 +196,7 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
             List<ItemStack> items = new ArrayList<>();
             tag.getListOrEmpty(ITEMS_TO_PASTE).forEach(t -> {
                 if (t instanceof CompoundTag c)
-                    items.add(ItemStack.parse(context.level().registryAccess(), c).orElse(ItemStack.EMPTY));
+                    items.add(GTUtil.loadItemStack(context.level().registryAccess(), c));
             });
 
             if (items.isEmpty()) return;
@@ -218,7 +218,7 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
         tooltipComponents.add(Component.translatable("behaviour.memory_card.tooltip.paste"));
         CustomData data = stack.get(GTDataComponents.DATA_COPY_TAG);
         if (data == null) return;
-        if (Screen.hasShiftDown()) {
+        if (GTUtil.isShiftDown()) {
             tooltipComponents.add(CommonComponents.EMPTY);
             addConfigTooltips(tooltipComponents, data.copyTag(), context);
         } else {

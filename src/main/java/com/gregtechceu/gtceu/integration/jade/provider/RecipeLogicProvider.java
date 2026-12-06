@@ -78,8 +78,8 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
         if (capData.getBooleanOr("Working", false)) {
             var recipeInfo = capData.getCompound("Recipe");
             if (!recipeInfo.isEmpty()) {
-                var EUt = recipeInfo.getLong("EUt");
-                var isInput = recipeInfo.getBoolean("isInput");
+                var EUt = recipeInfo.getLongOr("EUt", 0L);
+                var isInput = recipeInfo.getBooleanOr("isInput", false);
                 boolean isSteam = false;
 
                 if (EUt > 0) {
@@ -97,7 +97,7 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
                         text = Component.translatable("gtceu.jade.fluid_use", FormattingUtil.formatNumbers(EUt))
                                 .withStyle(ChatFormatting.GREEN);
                     } else {
-                        var voltage = recipeInfo.getLong("voltage");
+                        var voltage = recipeInfo.getLongOr("voltage", 0L);
                         var tier = GTUtil.getTierByVoltage(voltage);
                         float minAmperage = (float) EUt / voltage;
 
@@ -128,7 +128,7 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
                         tooltip.add(Component.translatable("gtceu.top.energy_consumption").append(" ").append(text));
                     } else {
                         tooltip.add(Component.translatable("gtceu.top.energy_production").append(" ").append(text));
-                        long generatorPower = recipeInfo.getLong("generatorPower");
+                        long generatorPower = recipeInfo.getLongOr("generatorPower", 0L);
                         if (generatorPower > 0 && generatorPower < EUt) {
                             tooltip.add(Component.translatable("gtceu.jade.generator.too_small")
                                     .withStyle(ChatFormatting.RED));
@@ -137,7 +137,7 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
                 }
             }
         } else if (capData.contains("FailureReason", Tag.TAG_STRING)) {
-            Component reason = Component.translatable(capData.getString("FailureReason"));
+            Component reason = Component.translatable(capData.getStringOr("FailureReason", ""));
             if (reason != null) {
                 tooltip.add(capData.getBooleanOr("Waiting", false) ?
                         Component.translatable("gtceu.recipe_logic.recipe_waiting").withStyle(ChatFormatting.YELLOW) :

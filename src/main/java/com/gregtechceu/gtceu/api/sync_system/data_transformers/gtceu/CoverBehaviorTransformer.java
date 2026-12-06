@@ -52,9 +52,9 @@ public class CoverBehaviorTransformer implements ValueTransformer<CoverBehavior>
 
         /// Ldlib backwards compat
         if (tag.contains("payload") && tag.contains("uid")) {
-            tag.putInt("side", tag.getCompound("uid").getInt("side"));
-            tag.putString("coverType", tag.getCompound("uid").getString("id"));
-            tag.put("data", tag.getCompound("payload").getCompound("d"));
+            tag.putInt("side", tag.getCompoundOrEmpty("uid").getIntOr("side", 0));
+            tag.putString("coverType", tag.getCompoundOrEmpty("uid").getStringOr("id", ""));
+            tag.put("data", tag.getCompoundOrEmpty("payload").getCompoundOrEmpty("d"));
         }
 
         Direction side = null;

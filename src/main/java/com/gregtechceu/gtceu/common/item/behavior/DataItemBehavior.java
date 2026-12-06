@@ -1,6 +1,8 @@
 package com.gregtechceu.gtceu.common.item.behavior;
 
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.Permission;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -27,8 +29,13 @@ public class DataItemBehavior implements IInteractionItem {
                                  InteractionHand usedHand) {
         if (player.isShiftKeyDown()) {
             ItemStack stack = player.getItemInHand(usedHand);
+            // one above the highest command level the player has, as before 26.1
             int permissionLevel = 0;
-            while (player.hasPermissions(permissionLevel)) permissionLevel++;
+            for (PermissionLevel commandLevel : PermissionLevel.values()) {
+                if (player.permissions().hasPermission(new Permission.HasCommandLevel(commandLevel))) {
+                    permissionLevel = commandLevel.id() + 1;
+                }
+            }
 
             stack.set(GTDataComponents.BINDING_DATA, new BindingData(permissionLevel, player.getUUID()));
             return InteractionResult.SUCCESS.heldItemTransformedTo(stack);

@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.commands;
 
 import com.gregtechceu.gtceu.api.cosmetics.CapeRegistry;
+import net.minecraft.commands.Commands;
 import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.ores.GeneratedVeinMetadata;
 import com.gregtechceu.gtceu.api.data.worldgen.ores.OreGenerator;
@@ -67,7 +68,7 @@ public class GTCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
         dispatcher.register(literal("gtceu")
                 .then(literal("place_vein")
-                        .requires(ctx -> ctx.hasPermission(LEVEL_ADMINS))
+                        .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                         .then(argument("vein", ResourceKeyArgument.key(GTRegistries.Keys.ORE_VEIN))
                                 .executes(context -> {
                                     return GTCommands.placeVein(context, BlockPos.containing(context.getSource().getPosition()));
@@ -78,7 +79,7 @@ public class GTCommands {
                                         }))))
                 .then(literal("cape")
                         .then(literal("give")
-                                .requires(ctx -> ctx.hasPermission(LEVEL_GAMEMASTERS))
+                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                 .then(argument("targets", EntityArgument.players())
                                         .then(argument("cape", IdentifierArgument.id())
                                                 .suggests(NOT_OWNED_CAPES)
@@ -93,7 +94,7 @@ public class GTCommands {
                                                     return giveCapes(ctx.getSource(), players, CapeRegistry.ALL_CAPES.keySet());
                                                 }))))
                         .then(literal("take")
-                                .requires(ctx -> ctx.hasPermission(LEVEL_GAMEMASTERS))
+                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                 .then(argument("targets", EntityArgument.players())
                                         .then(argument("cape", IdentifierArgument.id())
                                                 .suggests(OWNED_CAPES)
@@ -109,7 +110,7 @@ public class GTCommands {
                                                 }))))
                         .then(literal("use")
                                 .then(argument("target", EntityArgument.player())
-                                        .requires(ctx -> ctx.hasPermission(LEVEL_ADMINS))
+                                        .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                                         .then(argument("cape", IdentifierArgument.id())
                                                 .suggests(OWNED_CAPES)
                                                 .executes(ctx -> {
@@ -296,7 +297,7 @@ public class GTCommands {
             }
             for (ChunkPos pos : generated.get().getGeneratedChunks()) {
                 placer.placeVein(pos, random, access, generated.get(), AlwaysTrueTest.INSTANCE);
-                level.getChunk(pos.x(), pos.z()).setUnsaved(true);
+                level.getChunk(pos.x(), pos.z()).markUnsaved();
             }
             context.getSource().sendSuccess(() -> Component.translatable("command.gtceu.place_vein.success",
                     id.toString(), sourcePos.toString()), true);

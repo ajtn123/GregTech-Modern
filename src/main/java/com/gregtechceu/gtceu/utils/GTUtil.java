@@ -1,6 +1,10 @@
 package com.gregtechceu.gtceu.utils;
 
 import com.gregtechceu.gtceu.GTCEu;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import com.gregtechceu.gtceu.client.util.RenderUtil;
 import net.minecraft.world.level.block.entity.FuelValues;
 import com.gregtechceu.gtceu.api.GTValues;
@@ -369,6 +373,44 @@ public class GTUtil {
         if (instance instanceof ItemStack stack) return stack;
         if (instance instanceof ItemStackTemplate template) return template.create();
         return new ItemStack(instance.typeHolder(), instance.count());
+    }
+
+    /**
+     * Saves a stack to NBT, as ItemStack#saveOptional did before 26.1: an empty stack saves as an empty compound.
+     */
+    public static Tag saveItemStack(ItemStack stack, HolderLookup.Provider registries) {
+        if (stack.isEmpty()) return new CompoundTag();
+        return ItemStack.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), stack)
+                .getOrThrow();
+    }
+
+    /**
+     * Loads a stack saved by {@link #saveItemStack}, or gives {@link ItemStack#EMPTY} if the tag holds none.
+     */
+    public static ItemStack loadItemStack(HolderLookup.Provider registries, Tag tag) {
+        if (tag instanceof CompoundTag compound && compound.isEmpty()) return ItemStack.EMPTY;
+        return ItemStack.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag)
+                .resultOrPartial(error -> GTCEu.LOGGER.error("Tried to load invalid item: '{}'", error))
+                .orElse(ItemStack.EMPTY);
+    }
+
+    /**
+     * Saves a fluid stack to NBT: an empty stack saves as an empty compound.
+     */
+    public static Tag saveFluidStack(FluidStack stack, HolderLookup.Provider registries) {
+        if (stack.isEmpty()) return new CompoundTag();
+        return FluidStack.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), stack)
+                .getOrThrow();
+    }
+
+    /**
+     * Loads a fluid stack saved by {@link #saveFluidStack}, or gives {@link FluidStack#EMPTY} if the tag holds none.
+     */
+    public static FluidStack loadFluidStack(HolderLookup.Provider registries, Tag tag) {
+        if (tag instanceof CompoundTag compound && compound.isEmpty()) return FluidStack.EMPTY;
+        return FluidStack.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag)
+                .resultOrPartial(error -> GTCEu.LOGGER.error("Tried to load invalid fluid: '{}'", error))
+                .orElse(FluidStack.EMPTY);
     }
 
     public static boolean isShiftDown() {

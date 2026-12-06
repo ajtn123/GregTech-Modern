@@ -44,7 +44,7 @@ public class ExhaustVentBlockProvider extends MachineTraitProvider<ExhaustVentMa
         if (direction != null) {
             iTooltip.add(Component.translatable("gtceu.top.exhaust_vent_direction",
                     StringUtils.capitalize(direction.getName())));
-            if (!compoundTag.getBoolean("ventBlocked")) return;
+            if (!compoundTag.getBooleanOr("ventBlocked", false)) return;
 
             if (blockAccessor.showDetails()) {
                 var block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(compoundTag.getStringOr("ventBlock", "")))

@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.cover;
 
 import com.gregtechceu.gtceu.api.capability.ICoverable;
+import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.IMuiCover;
@@ -180,15 +181,15 @@ public class ItemFilterCover extends CoverBehavior implements IMuiCover {
         super.copyConfig(tag);
         tag.putInt("manualIO", getAllowFlow().ordinal());
         tag.putInt("filterMode", getFilterMode().ordinal());
-        tag.put("filter", attachItem.save(coverHolder.getLevel().registryAccess()));
+        tag.put("filter", GTUtil.saveItemStack(attachItem, coverHolder.getLevel().registryAccess()));
     }
 
     @Override
     public void pasteConfig(ServerPlayer player, CompoundTag tag) {
         setAllowFlow(ManualIOMode.values()[tag.getIntOr("manualIO", 0)]);
         setFilterMode(FilterMode.values()[tag.getIntOr("filterMode", 0)]);
-        itemFilter = Filters.loadItemFilter(ItemStack
-                .parse(coverHolder.getLevel().registryAccess(), tag.getCompound("filter")).orElse(ItemStack.EMPTY));
+        itemFilter = Filters.loadItemFilter(
+                GTUtil.loadItemStack(coverHolder.getLevel().registryAccess(), tag.getCompoundOrEmpty("filter")));
         super.pasteConfig(player, tag);
     }
 }

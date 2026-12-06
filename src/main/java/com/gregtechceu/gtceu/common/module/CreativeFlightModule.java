@@ -126,10 +126,10 @@ public class CreativeFlightModule extends AttributeItemModule implements ITiered
         var data = player.getPersistentData();
         var boost = data.getCompound(FLIGHT_BOOST);
         float current = player.getAbilities().getFlyingSpeed();
-        if (!boost.contains("base") || Float.compare(current, boost.getFloat("applied")) != 0) {
+        if (!boost.contains("base") || Float.compare(current, boost.getFloatOr("applied", 0F)) != 0) {
             boost.putFloat("base", current);
         }
-        float speed = boost.getFloat("base") * multiplier;
+        float speed = boost.getFloatOr("base", 0F) * multiplier;
         boost.putFloat("applied", speed);
         boost.putLong("tick", player.level().getGameTime());
         data.put(FLIGHT_BOOST, boost);
@@ -155,7 +155,7 @@ public class CreativeFlightModule extends AttributeItemModule implements ITiered
     public static void afterPlayerTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof Player player)) return;
         if (!player.level().isClientSide() && player.getPersistentData().contains(FLIGHT_BOOST) &&
-                player.getPersistentData().getCompound(FLIGHT_BOOST).getLong("tick") != player.level().getGameTime()) {
+                player.getPersistentData().getCompoundOrEmpty(FLIGHT_BOOST).getLongOr("tick", 0L) != player.level().getGameTime()) {
             restoreFlightSpeed(player);
         }
     }

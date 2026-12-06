@@ -30,7 +30,7 @@ public class HazardCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
         dispatcher.register(
                 literal("environmental_hazard")
-                        .requires(source -> source.hasPermission(LEVEL_ADMINS))
+                        .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                         .then(argument("condition", ResourceKeyArgument.key(GTRegistries.Keys.MEDICAL_CONDITION))
                                 .then(argument("can_spread", BoolArgumentType.bool())
                                         .then(argument("source", BlockPosArgument.blockPos())

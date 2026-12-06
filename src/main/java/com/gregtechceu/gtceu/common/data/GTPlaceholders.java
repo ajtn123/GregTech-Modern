@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.*;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
@@ -754,7 +755,7 @@ public class GTPlaceholders {
                 if (cur != null) codeBuilder.append(cnt).append(cur);
                 String code = codeBuilder.toString();
                 Stack<Integer> loops = new Stack<>();
-                if (!getData(ctx).getBoolean("completed")) {
+                if (!getData(ctx).getBooleanOr("completed", false)) {
                     p = getData(ctx).getIntOr("pointer", 0);
                     start = getData(ctx).getIntOr("index", 0);
                     num = getData(ctx).getIntOr("num", 0);
@@ -1058,7 +1059,7 @@ public class GTPlaceholders {
                 return MultiLineComponent.empty().addGraphics(new GraphicsComponent(
                         x, y, x, y,
                         "module",
-                        (CompoundTag) stack.save(ctx.level().registryAccess())));
+                        (CompoundTag) GTUtil.saveItemStack(stack, ctx.level().registryAccess())));
             }
         });
         registerPlaceholder(new Placeholder("set_image") {
@@ -1164,8 +1165,8 @@ public class GTPlaceholders {
                 if (tag instanceof CompoundTag compoundTag && compoundTag.contains("cover")) {
                     CompoundTag coverTag = compoundTag.getCompoundOrEmpty("cover");
                     if (coverTag.contains(ctx.side().getName())) {
-                        CompoundTag cover = coverTag.getCompound(ctx.side().getName()).getCompound("payload")
-                                .getCompound("d");
+                        CompoundTag cover = coverTag.getCompound(ctx.side().getName()).getCompoundOrEmpty("payload")
+                                .getCompoundOrEmpty("d");
                         cover.putString("text", "[REMOVED]");
                     }
                 }

@@ -70,7 +70,7 @@ public abstract class VirtualEntry implements INBTSerializable<CompoundTag> {
 
     @Override
     public void deserializeNBT(HolderLookup.Provider registries, CompoundTag nbt) {
-        setColor(nbt.getString(COLOR_KEY));
+        setColor(nbt.getStringOr(COLOR_KEY, ""));
 
         if (nbt.contains(DESC_KEY))
             this.description = nbt.getStringOr(DESC_KEY, "");

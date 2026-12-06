@@ -307,7 +307,7 @@ public interface ICoverable extends ITickSubscription, ISyncManaged, ICopyable {
         if (cover == null) return new CompoundTag();
         var tag = new CompoundTag();
         tag.putString("id", cover.coverDefinition.getId().toString());
-        tag.put("item", cover.getAttachItem().save(getLevel().registryAccess()));
+        tag.put("item", GTUtil.saveItemStack(cover.getAttachItem(), getLevel().registryAccess()));
         var dataTag = new CompoundTag();
         cover.copyConfig(dataTag);
         tag.put("data", dataTag);
@@ -318,7 +318,7 @@ public interface ICoverable extends ITickSubscription, ISyncManaged, ICopyable {
         if (tag.isEmpty()) return;
         var def = getLevel().registryAccess()
                 .holder(ResourceKey.create(GTRegistries.Keys.COVER, Identifier.parse(tag.getStringOr("id", ""))));
-        ItemStack stack = ItemStack.parseOptional(getLevel().registryAccess(), tag.getCompound("item"));
+        ItemStack stack = GTUtil.loadItemStack(getLevel().registryAccess(), tag.getCompoundOrEmpty("item"));
         if (def.isEmpty()) return;
 
         placeCoverOnSide(dir, stack, def.get().value(), player);

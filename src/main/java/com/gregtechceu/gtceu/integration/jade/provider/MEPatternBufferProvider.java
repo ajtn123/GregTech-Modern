@@ -46,7 +46,7 @@ public class MEPatternBufferProvider extends MachineInfoProvider<MEPatternBuffer
     @Override
     protected void addTooltip(CompoundTag data, ITooltip tooltip, Player player, BlockAccessor block,
                               BlockEntity blockEntity, IPluginConfig config) {
-        if (!data.getBoolean("formed")) return;
+        if (!data.getBooleanOr("formed", false)) return;
 
         tooltip.add(Component.translatable("gtceu.top.proxies_bound", data.getInt("proxies"))
                 .withStyle(TooltipHelper.RAINBOW_HSL_SLOW));

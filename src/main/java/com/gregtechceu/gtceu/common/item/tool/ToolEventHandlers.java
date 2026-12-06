@@ -100,7 +100,7 @@ public class ToolEventHandlers {
         }
         ItemStack brokenStack = gtTool.getToolStats().getBrokenStack();
         if (!brokenStack.isEmpty()) {
-            itemFrame.interact(event.getEntity(), event.getHand());
+            itemFrame.interact(event.getEntity(), event.getHand(), itemFrame.position());
 
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
@@ -145,7 +145,7 @@ public class ToolEventHandlers {
             Item iceBlock = block.asItem();
             if (drops.stream().noneMatch(drop -> drop.getItem() == iceBlock)) {
                 drops.add(new ItemStack(iceBlock));
-                level.getServer().tell(new TickTask(0, () -> {
+                level.getServer().schedule(new TickTask(0, () -> {
                     BlockState oldState = level.getBlockState(pos);
                     if (oldState.getFluidState().isSourceOfType(Fluids.WATER)) {
                         // I think it may be a waterlogged block, although the probability is very small

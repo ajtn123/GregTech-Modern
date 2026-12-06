@@ -189,12 +189,12 @@ public class FusionReactorMachine extends WorkableElectricMultiblockMachine impl
         }
         if (RecipeHelper.getRecipeEUtTier(recipe) > fusionReactorMachine.getTier() ||
                 !recipe.data.contains("eu_to_start") ||
-                recipe.data.getLong("eu_to_start") > fusionReactorMachine.energyContainer.getEnergyCapacity()) {
+                recipe.data.getLongOr("eu_to_start", 0L) > fusionReactorMachine.energyContainer.getEnergyCapacity()) {
             return ModifierFunction
                     .cancel(Component.translatable("gtceu.recipe_modifier.insufficient_eu_to_start_fusion"));
         }
 
-        long heatDiff = recipe.data.getLong("eu_to_start") - fusionReactorMachine.heat;
+        long heatDiff = recipe.data.getLongOr("eu_to_start", 0L) - fusionReactorMachine.heat;
 
         // if the stored heat is >= required energy, recipe is okay to run
         if (heatDiff <= 0) {

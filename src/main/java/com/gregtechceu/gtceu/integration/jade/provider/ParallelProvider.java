@@ -49,7 +49,7 @@ public class ParallelProvider extends MachineInfoProvider<MetaMachine, CompoundT
                               BlockEntity blockEntity, IPluginConfig config) {
         if (data.contains("parallel")) {
             int parallel = data.getIntOr("parallel", 0);
-            if (!data.getBoolean("exact") && parallel > 1) {
+            if (!data.getBooleanOr("exact", false) && parallel > 1) {
                 Component parallels = Component.literal(FormattingUtil.formatNumbers(parallel))
                         .withStyle(ChatFormatting.DARK_PURPLE);
                 String key = "gtceu.multiblock.parallel";

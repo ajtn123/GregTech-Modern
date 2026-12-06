@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.cover;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -347,7 +348,7 @@ public class PumpCover extends CoverBehavior implements IIOCover, IMuiCover, ICo
         tag.putInt("transferRate", getTransferRate());
         tag.putInt("io", getIo().ordinal());
         tag.putInt("manualIO", getManualIOMode().ordinal());
-        tag.put("filter", filterHandler.getFilterItem().save(coverHolder.getLevel().registryAccess()));
+        tag.put("filter", GTUtil.saveItemStack(filterHandler.getFilterItem(), coverHolder.getLevel().registryAccess()));
         tag.putInt("bucketMode", getBucketMode().ordinal());
     }
 
@@ -356,8 +357,7 @@ public class PumpCover extends CoverBehavior implements IIOCover, IMuiCover, ICo
         setTransferRate(tag.getIntOr("transferRate", 0));
         setIo(IO.values()[tag.getIntOr("io", 0)]);
         setManualIOMode(ManualIOMode.values()[tag.getIntOr("manualIO", 0)]);
-        filterHandler.setFilterItem(ItemStack.parse(coverHolder.getLevel().registryAccess(), tag.getCompound("filter"))
-                .orElse(ItemStack.EMPTY));
+        filterHandler.setFilterItem(GTUtil.loadItemStack(coverHolder.getLevel().registryAccess(), tag.getCompoundOrEmpty("filter")));
         setBucketMode(BucketMode.values()[tag.getIntOr("bucketMode", 0)]);
         super.pasteConfig(player, tag);
     }

@@ -150,7 +150,7 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
     @Override
     protected void addTooltip(CompoundTag capData, ITooltip tooltip, Player player, BlockAccessor block,
                               BlockEntity blockEntity, IPluginConfig config) {
-        if (!capData.getBoolean("Working")) {
+        if (!capData.getBooleanOr("Working", false)) {
             return;
         }
         var ops = block.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);

@@ -168,7 +168,7 @@ public interface CapabilityContentBuilder {
             ModularComponent maxEu;
 
             // sadly we still need a custom override here, since computation uses duration and EU/t very differently
-            if (recipe.data.getBoolean("duration_is_total_cwu") &&
+            if (recipe.data.getBooleanOr("duration_is_total_cwu", false) &&
                     recipe.tickInputs.containsKey(CWURecipeCapability.CAP)) {
                 int minimumCWUt = Math.max(recipe.tickInputs.get(CWURecipeCapability.CAP).stream()
                         .map(Content::content).mapToInt(CWURecipeCapability.CAP::of).sum(), 1);

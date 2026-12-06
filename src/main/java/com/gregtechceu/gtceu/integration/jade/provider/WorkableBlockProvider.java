@@ -50,7 +50,7 @@ public class WorkableBlockProvider extends CapabilityBlockProvider<IWorkable> {
     @Override
     protected void addTooltip(CompoundTag capData, ITooltip tooltip, Player player, BlockAccessor block,
                               BlockEntity blockEntity, IPluginConfig config) {
-        if (!capData.getBoolean("Active")) return;
+        if (!capData.getBooleanOr("Active", false)) return;
 
         int currentProgress = capData.getIntOr("Progress", 0);
         int maxProgress = capData.getIntOr("MaxProgress", 0);
