@@ -14,7 +14,7 @@ import com.gregtechceu.gtceu.common.data.GTBlocks;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
@@ -94,7 +94,7 @@ public class BoilerMultiPartRender extends DynamicRender<MultiblockControllerMac
     public void renderPartModel(List<BakedQuad> quads, MultiblockControllerMachine controller,
                                 MultiblockPartMachine part,
                                 Direction frontFacing, @Nullable Direction side, RandomSource rand,
-                                ModelData modelData, @Nullable RenderType renderType) {
+                                ModelData modelData, @Nullable ChunkSectionLayer renderType) {
         if (this.fireboxIdleModel == null) {
             this.fireboxIdleModel = RenderUtil.getModelForState(fireboxIdle);
         }
@@ -137,7 +137,7 @@ public class BoilerMultiPartRender extends DynamicRender<MultiblockControllerMac
     private static void emitQuads(List<BakedQuad> quads, @Nullable BakedModel model,
                                   BlockAndTintGetter level, BlockPos pos, BlockState state,
                                   @Nullable Direction side, RandomSource rand,
-                                  ModelData modelData, @Nullable RenderType renderType) {
+                                  ModelData modelData, @Nullable ChunkSectionLayer renderType) {
         if (model == null) return;
         modelData = model.getModelData(level, pos, state, modelData);
         quads.addAll(model.getQuads(state, side, rand, modelData, renderType));

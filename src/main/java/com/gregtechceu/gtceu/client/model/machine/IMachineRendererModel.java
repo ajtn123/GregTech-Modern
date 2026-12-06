@@ -5,7 +5,7 @@ import com.gregtechceu.gtceu.api.machine.feature.IMachineFeature;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,7 +34,7 @@ public interface IMachineRendererModel<T extends IMachineFeature> {
     default @NotNull List<BakedQuad> getRenderQuads(@Nullable T machine, @Nullable BlockAndTintGetter level,
                                                     @Nullable BlockPos pos, @Nullable BlockState blockState,
                                                     @Nullable Direction side, RandomSource rand,
-                                                    ModelData modelData, @Nullable RenderType renderType) {
+                                                    ModelData modelData, @Nullable ChunkSectionLayer renderType) {
         return Collections.emptyList();
     }
 

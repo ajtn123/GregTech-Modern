@@ -19,7 +19,6 @@ import com.gregtechceu.gtceu.client.util.quad.GeometryHelper;
 
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.client.model.IQuadTransformer;
 
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.Nullable;
@@ -34,15 +33,16 @@ import java.util.Objects;
 @UtilityClass
 public class EncodingFormat {
 
-    static final int VERTEX_X = IQuadTransformer.POSITION + 0;
-    static final int VERTEX_Y = IQuadTransformer.POSITION + 1;
-    static final int VERTEX_Z = IQuadTransformer.POSITION + 2;
-    static final int VERTEX_COLOR = IQuadTransformer.COLOR;
-    static final int VERTEX_U = IQuadTransformer.UV0 + 0;
-    static final int VERTEX_V = IQuadTransformer.UV0 + 1;
-    static final int VERTEX_LIGHTMAP = IQuadTransformer.UV2;
-    static final int VERTEX_NORMAL = IQuadTransformer.NORMAL;
-    public static final int VERTEX_STRIDE = IQuadTransformer.STRIDE;
+    // the layout of the pre-26.1 block vertex format: position, color, uv, lightmap, normal
+    static final int VERTEX_X = 0;
+    static final int VERTEX_Y = 1;
+    static final int VERTEX_Z = 2;
+    static final int VERTEX_COLOR = 3;
+    static final int VERTEX_U = 4;
+    static final int VERTEX_V = 5;
+    static final int VERTEX_LIGHTMAP = 6;
+    static final int VERTEX_NORMAL = 7;
+    public static final int VERTEX_STRIDE = 8;
 
     public static final int QUAD_STRIDE = VERTEX_STRIDE * 4;
 

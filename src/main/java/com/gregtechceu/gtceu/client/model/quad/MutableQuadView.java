@@ -19,11 +19,12 @@ import com.gregtechceu.gtceu.client.util.TextureHelper;
 import com.gregtechceu.gtceu.client.util.quad.GeometryHelper;
 
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.client.model.QuadTransformers;
+import net.neoforged.neoforge.client.model.quad.BakedNormals;
 
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2fc;
@@ -402,46 +403,31 @@ public abstract class MutableQuadView extends QuadView {
     }
 
     /**
-     * Enables bulk vertex data transfer using the standard Minecraft vertex formats. Only the
-     * {@link BakedQuad#getVertices() quad vertex data} is copied. This method should be performant whenever caller's
-     * vertex representation makes it feasible.
-     *
-     * <p>
-     * Use {@link #fromVanilla(BakedQuad, Direction) the other overload} which has better encapsulation
-     * unless you have a specific reason to use this one.
-     *
-     * <p>
-     * Calling this method does not emit the quad.
-     */
-    public final MutableQuadView fromVanilla(int[] quadData, int startIndex) {
-        clear();
-        System.arraycopy(quadData, startIndex, this.data, this.baseIndex, QUAD_STRIDE);
-        this.isGeometryInvalid = true;
-
-        int colorIndex = baseIndex + VERTEX_COLOR;
-
-        for (int i = 0; i < 4; i++) {
-            this.data[colorIndex] = QuadTransformers.toABGR(this.data[colorIndex]);
-            colorIndex += VERTEX_STRIDE;
-        }
-
-        return this;
-    }
-
-    /**
-     * Enables bulk vertex data transfer using the standard Minecraft quad format.
+     * Copies a vanilla quad. Its light emission becomes the lightmap of each vertex.
      *
      * <p>
      * Calling this method does not emit the quad.
      */
     public final MutableQuadView fromVanilla(BakedQuad quad, @Nullable Direction cullFace) {
-        fromVanilla(quad.getVertices(), 0);
+        clear();
+        int emission = quad.materialInfo().lightEmission();
+        for (int i = 0; i < 4; i++) {
+            pos(i, quad.position(i));
+            uv(i, UVPair.unpackU(quad.packedUV(i)), UVPair.unpackV(quad.packedUV(i)));
+            color(i, quad.bakedColors().color(i));
+            lightmap(i, emission, emission);
+            int normal = quad.bakedNormals().normal(i);
+            if (!BakedNormals.isUnspecified(normal)) {
+                normal(i, BakedNormals.unpackX(normal), BakedNormals.unpackY(normal), BakedNormals.unpackZ(normal));
+            }
+        }
+        this.isGeometryInvalid = true;
         headerFlags = EncodingFormat.cullFace(0, cullFace);
 
-        nominalFace(quad.getDirection());
-        tintIndex(quad.getTintIndex());
-        shade(quad.isShade());
-        ambientOcclusion(quad.hasAmbientOcclusion());
+        nominalFace(quad.direction());
+        tintIndex(quad.materialInfo().tintIndex());
+        shade(quad.materialInfo().shade());
+        ambientOcclusion(quad.materialInfo().ambientOcclusion());
 
         return this;
     }

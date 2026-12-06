@@ -1,19 +1,22 @@
 package com.gregtechceu.gtceu.client.util;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.client.model.ctm.CTMBakedModel;
 import com.gregtechceu.gtceu.client.model.machine.MachineModel;
+import com.gregtechceu.gtceu.client.model.ctm.CTMBlockStateModel;
 import com.gregtechceu.gtceu.client.renderer.cover.ICoverableRenderer;
 import com.gregtechceu.gtceu.core.mixins.ReloadableResourceManagerAccessor;
-import com.gregtechceu.gtceu.core.mixins.client.ModelBakeryAccessor;
-import com.gregtechceu.gtceu.integration.modernfix.GTModernFixIntegration;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.*;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -22,14 +25,14 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
 
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
-import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
-import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.*;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -46,13 +49,8 @@ public class ModelEventHelper {
     @ApiStatus.Internal
     public static final Map<Identifier, TextureAtlasSprite> CTM_SPRITE_CACHE = new ConcurrentHashMap<>();
 
-    private static final Multimap<Identifier, Material> SCRAPED_TEXTURES = HashMultimap.create();
-    private static final Object2BooleanMap<ModelResourceLocation> WRAPPED_MODELS = new Object2BooleanOpenHashMap<>();
-
-    @ApiStatus.Internal
-    public static void markTextureUsedForModel(Identifier modelLocation, Material material) {
-        SCRAPED_TEXTURES.put(modelLocation, material);
-    }
+    /** Whether each baked model has connected textures; models are shared between block states. */
+    private static final Map<BlockStateModel, Boolean> WRAPPED_MODELS = new IdentityHashMap<>();
 
     public static void registerAtlasStitchedEventListener(boolean removeOnReload,
                                                           AssetEventListener.AtlasStitched listener) {
@@ -74,7 +72,7 @@ public class ModelEventHelper {
     }
 
     public static void registerAddModelsEventListener(boolean removeOnReload,
-                                                      AssetEventListener.RegisterAdditional listener) {
+                                                      AssetEventListener.RegisterStandalone listener) {
         EVENT_LISTENERS.add(new EventListenerHolder<>(listener, removeOnReload));
     }
 
@@ -90,7 +88,6 @@ public class ModelEventHelper {
 
                     CTM_SPRITE_CACHE.clear();
                     WRAPPED_MODELS.clear();
-                    SCRAPED_TEXTURES.clear();
                     TextureMetadataHelper.invalidateCaches();
                 });
     }
@@ -110,20 +107,14 @@ public class ModelEventHelper {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
-        // don't process baked model replacement here if ModernFix is loaded & dynamic resources is enabled
-        if (GTCEu.Mods.isModernFixLoaded() && GTModernFixIntegration.isDynamicResourcesEnabled()) return;
-
-        for (var entry : event.getModels().entrySet()) {
-            BakedModel model = entry.getValue();
-            ModelResourceLocation mrl = entry.getKey();
-            ModelBakery modelBakery = event.getModelBakery();
+        ModelBakery.BakingResult bakingResult = event.getBakingResult();
+        for (var entry : bakingResult.blockStateModels().entrySet()) {
+            BlockStateModel model = entry.getValue();
 
             // process all model replacers
             for (var listener : EVENT_LISTENERS) {
                 if (!(listener.listener instanceof AssetEventListener.BakedModelReplacement modelReplacement)) continue;
-
-                UnbakedModel originalModel = ((ModelBakeryAccessor) modelBakery).getTopLevelModels().get(mrl);
-                model = modelReplacement.modifyBakedModel(mrl, model, originalModel, modelBakery);
+                model = modelReplacement.modifyBlockStateModel(entry.getKey(), model, bakingResult);
             }
             entry.setValue(model);
         }
@@ -131,13 +122,13 @@ public class ModelEventHelper {
 
     @SuppressWarnings("unchecked")
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onRegisterAdditional(ModelEvent.RegisterAdditional event) {
+    public static void onRegisterStandalone(ModelEvent.RegisterStandalone event) {
         for (var listener : EVENT_LISTENERS) {
             if (!(listener.listener instanceof AssetEventListener<?> assetEventListener)) continue;
 
             Class<?> eventClass = assetEventListener.eventClass();
             if (eventClass != null && eventClass.isInstance(event)) {
-                ((AssetEventListener<ModelEvent.RegisterAdditional>) listener.listener).accept(event);
+                ((AssetEventListener<ModelEvent.RegisterStandalone>) listener.listener).accept(event);
             }
         }
     }
@@ -164,67 +155,28 @@ public class ModelEventHelper {
             ICoverableRenderer.initSprites(atlas);
         });
 
-        // register CTM model wrapper
-        ModelEventHelper.registerBakeEventListener(false, (mrl, baked, rootModel, modelBakery) -> {
-            if (baked.isCustomRenderer()) {
-                // Nothing we can add to builtin models
-                return baked;
+        // wrap models whose textures connect; quads carry their sprite, so look at the baked quads
+        ModelEventHelper.registerBakeEventListener(false, (state, model, bakingResult) -> {
+            if (model instanceof CTMBlockStateModel) {
+                return model;
             }
-
-            if (rootModel == null || baked instanceof CTMBakedModel<?>) {
-                return baked;
-            }
-            Deque<Identifier> dependencies = new ArrayDeque<>();
-            Set<Identifier> seenModels = new HashSet<>();
-            Identifier rl = mrl.id();
-            dependencies.push(rl);
-            seenModels.add(rl);
-
-            boolean shouldWrap = WRAPPED_MODELS.getOrDefault(mrl, false);
-            if (WRAPPED_MODELS.containsKey(mrl)) {
-                // shortcut if the model's already been checked
-                if (shouldWrap) return new CTMBakedModel<>(baked);
-                else return baked;
-            }
-            // Breadth-first loop through dependencies
-            // exiting as soon as a CTM texture is found, and skipping duplicates/cycles
-            PARENT_LOOP:
-            while (!shouldWrap && !dependencies.isEmpty()) {
-                Identifier dependencyName = dependencies.pop();
-                UnbakedModel unbaked;
-                try {
-                    unbaked = dependencyName == rl ? rootModel : modelBakery.getModel(dependencyName);
-                } catch (Exception e) {
-                    continue;
-                }
-                try {
-                    // have to copy because the set is updated during this loop
-                    @SuppressWarnings("MismatchedQueryAndUpdateOfCollection")
-                    Set<Material> textures = new HashSet<>(SCRAPED_TEXTURES.get(dependencyName));
-                    for (Material tex : textures) {
-                        if (TextureMetadataHelper.getMetadata(tex).isPresent()) {
-                            // At least one texture has CTM metadata, so we should wrap this model
-                            shouldWrap = true;
-                            break PARENT_LOOP;
-                        }
-                    }
-                    // shouldWrap is always false here because of the `break` above
-                    for (Identifier newDep : unbaked.getDependencies()) {
-                        if (seenModels.add(newDep)) {
-                            dependencies.push(newDep);
-                        }
-                    }
-                } catch (Exception e) {
-                    GTCEu.LOGGER.error("Error loading dependency {} for model {}. Skipping...",
-                            dependencyName, mrl, e);
-                }
-            }
-            ModelEventHelper.WRAPPED_MODELS.put(mrl, shouldWrap);
-            if (shouldWrap) {
-                return new CTMBakedModel<>(baked);
-            }
-
-            return baked;
+            return WRAPPED_MODELS.computeIfAbsent(model, ModelEventHelper::hasConnectedTextures) ?
+                    new CTMBlockStateModel(model) : model;
         });
+    }
+
+    private static boolean hasConnectedTextures(BlockStateModel model) {
+        List<BlockStateModelPart> parts = new ArrayList<>();
+        model.collectParts(RandomSource.create(42L), parts);
+        for (BlockStateModelPart part : parts) {
+            for (Direction side : Direction.values()) {
+                for (BakedQuad quad : part.getQuads(side)) {
+                    if (TextureMetadataHelper.getMetadata(quad.materialInfo().sprite()).isPresent()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }

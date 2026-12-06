@@ -1,9 +1,9 @@
 {
-    "net/minecraft/client/renderer/block/model/BakedQuad": [
+    "net/minecraft/client/resources/model/geometry/BakedQuad": [
         "com/gregtechceu/gtceu/core/util/extensions/BakedQuadExt"
     ],
-    "net/neoforged/neoforge/client/model/lighting/QuadLighter": [
-        "com/gregtechceu/gtceu/core/util/extensions/QuadLighterExt"
+    "net/minecraft/client/resources/model/cuboid/CuboidFace": [
+        "com/gregtechceu/gtceu/core/util/extensions/CuboidFaceExt"
     ],
     "net/minecraft/world/entity/Entity": [
         "com/gregtechceu/gtceu/core/IBreathingEntity"

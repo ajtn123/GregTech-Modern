@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -42,7 +43,7 @@ public interface ICoverableRenderer {
     @OnlyIn(Dist.CLIENT)
     default void renderCovers(List<BakedQuad> quads, ICoverable coverable, BlockPos pos, BlockAndTintGetter level,
                               @Nullable Direction side, RandomSource rand, ModelData modelData,
-                              @Nullable RenderType renderType) {
+                              @Nullable ChunkSectionLayer renderType) {
         Map<Direction, ModelData> coverModelData = modelData.get(GTModelProperties.COVER_MODEL_DATA);
         double thickness = coverable.getCoverPlateThickness();
 
@@ -64,7 +65,7 @@ public interface ICoverableRenderer {
             // noinspection DataFlowIssue
             ICoverRenderer coverRenderer = cover.getCoverRenderer().get();
 
-            if (renderType == RenderType.cutoutMipped() && thickness > 0 &&
+            if (renderType == ChunkSectionLayer.CUTOUT && thickness > 0 &&
                     cover.shouldRenderPlate() && coverRenderer.shouldRenderBackPlateForSide(cover, pos, level, side)) {
                 // All faces are slightly under a full block's size to never show the beginning of
                 // the second row of pixels of the block's texture and to combat Z-fighting.

@@ -1,9 +1,9 @@
 package com.gregtechceu.gtceu.core.mixins.client;
 
 import com.gregtechceu.gtceu.client.model.FaceLayer;
-import com.gregtechceu.gtceu.core.util.extensions.BlockElementFaceExt;
+import com.gregtechceu.gtceu.core.util.extensions.CuboidFaceExt;
 
-import net.minecraft.client.renderer.block.model.BlockElement;
+import net.minecraft.client.resources.model.cuboid.CuboidModelElement;
 import net.minecraft.util.GsonHelper;
 
 import com.google.gson.JsonDeserializationContext;
@@ -15,13 +15,13 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import java.lang.reflect.Type;
 
-@Mixin(BlockElement.Deserializer.class)
-public class BlockElementDeserializerMixin {
+@Mixin(CuboidModelElement.Deserializer.class)
+public class CuboidModelElementDeserializerMixin {
 
-    @ModifyReturnValue(method = "deserialize(Lcom/google/gson/JsonElement;Ljava/lang/reflect/Type;Lcom/google/gson/JsonDeserializationContext;)Lnet/minecraft/client/renderer/block/model/BlockElement;",
+    @ModifyReturnValue(method = "deserialize(Lcom/google/gson/JsonElement;Ljava/lang/reflect/Type;Lcom/google/gson/JsonDeserializationContext;)Lnet/minecraft/client/resources/model/cuboid/CuboidModelElement;",
                        at = @At("RETURN"))
-    private BlockElement gtceu$readElementLayer(BlockElement element, JsonElement json, Type type,
-                                                JsonDeserializationContext context) {
+    private CuboidModelElement gtceu$readElementLayer(CuboidModelElement element, JsonElement json, Type type,
+                                                      JsonDeserializationContext context) {
         var object = json.getAsJsonObject();
         if (!object.has(FaceLayer.JSON_PROPERTY)) {
             return element;
@@ -30,8 +30,8 @@ public class BlockElementDeserializerMixin {
         String name = GsonHelper.getAsString(object, FaceLayer.JSON_PROPERTY);
         try {
             FaceLayer layer = FaceLayer.fromSerializedName(name);
-            element.faces.values().forEach(face -> {
-                BlockElementFaceExt extension = (BlockElementFaceExt) (Object) face;
+            element.faces().values().forEach(face -> {
+                CuboidFaceExt extension = (CuboidFaceExt) (Object) face;
                 if (extension.gtceu$getFaceLayer() == FaceLayer.UNCLASSIFIED) {
                     extension.gtceu$setFaceLayer(layer);
                 }

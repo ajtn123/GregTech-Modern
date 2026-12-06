@@ -1,9 +1,8 @@
 package com.gregtechceu.gtceu.client.util;
 
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.client.resources.model.UnbakedModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.Event;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
@@ -29,20 +28,23 @@ public interface AssetEventListener<T extends Event> {
         }
     }
 
+    /**
+     * Replaces the baked model of a block state after models are baked.
+     */
     @FunctionalInterface
     interface BakedModelReplacement {
 
-        BakedModel modifyBakedModel(ModelResourceLocation modelLocation, BakedModel model,
-                                    @Nullable UnbakedModel rootModel, ModelBakery modelBakery);
+        BlockStateModel modifyBlockStateModel(BlockState state, BlockStateModel model,
+                                              ModelBakery.BakingResult bakingResult);
     }
 
     @FunctionalInterface
-    interface RegisterAdditional extends AssetEventListener<ModelEvent.RegisterAdditional> {
+    interface RegisterStandalone extends AssetEventListener<ModelEvent.RegisterStandalone> {
 
         @Override
         @Nullable
-        default Class<ModelEvent.RegisterAdditional> eventClass() {
-            return ModelEvent.RegisterAdditional.class;
+        default Class<ModelEvent.RegisterStandalone> eventClass() {
+            return ModelEvent.RegisterStandalone.class;
         }
     }
 }

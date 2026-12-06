@@ -6,17 +6,21 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
+import com.gregtechceu.gtceu.client.model.BlockStateModelView;
+import com.gregtechceu.gtceu.client.model.GTBakedModel;
 import com.gregtechceu.gtceu.core.mixins.client.GuiGraphicsAccessor;
 import com.gregtechceu.gtceu.utils.GTMatrixUtils;
 import com.gregtechceu.gtceu.utils.ResearchManager;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -313,8 +317,24 @@ public class RenderUtil {
                 Math.fma(face.getStepZ(), 0.5f, z));
     }
 
-    public static BakedModel getModelForState(BlockState state) {
-        return Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
+    /**
+     * @return the model of a block state, as a {@link GTBakedModel}
+     */
+    public static GTBakedModel getModelForState(BlockState state) {
+        return BlockStateModelView.of(getBlockStateModel(state));
+    }
+
+    /**
+     * @return the tint color of a block state in the world for a tint index, or -1 if it has none
+     */
+    public static int getTintColor(BlockState state, BlockAndTintGetter level, BlockPos pos, int tintIndex) {
+        if (tintIndex < 0) return -1;
+        BlockTintSource source = Minecraft.getInstance().getBlockColors().getTintSource(state, tintIndex);
+        return source == null ? -1 : source.colorInWorld(state, level, pos);
+    }
+
+    public static BlockStateModel getBlockStateModel(BlockState state) {
+        return Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
     }
 
     public static void drawBlock(BlockAndTintGetter level, BlockPos pos, BlockState state,

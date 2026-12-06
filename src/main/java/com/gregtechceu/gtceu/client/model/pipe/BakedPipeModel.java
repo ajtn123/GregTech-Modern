@@ -8,26 +8,23 @@ import com.gregtechceu.gtceu.api.pipenet.IPipeNode;
 import com.gregtechceu.gtceu.api.pipenet.Node;
 import com.gregtechceu.gtceu.client.model.BaseBakedModel;
 import com.gregtechceu.gtceu.client.model.GTModelProperties;
+import com.gregtechceu.gtceu.client.model.GTBakedModel;
 import com.gregtechceu.gtceu.client.model.IBlockEntityRendererBakedModel;
 import com.gregtechceu.gtceu.client.renderer.cover.ICoverableRenderer;
 import com.gregtechceu.gtceu.client.util.RenderUtil;
 import com.gregtechceu.gtceu.client.util.quad.transformers.GTQuadTransformers;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.model.data.ModelData;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -40,17 +37,17 @@ public class BakedPipeModel extends BaseBakedModel implements ICoverableRenderer
 
     public final static int ITEM_CONNECTIONS = 0b001100;
 
-    private final Map<Direction, BakedModel> parts;
-    private final Map<Direction, BakedModel> restrictors;
+    private final Map<Direction, GTBakedModel> parts;
+    private final Map<Direction, GTBakedModel> restrictors;
 
-    public BakedPipeModel(Map<Direction, BakedModel> parts, Map<Direction, BakedModel> restrictors) {
+    public BakedPipeModel(Map<Direction, GTBakedModel> parts, Map<Direction, GTBakedModel> restrictors) {
         this.parts = parts;
         this.restrictors = restrictors;
     }
 
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
-                                    RandomSource rand, ModelData modelData, @Nullable RenderType renderType) {
+                                    RandomSource rand, ModelData modelData, @Nullable ChunkSectionLayer renderType) {
         List<BakedQuad> quads = new ArrayList<>();
 
         BlockAndTintGetter level = modelData.get(GTModelProperties.LEVEL);
@@ -63,11 +60,8 @@ public class BakedPipeModel extends BaseBakedModel implements ICoverableRenderer
             blockedMask = Node.ALL_CLOSED;
         }
         if (connectionMask == null || connectionMask != Node.ALL_OPENED) {
-            BakedModel centerModel = parts.get(null);
-            if (renderType == null ||
-                    state != null && centerModel.getRenderTypes(state, rand, modelData).contains(renderType)) {
-                quads.addAll(centerModel.getQuads(state, side, rand, modelData, renderType));
-            }
+            GTBakedModel centerModel = parts.get(null);
+            quads.addAll(centerModel.getQuads(state, side, rand, modelData, renderType));
             if (connectionMask == null) {
                 // return unconnected base model if the model property isn't set
                 return quads;
@@ -75,17 +69,9 @@ public class BakedPipeModel extends BaseBakedModel implements ICoverableRenderer
         }
         for (Direction dir : GTUtil.DIRECTIONS) {
             if (PipeBlockEntity.isConnected(connectionMask, dir)) {
-                BakedModel model = parts.get(dir);
-                if (renderType == null ||
-                        (state != null && model.getRenderTypes(state, rand, modelData).contains(renderType))) {
-                    quads.addAll(model.getQuads(state, side, rand, modelData, renderType));
-                }
+                quads.addAll(parts.get(dir).getQuads(state, side, rand, modelData, renderType));
                 if (blockedMask != null && PipeBlockEntity.isFaceBlocked(blockedMask, dir)) {
-                    model = restrictors.get(dir);
-                    if (renderType == null ||
-                            (state != null && model.getRenderTypes(state, rand, modelData).contains(renderType))) {
-                        quads.addAll(model.getQuads(state, side, rand, modelData, renderType));
-                    }
+                    quads.addAll(restrictors.get(dir).getQuads(state, side, rand, modelData, renderType));
                 }
             }
         }
@@ -103,13 +89,13 @@ public class BakedPipeModel extends BaseBakedModel implements ICoverableRenderer
             return quads;
         }
         BlockState frameState = frameBlockEntry.defaultBlockState();
-        BakedModel frameModel = RenderUtil.getModelForState(frameState);
+        GTBakedModel frameModel = RenderUtil.getModelForState(frameState);
 
         modelData = frameModel.getModelData(level, pos, frameState, modelData);
 
-        List<BakedQuad> frameQuads = new LinkedList<>();
+        List<BakedQuad> frameQuads = new ArrayList<>();
         if (side == null || pipeNode.getCoverContainer().getCoverAtSide(side) == null) {
-            frameQuads.addAll(frameModel.getQuads(state, side, rand, modelData, renderType));
+            frameQuads.addAll(frameModel.getQuads(frameState, side, rand, modelData, renderType));
         }
 
         if (side == null) {
@@ -117,15 +103,14 @@ public class BakedPipeModel extends BaseBakedModel implements ICoverableRenderer
                 if (pipeNode.getCoverContainer().getCoverAtSide(face) != null) {
                     continue;
                 }
-                frameQuads.addAll(frameModel.getQuads(state, face, rand, modelData, renderType));
+                frameQuads.addAll(frameModel.getQuads(frameState, face, rand, modelData, renderType));
             }
         }
 
-        // bake all the quads' tint colors into the vertices
-        BlockColors blockColors = Minecraft.getInstance().getBlockColors();
+        // bake all the quads' tint colors into the vertices, as the pipe block's own tint doesn't apply to frames
         for (BakedQuad frameQuad : frameQuads) {
-            if (frameQuad.isTinted()) {
-                int color = blockColors.getColor(frameState, level, pos, frameQuad.getTintIndex());
+            if (frameQuad.materialInfo().isTinted()) {
+                int color = RenderUtil.getTintColor(frameState, level, pos, frameQuad.materialInfo().tintIndex());
                 frameQuad = GTQuadTransformers.setColor(frameQuad, color, true);
             }
             quads.add(frameQuad);
@@ -139,12 +124,6 @@ public class BakedPipeModel extends BaseBakedModel implements ICoverableRenderer
                 .with(GTModelProperties.LEVEL, level)
                 .with(GTModelProperties.POS, pos)
                 .build();
-        for (BakedModel part : this.parts.values()) {
-            modelData = part.getModelData(level, pos, state, modelData);
-        }
-        for (BakedModel restrictor : this.restrictors.values()) {
-            modelData = restrictor.getModelData(level, pos, state, modelData);
-        }
 
         var builder = modelData.derive();
 
@@ -167,23 +146,6 @@ public class BakedPipeModel extends BaseBakedModel implements ICoverableRenderer
         return builder.build();
     }
 
-    @Override
-    public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData modelData) {
-        ChunkRenderTypeSet renderTypes = super.getRenderTypes(state, rand, modelData);
-
-        BlockAndTintGetter level = modelData.get(GTModelProperties.LEVEL);
-        BlockPos pos = modelData.get(GTModelProperties.POS);
-
-        if (level == null || pos == null || !(level.getBlockEntity(pos) instanceof IPipeNode<?, ?> pipeNode)) {
-            return renderTypes;
-        }
-
-        ChunkRenderTypeSet coverRenderTypes = ICoverableRenderer.super.getCoverRenderTypes(pipeNode.getCoverContainer(),
-                pos, level, rand, modelData);
-        return ChunkRenderTypeSet.union(renderTypes, coverRenderTypes);
-    }
-
-    @SuppressWarnings("deprecation")
     @Override
     public TextureAtlasSprite getParticleIcon() {
         return parts.get(null).getParticleIcon();

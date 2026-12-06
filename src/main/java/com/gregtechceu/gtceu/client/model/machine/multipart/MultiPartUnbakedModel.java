@@ -1,70 +1,41 @@
 package com.gregtechceu.gtceu.client.model.machine.multipart;
 
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
-import com.gregtechceu.gtceu.client.model.machine.MachineModelLoader;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
-import com.gregtechceu.gtceu.client.model.machine.variant.MultiVariantModel;
 
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.*;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.block.dispatch.Variant;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.world.level.block.state.StateDefinition;
 
-import com.google.gson.*;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.List;
 
-public record MultiPartUnbakedModel(StateDefinition<MachineDefinition, MachineRenderState> definition,
-                                    List<MultiPartSelector> selectors)
-        implements UnbakedModel {
+public record MultiPartUnbakedModel(List<MultiPartSelector> selectors) {
 
-    public Set<MultiVariantModel> getModels() {
-        Set<MultiVariantModel> set = new HashSet<>();
-
-        for (MultiPartSelector selector : this.selectors()) {
-            set.add(selector.getVariant());
+    public void resolveDependencies(ResolvableModel.Resolver resolver) {
+        for (MultiPartSelector selector : selectors) {
+            selector.getVariant().resolveDependencies(resolver);
         }
-        return set;
     }
 
-    @Override
-    public Collection<Identifier> getDependencies() {
-        return this.selectors().stream()
-                .flatMap((selector) -> selector.getVariant().getDependencies().stream())
-                .collect(Collectors.toSet());
-    }
-
-    @Override
-    public void resolveParents(Function<Identifier, UnbakedModel> resolver) {
-        this.selectors().forEach((selector) -> selector.getVariant().resolveParents(resolver));
-    }
-
-    @Override
-    public MultiPartBakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter,
-                                    ModelState state) {
+    public MultiPartBakedModel bake(StateDefinition<MachineDefinition, MachineRenderState> definition,
+                                    ModelBaker baker, Variant.SimpleModelState state) {
         MultiPartBakedModel.Builder builder = new MultiPartBakedModel.Builder();
-
-        for (MultiPartSelector selector : this.selectors()) {
-            BakedModel bakedmodel = selector.getVariant().bake(baker, spriteGetter, state);
-            if (bakedmodel != null) {
-                builder.add(selector.getPredicate(this.definition), bakedmodel);
-            }
+        for (MultiPartSelector selector : selectors) {
+            builder.add(selector.getPredicate(definition), selector.getVariant().bake(baker, state));
         }
         return builder.build();
     }
 
-    public static MultiPartUnbakedModel deserialize(MachineDefinition definition, JsonArray elements) {
-        return new MultiPartUnbakedModel(definition.getStateDefinition(), getSelectors(elements));
-    }
-
-    private static List<MultiPartSelector> getSelectors(JsonArray elements) {
+    public static MultiPartUnbakedModel deserialize(JsonArray elements) {
         List<MultiPartSelector> list = new ArrayList<>();
-
         for (JsonElement e : elements) {
-            list.add(MachineModelLoader.GSON.fromJson(e, MultiPartSelector.class));
+            list.add(MultiPartSelector.fromJson(e));
         }
-        return list;
+        return new MultiPartUnbakedModel(list);
     }
 }

@@ -21,8 +21,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.client.model.QuadTransformers;
+import net.minecraft.util.LightCoordsUtil;
+import net.neoforged.neoforge.client.model.quad.MutableQuad;
 
 import lombok.Getter;
 import lombok.experimental.Accessors;
@@ -357,22 +359,25 @@ public class QuadView {
     }
 
     /**
-     * Reads baked vertex data and outputs standard {@link BakedQuad#getVertices() baked quad vertex data} in the given
-     * array and location.
-     *
-     * @param target      Target array for the baked quad data.
-     *
-     * @param targetIndex Starting position in target array - array must have at least 28 elements available at this
-     *                    index.
+     * Writes this quad into a vanilla quad builder. 26.1 quads have no per-vertex lightmap, so the highest block light
+     * of the vertices becomes the quad's light emission.
      */
-    public final void toVanilla(int[] target, int targetIndex) {
-        System.arraycopy(data, baseIndex, target, targetIndex, QUAD_STRIDE);
-
-        int colorIndex = EncodingFormat.VERTEX_COLOR;
+    public final MutableQuad toVanilla(MutableQuad target) {
+        int lightEmission = 0;
         for (int i = 0; i < 4; i++) {
-            target[colorIndex] = QuadTransformers.toABGR(target[colorIndex]);
-            colorIndex += VERTEX_STRIDE;
+            target.setPosition(i, x(i), y(i), z(i));
+            target.setUv(i, u(i), v(i));
+            target.setColor(i, color(i));
+            if (hasNormal(i)) {
+                target.setNormal(i, normalX(i), normalY(i), normalZ(i));
+            }
+            lightEmission = Math.max(lightEmission, LightCoordsUtil.block(lightmap(i)));
         }
+        return target.setDirection(lightFace())
+                .setTintIndex(tintIndex())
+                .setShade(shade())
+                .setAmbientOcclusion(ambientOcclusion())
+                .setLightEmission(lightEmission);
     }
 
     /**
@@ -380,13 +385,10 @@ public class QuadView {
      *
      * @param sprite {@link MutableQuadView} does not serialize sprites so the sprite must be provided by the caller.
      *
-     * @return A new baked quad instance with the closest-available appearance supported by vanilla features. Will
-     *         retain emissive light maps, for example, but the standard Minecraft renderer will not use them.
+     * @return A new baked quad instance with the closest-available appearance supported by vanilla features.
      */
     public BakedQuad toBakedQuad(TextureAtlasSprite sprite) {
-        int[] vertexData = new int[QUAD_STRIDE];
-        toVanilla(vertexData, 0);
-        return new BakedQuad(vertexData, tintIndex(), lightFace(), sprite, shade());
+        return toVanilla(new MutableQuad()).setSprite(new Material.Baked(sprite, false)).toBakedQuad();
     }
 
     @SuppressWarnings("deprecation")

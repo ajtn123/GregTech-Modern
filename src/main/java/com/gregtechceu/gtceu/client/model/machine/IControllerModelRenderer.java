@@ -3,7 +3,7 @@ package com.gregtechceu.gtceu.client.model.machine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -24,5 +24,5 @@ public interface IControllerModelRenderer {
     @OnlyIn(Dist.CLIENT)
     void renderPartModel(List<BakedQuad> quads, MultiblockControllerMachine machine, MultiblockPartMachine part,
                          Direction frontFacing, @Nullable Direction side, RandomSource rand,
-                         @NotNull ModelData modelData, @Nullable RenderType renderType);
+                         @NotNull ModelData modelData, @Nullable ChunkSectionLayer renderType);
 }

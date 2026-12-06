@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.client.model.BaseBakedModel;
 import com.gregtechceu.gtceu.client.model.FaceLayer;
 import com.gregtechceu.gtceu.client.model.FaceLayerCompositor;
 import com.gregtechceu.gtceu.client.model.GTModelProperties;
+import com.gregtechceu.gtceu.client.model.GTBakedModel;
 import com.gregtechceu.gtceu.client.model.IBlockEntityRendererBakedModel;
 import com.gregtechceu.gtceu.client.model.TextureOverrideModel;
 import com.gregtechceu.gtceu.client.model.ctm.CTMMeshBuilder;
@@ -26,33 +27,25 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.*;
-import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
-import net.neoforged.neoforge.client.model.QuadTransformers;
-import net.neoforged.neoforge.client.model.geometry.UnbakedGeometryHelper;
 import net.neoforged.neoforge.model.data.ModelData;
-import net.neoforged.neoforge.model.data.ModelProperty;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Transformation;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -85,20 +78,14 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
 
     @Getter
     private final MachineDefinition definition;
-    private final Map<MachineRenderState, BakedModel> modelsByState;
+    private final Map<MachineRenderState, GTBakedModel> modelsByState;
     private final @Nullable MultiPartBakedModel multiPart;
     @Getter
     private final List<DynamicRender<?, ?>> dynamicRenders;
 
-    @Getter
-    private final ItemTransforms transforms;
-    private final Transformation rootTransform;
-    private final ModelState modelState;
-    @Getter
-    private final boolean isGui3d;
     @Accessors(fluent = true)
     @Getter
-    private final boolean usesBlockLight, useAmbientOcclusion;
+    private final boolean useAmbientOcclusion;
 
     @Setter
     private TextureAtlasSprite particleIcon = null;
@@ -108,21 +95,15 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
     private Map<String, TextureAtlasSprite> textureOverrides;
 
     public MachineModel(MachineDefinition definition,
-                        Map<MachineRenderState, BakedModel> modelsByState,
+                        Map<MachineRenderState, GTBakedModel> modelsByState,
                         @Nullable MultiPartBakedModel multiPart,
                         List<DynamicRender<?, ?>> dynamicRenders,
-                        ItemTransforms transforms, Transformation rootTransform, ModelState modelState,
-                        boolean isGui3d, boolean usesBlockLight, boolean useAmbientOcclusion) {
+                        boolean useAmbientOcclusion) {
         this.definition = definition;
         this.modelsByState = modelsByState;
         this.multiPart = multiPart;
         this.dynamicRenders = dynamicRenders;
 
-        this.transforms = transforms;
-        this.rootTransform = rootTransform;
-        this.modelState = modelState;
-        this.isGui3d = isGui3d;
-        this.usesBlockLight = usesBlockLight;
         this.useAmbientOcclusion = useAmbientOcclusion;
 
         for (DynamicRender<?, ?> render : this.dynamicRenders) {
@@ -137,7 +118,6 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
         blankSprite = atlas.getSprite(GTModels.BLANK_TEXTURE);
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public TextureAtlasSprite getParticleIcon() {
         if (particleIcon != null) {
@@ -147,8 +127,7 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
         } else if (!modelsByState.isEmpty()) {
             return modelsByState.get(getDefinition().defaultRenderState()).getParticleIcon();
         } else {
-            return Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
-                    .apply(MissingTextureAtlasSprite.getLocation());
+            return missingSprite();
         }
     }
 
@@ -170,7 +149,6 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
         }
     }
 
-    @SuppressWarnings({ "rawtypes", "unchecked" })
     @Override
     public ModelData getModelData(BlockAndTintGetter level, BlockPos pos,
                                   BlockState state, ModelData modelData) {
@@ -179,17 +157,6 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
                 .with(GTModelProperties.POS, pos);
         MetaMachine machine = MetaMachine.getMachine(level, pos);
         MachineRenderState renderState = machine == null ? definition.defaultRenderState() : machine.getRenderState();
-
-        // add the inner model's model data too
-        if (multiPart != null) {
-            multiPart.addMachineModelData(renderState, level, pos, state, modelData, builder);
-        }
-        if (modelsByState.containsKey(renderState)) {
-            ModelData data = modelsByState.get(renderState).getModelData(level, pos, state, modelData);
-            for (ModelProperty key : data.getProperties()) {
-                builder.with(key, data.get(key));
-            }
-        }
 
         if (machine != null) {
             Map<Direction, ModelData> coverModelData = new EnumMap<>(Direction.class);
@@ -211,44 +178,8 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
     }
 
     @Override
-    public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData modelData) {
-        BlockAndTintGetter level = modelData.get(GTModelProperties.LEVEL);
-        BlockPos pos = modelData.get(GTModelProperties.POS);
-
-        MetaMachine machine = (level == null || pos == null) ? null : MetaMachine.getMachine(level, pos);
-        MachineRenderState renderState = machine != null ? machine.getRenderState() : definition.defaultRenderState();
-
-        Set<ChunkRenderTypeSet> renderTypeSets = new HashSet<>();
-        renderTypeSets.add(super.getRenderTypes(state, rand, modelData));
-
-        if (multiPart != null) {
-            renderTypeSets.add(multiPart.getRenderTypes(state, rand, modelData));
-        }
-        if (modelsByState.containsKey(renderState)) {
-            renderTypeSets.add(modelsByState.get(renderState).getRenderTypes(state, rand, modelData));
-        }
-
-        if (machine != null) {
-            var coverRenderTypes = ICoverableRenderer.super.getCoverRenderTypes(machine.getCoverContainer(),
-                    pos, level, rand, modelData);
-            renderTypeSets.add(coverRenderTypes);
-        }
-
-        return ChunkRenderTypeSet.union(renderTypeSets);
-    }
-
-    @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
-                                    RandomSource rand, ModelData modelData, @Nullable RenderType renderType) {
-        // If there is a root transform, undo the ModelState transform, apply it,
-        // then re-apply the ModelState transform.
-        // This is necessary because of things like UV locking, which should only respond to the ModelState,
-        // and as such that is the only transform that should be applied during face bake.
-        var postTransform = QuadTransformers.empty();
-        if (!rootTransform.isIdentity()) {
-            postTransform = UnbakedGeometryHelper.applyRootTransform(modelState, rootTransform);
-        }
-
+                                    RandomSource rand, ModelData modelData, @Nullable ChunkSectionLayer renderType) {
         boolean blockRender = modelData.has(GTModelProperties.LEVEL) && modelData.has(GTModelProperties.POS);
         List<BakedQuad> quads;
         if (blockRender) {
@@ -258,12 +189,11 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
             quads = renderMachine(null, null, null, state, side, rand, modelData, renderType);
         }
         FaceLayerCompositor.compose(quads);
-        postTransform.processInPlace(quads);
         return quads;
     }
 
     public List<BakedQuad> getMachineQuads(@Nullable BlockState blockState, @Nullable Direction side,
-                                           RandomSource rand, ModelData modelData, @Nullable RenderType renderType) {
+                                           RandomSource rand, ModelData modelData, @Nullable ChunkSectionLayer renderType) {
         BlockAndTintGetter level = modelData.get(GTModelProperties.LEVEL);
         BlockPos pos = modelData.get(GTModelProperties.POS);
 
@@ -274,7 +204,7 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
             return quads;
         }
 
-        if (renderType == null || renderType == RenderType.solid()) {
+        if (renderType == null || renderType == ChunkSectionLayer.SOLID) {
             // render output overlays
             var outputTrait = machine.getTrait(AutoOutputTrait.class);
             if (outputTrait != null && outputTrait.supportsAutoOutputItems()) {
@@ -311,7 +241,7 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
     public List<BakedQuad> renderMachine(@Nullable MetaMachine machine, @Nullable BlockAndTintGetter level,
                                          @Nullable BlockPos pos, @Nullable BlockState blockState,
                                          @Nullable Direction side, RandomSource rand,
-                                         ModelData modelData, @Nullable RenderType renderType) {
+                                         ModelData modelData, @Nullable ChunkSectionLayer renderType) {
         List<BakedQuad> quads = new LinkedList<>();
 
         MachineRenderState renderState = machine != null ? machine.getRenderState() : definition.defaultRenderState();
@@ -334,29 +264,25 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
 
     public void renderBaseModel(List<BakedQuad> quads, MachineRenderState renderState,
                                 @Nullable BlockState blockState, @Nullable Direction side, RandomSource rand,
-                                ModelData modelData, @Nullable RenderType renderType) {
+                                ModelData modelData, @Nullable ChunkSectionLayer renderType) {
         if (multiPart != null) {
             quads.addAll(multiPart.getMachineQuads(definition, renderState, blockState,
                     side, rand, modelData, renderType));
         }
         if (modelsByState.containsKey(renderState)) {
-            BakedModel model = modelsByState.get(renderState);
-            if (renderType == null || blockState == null ||
-                    model.getRenderTypes(blockState, rand, modelData).contains(renderType)) {
-                quads.addAll(model.getQuads(blockState, side, rand, modelData, renderType));
-            }
+            quads.addAll(modelsByState.get(renderState).getQuads(blockState, side, rand, modelData, renderType));
         }
     }
 
     public List<BakedQuad> replacePartBaseModel(List<BakedQuad> originalQuads, MultiblockPartMachine part,
                                                 Direction frontFacing,
                                                 @Nullable Direction side, RandomSource rand,
-                                                ModelData modelData, @Nullable RenderType renderType) {
+                                                ModelData modelData, @Nullable ChunkSectionLayer renderType) {
         var controllers = part.getControllers();
         for (MultiblockControllerMachine controller : controllers) {
             if (controller == null) continue;
             var state = controller.getBlockState();
-            BakedModel model = RenderUtil.getModelForState(state);
+            GTBakedModel model = RenderUtil.getModelForState(state);
             List<BakedQuad> newQuads = null;
 
             // spotless:off
@@ -389,7 +315,7 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
                                                 List<BakedQuad> quads, MultiblockPartMachine part,
                                                 Direction frontFacing,
                                                 @Nullable Direction side, RandomSource rand,
-                                                ModelData modelData, @Nullable RenderType renderType) {
+                                                ModelData modelData, @Nullable ChunkSectionLayer renderType) {
         var overrides = controllerModel.textureOverrides;
 
         List<BakedQuad> renderQuads = new LinkedList<>();
@@ -415,8 +341,7 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
 
         // parse out valid overrides
         Map<String, String> remaps = new IdentityHashMap<>();
-        final TextureAtlasSprite missingno = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                .apply(MissingTextureAtlasSprite.getLocation());
+        final TextureAtlasSprite missingno = missingSprite();
         final Map<String, TextureAtlasSprite> finalOverrides = overrides;
         overrides = finalOverrides.keySet().stream()
                 .flatMap(key -> {
@@ -434,11 +359,6 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
         quads = TextureOverrideModel.retextureQuads(quads, overrides);
         quads.addAll(renderQuads);
         return quads;
-    }
-
-    @Override
-    public boolean isCustomRenderer() {
-        return true;
     }
 
     @SuppressWarnings({ "rawtypes", "unchecked" })

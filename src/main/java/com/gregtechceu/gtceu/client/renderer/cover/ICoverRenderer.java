@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.client.renderer.cover;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
@@ -22,7 +23,7 @@ public interface ICoverRenderer {
     @OnlyIn(Dist.CLIENT)
     void renderCover(List<BakedQuad> quads, @Nullable Direction side, RandomSource rand,
                      CoverBehavior coverBehavior, BlockPos pos, BlockAndTintGetter level,
-                     ModelData modelData, @Nullable RenderType renderType);
+                     ModelData modelData, @Nullable ChunkSectionLayer renderType);
 
     default ChunkRenderTypeSet getRenderTypes(CoverBehavior coverBehavior, BlockPos pos, BlockAndTintGetter level,
                                               RandomSource rand, ModelData modelData) {

@@ -24,6 +24,7 @@ import net.minecraft.client.color.item.ItemColors;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
@@ -89,7 +90,7 @@ public class FacadeCoverRenderer extends BaseBakedModel implements ICoverRendere
     @Override
     @OnlyIn(Dist.CLIENT)
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
-                                    RandomSource rand, ModelData extraData, @Nullable RenderType renderType) {
+                                    RandomSource rand, ModelData extraData, @Nullable ChunkSectionLayer renderType) {
         if (this.defaultItemModel != null) {
             return this.defaultItemModel.getQuads(state, side, rand, extraData, renderType);
         }
@@ -117,7 +118,7 @@ public class FacadeCoverRenderer extends BaseBakedModel implements ICoverRendere
     @OnlyIn(Dist.CLIENT)
     public void renderCover(List<BakedQuad> quads, @Nullable Direction cullFace, RandomSource rand,
                             CoverBehavior coverBehavior, BlockPos pos, BlockAndTintGetter level,
-                            ModelData modelData, @Nullable RenderType renderType) {
+                            ModelData modelData, @Nullable ChunkSectionLayer renderType) {
         if (!(coverBehavior instanceof FacadeCover facadeCover)) {
             return;
         }
@@ -314,7 +315,7 @@ public class FacadeCoverRenderer extends BaseBakedModel implements ICoverRendere
 
         @Override
         public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
-                                        RandomSource rand, ModelData extraData, @Nullable RenderType renderType) {
+                                        RandomSource rand, ModelData extraData, @Nullable ChunkSectionLayer renderType) {
             return side == null ? quads : Collections.emptyList();
         }
     }
@@ -377,7 +378,7 @@ public class FacadeCoverRenderer extends BaseBakedModel implements ICoverRendere
 
         @Override
         public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction cullFace,
-                                        RandomSource rand, ModelData modelData, @Nullable RenderType renderType) {
+                                        RandomSource rand, ModelData modelData, @Nullable ChunkSectionLayer renderType) {
             if (this.quads.containsKey(cullFace)) {
                 return this.quads.get(cullFace);
             }

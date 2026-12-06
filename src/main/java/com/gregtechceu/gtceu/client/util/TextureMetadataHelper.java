@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.client.util;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.client.model.ctm.GTTextureMetadata;
-import com.gregtechceu.gtceu.client.util.quad.transformers.GTQuadTransformers;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.TriState;
 
@@ -62,7 +61,7 @@ public class TextureMetadataHelper {
     }
 
     public static boolean hasBloom(BakedQuad quad, int[] ambientPackedLights) {
-        var metadata = getMetadata(quad.getSprite());
+        var metadata = getMetadata(quad.materialInfo().sprite());
         if (metadata.isPresent()) {
             TriState bloomValue = metadata.get().bloom();
             if (bloomValue == TriState.TRUE) return true;
@@ -79,17 +78,16 @@ public class TextureMetadataHelper {
         return false;
     }
 
+    /**
+     * @return whether the quad emits more light than its surroundings give it; 26.1 quads carry one light emission
+     *         value (block and sky light) instead of a lightmap per vertex
+     */
     public static boolean isEmissive(BakedQuad quad, int[] ambientPackedLights) {
-        int[] quadPackedLights = GTQuadTransformers.getPackedLights(quad);
+        int emission = quad.materialInfo().lightEmission();
 
         for (int i = 0; i < 4; i++) {
-            int quadLight = quadPackedLights[i];
-            int qBlock = LightCoordsUtil.block(quadLight), qSky = LightCoordsUtil.sky(quadLight);
-
             int ambientLight = ambientPackedLights[i];
-            int aBlock = LightCoordsUtil.block(ambientLight), aSky = LightCoordsUtil.sky(ambientLight);
-
-            if (qBlock > aBlock || qSky > aSky) {
+            if (emission > LightCoordsUtil.block(ambientLight) || emission > LightCoordsUtil.sky(ambientLight)) {
                 return true;
             }
         }
