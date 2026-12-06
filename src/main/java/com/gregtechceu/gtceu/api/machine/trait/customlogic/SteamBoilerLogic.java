@@ -14,7 +14,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -36,16 +35,21 @@ public abstract class SteamBoilerLogic implements GTRecipeType.ICustomRecipeLogi
 
     private static final Set<SteamBoilerLogic> ALL_BOILER_LOGICS = new HashSet<>();
     private static final Identifier EMPTY_MARKER_ID = GTCEu.id("invalid_recipe");
-    private static final ItemStack EMPTY_MARKER_ITEM = Util.make(new ItemStack(Items.BARRIER), stack -> {
-        stack.set(DataComponents.CUSTOM_NAME,
-                Component.literal("Invalid Recipe! Contact developers for help!"));
-    });
 
     private final Map<ItemStack, GTRecipe> recipeCache = ItemStackMap.createTypeAndTagMap();
     private final Supplier<GTRecipe> emptyMarker = GTMemoizer
             .memoize(() -> new GTRecipeBuilder(EMPTY_MARKER_ID, getRecipeType())
-                    .inputItems(EMPTY_MARKER_ITEM.copy())
+                    .inputItems(emptyMarkerItem())
                     .build());
+
+    /**
+     * 26.1 binds item components after mod construction, so the marker stack is made when it is first needed.
+     */
+    private static ItemStack emptyMarkerItem() {
+        ItemStack stack = new ItemStack(Items.BARRIER);
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal("Invalid Recipe! Contact developers for help!"));
+        return stack;
+    }
 
     public SteamBoilerLogic() {
         ALL_BOILER_LOGICS.add(this);

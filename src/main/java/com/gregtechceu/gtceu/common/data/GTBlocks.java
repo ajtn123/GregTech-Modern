@@ -1,7 +1,9 @@
 package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.GTCEu;
+import java.util.Optional;
 import java.util.function.Consumer;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
@@ -47,6 +49,7 @@ import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -824,6 +827,7 @@ public class GTBlocks {
     public static final BlockEntry<WallSignBlock> RUBBER_WALL_SIGN = REGISTRATE
             .block("rubber_wall_sign", (p) -> new WallSignBlock(RUBBER_TYPE, p))
             .initialProperties(() -> Blocks.SPRUCE_WALL_SIGN)
+            .properties(p -> ownWallSignKeys(p, "rubber_wall_sign", "rubber_sign"))
             .lang("Rubber Wall Sign")
             .blockstate(() -> NonNullBiConsumer.noop())
             .tag(BlockTags.WALL_SIGNS, BlockTags.MINEABLE_WITH_AXE)
@@ -848,6 +852,7 @@ public class GTBlocks {
     public static final BlockEntry<WallHangingSignBlock> RUBBER_WALL_HANGING_SIGN = REGISTRATE
             .block("rubber_wall_hanging_sign", (p) -> new WallHangingSignBlock(RUBBER_TYPE, p))
             .initialProperties(() -> Blocks.SPRUCE_WALL_HANGING_SIGN)
+            .properties(p -> ownWallSignKeys(p, "rubber_wall_hanging_sign", "rubber_hanging_sign"))
             .lang("Rubber Wall Hanging Sign")
             .blockstate(() -> NonNullBiConsumer.noop())
             .tag(BlockTags.WALL_HANGING_SIGNS, BlockTags.MINEABLE_WITH_AXE)
@@ -980,6 +985,7 @@ public class GTBlocks {
     public static final BlockEntry<WallSignBlock> TREATED_WOOD_WALL_SIGN = REGISTRATE
             .block("treated_wood_wall_sign", (p) -> new WallSignBlock(TREATED_WOOD_TYPE, p))
             .initialProperties(() -> Blocks.SPRUCE_WALL_SIGN)
+            .properties(p -> ownWallSignKeys(p, "treated_wood_wall_sign", "treated_wood_sign"))
             .lang("Treated Wood Wall Sign")
             .blockstate(() -> NonNullBiConsumer.noop())
             .tag(BlockTags.WALL_SIGNS, BlockTags.MINEABLE_WITH_AXE)
@@ -1002,6 +1008,7 @@ public class GTBlocks {
     public static final BlockEntry<WallHangingSignBlock> TREATED_WOOD_WALL_HANGING_SIGN = REGISTRATE
             .block("treated_wood_wall_hanging_sign", (p) -> new WallHangingSignBlock(TREATED_WOOD_TYPE, p))
             .initialProperties(() -> Blocks.SPRUCE_WALL_HANGING_SIGN)
+            .properties(p -> ownWallSignKeys(p, "treated_wood_wall_hanging_sign", "treated_wood_hanging_sign"))
             .lang("Treated Wood Wall Hanging Sign")
             .blockstate(() -> NonNullBiConsumer.noop())
             .tag(BlockTags.WALL_HANGING_SIGNS, BlockTags.MINEABLE_WITH_AXE)
@@ -1232,6 +1239,8 @@ public class GTBlocks {
     public static final BlockEntry<FoamBlock> REINFORCED_FOAM = REGISTRATE
             .block("reinforced_foam", p -> new FoamBlock(p, true))
             .initialProperties(FOAM)
+            // foam has no loot table, and 26.1 copies that; reinforced foam drops itself
+            .properties(p -> p.overrideLootTable(Optional.of(blockLootTable("reinforced_foam"))))
             .simpleItem()
             .register();
 
@@ -1436,5 +1445,22 @@ public class GTBlocks {
         newProps.instrument(((BlockPropertiesAccessor) props).getInstrument());
         if (((BlockPropertiesAccessor) props).isReplaceable()) newProps.replaceable();
         return newProps;
+    }
+
+    /**
+     * Copied wall sign properties keep vanilla's fixed name and loot table, those of the spruce sign in 26.1. Like
+     * vanilla's, GT's wall signs are named after their standing sign; they keep their own loot table.
+     */
+    private static BlockBehaviour.Properties ownWallSignKeys(BlockBehaviour.Properties properties, String name,
+                                                             String standingName) {
+        return properties.overrideDescription("block." + GTCEu.MOD_ID + "." + standingName)
+                .overrideLootTable(Optional.of(blockLootTable(name)));
+    }
+
+    /**
+     * @return the loot table a GT block has by default, for blocks whose copied properties name another one
+     */
+    private static ResourceKey<LootTable> blockLootTable(String name) {
+        return ResourceKey.create(Registries.LOOT_TABLE, GTCEu.id("blocks/" + name));
     }
 }

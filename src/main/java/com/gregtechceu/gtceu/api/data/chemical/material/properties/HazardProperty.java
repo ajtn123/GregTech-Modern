@@ -8,7 +8,6 @@ import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 import com.gregtechceu.gtceu.api.item.armor.ArmorComponentItem;
-import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.item.GTBucketItem;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
@@ -54,7 +53,13 @@ public class HazardProperty implements IMaterialProperty {
     @Override
     public void verifyProperty(MaterialProperties properties) {}
 
-    public record HazardTrigger(String name, ProtectionType protectionType, HolderSet<TagPrefix> affectedTagPrefixes)
+    /**
+     * @param affectedTag         the tag of affected prefixes, or null if they are listed directly. 26.1 binds tags
+     *                            after the triggers are made, so the tag is checked when a prefix is tested.
+     * @param affectedTagPrefixes the affected prefixes when there is no tag; empty means all prefixes
+     */
+    public record HazardTrigger(String name, ProtectionType protectionType, @Nullable TagKey<TagPrefix> affectedTag,
+                                HolderSet<TagPrefix> affectedTagPrefixes)
             implements StringRepresentable {
 
         public static final Map<String, HazardTrigger> ALL_TRIGGERS = new HashMap<>();
@@ -74,14 +79,15 @@ public class HazardProperty implements IMaterialProperty {
 
         @SafeVarargs
         public HazardTrigger(String name, ProtectionType protectionType, Holder<TagPrefix>... tagPrefixes) {
-            this(name, protectionType, HolderSet.direct(tagPrefixes));
+            this(name, protectionType, null, HolderSet.direct(tagPrefixes));
         }
 
         public HazardTrigger(String name, ProtectionType protectionType, TagKey<TagPrefix> tag) {
-            this(name, protectionType, GTRegistries.TAG_PREFIXES.getOrThrow(tag));
+            this(name, protectionType, tag, HolderSet.direct());
         }
 
         public boolean isAffected(Holder<TagPrefix> prefix) {
+            if (affectedTag != null) return prefix.is(affectedTag);
             if (affectedTagPrefixes.size() == 0) return true; // empty list means all prefixes are affected
             return affectedTagPrefixes.contains(prefix);
         }

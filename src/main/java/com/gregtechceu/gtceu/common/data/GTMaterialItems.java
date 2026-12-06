@@ -152,7 +152,7 @@ public class GTMaterialItems {
                 .properties(p -> {
                     p.component(GTDataComponents.MAX_AOE, toolType.toolDefinition.getAoEDefinition());
                     p.component(GTDataComponents.AOE, toolType.toolDefinition.getAoEDefinition());
-                    p.craftRemainder(Items.AIR);
+                    // the remainder is GTToolItem#getCraftingRemainder; 26.1 has no empty remainder template
 
                     IGTToolDefinition toolStats = toolType.toolDefinition;
                     // Set other tool stats (durability)
