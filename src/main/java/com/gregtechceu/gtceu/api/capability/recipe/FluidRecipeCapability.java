@@ -373,7 +373,9 @@ public class FluidRecipeCapability extends RecipeCapability<SizedFluidIngredient
                 return FluidTagList.of(key.get(), amount, component.components().asPatch());
             }
         }
-        return FluidStackList.of(Arrays.asList(ingredient.getFluids()));
+        // a local, as Lombok's extension methods don't resolve inside generic varargs
+        FluidStack[] fluids = ingredient.getFluids();
+        return FluidStackList.of(Arrays.asList(fluids));
     }
 
     // Map intersection ingredients to the items inside, as recipe viewers don't support them.
