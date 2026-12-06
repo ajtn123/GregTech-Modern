@@ -1,21 +1,30 @@
 package com.gregtechceu.gtceu.integration.jade;
 
-import net.minecraft.world.phys.Vec2;
+import net.minecraft.network.chat.Component;
 
 import snownee.jade.api.fluid.JadeFluidObject;
-import snownee.jade.api.ui.IElement;
-import snownee.jade.api.ui.IElementHelper;
+import snownee.jade.api.ui.BoxStyle;
+import snownee.jade.api.ui.Element;
+import snownee.jade.api.ui.JadeUI;
+import snownee.jade.api.view.ProgressView;
 
 public class GTElementHelper {
 
-    public static final Vec2 SMALL_FLUID_SIZE = new Vec2(10.0F, 10.0F);
-    public static final Vec2 SMALL_FLUID_OFFSET = new Vec2(0.0F, -1.0F);
+    public static final int SMALL_FLUID_SIZE = 10;
 
-    public static IElement smallFluid(JadeFluidObject fluid) {
-        return helper().fluid(fluid).size(SMALL_FLUID_SIZE).translate(SMALL_FLUID_OFFSET).message(null);
+    public static Element smallFluid(JadeFluidObject fluid) {
+        return JadeUI.fluid(fluid).size(SMALL_FLUID_SIZE, SMALL_FLUID_SIZE).offset(0, -1);
     }
 
-    public static IElementHelper helper() {
-        return IElementHelper.get();
+    /**
+     * A single-colored progress bar with text on it.
+     *
+     * @param progress the filled fraction, 0 to 1
+     * @param color    the bar's ARGB color
+     * @param box      the box around the bar, for example {@link BoxStyle#nestedBox()}
+     */
+    public static Element progress(float progress, Component text, int color, BoxStyle box) {
+        return JadeUI.progress(new ProgressView(ProgressView.Part.of(progress, color), text, JadeUI.progressStyle(),
+                box));
     }
 }

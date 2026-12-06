@@ -19,7 +19,9 @@ import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.BoxStyle;
-import snownee.jade.api.ui.IElementHelper;
+import snownee.jade.api.ui.JadeUI;
+
+import com.gregtechceu.gtceu.integration.jade.GTElementHelper;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -55,17 +57,8 @@ public class ElectricContainerBlockProvider extends CapabilityBlockProvider<IEne
         var maxEnergyStr = FormattingUtil.formatNumberOrSic(maxEnergy, threshold);
         var progress = getProgress(energy, maxEnergy);
 
-        var helper = IElementHelper.get();
-
         tooltip.add(
-                helper.progress(
-                        progress,
-                        Component.translatable("gtceu.jade.energy_stored", energyStr, maxEnergyStr),
-                        helper.progressStyle().color(0xFFEEE600, 0xFFEEE600).textColor(-1),
-                        Util.make(BoxStyle.GradientBorder.DEFAULT_VIEW_GROUP,
-                                style -> style.borderColor = new int[] { 0xFF555555, 0xFF555555, 0xFF555555,
-                                        0xFF555555 }),
-                        true));
+                GTElementHelper.progress(progress, Component.translatable("gtceu.jade.energy_stored", energyStr, maxEnergyStr), 0xFFEEE600, BoxStyle.viewGroup()));
     }
 
     @Override

@@ -13,8 +13,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import com.tterrag.registrate.util.entry.ItemProviderEntry;
-import snownee.jade.addon.harvest.HarvestToolProvider;
-import snownee.jade.addon.harvest.SimpleToolHandler;
+import snownee.jade.api.harvest.ToolTier;
+import snownee.jade.api.harvest.ToolType;
+import snownee.jade.api.harvest.ToolTypeRegistry;
 import snownee.jade.api.*;
 
 import java.util.List;
@@ -61,6 +62,7 @@ public class GTJadePlugin implements IWailaPlugin {
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
+        registration.addHarvestPlugin(GTJadePlugin::registerHarvestTools);
         register(registration,
                 new ElectricContainerBlockProvider(),
                 new WorkableBlockProvider(),
@@ -119,7 +121,7 @@ public class GTJadePlugin implements IWailaPlugin {
         }
     }
 
-    static {
+    private static void registerHarvestTools(ToolTypeRegistry registry) {
         GTMaterialItems.TOOL_ITEMS.columnMap().forEach((type, map) -> {
             boolean hasCustomHarvestTag = type.harvestTags.stream()
                     .anyMatch(tag -> !tag.location().getNamespace().equals(Identifier.DEFAULT_NAMESPACE));
@@ -133,7 +135,8 @@ public class GTJadePlugin implements IWailaPlugin {
                     .map(ItemProviderEntry::asItem)
                     .toList();
             if (tools.isEmpty()) return;
-            HarvestToolProvider.registerHandler(SimpleToolHandler.create(GTCEu.id(type.name), tools, true));
+            ToolType toolType = registry.type(GTCEu.id(type.name), true);
+            tools.forEach(tool -> toolType.addTier(ToolTier.item(tool)));
         });
     }
 }

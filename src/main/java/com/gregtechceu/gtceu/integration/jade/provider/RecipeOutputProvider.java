@@ -36,7 +36,7 @@ import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.fluid.JadeFluidObject;
-import snownee.jade.api.ui.IElementHelper;
+import snownee.jade.api.ui.JadeUI;
 import snownee.jade.util.FluidTextHelper;
 
 import java.util.ArrayList;
@@ -201,7 +201,6 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
     }
 
     private void addItemTooltips(ITooltip iTooltip, List<SizedIngredient> outputItems) {
-        IElementHelper helper = IElementHelper.get();
         for (SizedIngredient itemOutput : outputItems) {
             if (itemOutput == null || itemOutput.ingredient().hasNoItems()) {
                 continue;
@@ -219,7 +218,7 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
                     getItemName(icon))
                     .withStyle(ChatFormatting.WHITE));
 
-            iTooltip.add(helper.smallItem(icon));
+            iTooltip.add(JadeUI.smallItem(icon));
             iTooltip.append(text);
         }
     }

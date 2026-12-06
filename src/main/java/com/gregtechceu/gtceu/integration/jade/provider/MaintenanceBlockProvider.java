@@ -20,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.ui.IElementHelper;
+import snownee.jade.api.ui.JadeUI;
 
 public class MaintenanceBlockProvider extends CapabilityBlockProvider<MaintenanceHatchPartMachine> {
 
@@ -61,7 +61,7 @@ public class MaintenanceBlockProvider extends CapabilityBlockProvider<Maintenanc
                     for (byte i = 0; i < 6; i++) {
                         if (((problems >> i) & 1) == 0) {
                             var tuple = GTUtil.getMaintenanceText(i);
-                            iTooltip.add(IElementHelper.get().smallItem(tuple.getFirst()));
+                            iTooltip.add(JadeUI.smallItem(tuple.getFirst()));
                             iTooltip.append(tuple.getSecond());
                         }
                     }

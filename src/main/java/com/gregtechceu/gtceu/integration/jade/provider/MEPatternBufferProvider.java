@@ -22,7 +22,7 @@ import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.fluid.JadeFluidObject;
-import snownee.jade.api.ui.IElementHelper;
+import snownee.jade.api.ui.JadeUI;
 
 public class MEPatternBufferProvider extends MachineInfoProvider<MEPatternBufferPartMachine, CompoundTag> {
 
@@ -77,7 +77,6 @@ public class MEPatternBufferProvider extends MachineInfoProvider<MEPatternBuffer
     }
 
     public static void readBufferTag(ITooltip iTooltip, CompoundTag serverData) {
-        IElementHelper helper = IElementHelper.get();
 
         HolderLookup.Provider provider = Minecraft.getInstance().level.registryAccess();
         ListTag itemsTag = serverData.getListOrEmpty("items");
@@ -86,7 +85,7 @@ public class MEPatternBufferProvider extends MachineInfoProvider<MEPatternBuffer
             var stack = ItemStack.parse(provider, ct);
             var count = ct.getLong("real");
             if (stack.isPresent() && !stack.get().isEmpty() && count > 0) {
-                iTooltip.add(helper.smallItem(stack.get()));
+                iTooltip.add(JadeUI.smallItem(stack.get()));
                 Component text = Component.literal(" ")
                         .append(Component.literal(FormattingUtil.formatNumbers(count))
                                 .withStyle(ChatFormatting.DARK_PURPLE))
