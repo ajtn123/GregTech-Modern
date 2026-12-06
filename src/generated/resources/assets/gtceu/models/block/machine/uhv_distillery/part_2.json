@@ -1,10 +1,6 @@
 {
   "parent": "gtceu:block/casings/voltage/uhv",
   "textures": {
-    "overlay_back": "gtceu:block/machines/distillery/overlay_back_active",
-    "overlay_back_emissive": "gtceu:block/machines/distillery/overlay_back_active_emissive",
-    "overlay_bottom": "gtceu:block/machines/distillery/overlay_bottom_active",
-    "overlay_bottom_emissive": "gtceu:block/machines/distillery/overlay_bottom_active_emissive",
     "overlay_front": "gtceu:block/machines/distillery/overlay_front_active",
     "overlay_front_emissive": "gtceu:block/machines/distillery/overlay_front_active_emissive",
     "overlay_side": "gtceu:block/machines/distillery/overlay_side_active",

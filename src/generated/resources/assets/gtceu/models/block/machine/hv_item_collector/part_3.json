@@ -2,16 +2,8 @@
   "parent": "gtceu:block/machine/template/sided/sided",
   "textures": {
     "bottom": "gtceu:block/casings/voltage/hv/bottom",
-    "overlay_back": "gtceu:block/machines/item_collector/overlay_back_active",
-    "overlay_back_emissive": "gtceu:block/machines/item_collector/overlay_back_active_emissive",
-    "overlay_bottom": "gtceu:block/machines/item_collector/overlay_bottom_active",
-    "overlay_bottom_emissive": "gtceu:block/machines/item_collector/overlay_bottom_active_emissive",
-    "overlay_front": "gtceu:block/machines/item_collector/overlay_front_active",
-    "overlay_front_emissive": "gtceu:block/machines/item_collector/overlay_front_active_emissive",
-    "overlay_side": "gtceu:block/machines/item_collector/overlay_side_active",
-    "overlay_side_emissive": "gtceu:block/machines/item_collector/overlay_side_active_emissive",
+    "overlay_bottom": "gtceu:block/machines/item_collector/overlay_bottom",
     "overlay_top": "gtceu:block/machines/item_collector/overlay_top_active",
-    "overlay_top_emissive": "gtceu:block/machines/item_collector/overlay_top_active_emissive",
     "side": "gtceu:block/casings/voltage/hv/side",
     "top": "gtceu:block/casings/voltage/hv/top"
   }

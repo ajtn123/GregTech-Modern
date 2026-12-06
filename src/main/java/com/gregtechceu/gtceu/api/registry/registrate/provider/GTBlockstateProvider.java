@@ -97,6 +97,7 @@ public class GTBlockstateProvider implements RegistrateProvider, ModelSerializer
         CURRENT_PROVIDER = this;
         try {
             registerStatesAndModels(GTProviderTypes.GT_BLOCKSTATE);
+            parent.genData(GTProviderTypes.GT_ITEM_MODEL, this);
             List<CompletableFuture<?>> futures = new ArrayList<>();
             collect((location, json) -> {
                 var path = output.getOutputFolder(PackOutput.Target.RESOURCE_PACK)

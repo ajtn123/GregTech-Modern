@@ -2,15 +2,7 @@
   "parent": "gtceu:block/machine/template/cube_all/sided",
   "textures": {
     "all": "gtceu:block/casings/mechanic/machine_casing_turbine_stainless_steel",
-    "overlay_back": "gtceu:block/multiblock/generator/large_gas_turbine/overlay_back",
-    "overlay_back_emissive": "gtceu:block/multiblock/generator/large_gas_turbine/overlay_back_emissive",
-    "overlay_bottom": "gtceu:block/multiblock/generator/large_gas_turbine/overlay_bottom",
-    "overlay_bottom_emissive": "gtceu:block/multiblock/generator/large_gas_turbine/overlay_bottom_emissive",
     "overlay_front": "gtceu:block/multiblock/generator/large_gas_turbine/overlay_front",
-    "overlay_front_emissive": "gtceu:block/multiblock/generator/large_gas_turbine/overlay_front_emissive",
-    "overlay_side": "gtceu:block/multiblock/generator/large_gas_turbine/overlay_side",
-    "overlay_side_emissive": "gtceu:block/multiblock/generator/large_gas_turbine/overlay_side_emissive",
-    "overlay_top": "gtceu:block/multiblock/generator/large_gas_turbine/overlay_top",
-    "overlay_top_emissive": "gtceu:block/multiblock/generator/large_gas_turbine/overlay_top_emissive"
+    "overlay_front_emissive": "gtceu:block/multiblock/generator/large_gas_turbine/overlay_front_emissive"
   }
 }

@@ -8,8 +8,6 @@
     "overlay_front": "gtceu:block/machines/arc_furnace/overlay_front_active",
     "overlay_front_emissive": "gtceu:block/machines/arc_furnace/overlay_front_active_emissive",
     "overlay_side": "gtceu:block/machines/arc_furnace/overlay_side_active",
-    "overlay_side_emissive": "gtceu:block/machines/arc_furnace/overlay_side_active_emissive",
-    "overlay_top": "gtceu:block/machines/arc_furnace/overlay_top_active",
-    "overlay_top_emissive": "gtceu:block/machines/arc_furnace/overlay_top_active_emissive"
+    "overlay_side_emissive": "gtceu:block/machines/arc_furnace/overlay_side_active_emissive"
   }
 }

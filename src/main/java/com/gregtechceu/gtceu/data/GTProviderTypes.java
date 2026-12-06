@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
 import com.gregtechceu.gtceu.data.model.generator.ExistingFileHelper;
 
+import com.tterrag.registrate.providers.GeneratorType;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
 
@@ -25,7 +26,13 @@ public class GTProviderTypes {
      */
     public static final ProviderType<GTBlockstateProvider> GT_BLOCKSTATE = ProviderType
             .registerClientProvider("gt_blockstate", () -> c -> new GTBlockstateProvider(c.parent(), c.output(),
-                    ExistingFileHelper.unchecked()));
+                    new ExistingFileHelper(c.event()::getResourceManager, true)));
+
+    /**
+     * GT's item models, run by {@link #GT_BLOCKSTATE}'s provider after the blocks, so block item models can extend
+     * the block models.
+     */
+    public static final GeneratorType<GTBlockstateProvider> GT_ITEM_MODEL = new GeneratorType<>() {};
 
     // spotless:on
 }

@@ -1,6 +1,6 @@
 {
   "parent": "gtceu:block/cube/emissive/all",
   "textures": {
-    "all": "block/lamps/red_borderless_bloom"
+    "all": "gtceu:block/lamps/red_borderless_bloom"
   }
 }

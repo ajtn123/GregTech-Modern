@@ -1,15 +1,3 @@
 {
-  "parent": "gtceu:block/casings/voltage/ev",
-  "textures": {
-    "overlay_back": "gtceu:block/machines/spooler/overlay_back",
-    "overlay_back_emissive": "gtceu:block/machines/spooler/overlay_back_emissive",
-    "overlay_bottom": "gtceu:block/machines/spooler/overlay_bottom",
-    "overlay_bottom_emissive": "gtceu:block/machines/spooler/overlay_bottom_emissive",
-    "overlay_front": "gtceu:block/machines/spooler/overlay_front",
-    "overlay_front_emissive": "gtceu:block/machines/spooler/overlay_front_emissive",
-    "overlay_side": "gtceu:block/machines/spooler/overlay_side",
-    "overlay_side_emissive": "gtceu:block/machines/spooler/overlay_side_emissive",
-    "overlay_top": "gtceu:block/machines/spooler/overlay_top",
-    "overlay_top_emissive": "gtceu:block/machines/spooler/overlay_top_emissive"
-  }
+  "parent": "gtceu:block/casings/voltage/ev"
 }

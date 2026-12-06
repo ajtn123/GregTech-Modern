@@ -82,7 +82,9 @@ public class ModelBuilder<T extends ModelBuilder<T>> extends ModelFile {
             this.textures.put(key, texture);
             return self();
         } else {
-            return texture(key, Identifier.parse(texture));
+            // a texture without a namespace belongs to this model's namespace
+            return texture(key, texture.indexOf(':') >= 0 ? Identifier.parse(texture) :
+                    Identifier.fromNamespaceAndPath(getUncheckedLocation().getNamespace(), texture));
         }
     }
 

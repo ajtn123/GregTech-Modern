@@ -48,7 +48,7 @@ public class GTModels {
      */
     public static <T extends Item, P> NonNullUnaryOperator<ItemBuilder<T, P>> gtItemModel(NonNullBiConsumer<DataGenContext<Item, T>, GTBlockstateProvider> cons) {
         return builder -> builder.model(() -> NonNullBiConsumer.noop())
-                .setData(GTProviderTypes.GT_BLOCKSTATE, (ctx, prov) -> {
+                .setData(GTProviderTypes.GT_ITEM_MODEL, (ctx, prov) -> {
                     cons.accept(ctx, prov);
                     prov.ensureClientItem(ctx.getEntry());
                 });

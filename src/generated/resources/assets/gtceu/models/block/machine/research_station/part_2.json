@@ -2,16 +2,8 @@
   "parent": "gtceu:block/machine/template/sided/sided",
   "textures": {
     "bottom": "gtceu:block/casings/hpca/advanced_computer_casing/bottom",
-    "overlay_back": "gtceu:block/multiblock/research_station/overlay_back_active",
-    "overlay_back_emissive": "gtceu:block/multiblock/research_station/overlay_back_active_emissive",
-    "overlay_bottom": "gtceu:block/multiblock/research_station/overlay_bottom_active",
-    "overlay_bottom_emissive": "gtceu:block/multiblock/research_station/overlay_bottom_active_emissive",
     "overlay_front": "gtceu:block/multiblock/research_station/overlay_front_active",
     "overlay_front_emissive": "gtceu:block/multiblock/research_station/overlay_front_active_emissive",
-    "overlay_side": "gtceu:block/multiblock/research_station/overlay_side_active",
-    "overlay_side_emissive": "gtceu:block/multiblock/research_station/overlay_side_active_emissive",
-    "overlay_top": "gtceu:block/multiblock/research_station/overlay_top_active",
-    "overlay_top_emissive": "gtceu:block/multiblock/research_station/overlay_top_active_emissive",
     "side": "gtceu:block/casings/hpca/advanced_computer_casing/side",
     "top": "gtceu:block/casings/hpca/advanced_computer_casing/top"
   }

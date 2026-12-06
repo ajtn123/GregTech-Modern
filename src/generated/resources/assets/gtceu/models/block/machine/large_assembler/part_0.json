@@ -2,15 +2,7 @@
   "parent": "gtceu:block/machine/template/cube_all/sided",
   "textures": {
     "all": "gtceu:block/casings/gcym/large_scale_assembling_casing",
-    "overlay_back": "gtceu:block/multiblock/gcym/large_assembler/overlay_back",
-    "overlay_back_emissive": "gtceu:block/multiblock/gcym/large_assembler/overlay_back_emissive",
-    "overlay_bottom": "gtceu:block/multiblock/gcym/large_assembler/overlay_bottom",
-    "overlay_bottom_emissive": "gtceu:block/multiblock/gcym/large_assembler/overlay_bottom_emissive",
     "overlay_front": "gtceu:block/multiblock/gcym/large_assembler/overlay_front",
-    "overlay_front_emissive": "gtceu:block/multiblock/gcym/large_assembler/overlay_front_emissive",
-    "overlay_side": "gtceu:block/multiblock/gcym/large_assembler/overlay_side",
-    "overlay_side_emissive": "gtceu:block/multiblock/gcym/large_assembler/overlay_side_emissive",
-    "overlay_top": "gtceu:block/multiblock/gcym/large_assembler/overlay_top",
-    "overlay_top_emissive": "gtceu:block/multiblock/gcym/large_assembler/overlay_top_emissive"
+    "overlay_front_emissive": "gtceu:block/multiblock/gcym/large_assembler/overlay_front_emissive"
   }
 }
