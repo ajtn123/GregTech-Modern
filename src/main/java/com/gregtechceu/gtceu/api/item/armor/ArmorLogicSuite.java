@@ -20,8 +20,6 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -127,7 +125,6 @@ public abstract class ArmorLogicSuite implements IArmorLogic, IItemHUDProvider {
         return 0;
     }
 
-    @OnlyIn(Dist.CLIENT)
     protected static void addCapacityHUD(ItemStack stack, ArmorUtils.ModularHUD hud) {
         IElectricItem cont = GTCapabilityHelper.getElectricItem(stack);
         if (cont == null) return;

@@ -9,8 +9,6 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.model.data.ModelData;
 
 import org.jetbrains.annotations.Nullable;
@@ -21,7 +19,6 @@ import java.util.Set;
 
 public interface ICoverRenderer {
 
-    @OnlyIn(Dist.CLIENT)
     void renderCover(List<BakedQuad> quads, @Nullable Direction side, RandomSource rand,
                      CoverBehavior coverBehavior, BlockPos pos, BlockAndTintGetter level,
                      ModelData modelData, @Nullable ChunkSectionLayer renderType);

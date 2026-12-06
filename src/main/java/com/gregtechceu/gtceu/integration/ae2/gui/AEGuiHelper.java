@@ -7,8 +7,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import appeng.api.stacks.AEFluidKey;
@@ -16,7 +14,6 @@ import appeng.api.stacks.GenericStack;
 
 import java.util.List;
 
-@OnlyIn(Dist.CLIENT)
 public final class AEGuiHelper {
 
     private AEGuiHelper() {}

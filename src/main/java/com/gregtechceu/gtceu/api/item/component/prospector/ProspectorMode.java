@@ -32,8 +32,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import brachy.modularui.api.drawable.IDrawable;
@@ -292,7 +290,6 @@ public abstract class ProspectorMode<T> {
         }
 
         @Override
-        @OnlyIn(Dist.CLIENT)
         public void drawSpecialGrid(GuiContext context, FluidInfo[] items, int x, int y, int width, int height) {
             if (items.length == 0) {
                 return;
@@ -420,6 +417,5 @@ public abstract class ProspectorMode<T> {
 
     public abstract void appendTooltips(List<T[]> items, List<Component> tooltips, String selected);
 
-    @OnlyIn(Dist.CLIENT)
     public void drawSpecialGrid(GuiContext graphics, T[] items, int x, int y, int width, int height) {}
 }

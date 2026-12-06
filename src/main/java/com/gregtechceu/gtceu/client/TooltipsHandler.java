@@ -28,8 +28,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.material.EmptyFluid;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 
@@ -40,7 +38,6 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
-@OnlyIn(Dist.CLIENT)
 public class TooltipsHandler {
 
     private static final String ITEM_PREFIX = "item." + GTCEu.MOD_ID;

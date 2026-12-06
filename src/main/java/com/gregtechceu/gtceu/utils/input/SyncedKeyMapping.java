@@ -8,8 +8,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -37,14 +35,10 @@ public final class SyncedKeyMapping {
     private static final Int2ObjectMap<SyncedKeyMapping> KEYMAPPINGS = new Int2ObjectOpenHashMap<>();
     private static int syncIndex = 0;
 
-    @OnlyIn(Dist.CLIENT)
     private KeyMapping keyMapping;
-    @OnlyIn(Dist.CLIENT)
     private Supplier<Supplier<KeyMapping>> keyMappingGetter;
     private final boolean needsRegister;
-    @OnlyIn(Dist.CLIENT)
     private int keyCode;
-    @OnlyIn(Dist.CLIENT)
     private boolean isKeyDown;
 
     private static final Int2BooleanMap updatingKeyDown = new Int2BooleanOpenHashMap();
@@ -129,7 +123,6 @@ public final class SyncedKeyMapping {
         return new SyncedKeyMapping(nameKey, ctx, keyCode, category);
     }
 
-    @OnlyIn(Dist.CLIENT)
     private @NotNull Object createKeyMapping(@NotNull String nameKey, @NotNull IKeyConflictContext ctx, int keyCode,
                                              String category) {
         return new KeyMapping(nameKey, ctx, InputConstants.Type.KEYSYM, keyCode, categoryOf(category));
@@ -139,7 +132,6 @@ public final class SyncedKeyMapping {
      * @return the 26.1 key category for an old category name: a plain name such as {@link GTCEu#NAME} becomes a
      *         gtceu category, translated as {@code key.category.gtceu.<name>}
      */
-    @OnlyIn(Dist.CLIENT)
     private static KeyMapping.Category categoryOf(String category) {
         Identifier id = category.indexOf(':') >= 0 ? Identifier.parse(category) :
                 GTCEu.id(category.toLowerCase(Locale.ROOT));
@@ -264,7 +256,6 @@ public final class SyncedKeyMapping {
 
     @ApiStatus.Internal
     @SubscribeEvent
-    @OnlyIn(Dist.CLIENT)
     public static void onClientTick(ClientTickEvent.Pre event) {
         updatingKeyDown.clear();
         for (var entry : KEYMAPPINGS.int2ObjectEntrySet()) {

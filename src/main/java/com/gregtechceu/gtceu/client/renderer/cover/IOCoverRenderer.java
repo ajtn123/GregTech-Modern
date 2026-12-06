@@ -18,8 +18,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.model.data.ModelData;
 
 import org.jetbrains.annotations.Nullable;
@@ -33,13 +31,9 @@ public class IOCoverRenderer implements ICoverRenderer {
             GTCEu.id("block/cover/pump_inverted"),
             null, null);
 
-    @OnlyIn(Dist.CLIENT)
     protected TextureAtlasSprite overlaySprite = null;
-    @OnlyIn(Dist.CLIENT)
     protected TextureAtlasSprite invertedOverlaySprite = null;
-    @OnlyIn(Dist.CLIENT)
     protected TextureAtlasSprite emissiveOverlaySprite = null;
-    @OnlyIn(Dist.CLIENT)
     protected TextureAtlasSprite invertedEmissiveOverlaySprite = null;
 
     public IOCoverRenderer(@Nullable Identifier overlay,
@@ -65,7 +59,6 @@ public class IOCoverRenderer implements ICoverRenderer {
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void renderCover(List<BakedQuad> quads, @Nullable Direction side, RandomSource rand,
                             CoverBehavior coverBehavior, BlockPos pos, BlockAndTintGetter level,
                             ModelData modelData, @Nullable ChunkSectionLayer renderType) {

@@ -27,8 +27,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 import org.jetbrains.annotations.Nullable;
@@ -66,7 +64,6 @@ public class LaserPipeBlock extends PipeBlock<LaserPipeType, LaserPipeProperties
         }, this);
     }
 
-    @OnlyIn(Dist.CLIENT)
     public static GTBlockTint tintedColor() {
         return (state, level, pos, index) -> {
             if (pos != null && level != null &&

@@ -9,8 +9,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import com.google.gson.JsonObject;
 import lombok.Getter;
@@ -92,7 +90,6 @@ public abstract class SoundEntry {
 
     public abstract void playAt(Level world, double x, double y, double z, float volume, float pitch, boolean fade);
 
-    @OnlyIn(Dist.CLIENT)
     public AutoReleasedSound playAutoReleasedSound(BooleanSupplier predicate, BlockPos pos, boolean loop, int delay,
                                                    float volume, float pitch) {
         return AutoReleasedSound.play(this, predicate, pos, loop, delay, volume, pitch);

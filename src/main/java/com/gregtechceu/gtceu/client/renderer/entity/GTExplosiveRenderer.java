@@ -11,8 +11,6 @@ import net.minecraft.client.renderer.entity.TntMinecartRenderer;
 import net.minecraft.client.renderer.entity.state.TntRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.Mth;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -21,7 +19,6 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Renders GT explosives like primed TNT, with the explosive's own block.
  */
-@OnlyIn(Dist.CLIENT)
 public class GTExplosiveRenderer<T extends GTExplosiveEntity> extends EntityRenderer<T, TntRenderState> {
 
     private static final BlockDisplayContext BLOCK_DISPLAY_CONTEXT = BlockDisplayContext.create();

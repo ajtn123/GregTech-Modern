@@ -24,8 +24,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.model.data.ModelData;
 
 import org.jetbrains.annotations.Nullable;
@@ -70,14 +68,12 @@ public class FacadeCoverRenderer implements ICoverRenderer {
     /**
      * @return the model of the facade's block, or {@code null} if the block has no block model
      */
-    @OnlyIn(Dist.CLIENT)
     public static @Nullable GTBakedModel getFacadeModel(BlockState facadeState) {
         if (facadeState.getRenderShape() != RenderShape.MODEL) return null;
         return RenderUtil.getModelForState(facadeState);
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void renderCover(List<BakedQuad> quads, @Nullable Direction cullFace, RandomSource rand,
                             CoverBehavior coverBehavior, BlockPos pos, BlockAndTintGetter level,
                             ModelData modelData, @Nullable ChunkSectionLayer renderType) {
@@ -181,7 +177,6 @@ public class FacadeCoverRenderer implements ICoverRenderer {
     /**
      * @return the facade's quads for the facade item: the facade block's north faces on the cover plate
      */
-    @OnlyIn(Dist.CLIENT)
     public static List<BakedQuad> getItemQuads(BlockState facadeState) {
         return ITEM_QUADS.computeIfAbsent(facadeState, FacadeCoverRenderer::buildItemQuads);
     }

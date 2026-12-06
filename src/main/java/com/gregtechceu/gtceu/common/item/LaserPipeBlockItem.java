@@ -5,8 +5,6 @@ import com.gregtechceu.gtceu.api.item.PipeBlockItem;
 import com.gregtechceu.gtceu.common.block.LaserPipeBlock;
 import com.gregtechceu.gtceu.client.color.GTItemTint;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -22,7 +20,6 @@ public class LaserPipeBlockItem extends PipeBlockItem {
         return (LaserPipeBlock) super.getBlock();
     }
 
-    @OnlyIn(Dist.CLIENT)
     public static GTItemTint tintColor() {
         return (itemStack, index) -> {
             if (itemStack.getItem() instanceof LaserPipeBlockItem materialBlockItem) {

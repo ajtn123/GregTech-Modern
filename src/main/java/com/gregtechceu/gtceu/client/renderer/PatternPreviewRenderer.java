@@ -10,8 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import brachy.modularui.drawable.schema.RenderFilter;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -30,7 +28,6 @@ import java.util.concurrent.atomic.AtomicInteger;
  * The blocks are drawn like moving piston blocks, lit by the level they stand in. Block entity renderers and fluids
  * of the pattern are not drawn.
  */
-@OnlyIn(Dist.CLIENT)
 public class PatternPreviewRenderer {
 
     public static final PatternPreviewRenderer INSTANCE = new PatternPreviewRenderer();

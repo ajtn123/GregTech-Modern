@@ -23,8 +23,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import brachy.modularui.factory.PosGuiData;
@@ -84,7 +82,6 @@ public class MufflerPartMachine extends TieredPartMachine implements IMuiMachine
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void clientTick() {
         super.clientTick();
         for (MultiblockControllerMachine controller : getControllers()) {

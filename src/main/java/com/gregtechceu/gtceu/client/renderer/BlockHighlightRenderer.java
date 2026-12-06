@@ -29,8 +29,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import brachy.modularui.drawable.UITexture;
 import com.mojang.blaze3d.vertex.*;
@@ -45,7 +43,6 @@ import java.util.function.Function;
 
 import static com.gregtechceu.gtceu.utils.GTMatrixUtils.*;
 
-@OnlyIn(Dist.CLIENT)
 public class BlockHighlightRenderer {
 
     public static void renderBlockHighlight(PoseStack poseStack, Camera camera, BlockHitResult target,

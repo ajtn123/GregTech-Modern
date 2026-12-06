@@ -9,8 +9,6 @@ import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -22,7 +20,6 @@ import lombok.experimental.Tolerate;
 
 import java.util.List;
 
-@OnlyIn(Dist.CLIENT)
 @NoArgsConstructor
 public class AABBHighlightRenderer {
 

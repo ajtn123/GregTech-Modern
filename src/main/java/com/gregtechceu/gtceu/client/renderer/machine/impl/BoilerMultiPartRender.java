@@ -24,8 +24,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.model.data.ModelData;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -91,7 +89,6 @@ public class BoilerMultiPartRender extends DynamicRender<MultiblockControllerMac
 
     @SuppressWarnings("DataFlowIssue")
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void renderPartModel(List<BakedQuad> quads, MultiblockControllerMachine controller,
                                 MultiblockPartMachine part,
                                 Direction frontFacing, @Nullable Direction side, RandomSource rand,

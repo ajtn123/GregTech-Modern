@@ -9,8 +9,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -18,7 +16,6 @@ import org.jetbrains.annotations.Nullable;
  * A level as a {@link BlockAndTintGetter}. In 26.1 only the client level is one; other levels, such as ModularUI's
  * preview level, are adapted here, with biome tints and the default cardinal lighting.
  */
-@OnlyIn(Dist.CLIENT)
 public final class LevelTintGetter implements BlockAndTintGetter {
 
     private final Level level;

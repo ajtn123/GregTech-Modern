@@ -9,8 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import com.mojang.blaze3d.vertex.*;
 import org.joml.Matrix4f;
@@ -20,7 +18,6 @@ import org.joml.Vector3fc;
 import java.util.Set;
 
 @SuppressWarnings("DuplicatedCode")
-@OnlyIn(Dist.CLIENT)
 public class RenderBufferHelper {
 
     /**

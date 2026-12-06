@@ -12,8 +12,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -69,7 +67,6 @@ public interface IMaterialPartItem extends IItemComponent, IDurabilityBar, IAddI
                 .add(Component.translatable("metaitem.tool.tooltip.primary_material", material.getLocalizedName()));
     }
 
-    @OnlyIn(Dist.CLIENT)
     static GTItemTint getItemStackColor() {
         return (itemStack, i) -> {
             if (itemStack.getItem() instanceof IComponentItem componentItem) {

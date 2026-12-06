@@ -36,8 +36,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
@@ -58,7 +56,6 @@ import java.util.*;
 import static net.minecraft.util.ARGB.*;
 
 @ExtensionMethod(SizedIngredientExtensions.class)
-@OnlyIn(Dist.CLIENT)
 public class RenderUtil {
 
     /**

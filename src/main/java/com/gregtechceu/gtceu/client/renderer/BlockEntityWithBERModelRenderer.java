@@ -14,8 +14,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.Nullable;
@@ -26,7 +24,6 @@ import org.jetbrains.annotations.Nullable;
  * GT's dynamic renders still draw into a {@code MultiBufferSource}. The block entity is kept in the render state, and
  * {@link #submit} runs the model's renderer against a {@link RecordingBufferSource}, then submits what it drew.
  */
-@OnlyIn(Dist.CLIENT)
 public class BlockEntityWithBERModelRenderer<T extends BlockEntity>
                                             implements BlockEntityRenderer<T, BlockEntityWithBERModelRenderer.State> {
 

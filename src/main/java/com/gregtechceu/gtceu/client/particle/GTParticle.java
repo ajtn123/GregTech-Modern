@@ -3,8 +3,6 @@ package com.gregtechceu.gtceu.client.particle;
 import com.gregtechceu.gtceu.client.bloom.EffectRenderContext;
 import com.gregtechceu.gtceu.client.bloom.IRenderSetup;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -101,7 +99,6 @@ public abstract class GTParticle {
      * @param buffer    vertex consumer
      * @param context   render context
      */
-    @OnlyIn(Dist.CLIENT)
     public void renderParticle(PoseStack poseStack, VertexConsumer buffer, EffectRenderContext context) {}
 
     /**

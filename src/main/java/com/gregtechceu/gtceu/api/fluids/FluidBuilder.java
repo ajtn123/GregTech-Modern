@@ -1,8 +1,6 @@
 package com.gregtechceu.gtceu.api.fluids;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.fluid.FluidTintSources;
 import net.minecraft.client.renderer.block.FluidModel;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
@@ -461,7 +459,6 @@ public class FluidBuilder {
      * The fluid's model: its textures and tint, which 26.1 keeps in fluid models instead of client extensions. It is
      * made when models bake, so it sees textures that changed after registration.
      */
-    @OnlyIn(Dist.CLIENT)
     private FluidModel.Unbaked makeFluidModel(Material material, FluidStorageKey key) {
         if (still == null || flowing == null) {
             this.determineTextures(material, key);

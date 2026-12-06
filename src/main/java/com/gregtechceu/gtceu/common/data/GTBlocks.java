@@ -71,8 +71,6 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePrope
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import com.gregtechceu.gtceu.data.model.generator.ModelFile;
 import com.gregtechceu.gtceu.data.model.generator.ModelProvider;
 import net.neoforged.neoforge.common.Tags;

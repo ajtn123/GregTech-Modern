@@ -4,8 +4,6 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import org.jetbrains.annotations.Nullable;
@@ -15,7 +13,6 @@ import org.jetbrains.annotations.Nullable;
  * {@link ArmorComponentItem#getArmorLogic armor logic}, worn armor models to the logic. NeoForge allows one set of
  * client extensions per item.
  */
-@OnlyIn(Dist.CLIENT)
 public class GTArmorClientExtensions implements IClientItemExtensions {
 
     public static final GTArmorClientExtensions INSTANCE = new GTArmorClientExtensions();

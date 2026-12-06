@@ -20,8 +20,6 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.model.data.ModelData;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -31,15 +29,12 @@ import java.util.*;
 
 public interface ICoverableRenderer {
 
-    @OnlyIn(Dist.CLIENT)
     TextureAtlasSprite[] COVER_BACK_PLATE = new TextureAtlasSprite[1];
 
-    @OnlyIn(Dist.CLIENT)
     static void initSprites(TextureAtlas atlas) {
         COVER_BACK_PLATE[0] = atlas.getSprite(GTCEu.id("block/cover/cover_back_plate"));
     }
 
-    @OnlyIn(Dist.CLIENT)
     default void renderCovers(List<BakedQuad> quads, ICoverable coverable, BlockPos pos, BlockAndTintGetter level,
                               @Nullable Direction side, RandomSource rand, ModelData modelData,
                               @Nullable ChunkSectionLayer renderType) {
@@ -116,7 +111,6 @@ public interface ICoverableRenderer {
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
     default void renderDynamicCovers(MetaMachine machine, float partialTick, PoseStack poseStack,
                                      MultiBufferSource buffer, int packedLight, int packedOverlay) {
         ICoverable coverable = machine.getCoverContainer();
