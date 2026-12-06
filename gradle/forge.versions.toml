@@ -1,7 +1,7 @@
 [versions]
-# Minecraft 26.1.2 builds. Registrate and ModularUI are built from source and published to mavenLocal until
-# matching releases exist: Registrate 26.1/dev at dcc30fa, ModularUI-Modern 26.1.2.
-registrate = "MC26.1-1.5.7+dcc30fa"
+# Minecraft 26.1.2 builds. ModularUI is built from source (ModularUI-Modern 26.1.2) and published to
+# mavenLocal until a matching release exists.
+registrate = "MC26.1-1.5.7"
 configuration = "4.1.2+26.1.2"
 
 jei = "29.54.0.123"

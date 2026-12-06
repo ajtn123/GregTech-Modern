@@ -87,7 +87,10 @@ repositories {
             includeGroup("dev.architectury")
         }
     }
-    // Registrate for 26.1 is built from source and published to mavenLocal, which is listed first.
+    exclusiveContent { // Registrate
+        forRepository { maven { url = "https://maven.gegy.dev/releases" } }
+        filter { includeGroup("com.tterrag.registrate") }
+    }
     exclusiveContent { // Curios
         forRepository { maven { url = "https://maven.theillusivec4.top/" } }
         filter { includeGroup('top.theillusivec4.curios')}
