@@ -50,7 +50,7 @@ public class MEPatternBufferProxyProvider extends MachineInfoProvider<MEPatternB
             return;
         }
 
-        int[] pos = data.getIntArray("pos");
+        int[] pos = data.getIntArray("pos").orElseGet(() -> new int[0]);
         tooltip.add(Component.translatable("gtceu.top.buffer_bound_pos", pos[0], pos[1], pos[2])
                 .withStyle(TooltipHelper.RAINBOW_HSL_SLOW));
 

@@ -104,7 +104,7 @@ public class PlaceholderHandler {
         if (id == null) throw new UnknownPlaceholderException(placeholder.getFirst().toString());
         var holder = context.holderLookup().holder(id);
         if (holder.isEmpty()) throw new UnknownPlaceholderException(placeholder.getFirst().toString());
-        if (context.level().isClientSide &&
+        if (context.level().isClientSide() &&
                 !holder.get().value().isView())
             GTCEu.LOGGER.warn("Placeholder processing is running on client instead of server!");
         return holder.get().value().apply(context,
@@ -112,7 +112,7 @@ public class PlaceholderHandler {
     }
 
     public static MultiLineComponent processPlaceholders(String s, PlaceholderContext ctx) {
-        if (ctx.level().isClientSide)
+        if (ctx.level().isClientSide())
             GTCEu.LOGGER.warn("Placeholder processing is running on client instead of server!");
         List<Exception> exceptions = new ArrayList<>();
         boolean escape = false;
@@ -514,7 +514,7 @@ public class PlaceholderHandler {
 
                 var holder = ctx != null && ctx.holderLookup() != null ?
                         ctx.holderLookup().holder(id) :
-                        GTRegistries.PLACEHOLDERS.getHolder(id);
+                        GTRegistries.PLACEHOLDERS.get(id);
                 if (holder.isPresent()) {
                     var placeholder = holder.get().value();
                     if (placeholder.isPure()) {

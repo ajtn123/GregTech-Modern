@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.item.behavior;
 
+import net.minecraft.world.InteractionResult;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
@@ -25,7 +26,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -194,15 +194,15 @@ public class ItemMagnetBehavior implements IInteractionItem, IItemLifeCycle, IAd
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(ItemStack item, Level level, @NotNull Player player,
+    public InteractionResult use(ItemStack item, Level level, @NotNull Player player,
                                                   InteractionHand usedHand) {
         ItemStack heldItem = player.getItemInHand(usedHand);
         if (player.isShiftKeyDown()) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 player.displayClientMessage(Component.translatable(toggleActive(heldItem) ?
                         "behavior.item_magnet.enabled" : "behavior.item_magnet.disabled"), true);
             }
-            return InteractionResultHolder.sidedSuccess(heldItem, level.isClientSide);
+            return InteractionResult.SUCCESS.heldItemTransformedTo(heldItem);
         }
         return IItemUIHolder.super.use(item, level, player, usedHand);
     }
@@ -261,7 +261,7 @@ public class ItemMagnetBehavior implements IInteractionItem, IItemLifeCycle, IAd
                     continue;
                 }
 
-                if (!world.isClientSide) {
+                if (!world.isClientSide()) {
                     if (filter == null) {
                         filter = stack.getOrDefault(GTDataComponents.MAGNET, MagnetComponent.EMPTY).filterType()
                                 .loadFilter(stack);
@@ -291,7 +291,7 @@ public class ItemMagnetBehavior implements IInteractionItem, IItemLifeCycle, IAd
                             .inflate(4, 4, 4));
 
             for (ExperienceOrb orb : xp) {
-                if (!world.isClientSide && !orb.isRemoved()) {
+                if (!world.isClientSide() && !orb.isRemoved()) {
                     if (player.takeXpDelay == 0) {
                         if (NeoForge.EVENT_BUS.post(new PlayerXpEvent.PickupXp(player, orb)).isCanceled()) {
                             continue;

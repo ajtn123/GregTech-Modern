@@ -11,7 +11,6 @@ import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
 
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -24,7 +23,7 @@ public class DataItemBehavior implements IInteractionItem {
     protected DataItemBehavior() {}
 
     @Override
-    public InteractionResultHolder<ItemStack> use(ItemStack item, Level level, Player player,
+    public InteractionResult use(ItemStack item, Level level, Player player,
                                                   InteractionHand usedHand) {
         if (player.isShiftKeyDown()) {
             ItemStack stack = player.getItemInHand(usedHand);
@@ -32,7 +31,7 @@ public class DataItemBehavior implements IInteractionItem {
             while (player.hasPermissions(permissionLevel)) permissionLevel++;
 
             stack.set(GTDataComponents.BINDING_DATA, new BindingData(permissionLevel, player.getUUID()));
-            return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+            return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
         }
         return IInteractionItem.super.use(item, level, player, usedHand);
     }
@@ -67,6 +66,6 @@ public class DataItemBehavior implements IInteractionItem {
                 return InteractionResult.PASS;
             }
         }
-        return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 }

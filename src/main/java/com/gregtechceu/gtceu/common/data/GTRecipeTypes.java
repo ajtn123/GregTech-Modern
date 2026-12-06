@@ -663,7 +663,7 @@ public class GTRecipeTypes {
             .setSound(GTSoundEntries.CHEMICAL)
             .UI(builder -> builder.customRecipeTypeUI(GTRecipeTypeUIs.DISTILLATION_TOWER))
             .onRecipeBuild((recipeBuilder, provider) -> {
-                if (recipeBuilder.data.getBoolean("disable_distillery")) return;
+                if (recipeBuilder.data.getBooleanOr("disable_distillery", false)) return;
                 if (recipeBuilder.output.containsKey(FluidRecipeCapability.CAP)) {
                     Content inputContent = recipeBuilder.input.get(FluidRecipeCapability.CAP).getFirst();
                     SizedFluidIngredient input = FluidRecipeCapability.CAP.of(inputContent.content());

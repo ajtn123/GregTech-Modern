@@ -2,7 +2,7 @@ package com.gregtechceu.gtceu.api.misc.virtualregistry;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -72,7 +72,7 @@ public abstract class VirtualEntry implements INBTSerializable<CompoundTag> {
         setColor(nbt.getString(COLOR_KEY));
 
         if (nbt.contains(DESC_KEY))
-            this.description = nbt.getString(DESC_KEY);
+            this.description = nbt.getStringOr(DESC_KEY, "");
     }
 
     public boolean canRemove() {

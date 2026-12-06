@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.gametest.util;
 
+import net.minecraft.world.InteractionResult;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
@@ -33,9 +34,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -243,7 +244,7 @@ public class TestUtils {
     public static GTRecipeType createRecipeType(String name, int maxInputs, int maxOutputs, int maxFluidInputs,
                                                 int maxFluidOutputs) {
         if (BuiltInRegistries.RECIPE_TYPE.containsKey(GTCEu.id(name)))
-            return (GTRecipeType) BuiltInRegistries.RECIPE_TYPE.get(GTCEu.id(name));
+            return (GTRecipeType) BuiltInRegistries.RECIPE_TYPE.getValue(GTCEu.id(name));
         ((MappedRegistry<GTRecipeCategory>) GTRegistries.RECIPE_CATEGORIES).unfreeze();
         ((MappedRegistry<RecipeType<?>>) BuiltInRegistries.RECIPE_TYPE).unfreeze();
         ((MappedRegistry<RecipeSerializer<?>>) BuiltInRegistries.RECIPE_SERIALIZER).unfreeze();
@@ -441,7 +442,7 @@ public class TestUtils {
     public static void tickEntity(GameTestHelper helper, Entity entity) {
         if (entity.isRemoved()) return;
         if (!(entity.level() instanceof ServerLevel level)) return;
-        ProfilerFiller profiler = level.getProfiler();
+        ProfilerFiller profiler = Profiler.get();
 
         // don't tick the entity if it's in a vehicle to follow Vanilla ticking rules
         Entity vehicle = entity.getVehicle();
@@ -458,11 +459,11 @@ public class TestUtils {
         profiler.pop();
     }
 
-    public static InteractionResultHolder<ItemStack> useItem(GameTestHelper helper, Player player, ItemStack item) {
+    public static InteractionResult useItem(GameTestHelper helper, Player player, ItemStack item) {
         return useItem(helper, player, item, InteractionHand.MAIN_HAND);
     }
 
-    public static InteractionResultHolder<ItemStack> useItem(GameTestHelper helper, Player player, ItemStack item,
+    public static InteractionResult useItem(GameTestHelper helper, Player player, ItemStack item,
                                                              InteractionHand hand) {
         return item.use(helper.getLevel(), player, hand);
     }

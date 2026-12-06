@@ -14,6 +14,7 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
 
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -80,12 +81,13 @@ public class EquipmentFoundryMachine extends MetaMachine implements IMuiMachine 
     }
 
     public boolean isModuleValid(int slot, ItemStack stack) {
-        if (this.getLevel() == null) {
-            return false;
+        // Clients have no recipe manager since 1.21.2; the server validates the slot.
+        if (!(this.getLevel() instanceof ServerLevel serverLevel)) {
+            return this.getLevel() != null;
         }
 
-        return getLevel().getRecipeManager()
-                .getAllRecipesFor(GTRecipeTypes.EQUIPMENT_FOUNDRY_RECIPES.get())
+        return serverLevel.recipeAccess().recipeMap()
+                .byType(GTRecipeTypes.EQUIPMENT_FOUNDRY_RECIPES.get())
                 .stream().anyMatch(recipe -> recipe.value().matches(equipmentSlot.getStackInSlot(0), stack, slot));
     }
 
@@ -167,7 +169,7 @@ public class EquipmentFoundryMachine extends MetaMachine implements IMuiMachine 
     }
 
     public void onModifierSlotChanged(int slot) {
-        if (getLevel() == null || getLevel().isClientSide) {
+        if (getLevel() == null || getLevel().isClientSide()) {
             return;
         }
 
@@ -183,8 +185,9 @@ public class EquipmentFoundryMachine extends MetaMachine implements IMuiMachine 
         if (newModule.isEmpty()) return;
 
         var equipmentItem = equipmentSlot.getStackInSlot(0);
-        for (var recipe : getLevel().getRecipeManager()
-                .getAllRecipesFor(GTRecipeTypes.EQUIPMENT_FOUNDRY_RECIPES.get())) {
+        if (!(getLevel() instanceof ServerLevel serverLevel)) return;
+        for (var recipe : serverLevel.recipeAccess().recipeMap()
+                .byType(GTRecipeTypes.EQUIPMENT_FOUNDRY_RECIPES.get())) {
             if (recipe.value().matches(equipmentItem, newModule, slot)) {
                 recipe.value().applyToItem(equipmentItem, newModule, slot);
                 break;

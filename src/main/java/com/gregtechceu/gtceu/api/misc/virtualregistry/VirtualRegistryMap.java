@@ -5,7 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.jetbrains.annotations.Nullable;
@@ -84,7 +84,7 @@ public class VirtualRegistryMap implements INBTSerializable<CompoundTag> {
             // backwards compat
             if (virtualEntries instanceof CompoundTag compoundTag) {
                 for (String name : compoundTag.getAllKeys()) {
-                    CompoundTag entryTag = compoundTag.getCompound(name);
+                    CompoundTag entryTag = compoundTag.getCompoundOrEmpty(name);
                     VirtualEntry entry = type.createInstance(registries, entryTag);
                     if (entry.canRemove()) continue;
                     addEntry(entry.getColorStr(), type.createInstance(registries, entryTag));
@@ -92,7 +92,7 @@ public class VirtualRegistryMap implements INBTSerializable<CompoundTag> {
             } else {
                 ListTag listTag = (ListTag) virtualEntries;
                 for (int i = 0; i < Objects.requireNonNull(listTag).size(); i++) {
-                    var entry = type.createInstance(registries, listTag.getCompound(i));
+                    var entry = type.createInstance(registries, listTag.getCompoundOrEmpty(i));
                     if (entry.canRemove()) continue;
                     addEntry(entry.getColorStr(), entry);
                 }

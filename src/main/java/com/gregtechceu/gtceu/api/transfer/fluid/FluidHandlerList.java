@@ -5,7 +5,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
@@ -153,7 +153,7 @@ public class FluidHandlerList implements IFluidHandlerModifiable, INBTSerializab
     @SuppressWarnings({ "rawtypes", "unchecked" })
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-        var list = nbt.getList("tanks", nbt.getByte("type"));
+        var list = nbt.getListOrEmpty("tanks");
         for (int i = 0; i < list.size(); i++) {
             if (handlers[i] instanceof INBTSerializable serializable) {
                 serializable.deserializeNBT(provider, list.get(i));

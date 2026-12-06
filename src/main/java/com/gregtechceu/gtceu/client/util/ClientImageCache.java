@@ -11,8 +11,7 @@ import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.network.PacketDistributor;
-
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
@@ -45,7 +44,7 @@ public class ClientImageCache {
                 if (!downloading) {
                     downloading = true;
                     GTCEu.LOGGER.debug("Requesting image {}", url);
-                    PacketDistributor.sendToServer(new CPacketImageRequest(url));
+                    ClientPacketDistributor.sendToServer(new CPacketImageRequest(url));
                 }
                 return LOADING_TEXTURE_MARKER;
             }));

@@ -211,7 +211,7 @@ public class GregTechKubeJSPlugin implements KubeJSPlugin {
     @Override
     public void registerRecipeSchemas(RecipeSchemaRegistry event) {
         for (var id : BuiltInRegistries.RECIPE_TYPE.keySet()) {
-            RecipeType<?> type = BuiltInRegistries.RECIPE_TYPE.get(id);
+            RecipeType<?> type = BuiltInRegistries.RECIPE_TYPE.getValue(id);
             if (!(type instanceof GTRecipeType)) continue;
             event.register(id, GTRecipeSchema.SCHEMA);
         }
@@ -373,7 +373,7 @@ public class GregTechKubeJSPlugin implements KubeJSPlugin {
             if (o instanceof RecipeCapability<?> capability) return capability;
             GTResourceLocation wrapper = GTResourceLocation.wrap(o);
             if (wrapper == null) return null;
-            return GTRegistries.RECIPE_CAPABILITIES.get(wrapper.wrapped());
+            return GTRegistries.RECIPE_CAPABILITIES.getValue(wrapper.wrapped());
         });
 
         registry.register(VeinGenerator.class, (RegistryAccessContainer registries, Object o) -> {

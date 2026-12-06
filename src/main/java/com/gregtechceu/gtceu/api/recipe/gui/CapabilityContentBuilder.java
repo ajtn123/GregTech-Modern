@@ -143,7 +143,7 @@ public interface CapabilityContentBuilder {
                 if (existingCompTickWidget != null) ((TextWidget<?>) existingCompTickWidget).value(text);
                 else flow.child(text.asWidget().name("comp_tick"));
             }
-            if (recipe.data.getBoolean("duration_is_total_cwu")) {
+            if (recipe.data.getBooleanOr("duration_is_total_cwu", false)) {
                 var text = Text.lang("gtceu.recipe.total_computation", FormattingUtil.formatNumbers(recipe.duration));
 
                 if (existingCompTotal != null) ((TextWidget<?>) existingCompTotal).value(text);

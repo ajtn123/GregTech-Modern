@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.client.renderer.machine.impl;
 
+import net.minecraft.util.ARGB;
+
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.client.bloom.*;
 import com.gregtechceu.gtceu.client.renderer.GTRenderTypes;
@@ -26,7 +28,7 @@ import com.mojang.serialization.MapCodec;
 import lombok.RequiredArgsConstructor;
 import org.lwjgl.opengl.GL11;
 
-import static net.minecraft.util.FastColor.ARGB32.*;
+import static net.minecraft.util.ARGB.*;
 
 public class FusionRingRender extends DynamicRender<FusionReactorMachine, FusionRingRender> {
 

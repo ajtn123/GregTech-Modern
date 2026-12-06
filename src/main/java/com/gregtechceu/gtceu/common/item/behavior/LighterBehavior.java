@@ -21,7 +21,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
@@ -83,13 +82,13 @@ public class LighterBehavior implements IDurabilityBar, IInteractionItem, IAddIn
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(ItemStack item, Level level, Player player,
+    public InteractionResult use(ItemStack item, Level level, Player player,
                                                   InteractionHand usedHand) {
         if (!canOpen || !player.isSecondaryUseActive()) {
             return IInteractionItem.super.use(item, level, player, usedHand);
         }
         item.update(GTDataComponents.LIGHTER_OPEN, false, isOpen -> !isOpen);
-        return InteractionResultHolder.sidedSuccess(item, level.isClientSide);
+        return InteractionResult.SUCCESS.heldItemTransformedTo(item);
     }
 
     @Override
@@ -110,7 +109,7 @@ public class LighterBehavior implements IDurabilityBar, IInteractionItem, IAddIn
                 state.onCaughtFire(level, pos, clickedFace, player);
                 FluidState fluidState = level.getFluidState(pos);
                 level.setBlock(pos, fluidState.createLegacyBlock(), Block.UPDATE_ALL_IMMEDIATE);
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return InteractionResult.SUCCESS;
             }
             if ((CampfireBlock.canLight(state) || CandleBlock.canLight(state) || CandleCakeBlock.canLight(state))) {
                 if (!consumeFuel(player, itemStack)) return InteractionResult.PASS;
@@ -119,7 +118,7 @@ public class LighterBehavior implements IDurabilityBar, IInteractionItem, IAddIn
                 level.playSound(player, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS,
                         1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
                 level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return InteractionResult.SUCCESS;
             }
 
             BlockPos offset = pos.relative(clickedFace);
@@ -142,7 +141,7 @@ public class LighterBehavior implements IDurabilityBar, IInteractionItem, IAddIn
                         }
                     });
                 }
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return InteractionResult.SUCCESS;
             }
         }
         return InteractionResult.PASS;
@@ -159,10 +158,10 @@ public class LighterBehavior implements IDurabilityBar, IInteractionItem, IAddIn
                 if (!consumeFuel(player, stack)) return InteractionResult.PASS;
                 level.playSound(player, creeper, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS,
                         1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
-                if (!level.isClientSide) {
+                if (!level.isClientSide()) {
                     creeper.ignite();
                 }
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return InteractionResult.SUCCESS;
             }
         }
         return InteractionResult.PASS;

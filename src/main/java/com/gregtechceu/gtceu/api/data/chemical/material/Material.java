@@ -92,7 +92,7 @@ public final class Material {
     }
 
     public Holder<Material> getRegistryHolder() {
-        return GTRegistries.MATERIALS.getHolderOrThrow(getKey());
+        return GTRegistries.MATERIALS.getOrThrow(getKey());
     }
 
     public String getChemicalFormula() {

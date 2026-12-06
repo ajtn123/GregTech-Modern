@@ -206,7 +206,7 @@ public class ChemicalHelper {
             // guess an entry based on the item's tags if none are pre-registered.
             materialEntry = ITEM_MATERIAL_ENTRY_COLLECTED.computeIfAbsent(itemKey, item -> {
                 ResourceKey<Item> itemResourceKey = BuiltInRegistries.ITEM.getResourceKey(item).orElseThrow();
-                for (TagKey<Item> itemTag : BuiltInRegistries.ITEM.getHolderOrThrow(itemResourceKey).tags().toList()) {
+                for (TagKey<Item> itemTag : BuiltInRegistries.ITEM.getOrThrow(itemResourceKey).tags().toList()) {
                     MaterialEntry materialEntry1 = getMaterialEntry(itemTag);
                     // check that it's null and that it's not a parent tag
                     if (materialEntry1 != null &&

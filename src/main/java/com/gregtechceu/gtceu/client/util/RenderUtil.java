@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.client.util;
 
+import net.minecraft.util.ARGB;
+
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
@@ -51,7 +53,7 @@ import java.lang.Math;
 import java.util.*;
 import java.util.function.BiFunction;
 
-import static net.minecraft.util.FastColor.ARGB32.*;
+import static net.minecraft.util.ARGB.*;
 
 @OnlyIn(Dist.CLIENT)
 public class RenderUtil {

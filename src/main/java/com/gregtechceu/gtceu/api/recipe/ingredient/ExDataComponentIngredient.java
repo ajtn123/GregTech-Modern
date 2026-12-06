@@ -99,7 +99,7 @@ public class ExDataComponentIngredient extends DataComponentIngredient {
      * Creates a new ingredient matching any item in the tag, containing the given components
      */
     public static @NotNull Ingredient of(boolean strict, DataComponentPredicate predicate, TagKey<Item> tag) {
-        return of(strict, predicate, BuiltInRegistries.ITEM.getOrCreateTag(tag));
+        return of(strict, predicate, BuiltInRegistries.ITEM.getOrThrow(tag));
     }
 
     /**

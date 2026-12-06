@@ -38,7 +38,7 @@ public class CoverBehaviorTransformer implements ValueTransformer<CoverBehavior>
     public @Nullable CoverBehavior deserializeNBT(Tag t,
                                                   TransformerContext<CoverBehavior> context) {
         CompoundTag tag = ValueTransformer.assertTagType(CompoundTag.class, t, context);
-        if (tag.getBoolean("null")) {
+        if (tag.getBooleanOr("null", false)) {
             return null;
         }
 
@@ -59,10 +59,10 @@ public class CoverBehaviorTransformer implements ValueTransformer<CoverBehavior>
 
         Direction side = null;
         if (tag.contains("side", Tag.TAG_STRING)) {
-            side = Direction.CODEC.byName(tag.getString("side"));
+            side = Direction.CODEC.byName(tag.getStringOr("side", ""));
         } else if (tag.contains("side", Tag.TAG_ANY_NUMERIC)) {
             // backwards compat
-            side = Direction.values()[tag.getInt("side")];
+            side = Direction.values()[tag.getIntOr("side", 0)];
         }
 
         if (side == null) {
@@ -74,9 +74,9 @@ public class CoverBehaviorTransformer implements ValueTransformer<CoverBehavior>
             holder.setCoverAtSide(null, side);
             return null;
         }
-        Identifier coverType = Identifier.tryParse(tag.getString("coverType"));
+        Identifier coverType = Identifier.tryParse(tag.getStringOr("coverType", ""));
         if (cover == null || !cover.coverDefinition.getId().equals(coverType)) {
-            var coverReg = GTRegistries.COVERS.get(coverType);
+            var coverReg = GTRegistries.COVERS.getValue(coverType);
             if (coverReg == null) {
                 GTCEu.LOGGER.error("Error during NBT load: unknown cover type {} ({})", coverType,
                         tag.getString("coverType"));
@@ -88,7 +88,7 @@ public class CoverBehaviorTransformer implements ValueTransformer<CoverBehavior>
         CoverBehavior newCover = holder.getCoverAtSide(side);
         if (newCover == null) return null;
 
-        newCover.getSyncDataHolder().deserializeNBT(context.lookup(), tag.getCompound("data"));
+        newCover.getSyncDataHolder().deserializeNBT(context.lookup(), tag.getCompoundOrEmpty("data"));
 
         if (newCover.getAttachItem() == ItemStack.EMPTY) {
             GTCEu.LOGGER.error("Invalid cover save state, this should never happen unless loading corrupted data.");
@@ -126,7 +126,7 @@ public class CoverBehaviorTransformer implements ValueTransformer<CoverBehavior>
         CoverBehavior cover = context.currentValue();
 
         if (cover == null || !cover.coverDefinition.getId().equals(coverId)) {
-            var coverReg = GTRegistries.COVERS.get(coverId);
+            var coverReg = GTRegistries.COVERS.getValue(coverId);
             if (coverReg == null) {
                 GTCEu.LOGGER.error("Error during packet read: unknown cover type {}", coverId);
                 return null;

@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.item.component;
 
+import net.minecraft.world.InteractionResult;
 import com.gregtechceu.gtceu.api.capability.GTCapability;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
@@ -11,7 +12,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
@@ -64,11 +64,11 @@ public class ElectricStats implements IInteractionItem, ISubItemHandler, IAddInf
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(ItemStack item, Level level, Player player,
+    public InteractionResult use(ItemStack item, Level level, Player player,
                                                   InteractionHand usedHand) {
         var electricItem = GTCapabilityHelper.getElectricItem(item);
         if (electricItem != null) return electricItem.use(item, level, player, usedHand);
-        return InteractionResultHolder.pass(item);
+        return InteractionResult.PASS;
     }
 
     @Override

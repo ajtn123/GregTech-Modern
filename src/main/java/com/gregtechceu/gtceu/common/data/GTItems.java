@@ -50,7 +50,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -2209,18 +2209,18 @@ public class GTItems {
         if (item instanceof TagPrefixItem tagPrefixItem &&
                 GTMaterialItems.purifyMap.containsKey(tagPrefixItem.tagPrefix.getRegistryHolder())) {
             CauldronInteraction.WATER.map().put(item, (state, world, pos, player, hand, stack) -> {
-                if (!world.isClientSide) {
+                if (!world.isClientSide()) {
                     Item stackItem = stack.getItem();
                     if (stackItem instanceof TagPrefixItem prefixItem) {
                         if (!GTMaterialItems.purifyMap.containsKey(prefixItem.tagPrefix.getRegistryHolder()))
-                            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                            return InteractionResult.TRY_WITH_EMPTY_HAND;
                         if (!state.hasProperty(LayeredCauldronBlock.LEVEL)) {
-                            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                            return InteractionResult.TRY_WITH_EMPTY_HAND;
                         }
 
                         int level = state.getValue(LayeredCauldronBlock.LEVEL);
                         if (level == 0)
-                            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                            return InteractionResult.TRY_WITH_EMPTY_HAND;
 
                         player.setItemInHand(hand,
                                 ChemicalHelper.get(
@@ -2233,7 +2233,7 @@ public class GTItems {
                     }
                 }
 
-                return ItemInteractionResult.sidedSuccess(world.isClientSide);
+                return InteractionResult.SUCCESS;
             });
 
         }

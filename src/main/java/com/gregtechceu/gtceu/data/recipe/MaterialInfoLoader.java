@@ -24,12 +24,12 @@ public class MaterialInfoLoader {
             String dye = color.getName();
             ItemMaterialData.registerMaterialInfo(
                     new ItemStack(
-                            BuiltInRegistries.ITEM.get(Identifier.withDefaultNamespace(dye + "_terracotta")))
+                            BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(dye + "_terracotta")))
                             .getItem(),
                     new ItemMaterialInfo(new MaterialStack(GTMaterials.Clay, M * 4)));
             ItemMaterialData.registerMaterialInfo(
                     new ItemStack(BuiltInRegistries.ITEM
-                            .get(Identifier.withDefaultNamespace(dye + "_glazed_terracotta")))
+                            .getValue(Identifier.withDefaultNamespace(dye + "_glazed_terracotta")))
                             .getItem(),
                     new ItemMaterialInfo(new MaterialStack(GTMaterials.Clay, M * 4)));
         }

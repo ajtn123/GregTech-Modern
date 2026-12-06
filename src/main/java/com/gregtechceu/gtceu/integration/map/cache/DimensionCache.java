@@ -50,7 +50,7 @@ public class DimensionCache {
             if (!cache.containsKey(key)) {
                 cache.put(key, new GridCache());
             }
-            cache.get(key).fromNBT(tag.getList(gridPos, Tag.TAG_COMPOUND), provider);
+            cache.get(key).fromNBT(tag.getListOrEmpty(gridPos), provider);
         }
     }
 

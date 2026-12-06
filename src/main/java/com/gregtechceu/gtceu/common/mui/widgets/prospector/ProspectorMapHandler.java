@@ -183,13 +183,13 @@ public class ProspectorMapHandler<T> extends Widget<ProspectorMapHandler<T>> imp
             int ox = column - this.chunkRadius + 1;
             int oz = row - this.chunkRadius + 1;
 
-            LevelChunk chunk = level.getChunk(this.playerChunkPos.x + ox, this.playerChunkPos.z + oz);
+            LevelChunk chunk = level.getChunk(this.playerChunkPos.x() + ox, this.playerChunkPos.z() + oz);
             if (mode == ProspectorMode.ORE) {
                 ServerCache.instance.prospectAllInChunk(level.dimension(), chunk.getPos(), serverPlayer);
             }
 
-            ProspectingUpdatePacket<T> packet = new ProspectingUpdatePacket<>(this.playerChunkPos.x + ox,
-                    this.playerChunkPos.z + oz, mode);
+            ProspectingUpdatePacket<T> packet = new ProspectingUpdatePacket<>(this.playerChunkPos.x() + ox,
+                    this.playerChunkPos.z() + oz, mode);
             mode.scan(packet.data, chunk);
             this.syncHandler.notifyUpdate(packet::writePacketData);
 
@@ -297,8 +297,8 @@ public class ProspectorMapHandler<T> extends Widget<ProspectorMapHandler<T>> imp
         int xDiff = chunkX - (this.chunkRadius - 1);
         int zDiff = chunkZ - (this.chunkRadius - 1);
 
-        int x = SectionPos.sectionToBlockCoord(player.chunkPosition().x + xDiff) + offsetX;
-        int z = SectionPos.sectionToBlockCoord(player.chunkPosition().z + zDiff) + offsetZ;
+        int x = SectionPos.sectionToBlockCoord(player.chunkPosition().x() + xDiff) + offsetX;
+        int z = SectionPos.sectionToBlockCoord(player.chunkPosition().z() + zDiff) + offsetZ;
         int y = player.level().getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
 
         BlockPos pos = new BlockPos(x, y, z);

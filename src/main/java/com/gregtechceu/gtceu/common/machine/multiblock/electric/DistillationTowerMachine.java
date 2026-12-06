@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.machine.multiblock.electric;
 
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import org.jspecify.annotations.NullMarked;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;

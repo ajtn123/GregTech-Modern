@@ -31,7 +31,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -40,8 +39,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.network.PacketDistributor;
-
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import appeng.api.ids.AEComponents;
 import brachy.modularui.factory.ClientGUI;
 import brachy.modularui.factory.PlayerInventoryGuiData;
@@ -92,7 +90,7 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
         Direction frontFacing = controller.getFrontFacing();
         Direction upFacing = controller.getUpwardsFacing();
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             MultiblockSchemaInfo schemaInfo = stack.getOrDefault(GTDataComponents.MULTI_SCHEMA_INFO,
                     defaultSchemaInfo(info));
             boolean flipped = schemaInfo.isFlipped();
@@ -156,7 +154,7 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
             controller.getDefaultPatternState().getCache().clear();
             controller.checkAndFormStructure();
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -173,13 +171,13 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
             return InteractionResult.PASS;
         }
 
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             player.displayClientMessage(Component.literal("Loaded controller information"), false);
         } else {
             itemStack.set(GTDataComponents.TERMINAL_CONTROLLER_INFO, new ControllerInfo(controller));
             itemStack.remove(GTDataComponents.MULTI_SCHEMA_INFO);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     public boolean shouldOpenUI(ItemStack item) {
@@ -187,24 +185,24 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(ItemStack item, Level level, Player player,
+    public InteractionResult use(ItemStack item, Level level, Player player,
                                                   InteractionHand usedHand) {
         if (!shouldOpenUI(player.getItemInHand(usedHand))) {
-            if (level.isClientSide)
+            if (level.isClientSide())
                 player.displayClientMessage(Component.literal("No controller information loaded"), false);
-            return InteractionResultHolder.pass(player.getItemInHand(usedHand));
+            return InteractionResult.PASS;
         }
 
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             PlayerInventoryGuiData<?> guiData = PlayerInventoryGuiData.of(player, InventoryTypes.PLAYER, null,
-                    usedHand == InteractionHand.OFF_HAND ? Inventory.SLOT_OFFHAND : player.getInventory().selected);
+                    usedHand == InteractionHand.OFF_HAND ? Inventory.SLOT_OFFHAND : player.getInventory().getSelectedSlot());
             Optional<ModularPanel<?>> clientPanel = clientPanel(player.getItemInHand(usedHand), usedHand);
             if (clientPanel.isEmpty()) {
-                return InteractionResultHolder.sidedSuccess(player.getItemInHand(usedHand), true);
+                return InteractionResult.SUCCESS.heldItemTransformedTo(player.getItemInHand(usedHand));
             }
             ClientGUI.open(createScreen(guiData, clientPanel.get()));
         }
-        return InteractionResultHolder.sidedSuccess(player.getItemInHand(usedHand), level.isClientSide);
+        return InteractionResult.SUCCESS.heldItemTransformedTo(player.getItemInHand(usedHand));
     }
 
     private Optional<ModularPanel<?>> clientPanel(ItemStack item, InteractionHand hand) {
@@ -231,7 +229,7 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
                                      MultiblockPreviewWidget previewWidget) {
         MultiblockSchemaInfo schemaInfo = previewWidget.getMultiblockSchemaInfo();
 
-        PacketDistributor.sendToServer(new CPacketTerminalSettings(hand, definition, schemaInfo.getUserSliceRepeats(),
+        ClientPacketDistributor.sendToServer(new CPacketTerminalSettings(hand, definition, schemaInfo.getUserSliceRepeats(),
                 schemaInfo.getUserDimensions(), schemaInfo.getUserGlobalBlockPreferences(),
                 schemaInfo.getBlockPreferences(), previewWidget.isFlipped(), previewWidget.isClearMulti(),
                 previewWidget.isClearPreferences(), schemaInfo.isIgnorePreviewCount()));

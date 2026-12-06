@@ -129,7 +129,7 @@ public class CommonEventListener {
 
     @SubscribeEvent
     public static void tickPlayerHazards(PlayerTickEvent.Post event) {
-        if (event.getEntity().level().isClientSide) {
+        if (event.getEntity().level().isClientSide()) {
             return;
         }
 
@@ -190,7 +190,7 @@ public class CommonEventListener {
 
     @SubscribeEvent
     public static void onItemUseFinished(LivingEntityUseItemEvent.Finish event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) {
             return;
         }
 
@@ -416,7 +416,7 @@ public class CommonEventListener {
     @SubscribeEvent
     public static void onModuleJump(LivingEvent.LivingJumpEvent event) {
         var entity = event.getEntity();
-        if (entity.level().isClientSide) return;
+        if (entity.level().isClientSide()) return;
         for (var stack : entity.getArmorSlots()) {
             var modular = GTCapabilityHelper.getModularItem(stack);
             if (modular == null) continue;
@@ -431,7 +431,7 @@ public class CommonEventListener {
 
     @SubscribeEvent
     public static void onModuleMeleeHit(LivingDamageEvent.Post event) {
-        if (event.getEntity().level().isClientSide ||
+        if (event.getEntity().level().isClientSide() ||
                 event.getNewDamage() + event.getReduction(DamageContainer.Reduction.ABSORPTION) <= 0)
             return;
         var source = event.getSource();
@@ -625,7 +625,7 @@ public class CommonEventListener {
     @SubscribeEvent
     public static void playerTickEvent(PlayerTickEvent.Pre event) {
         Player player = event.getEntity();
-        if (!player.level().isClientSide) {
+        if (!player.level().isClientSide()) {
             var speedAttrib = player.getAttribute(Attributes.MOVEMENT_SPEED);
             if (speedAttrib == null) return;
             var speedMod = speedAttrib.getModifier(GTAttributeModifierIds.BLOCK_SPEED_BOOST);

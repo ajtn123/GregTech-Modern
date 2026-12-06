@@ -40,7 +40,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
@@ -290,7 +289,7 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
 
     default void definition$mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos,
                                       LivingEntity entity) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return;
         }
         getToolStats().getBehaviors()
@@ -495,15 +494,15 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
         return InteractionResult.PASS;
     }
 
-    default InteractionResultHolder<ItemStack> definition$use(Level world, Player player, InteractionHand hand) {
+    default InteractionResult definition$use(Level world, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         // TODO: relocate to keybind action when keybind PR happens
         for (IToolBehavior<?> behavior : getBehaviorsComponent(stack).behaviors().values()) {
-            if (behavior.onItemRightClick(world, player, hand).getResult() == InteractionResult.SUCCESS) {
-                return InteractionResultHolder.success(stack);
+            if (behavior.onItemRightClick(world, player, hand).consumesAction()) {
+                return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
             }
         }
-        return InteractionResultHolder.pass(stack);
+        return InteractionResult.PASS;
     }
 
     default InteractionResult definition$interactLivingEntity(ItemStack stack, Player player,

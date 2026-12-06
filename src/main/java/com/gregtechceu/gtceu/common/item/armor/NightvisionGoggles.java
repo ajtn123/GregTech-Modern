@@ -83,7 +83,7 @@ public class NightvisionGoggles extends ArmorLogicSuite {
     }
 
     public static void disableNightVision(Level world, Player player, boolean sendMsg) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             player.removeEffect(MobEffects.NIGHT_VISION);
             if (sendMsg)
                 player.displayClientMessage(Component.translatable("armor.gtceu.night_vision.disabled"), true);

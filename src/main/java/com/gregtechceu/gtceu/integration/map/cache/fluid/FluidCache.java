@@ -30,12 +30,12 @@ public class FluidCache {
     }
 
     public void fromNbt(CompoundTag nbt) {
-        var fluidList = nbt.getList("fluids", Tag.TAG_COMPOUND);
+        var fluidList = nbt.getListOrEmpty("fluids");
         for (var fluidTagRaw : fluidList) {
             if (fluidTagRaw instanceof CompoundTag fluidTag) {
                 ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION,
-                        Identifier.parse(fluidTag.getString("dim")));
-                ChunkPos pos = new ChunkPos(fluidTag.getLong("pos"));
+                        Identifier.parse(fluidTag.getStringOr("dim", "")));
+                ChunkPos pos = ChunkPos.unpack(fluidTag.getLongOr("pos", 0L));
                 var fluid = ProspectorMode.FluidInfo.fromNbt(fluidTag);
                 fluidCache.put(dim, pos, fluid);
 

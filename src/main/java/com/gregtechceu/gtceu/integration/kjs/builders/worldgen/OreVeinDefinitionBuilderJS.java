@@ -189,7 +189,7 @@ public class OreVeinDefinitionBuilderJS extends BuilderBase<GTOreDefinition> {
     @RemapForJS("customVeinGenerator")
     public VeinGenerator veinGenerator(Identifier id) {
         if (veinGenerator == null) {
-            VeinGenerator.VeinGeneratorType<?> type = GTRegistries.VEIN_GENERATORS.get(id);
+            VeinGenerator.VeinGeneratorType<?> type = GTRegistries.VEIN_GENERATORS.getValue(id);
             veinGenerator = type == null ? null : type.defaultInstance().get();
         }
         return veinGenerator;

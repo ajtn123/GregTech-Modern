@@ -75,7 +75,7 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
     @Override
     protected void addTooltip(CompoundTag capData, ITooltip tooltip, Player player, BlockAccessor block,
                               BlockEntity blockEntity, IPluginConfig config) {
-        if (capData.getBoolean("Working")) {
+        if (capData.getBooleanOr("Working", false)) {
             var recipeInfo = capData.getCompound("Recipe");
             if (!recipeInfo.isEmpty()) {
                 var EUt = recipeInfo.getLong("EUt");
@@ -139,7 +139,7 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
         } else if (capData.contains("FailureReason", Tag.TAG_STRING)) {
             Component reason = Component.translatable(capData.getString("FailureReason"));
             if (reason != null) {
-                tooltip.add(capData.getBoolean("Waiting") ?
+                tooltip.add(capData.getBooleanOr("Waiting", false) ?
                         Component.translatable("gtceu.recipe_logic.recipe_waiting").withStyle(ChatFormatting.YELLOW) :
                         Component.translatable("gtceu.recipe_logic.setup_fail").withStyle(ChatFormatting.RED));
                 tooltip.add(reason);

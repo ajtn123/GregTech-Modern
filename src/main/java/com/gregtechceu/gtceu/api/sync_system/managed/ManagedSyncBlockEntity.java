@@ -74,7 +74,7 @@ public abstract class ManagedSyncBlockEntity extends BlockEntity implements ISyn
 
     @Override
     public final void handleUpdateTag(CompoundTag tag, HolderLookup.Provider lookupProvider) {
-        byte[] data = tag.getByteArray("data");
+        byte[] data = tag.getByteArray("data").orElseGet(() -> new byte[0]);
         var buffer = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(data), (RegistryAccess) lookupProvider,
                 ConnectionType.NEOFORGE);
         getSyncDataHolder().readClientPacket(lookupProvider, buffer);
@@ -84,7 +84,7 @@ public abstract class ManagedSyncBlockEntity extends BlockEntity implements ISyn
     public final void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt,
                                    HolderLookup.Provider lookupProvider) {
         CompoundTag tag = pkt.getTag();
-        byte[] data = tag.getByteArray("data");
+        byte[] data = tag.getByteArray("data").orElseGet(() -> new byte[0]);
         var buffer = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(data), (RegistryAccess) lookupProvider,
                 ConnectionType.NEOFORGE);
         getSyncDataHolder().readClientPacket(lookupProvider, buffer);

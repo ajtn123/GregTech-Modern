@@ -92,7 +92,7 @@ public class ExDataComponentFluidIngredient extends DataComponentFluidIngredient
      * Creates a new ingredient matching any fluid from the list, containing the given components
      */
     public static @NotNull FluidIngredient of(boolean strict, DataComponentMap map, TagKey<Fluid> tag) {
-        return of(strict, map, BuiltInRegistries.FLUID.getOrCreateTag(tag));
+        return of(strict, map, BuiltInRegistries.FLUID.getOrThrow(tag));
     }
 
     /**

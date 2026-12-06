@@ -3,7 +3,6 @@ package com.gregtechceu.gtceu.api.item.component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
@@ -23,18 +22,18 @@ public interface IInteractionItem extends IItemComponent {
         return InteractionResult.PASS;
     }
 
-    default InteractionResultHolder<ItemStack> use(ItemStack item, Level level,
+    default InteractionResult use(ItemStack item, Level level,
                                                    Player player, InteractionHand usedHand) {
         FoodProperties food = item.getFoodProperties(player);
         if (food != null) {
             if (player.canEat(food.canAlwaysEat())) {
                 player.startUsingItem(usedHand);
-                return InteractionResultHolder.consume(item);
+                return InteractionResult.CONSUME.heldItemTransformedTo(item);
             } else {
-                return InteractionResultHolder.fail(item);
+                return InteractionResult.FAIL;
             }
         } else {
-            return InteractionResultHolder.pass(item);
+            return InteractionResult.PASS;
         }
     }
 

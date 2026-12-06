@@ -1131,7 +1131,7 @@ public class TagPrefix {
     }
 
     public Holder<TagPrefix> getRegistryHolder() {
-        return GTRegistries.TAG_PREFIXES.getHolderOrThrow(getKey());
+        return GTRegistries.TAG_PREFIXES.getOrThrow(getKey());
     }
 
     public TagPrefix blockProperties(BlockProperties blockProperties) {

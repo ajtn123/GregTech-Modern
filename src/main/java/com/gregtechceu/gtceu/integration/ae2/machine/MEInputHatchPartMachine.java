@@ -213,11 +213,11 @@ public class MEInputHatchPartMachine extends MEHatchPartMachine
         }
 
         if (!isRemote()) {
-            readConfigFromTag(player.registryAccess(), tag.copyTag().getCompound("MEInputHatch"));
+            readConfigFromTag(player.registryAccess(), tag.copyTag().getCompoundOrEmpty("MEInputHatch"));
             this.updateTankSubscription();
             player.sendSystemMessage(Component.translatable("gtceu.machine.me.import_paste_settings"));
         }
-        return InteractionResult.sidedSuccess(isRemote());
+        return InteractionResult.SUCCESS;
     }
 
     ////////////////////////////////
@@ -243,11 +243,11 @@ public class MEInputHatchPartMachine extends MEHatchPartMachine
 
     protected void readConfigFromTag(HolderLookup.Provider provider, CompoundTag tag) {
         if (tag.contains("ConfigStacks")) {
-            CompoundTag configStacks = tag.getCompound("ConfigStacks");
+            CompoundTag configStacks = tag.getCompoundOrEmpty("ConfigStacks");
             for (int i = 0; i < CONFIG_SIZE; i++) {
                 String key = Integer.toString(i);
                 if (configStacks.contains(key)) {
-                    CompoundTag configTag = configStacks.getCompound(key);
+                    CompoundTag configTag = configStacks.getCompoundOrEmpty(key);
                     this.aeFluidHandler.getInventory()[i].setConfig(GenericStack.readTag(provider, configTag));
                 } else {
                     this.aeFluidHandler.getInventory()[i].setConfig(null);
@@ -255,7 +255,7 @@ public class MEInputHatchPartMachine extends MEHatchPartMachine
             }
         }
         if (tag.contains("GhostCircuit")) {
-            circuitSlot.setCurrentCircuit(tag.getByte("GhostCircuit"));
+            circuitSlot.setCurrentCircuit(tag.getByteOr("GhostCircuit", (byte) 0));
         }
     }
 }

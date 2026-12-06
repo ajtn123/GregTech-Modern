@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -74,7 +74,7 @@ public abstract class GTExplosiveBlock extends Block {
     }
 
     public void explode(Level level, BlockPos pos, @Nullable LivingEntity exploder) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             GTExplosiveEntity entity = createEntity(level, pos, exploder);
             entity.setFuse(fuseLength);
             level.addFreshEntity(entity);
@@ -85,15 +85,15 @@ public abstract class GTExplosiveBlock extends Block {
 
     @Override
     public void wasExploded(Level level, BlockPos pos, Explosion explosion) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             GTExplosiveEntity entity = createEntity(level, pos, explosion.getIndirectSourceEntity());
-            entity.setFuse(level.random.nextInt(fuseLength / 4) + fuseLength / 8);
+            entity.setFuse(level.getRandom().nextInt(fuseLength / 4) + fuseLength / 8);
             level.addFreshEntity(entity);
         }
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.canPerformAction(ItemAbilities.FIRESTARTER_LIGHT)) {
             this.explode(level, pos, player);
@@ -103,7 +103,7 @@ public abstract class GTExplosiveBlock extends Block {
             } else if (!player.isCreative()) {
                 stack.shrink(1);
             }
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
     }
@@ -119,7 +119,7 @@ public abstract class GTExplosiveBlock extends Block {
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         super.entityInside(state, level, pos, entity);
-        if (!level.isClientSide && entity instanceof Arrow arrow) {
+        if (!level.isClientSide() && entity instanceof Arrow arrow) {
             if (arrow.isOnFire()) {
                 this.explode(level, pos, arrow.getOwner() instanceof LivingEntity living ? living : null);
                 level.removeBlock(pos, false);

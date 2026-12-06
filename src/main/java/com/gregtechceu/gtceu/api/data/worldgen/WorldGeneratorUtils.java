@@ -68,7 +68,7 @@ public class WorldGeneratorUtils {
 
     public static <T> Map<ChunkPos, Map<BlockPos, T>> groupByChunks(Map<BlockPos, T> input) {
         return input.entrySet().stream().collect(Collectors.groupingBy(
-                entry -> new ChunkPos(entry.getKey()),
+                entry -> ChunkPos.containing(entry.getKey()),
                 Object2ObjectOpenHashMap::new,
                 Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a, Object2ObjectOpenHashMap::new)));
     }
@@ -88,17 +88,17 @@ public class WorldGeneratorUtils {
         var chunkSource = level.getChunkSource();
 
         for (ChunkPos chunkPos : chunks) {
-            var chunk = chunkSource.getChunk(chunkPos.x, chunkPos.z, false);
+            var chunk = chunkSource.getChunk(chunkPos.x(), chunkPos.z(), false);
 
             if (chunk == null) {
                 previouslyUnloadedChunks.add(chunkPos);
             }
 
-            chunkSource.getChunk(chunkPos.x, chunkPos.z, requiredStatus, true);
+            chunkSource.getChunk(chunkPos.x(), chunkPos.z(), requiredStatus, true);
         }
 
         if (level instanceof ServerLevel serverLevel) {
-            previouslyUnloadedChunks.forEach(chunk -> serverLevel.unload(serverLevel.getChunk(chunk.x, chunk.z)));
+            previouslyUnloadedChunks.forEach(chunk -> serverLevel.unload(serverLevel.getChunk(chunk.x(), chunk.z())));
         }
     }
 

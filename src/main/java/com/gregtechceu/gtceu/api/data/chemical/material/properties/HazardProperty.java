@@ -78,7 +78,7 @@ public class HazardProperty implements IMaterialProperty {
         }
 
         public HazardTrigger(String name, ProtectionType protectionType, TagKey<TagPrefix> tag) {
-            this(name, protectionType, GTRegistries.TAG_PREFIXES.getOrCreateTag(tag));
+            this(name, protectionType, GTRegistries.TAG_PREFIXES.getOrThrow(tag));
         }
 
         public boolean isAffected(Holder<TagPrefix> prefix) {

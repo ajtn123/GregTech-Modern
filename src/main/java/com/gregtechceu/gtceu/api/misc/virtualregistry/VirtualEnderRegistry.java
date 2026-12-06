@@ -88,11 +88,11 @@ public class VirtualEnderRegistry extends SavedData {
 
     public final void readFromNBT(HolderLookup.Provider registries, CompoundTag nbt) {
         if (nbt.contains(PUBLIC_KEY)) {
-            PUBLIC_REGISTRY = new VirtualRegistryMap(registries, nbt.getCompound(PUBLIC_KEY));
+            PUBLIC_REGISTRY = new VirtualRegistryMap(registries, nbt.getCompoundOrEmpty(PUBLIC_KEY));
         }
 
         if (nbt.contains(PRIVATE_KEY)) {
-            CompoundTag privateEntries = nbt.getCompound(PRIVATE_KEY);
+            CompoundTag privateEntries = nbt.getCompoundOrEmpty(PRIVATE_KEY);
             for (String owner : privateEntries.getAllKeys()) {
                 var privateMap = privateEntries.getCompound(owner);
                 VIRTUAL_REGISTRIES.put(UUID.fromString(owner), new VirtualRegistryMap(registries, privateMap));

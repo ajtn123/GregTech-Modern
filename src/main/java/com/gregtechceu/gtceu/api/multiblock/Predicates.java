@@ -137,7 +137,7 @@ public class Predicates {
     }
 
     private static String blockToString(Block block) {
-        return BuiltInRegistries.BLOCK.getHolder(BuiltInRegistries.BLOCK.getResourceKey(block).orElseThrow())
+        return BuiltInRegistries.BLOCK.get(BuiltInRegistries.BLOCK.getResourceKey(block).orElseThrow())
                 .map(r -> r.key().location().toString())
                 .orElse("unknown block");
     }
@@ -172,7 +172,7 @@ public class Predicates {
                 .contents(builder -> builder.append(tag.location()))
                 .predicate(ctx -> ctx.state().is(tag))
                 .errorFunction(ctx -> new BlockMatchingError(ctx.pos(),
-                        BuiltInRegistries.BLOCK.getTag(tag).orElseThrow()
+                        BuiltInRegistries.BLOCK.get(tag).orElseThrow()
                                 .stream().map(Holder::value).toList()))
                 .toMultiPredicate();
     }
@@ -192,7 +192,7 @@ public class Predicates {
                     StringJoiner joiner = new StringJoiner(", ");
                     for (Fluid fluid : fluids) {
                         joiner.add(BuiltInRegistries.FLUID
-                                .getHolder(BuiltInRegistries.FLUID.getResourceKey(fluid).orElseThrow())
+                                .get(BuiltInRegistries.FLUID.getResourceKey(fluid).orElseThrow())
                                 .map(r -> r.key().location().toString())
                                 .orElse("unknown"));
                     }

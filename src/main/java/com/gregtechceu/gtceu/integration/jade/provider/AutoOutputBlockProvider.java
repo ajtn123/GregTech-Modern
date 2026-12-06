@@ -74,13 +74,13 @@ public class AutoOutputBlockProvider extends MachineTraitProvider<AutoOutputTrai
 
     private void addAutoOutputInfo(ITooltip iTooltip, BlockAccessor blockAccessor, CompoundTag compoundTag,
                                    String text) {
-        var direction = Direction.byName(compoundTag.getString("direction"));
-        boolean allowInput = compoundTag.getBoolean("allowInput");
-        boolean auto = compoundTag.getBoolean("auto");
+        var direction = Direction.byName(compoundTag.getStringOr("direction", ""));
+        boolean allowInput = compoundTag.getBooleanOr("allowInput", false);
+        boolean auto = compoundTag.getBooleanOr("auto", false);
         if (direction != null) {
             iTooltip.add(Component.translatable(text, StringUtils.capitalize(direction.getName())));
             if (blockAccessor.showDetails()) {
-                var block = BuiltInRegistries.BLOCK.get(Identifier.parse(compoundTag.getString("block"))).asItem()
+                var block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(compoundTag.getStringOr("block", ""))).asItem()
                         .getDefaultInstance();
                 if (!block.isEmpty()) {
                     iTooltip.append(IElementHelper.get().smallItem(block));

@@ -1,12 +1,13 @@
 package com.gregtechceu.gtceu.client.renderer;
 
+import net.minecraft.util.ARGB;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.FastColor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -74,10 +75,10 @@ public class AABBHighlightRenderer {
             if ((currentTimeMillis - startMillis) / phaseMillis % 2 == 1) return;
 
             LevelRenderer.renderLineBox(poseStack, buffer, aabb,
-                    FastColor.ARGB32.red(colorARGB),
-                    FastColor.ARGB32.green(colorARGB),
-                    FastColor.ARGB32.blue(colorARGB),
-                    FastColor.ARGB32.alpha(colorARGB));
+                    ARGB.red(colorARGB),
+                    ARGB.green(colorARGB),
+                    ARGB.blue(colorARGB),
+                    ARGB.alpha(colorARGB));
         }
 
         public void remove() {
@@ -113,7 +114,7 @@ public class AABBHighlightRenderer {
         }
 
         public AABBHighlightBuilder colorARGB(int alpha, int red, int green, int blue) {
-            this.colorARGB = FastColor.ARGB32.color(alpha, red, green, blue);
+            this.colorARGB = ARGB.color(alpha, red, green, blue);
             return this;
         }
 

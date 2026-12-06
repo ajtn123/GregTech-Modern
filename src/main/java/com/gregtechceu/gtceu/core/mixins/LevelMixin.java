@@ -27,16 +27,12 @@ public abstract class LevelMixin implements LevelAccessor {
 
     @Shadow
     @Final
-    public boolean isClientSide;
-
-    @Shadow
-    @Final
     private Thread thread;
 
     @Inject(method = "getBlockEntity", at = @At(value = "HEAD"), cancellable = true)
     private void gtceu$getBlockEntityOffThread(BlockPos pos, CallbackInfoReturnable<BlockEntity> cir) {
         if (Thread.currentThread() == this.thread) return;
-        if (this.isClientSide) return;
+        if (this.isClientSide()) return;
 
         int chunkX = pos.getX() >> 4, chunkZ = pos.getZ() >> 4;
         if (!this.getChunkSource().hasChunk(chunkX, chunkZ)) return;
@@ -50,7 +46,7 @@ public abstract class LevelMixin implements LevelAccessor {
     @Inject(method = "getBlockState", at = @At(value = "HEAD"), cancellable = true)
     private void gtceu$getBlockStateOffThread(BlockPos pos, CallbackInfoReturnable<BlockState> cir) {
         if (Thread.currentThread() == this.thread) return;
-        if (this.isClientSide) return;
+        if (this.isClientSide()) return;
 
         int chunkX = pos.getX() >> 4, chunkZ = pos.getZ() >> 4;
         if (!this.getChunkSource().hasChunk(chunkX, chunkZ)) return;

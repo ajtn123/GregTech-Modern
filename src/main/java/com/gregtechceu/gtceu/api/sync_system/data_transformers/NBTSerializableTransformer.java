@@ -4,7 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
 
 import javax.annotation.Nullable;
 

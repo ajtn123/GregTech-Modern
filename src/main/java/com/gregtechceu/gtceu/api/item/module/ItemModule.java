@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -99,7 +98,7 @@ public abstract class ItemModule {
      */
     public void onArmorTick(ModuleContext moduleContext, LivingEntity entity) {
         if (!isEnabled(moduleContext)) return;
-        if (entity.level().isClientSide) return;
+        if (entity.level().isClientSide()) return;
 
         IElectricItem electricItem = GTCapabilityHelper.getElectricItem(moduleContext.getAppliedTo());
         long energy = energyUsagePerTick(moduleContext, entity);
@@ -170,9 +169,9 @@ public abstract class ItemModule {
     public void onTickRaw(ModuleContext moduleContext, @Nullable Entity entity, Level level,
                           @Nullable BlockPos pos) {}
 
-    public InteractionResultHolder<ItemStack> use(ModuleContext moduleContext, Level level, Player player,
+    public InteractionResult use(ModuleContext moduleContext, Level level, Player player,
                                                   InteractionHand hand) {
-        return InteractionResultHolder.pass(player.getItemInHand(hand));
+        return InteractionResult.PASS;
     }
 
     public InteractionResult useOn(ModuleContext moduleContext, UseOnContext context) {

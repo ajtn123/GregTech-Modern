@@ -16,7 +16,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -69,13 +68,13 @@ public class ModularItemComponent implements IItemComponent, IComponentCapabilit
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(ItemStack item, Level level, Player player,
+    public InteractionResult use(ItemStack item, Level level, Player player,
                                                   InteractionHand usedHand) {
         IModularItem modularItem = GTCapabilityHelper.getModularItem(player.getItemInHand(usedHand));
         if (modularItem != null) {
             for (ModuleContext module : modularItem.getAllModuleInstances()) {
-                InteractionResultHolder<ItemStack> result = module.getModule().use(module, level, player, usedHand);
-                if (result.getResult() != InteractionResult.PASS) return result;
+                InteractionResult result = module.getModule().use(module, level, player, usedHand);
+                if (!(result instanceof InteractionResult.Pass)) return result;
             }
         }
         return IInteractionItem.super.use(item, level, player, usedHand);

@@ -170,8 +170,8 @@ public class GTRecipeSerializer implements RecipeSerializer<GTRecipe> {
         int groupColor = buf.readInt();
         Identifier categoryLoc = buf.readResourceLocation();
 
-        GTRecipeType type = (GTRecipeType) BuiltInRegistries.RECIPE_TYPE.get(recipeType);
-        GTRecipeCategory category = GTRegistries.RECIPE_CATEGORIES.get(categoryLoc);
+        GTRecipeType type = (GTRecipeType) BuiltInRegistries.RECIPE_TYPE.getValue(recipeType);
+        GTRecipeCategory category = GTRegistries.RECIPE_CATEGORIES.getValue(categoryLoc);
 
         boolean keepSpoilingProgress = buf.readBoolean();
 

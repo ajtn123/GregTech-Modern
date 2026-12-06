@@ -48,7 +48,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
@@ -1171,7 +1171,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
         @Override
         public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
-            ListTag items = tag.getList("inventory", Tag.TAG_COMPOUND);
+            ListTag items = tag.getListOrEmpty("inventory");
             for (Tag t : items) {
                 if (!(t instanceof CompoundTag ct)) continue;
                 var stack = ItemStack.parse(provider, ct);
@@ -1181,7 +1181,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                 }
             }
 
-            ListTag fluids = tag.getList("fluidInventory", Tag.TAG_COMPOUND);
+            ListTag fluids = tag.getListOrEmpty("fluidInventory");
             for (Tag t : fluids) {
                 if (!(t instanceof CompoundTag ct)) continue;
                 var stack = FluidStack.parse(provider, ct);

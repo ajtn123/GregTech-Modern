@@ -47,7 +47,7 @@ public class MultiblockWorldSavedData extends SavedData {
     public void addMapping(PatternState patternState) {
         this.mapping.computeIfAbsent(patternState.getControllerPos(), x -> new HashSet<>()).add(patternState);
         for (long pos : patternState.getCache().keySet()) {
-            chunkPosMapping.computeIfAbsent(new ChunkPos(BlockPos.of(pos)), c -> new HashSet<>()).add(patternState);
+            chunkPosMapping.computeIfAbsent(ChunkPos.containing(BlockPos.of(pos)), c -> new HashSet<>()).add(patternState);
         }
     }
 

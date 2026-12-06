@@ -23,7 +23,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
 
 import it.unimi.dsi.fastutil.objects.*;
 import lombok.Getter;
@@ -246,25 +246,25 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
         medicalConditions.clear();
         permanentConditions.clear();
 
-        ListTag medicalConditionsTag = arg.getList("medical_conditions", Tag.TAG_COMPOUND);
+        ListTag medicalConditionsTag = arg.getListOrEmpty("medical_conditions");
         for (int i = 0; i < medicalConditionsTag.size(); ++i) {
-            CompoundTag compoundTag = medicalConditionsTag.getCompound(i);
+            CompoundTag compoundTag = medicalConditionsTag.getCompoundOrEmpty(i);
             ResourceKey<MedicalCondition> id = ResourceKey.create(GTRegistries.Keys.MEDICAL_CONDITION,
-                    GTCEu.id(compoundTag.getString("condition")));
+                    GTCEu.id(compoundTag.getStringOr("condition", "")));
             var holder = provider.holder(id);
             if (holder.isEmpty()) {
                 continue;
             }
             MedicalCondition condition = holder.get().value();
-            float progression = compoundTag.getFloat("progression");
+            float progression = compoundTag.getFloatOr("progression", 0f);
 
             medicalConditions.put(condition, progression);
         }
 
-        ListTag permanentConditionsTag = arg.getList("permanent_conditions", Tag.TAG_STRING);
+        ListTag permanentConditionsTag = arg.getListOrEmpty("permanent_conditions");
         for (int i = 0; i < permanentConditionsTag.size(); ++i) {
             ResourceKey<MedicalCondition> id = ResourceKey.create(GTRegistries.Keys.MEDICAL_CONDITION,
-                    GTCEu.id(permanentConditionsTag.getString(i)));
+                    GTCEu.id(permanentConditionsTag.getStringOr(i, "")));
             var holder = provider.holder(id);
             holder.ifPresent(h -> permanentConditions.add(h.value()));
         }

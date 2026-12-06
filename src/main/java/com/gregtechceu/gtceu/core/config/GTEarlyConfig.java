@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.core.config;
 
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLLoader;
 
 import org.apache.logging.log4j.LogManager;
@@ -50,8 +51,8 @@ public class GTEarlyConfig {
         spoilageOption.addComment("If the spoilage system should be enabled.", "Requires restarting to take effect.");
 
         // hidden rules for dev-only mixins
-        addHiddenRule("dev", !FMLLoader.isProduction());
-        addHiddenRule("dev.datagen", !FMLLoader.isProduction() && isDataLaunchTarget());
+        addHiddenRule("dev", !FMLEnvironment.isProduction());
+        addHiddenRule("dev.datagen", !FMLEnvironment.isProduction() && isDataLaunchTarget());
 
         // bind non-empty parents
         for (Map.Entry<String, Option> entry : this.options.entrySet()) {
@@ -314,13 +315,14 @@ public class GTEarlyConfig {
         if (modId.equals("optifine")) {
             return OPTIFINE_PRESENT;
         } else {
-            return FMLLoader.getLoadingModList().getModFileById(modId) != null;
+            return FMLLoader.getCurrent().getLoadingModList().getModFileById(modId) != null;
         }
     }
 
     private static boolean isDataLaunchTarget() {
-        String launchTarget = FMLLoader.launcherHandlerName();
-        return launchTarget != null && launchTarget.contains("data");
+        // FML 11 has no launch target names. Data runs are the only ones that pass --output.
+        FMLLoader loader = FMLLoader.getCurrentOrNull();
+        return loader != null && loader.getProgramArgs().hasValue("output");
     }
 
     public static final boolean OPTIFINE_PRESENT;

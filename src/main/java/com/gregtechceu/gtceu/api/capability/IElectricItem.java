@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.capability;
 
+import net.minecraft.world.InteractionResult;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.compat.FeCompat;
@@ -9,7 +10,6 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -113,22 +113,22 @@ public interface IElectricItem {
 
     // Helper methods for interacting with electric items.
 
-    default InteractionResultHolder<ItemStack> use(ItemStack item, Level level, Player player,
+    default InteractionResult use(ItemStack item, Level level, Player player,
                                                    InteractionHand usedHand) {
         if (canProvideChargeExternally() && player.isShiftKeyDown()) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 boolean isInDischargeMode = isDischargeMode();
                 String locale = "metaitem.electric.discharge_mode." + (isInDischargeMode ? "disabled" : "enabled");
                 player.displayClientMessage(Component.translatable(locale), true);
                 setDischargeMode(!isInDischargeMode);
             }
-            return InteractionResultHolder.success(item);
+            return InteractionResult.SUCCESS.heldItemTransformedTo(item);
         }
-        return InteractionResultHolder.pass(item);
+        return InteractionResult.PASS;
     }
 
     default void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        if (!level.isClientSide && entity instanceof Player player &&
+        if (!level.isClientSide() && entity instanceof Player player &&
                 canProvideChargeExternally() &&
                 isDischargeMode() && getCharge() > 0L) {
             long transferLimit = getTransferLimit();

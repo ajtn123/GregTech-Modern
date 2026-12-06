@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.item.armor;
 
+import net.minecraft.world.InteractionResult;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
@@ -22,7 +23,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
@@ -224,7 +224,7 @@ public class ArmorUtils {
 
         IntList openMainSlots = new IntArrayList();
         for (int i = 0; i < player.getInventory().items.size(); i++) {
-            ItemStack current = player.getInventory().items.get(i);
+            ItemStack current = player.getInventory().getNonEquipmentItems().get(i);
             IElectricItem item = GTCapabilityHelper.getElectricItem(current);
             if (item == null) continue;
 
@@ -310,18 +310,18 @@ public class ArmorUtils {
      *
      * @return result of eating food
      */
-    public static InteractionResultHolder<ItemStack> eat(Player player, ItemStack food) {
+    public static InteractionResult eat(Player player, ItemStack food) {
         if (food.getFoodProperties(player) == null) {
-            return InteractionResultHolder.fail(food);
+            return InteractionResult.FAIL;
         }
 
         FoodProperties foodItem = food.getFoodProperties(player);
         if (foodItem != null && player.getFoodData().needsFood()) {
             ItemStack result = EventHooks.onItemUseFinish(player, food.copy(), player.getUseItemRemainingTicks(),
                     food.finishUsingItem(player.level(), player));
-            return InteractionResultHolder.success(result);
+            return InteractionResult.SUCCESS.heldItemTransformedTo(result);
         } else {
-            return InteractionResultHolder.fail(food);
+            return InteractionResult.FAIL;
         }
     }
 

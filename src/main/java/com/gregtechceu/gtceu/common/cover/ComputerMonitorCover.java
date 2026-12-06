@@ -191,14 +191,14 @@ public class ComputerMonitorCover extends CoverBehavior
         formatStringArgs.clear();
         formatStringArgs.addAll(config.args());
         updateInterval = config.updateInterval();
-        return InteractionResult.sidedSuccess(player.level().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
     public InteractionResult onDataStickShiftUse(Player player, ItemStack dataStick) {
         dataStick.set(GTDataComponents.COMPUTER_MONITOR_CONFIG,
                 new ComputerMonitorConfig(formatStringLines, formatStringArgs, updateInterval));
-        return InteractionResult.sidedSuccess(player.level().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override

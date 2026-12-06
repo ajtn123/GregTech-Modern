@@ -97,7 +97,7 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
 
         } else {
             List<ItemStack> items = new ArrayList<>();
-            configTag.getList(ITEMS_TO_PASTE, CompoundTag.TAG_COMPOUND).forEach(t -> {
+            configTag.getListOrEmpty(ITEMS_TO_PASTE).forEach(t -> {
                 if (t instanceof CompoundTag c)
                     items.add(ItemStack.parse(context.getLevel().registryAccess(), c).orElse(ItemStack.EMPTY));
             });
@@ -148,22 +148,22 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
 
         if (tag.contains(PIPE_CONNECTIONS) && tag.getInt(PIPE_CONNECTIONS) != 0)
             tooltip.add(Component.translatable("behaviour.setting.tooltip.pipe_connections",
-                    directionListComponent(tag.getInt(PIPE_CONNECTIONS))));
+                    directionListComponent(tag.getIntOr(PIPE_CONNECTIONS, 0))));
         if (tag.contains(PIPE_BLOCKED_CONNECTIONS) && tag.getInt(PIPE_BLOCKED_CONNECTIONS) != 0)
             tooltip.add(Component.translatable("behaviour.setting.tooltip.pipe_blocked_connections",
-                    directionListComponent(tag.getInt(PIPE_BLOCKED_CONNECTIONS))));
+                    directionListComponent(tag.getIntOr(PIPE_BLOCKED_CONNECTIONS, 0))));
 
         if (tag.contains(ITEM_OUTPUT_SIDE) && tag.contains(ITEM_AUTO_OUTPUT) && tag.contains(ALLOW_ITEM_IN_FROM_OUT)) {
             Component outputMode;
             if (tag.getBoolean(ITEM_AUTO_OUTPUT) && tag.getBoolean(ALLOW_ITEM_IN_FROM_OUT))
                 outputMode = Component.translatable("behaviour.setting.tooltip.auto_output_allow_input");
-            else if (tag.getBoolean(ITEM_AUTO_OUTPUT))
+            else if (tag.getBooleanOr(ITEM_AUTO_OUTPUT, false))
                 outputMode = Component.translatable("behaviour.setting.tooltip.auto_output");
-            else if (tag.getBoolean(ALLOW_ITEM_IN_FROM_OUT))
+            else if (tag.getBooleanOr(ALLOW_ITEM_IN_FROM_OUT, false))
                 outputMode = Component.translatable("behaviour.setting.tooltip.allow_input");
             else outputMode = Component.empty();
 
-            Direction dir = stringToDirection(tag.getString(ITEM_OUTPUT_SIDE));
+            Direction dir = stringToDirection(tag.getStringOr(ITEM_OUTPUT_SIDE, ""));
             if (dir == null) return;
 
             tooltip.add(Component.translatable("behaviour.setting.tooltip.item_io",
@@ -175,13 +175,13 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
             Component outputMode;
             if (tag.getBoolean(FLUID_AUTO_OUTPUT) && tag.getBoolean(ALLOW_FLUID_IN_FROM_OUT))
                 outputMode = Component.translatable("behaviour.setting.tooltip.auto_output_allow_input");
-            else if (tag.getBoolean(FLUID_AUTO_OUTPUT))
+            else if (tag.getBooleanOr(FLUID_AUTO_OUTPUT, false))
                 outputMode = Component.translatable("behaviour.setting.tooltip.auto_output");
-            else if (tag.getBoolean(ALLOW_FLUID_IN_FROM_OUT))
+            else if (tag.getBooleanOr(ALLOW_FLUID_IN_FROM_OUT, false))
                 outputMode = Component.translatable("behaviour.setting.tooltip.allow_input");
             else outputMode = Component.empty();
 
-            Direction dir = stringToDirection(tag.getString(FLUID_OUTPUT_SIDE));
+            Direction dir = stringToDirection(tag.getStringOr(FLUID_OUTPUT_SIDE, ""));
             if (dir == null) return;
 
             tooltip.add(Component.translatable("behaviour.setting.tooltip.fluid_io",
@@ -189,13 +189,13 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
         }
 
         if (tag.contains(MUFFLED)) tooltip.add(Component.translatable("behaviour.setting.tooltip.muffled",
-                tag.getBoolean(MUFFLED) ? ENABLED : DISABLED));
+                tag.getBooleanOr(MUFFLED, false) ? ENABLED : DISABLED));
         if (tag.contains(CIRCUIT)) tooltip.add(Component.translatable("behaviour.setting.tooltip.circuit_config")
-                .append(Component.literal(Integer.toString(tag.getInt(CIRCUIT))).withStyle(ChatFormatting.YELLOW)));
+                .append(Component.literal(Integer.toString(tag.getIntOr(CIRCUIT, 0))).withStyle(ChatFormatting.YELLOW)));
 
         if (tag.contains(ITEMS_TO_PASTE)) {
             List<ItemStack> items = new ArrayList<>();
-            tag.getList(ITEMS_TO_PASTE, CompoundTag.TAG_COMPOUND).forEach(t -> {
+            tag.getListOrEmpty(ITEMS_TO_PASTE).forEach(t -> {
                 if (t instanceof CompoundTag c)
                     items.add(ItemStack.parse(context.level().registryAccess(), c).orElse(ItemStack.EMPTY));
             });

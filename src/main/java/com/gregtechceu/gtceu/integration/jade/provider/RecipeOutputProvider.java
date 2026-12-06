@@ -154,7 +154,7 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
 
         List<SizedIngredient> outputItems = new ArrayList<>();
         if (capData.contains("OutputItems", Tag.TAG_LIST)) {
-            ListTag itemTags = capData.getList("OutputItems", Tag.TAG_COMPOUND);
+            ListTag itemTags = capData.getListOrEmpty("OutputItems");
             if (!itemTags.isEmpty()) {
                 for (Tag tag : itemTags) {
                     if (tag instanceof CompoundTag tCompoundTag) {
@@ -174,7 +174,7 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
         }
         List<SizedFluidIngredient> outputFluids = new ArrayList<>();
         if (capData.contains("OutputFluids", Tag.TAG_LIST)) {
-            ListTag fluidTags = capData.getList("OutputFluids", Tag.TAG_COMPOUND);
+            ListTag fluidTags = capData.getListOrEmpty("OutputFluids");
             for (Tag tag : fluidTags) {
                 if (tag instanceof CompoundTag tCompoundTag) {
                     if (tCompoundTag.contains("count_provider")) {
