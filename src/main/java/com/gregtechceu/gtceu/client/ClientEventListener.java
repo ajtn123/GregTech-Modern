@@ -51,6 +51,7 @@ import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.PlayerHeartTypeEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
@@ -67,21 +68,17 @@ import java.util.UUID;
 public class ClientEventListener {
 
     @SubscribeEvent
-    public static void onRenderLevelStageEvent(RenderLevelStageEvent event) {
-        Camera camera = event.getCamera();
-        PoseStack poseStack = event.getPoseStack();
-        float partialTick = event.getPartialTick().getGameTimeDeltaTicks();
-        MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
+    public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
+        PatternPreviewRenderer.INSTANCE.submit(event.getPoseStack(), event.getSubmitNodeCollector(),
+                event.getLevelRenderState().cameraRenderState.pos);
+    }
 
-        // render the preview in every stage; it filters itself
-        PatternPreviewRenderer.INSTANCE.draw(poseStack, bufferSource, camera, event.getStage(), partialTick,
-                event.getModelViewMatrix());
-
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
-            // render the highlight after block entities but before translucent blocks so it can be seen through
-            // transparent blocks.
-            AABBHighlightRenderer.INSTANCE.tick(poseStack, bufferSource, camera);
-        }
+    @SubscribeEvent
+    public static void onAfterOpaqueFeatures(RenderLevelStageEvent.AfterOpaqueFeatures event) {
+        // after block entities but before translucent blocks, so the highlights show through transparent blocks
+        AABBHighlightRenderer.INSTANCE.tick(event.getPoseStack(),
+                Minecraft.getInstance().renderBuffers().bufferSource(),
+                event.getLevelRenderState().cameraRenderState.pos);
     }
 
     @SubscribeEvent

@@ -1,19 +1,17 @@
 package com.gregtechceu.gtceu.client.renderer;
 
-import net.minecraft.client.Camera;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -32,29 +30,22 @@ public class AABBHighlightRenderer {
 
     private final List<AABBHighlight> highlights = new ObjectArrayList<>();
 
-    public void tick(PoseStack stack, MultiBufferSource.BufferSource bufferSource, Camera camera) {
-        if (GameRenderer.getPositionColorShader() == null || !camera.isInitialized()) return;
-        Vec3 offset = camera.getPosition().reverse();
-
-        RenderSystem.disableDepthTest();
-        RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        RenderSystem.disableCull();
+    public void tick(PoseStack stack, MultiBufferSource.BufferSource bufferSource, Vec3 cameraPos) {
+        if (highlights.isEmpty()) return;
+        long time = System.currentTimeMillis();
+        highlights.removeIf(h -> time - h.startMillis() >= h.durationMillis());
+        if (highlights.isEmpty()) return;
 
         stack.pushPose();
-        stack.translate(offset.x, offset.y, offset.z);
-        VertexConsumer buffer = bufferSource.getBuffer(RenderType.lines());
-
-        long time = System.currentTimeMillis();
-        highlights.forEach(h -> h.render(buffer, stack, time));
-
+        stack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
+        VertexConsumer buffer = bufferSource.getBuffer(RenderTypes.lines());
+        float lineWidth = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState
+                .appropriateLineWidth;
+        for (AABBHighlight highlight : highlights) {
+            highlight.render(buffer, stack, time, lineWidth);
+        }
         stack.popPose();
-
-        RenderSystem.enableCull();
-        RenderSystem.enableDepthTest();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
+        bufferSource.endBatch(RenderTypes.lines());
     }
 
     public void addHighlight(AABBHighlight highlight) {
@@ -65,19 +56,11 @@ public class AABBHighlightRenderer {
                                 long startMillis, long durationMillis, long phaseMillis,
                                 double thickness) {
 
-        public void render(VertexConsumer buffer, PoseStack poseStack, long currentTimeMillis) {
-            if (currentTimeMillis - startMillis >= durationMillis) {
-                this.remove();
-                return;
-            }
+        public void render(VertexConsumer buffer, PoseStack poseStack, long currentTimeMillis, float lineWidth) {
             if (currentTimeMillis < startMillis) return;
             if ((currentTimeMillis - startMillis) / phaseMillis % 2 == 1) return;
 
-            LevelRenderer.renderLineBox(poseStack, buffer, aabb,
-                    ARGB.red(colorARGB),
-                    ARGB.green(colorARGB),
-                    ARGB.blue(colorARGB),
-                    ARGB.alpha(colorARGB));
+            ShapeRenderer.renderShape(poseStack, buffer, Shapes.create(aabb), 0, 0, 0, colorARGB, lineWidth);
         }
 
         public void remove() {
