@@ -11,6 +11,9 @@
     "client": [
         "client.BakedQuadMixin",
         "client.BiomeColorsMixin",
+        "client.bloom.SectionCompilerMixin",
+        "client.bloom.sodium.BlockRendererMixin",
+        "client.bloom.sodium.ChunkBuilderMeshingTaskMixin",
         "client.CuboidModelElementDeserializerMixin",
         "client.CuboidFaceDeserializerMixin",
         "client.CuboidFaceMixin",

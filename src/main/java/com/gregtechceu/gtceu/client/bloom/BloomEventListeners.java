@@ -1,19 +1,17 @@
 package com.gregtechceu.gtceu.client.bloom;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.GTValues;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
@@ -23,55 +21,47 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class BloomEventListeners {
 
+    private static boolean wasActive = false;
+
     @SubscribeEvent
-    public static void onClientSetup(FMLClientSetupEvent event) {
-        if (!BloomRenderer.usesChunkPassBackend()) {
-            NeoForge.EVENT_BUS.register(BloomRenderer.SafeMode.class);
+    public static void afterParticlesRendered(RenderLevelStageEvent.AfterTranslucentParticles event) {
+        BloomRenderer.renderBloom(event.getModelViewMatrix());
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Pre event) {
+        // only update bloom availability once a second so every frame isn't bogged down with mod loaded checks
+        if (GTValues.CLIENT_TIME % 20 == 0) {
+            BloomShaderManager.updateAvailability();
         }
-    }
 
-    @SubscribeEvent
-    public static void afterParticlesRendered(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
-
-        BloomRenderer.renderBloom(event.getCamera(), event.getPoseStack(), event.getFrustum(),
-                event.getModelViewMatrix(), event.getProjectionMatrix(),
-                event.getPartialTick().getGameTimeDeltaPartialTick(false), event.getLevelRenderer(),
-                Minecraft.getInstance().getProfiler());
-    }
-
-    @SubscribeEvent
-    public static void onRenderTick(RenderFrameEvent.Pre event) {
-        if (Minecraft.getInstance().level == null) return;
-        if (!BloomShaderManager.isBloomActive()) return;
-
-        BloomShaderManager.BLOOM_TARGET.clear(Minecraft.ON_OSX);
-        Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+        boolean active = BloomShaderManager.isBloomActive();
+        if (active != wasActive) {
+            wasActive = active;
+            BloomSectionMeshes.clear();
+            // the faces with bloom are collected while sections compile, so compile them again
+            Minecraft minecraft = Minecraft.getInstance();
+            if (active && minecraft.level != null) {
+                minecraft.levelRenderer.allChanged();
+            }
+        }
     }
 
     @SubscribeEvent
     public static void onLevelUnload(LevelEvent.Unload event) {
-        BloomHandler.invalidateLevelData(event.getLevel());
+        if (!event.getLevel().isClientSide()) return;
 
-        if (!BloomRenderer.usesChunkPassBackend()) {
-            BloomRenderer.SafeMode.invalidateLevelData();
-        }
+        BloomHandler.invalidateLevelData(event.getLevel());
+        BloomSectionMeshes.clear();
     }
 
     @SubscribeEvent
     public static void onChunkUnload(ChunkEvent.Unload event) {
-        if (!BloomShaderManager.isBloomActive()) return;
-
         ChunkAccess chunk = event.getChunk();
         LevelAccessor level = chunk.getLevel();
-        if (level == null) return;
-
-        if (BloomRenderer.usesChunkPassBackend()) return;
+        if (level == null || !level.isClientSide()) return;
 
         ChunkPos chunkPos = chunk.getPos();
-        int minSection = level.getMinSection(), maxSection = level.getMaxSection();
-        for (int y = minSection; y < maxSection; y++) {
-            BloomRenderer.SafeMode.invalidateSectionData(SectionPos.of(chunkPos.x(), y, chunkPos.z()));
-        }
+        BloomSectionMeshes.removeChunk(chunkPos.x(), chunkPos.z(), level.getMinSectionY(), level.getMaxSectionY());
     }
 }

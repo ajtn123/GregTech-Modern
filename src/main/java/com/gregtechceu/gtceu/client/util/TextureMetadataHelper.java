@@ -13,10 +13,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 
 import lombok.experimental.UtilityClass;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
+import java.util.function.IntUnaryOperator;
 
 @UtilityClass
 public class TextureMetadataHelper {
@@ -61,20 +64,48 @@ public class TextureMetadataHelper {
     }
 
     public static boolean hasBloom(BakedQuad quad, int[] ambientPackedLights) {
-        var metadata = getMetadata(quad.materialInfo().sprite());
-        if (metadata.isPresent()) {
-            TriState bloomValue = metadata.get().bloom();
-            if (bloomValue == TriState.TRUE) return true;
-            // Explicitly disable bloom if it's set to FALSE in the metadata
-            else if (bloomValue == TriState.FALSE) return false;
+        return hasBloom(quad.materialInfo().sprite(), () -> isEmissive(quad, ambientPackedLights));
+    }
 
-            // fall through to emissivity config check if default
+    /**
+     * @param sprite   the sprite of a face
+     * @param emissive whether the face emits more light than its surroundings give it
+     * @return whether the face has bloom: its texture metadata says so, or it is emissive and emissive textures have
+     *         bloom
+     */
+    public static boolean hasBloom(@Nullable TextureAtlasSprite sprite, BooleanSupplier emissive) {
+        if (sprite != null) {
+            var metadata = getMetadata(sprite);
+            if (metadata.isPresent()) {
+                TriState bloomValue = metadata.get().bloom();
+                if (bloomValue == TriState.TRUE) return true;
+                // Explicitly disable bloom if it's set to FALSE in the metadata
+                else if (bloomValue == TriState.FALSE) return false;
+
+                // fall through to emissivity config check if default
+            }
         }
 
         if (ConfigHolder.INSTANCE.client.bloom.emissiveTexturesHaveBloom) {
-            return isEmissive(quad, ambientPackedLights);
+            return emissive.getAsBoolean();
         }
 
+        return false;
+    }
+
+    /**
+     * @return whether any of the four packed lights is brighter, in block or sky light, than the ambient light of the
+     *         same vertex
+     */
+    public static boolean isBrighterThanAmbient(IntUnaryOperator packedLights, int[] ambientPackedLights) {
+        for (int i = 0; i < 4; i++) {
+            int light = packedLights.applyAsInt(i);
+            int ambientLight = ambientPackedLights[i];
+            if (LightCoordsUtil.block(light) > LightCoordsUtil.block(ambientLight) ||
+                    LightCoordsUtil.sky(light) > LightCoordsUtil.sky(ambientLight)) {
+                return true;
+            }
+        }
         return false;
     }
 

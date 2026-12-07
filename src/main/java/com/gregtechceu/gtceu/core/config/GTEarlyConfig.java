@@ -17,7 +17,6 @@ import java.util.*;
  */
 public class GTEarlyConfig {
 
-    public static final String BLOOM_SAFE_MODE = "client.bloom.safe_mode.";
     public static final String FACE_LAYER_SAFE_MODE = "client.face_layer.safe_mode.";
     public static final String SPOILAGE = "spoilage.";
 
@@ -32,15 +31,6 @@ public class GTEarlyConfig {
         // Defines the default rules which can be configured by the user or other mods.
         // You must manually add a rule for any new mixins not covered by an existing package rule.
 
-        Option bloomSafeMode = addMixinRule(BLOOM_SAFE_MODE, false);
-        bloomSafeMode.addComment(
-                "Whether to use a 'safe mode' for bloom rendering",
-                "NOTE: may be slower than 'normal' logic, but is considerably more stable and less prone to compatibility issues with other mods.",
-                "Requires restarting the client to take effect.");
-
-        addDelegateRule("client.bloom.safemode", BLOOM_SAFE_MODE, false);
-        addDelegateRule("client.bloom.normal", BLOOM_SAFE_MODE, true);
-
         Option faceLayerSafeMode = addMixinRule(FACE_LAYER_SAFE_MODE, false);
         faceLayerSafeMode.addComment(
                 "Whether to use a 'safe mode' for layered block faces",
@@ -49,6 +39,9 @@ public class GTEarlyConfig {
 
         Option spoilageOption = addMixinRule(SPOILAGE, true);
         spoilageOption.addComment("If the spoilage system should be enabled.", "Requires restarting to take effect.");
+
+        // GT's copy of the faces with bloom from Sodium's chunk meshing
+        enableIfModPresent("client.bloom.sodium", "sodium");
 
         // hidden rules for dev-only mixins
         addHiddenRule("dev", !FMLEnvironment.isProduction());

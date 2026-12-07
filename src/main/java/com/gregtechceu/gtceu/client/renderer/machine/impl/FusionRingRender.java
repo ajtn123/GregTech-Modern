@@ -109,7 +109,7 @@ public class FusionRingRender extends DynamicRender<FusionReactorMachine, Fusion
 
         private final FusionReactorMachine machine;
 
-        private static final IRenderSetup SETUP = GTRenderTypes::lightRing;
+        private static final IRenderSetup SETUP = GTRenderTypes::bloomTriangleStrip;
 
         @Override
         public void renderBloomEffect(PoseStack poseStack, VertexConsumer buffer, EffectRenderContext context) {

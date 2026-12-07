@@ -1,12 +1,10 @@
-#version 150
+#version 330
+
+#moj_import <gtceu:bloom_pass.glsl>
 
 uniform sampler2D DiffuseSampler;
 uniform sampler2D HighlightSampler;
 uniform sampler2D MainSampler;
-uniform float BloomStrength;
-uniform float BaseBrightness;
-uniform float MaxBrightness;
-uniform float MinBrightness;
 
 in vec2 texCoord;
 out vec4 fragColor;

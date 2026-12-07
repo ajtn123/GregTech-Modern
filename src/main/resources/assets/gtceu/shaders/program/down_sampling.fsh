@@ -1,8 +1,8 @@
-#version 150
+#version 330
+
+#moj_import <gtceu:bloom_pass.glsl>
 
 uniform sampler2D DiffuseSampler;
-uniform vec2 OutSize;
-uniform vec2 InSize;
 
 in vec2 texCoord;
 
@@ -10,13 +10,14 @@ out vec4 fragColor;
 
 #define OUTPUT_SCALE_FACTOR (0.25 * 0.25 * 0.125)
 
-vec2 inTexel = 1.0 / InSize;
-vec2 inTexelInv = vec2(-inTexel.x, inTexel.y);
+// macros rather than globals: GLSL 330 needs constant initializers for globals
+#define inTexel (1.0 / InSize)
+#define inTexelInv vec2(-inTexel.x, inTexel.y)
 
-vec2 outTexel = 1.0 / OutSize;
-vec2 outTexelX = vec2(outTexel.x, 0.0);
-vec2 outTexelY = vec2(0.0, outTexel.y);
-vec2 outTexelInv = vec2(-outTexel.x, outTexel.y);
+#define outTexel (1.0 / OutSize)
+#define outTexelX vec2(outTexel.x, 0.0)
+#define outTexelY vec2(0.0, outTexel.y)
+#define outTexelInv vec2(-outTexel.x, outTexel.y)
 
 vec4 average(vec4 center, vec4 left, vec4 right, vec4 up, vec4 down, bool accountCenterColor) {
     float totalAlpha = abs(center.a - left.a) + abs(center.a - right.a) + abs(center.a - up.a) + abs(center.a - down.a);

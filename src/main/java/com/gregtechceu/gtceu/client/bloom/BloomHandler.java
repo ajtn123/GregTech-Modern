@@ -1,10 +1,10 @@
 package com.gregtechceu.gtceu.client.bloom;
 
 import com.gregtechceu.gtceu.client.particle.GTParticle;
+import com.gregtechceu.gtceu.client.renderer.GTRenderTypes;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -195,7 +195,7 @@ public class BloomHandler {
 
         void draw(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, EffectRenderContext context) {
             RenderType renderType = this.renderSetup != null ? this.renderSetup.renderType() :
-                    RenderTypes.debugQuads();
+                    GTRenderTypes.bloomQuads();
             VertexConsumer buffer = null;
 
             poseStack.pushPose();

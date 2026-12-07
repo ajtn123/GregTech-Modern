@@ -39,17 +39,9 @@ sourceSets {
         exclude 'com/gregtechceu/gtceu/core/mixins/sable/**'
         exclude 'com/gregtechceu/gtceu/core/mixins/client/customchunk/sodium/**'
         exclude 'com/gregtechceu/gtceu/core/mixins/client/customchunk/iris/**'
-        // Bloom needs a port to the 26.1 renderer (post chains, chunk layers and block rendering changed). It is
-        // off until then: BloomShaderManager reports bloom inactive. The custom chunk passes only served bloom and
-        // the Sodium face layer pass.
-        exclude 'com/gregtechceu/gtceu/client/bloom/BloomRenderer.java'
-        exclude 'com/gregtechceu/gtceu/client/bloom/BloomEventListeners.java'
-        exclude 'com/gregtechceu/gtceu/core/mixins/client/bloom/**'
+        // The custom chunk passes only served the Sodium face layer pass once bloom moved to its own meshes.
         exclude 'com/gregtechceu/gtceu/client/renderer/CustomChunkRenderPassRegistry.java'
         exclude 'com/gregtechceu/gtceu/client/renderer/CustomChunkRenderPass.java'
-        exclude 'com/gregtechceu/gtceu/core/mixins/client/bloom/normal/sodium/**'
-        exclude 'com/gregtechceu/gtceu/core/mixins/client/bloom/normal/iris/**'
-        exclude 'com/gregtechceu/gtceu/core/mixins/client/bloom/safemode/sodium/**'
         exclude 'com/gregtechceu/gtceu/common/machine/owner/ArgonautsOwner.java'
         exclude 'com/gregtechceu/gtceu/common/recipe/condition/HeraclesQuestCondition.java'
     }

@@ -1,13 +1,13 @@
-#version 150
+#version 330
+
+#moj_import <gtceu:bloom_pass.glsl>
 
 #define PI 3.141592653
 const float INV_SQRT_2PI = 1 / sqrt(2 * PI);
 
 uniform sampler2D DiffuseSampler;
-uniform float Radius;
 
 in vec2 texCoord;
-in vec2 sampleStep;
 
 out vec4 fragColor;
 
@@ -22,6 +22,10 @@ float gaussianPdf(float x, float sigma) {
 }
 
 void main() {
+    // computed by the vertex shader before 26.1, whose post passes share one vertex shader
+    vec2 oneTexel = 1.0 / InSize;
+    vec2 sampleStep = oneTexel * BlurDir * SampleStep;
+
     float weightSum = gaussianPdf(0.0, Radius);
     vec4 diffuseSum = texture(DiffuseSampler, texCoord) * weightSum;
 

@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.IGTTool;
 import com.gregtechceu.gtceu.api.item.armor.BaseArmorItem;
 import com.gregtechceu.gtceu.api.item.armor.GTArmorClientExtensions;
+import com.gregtechceu.gtceu.client.bloom.BloomShaderManager;
 import com.gregtechceu.gtceu.client.color.GTItemTintSource;
 import com.gregtechceu.gtceu.client.item.GTItemPropertyRange;
 import com.gregtechceu.gtceu.client.item.LampItemProperty;
@@ -196,6 +197,7 @@ public class ClientProxy {
     @SubscribeEvent
     public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
         GTRenderTypes.registerPipelines(event);
+        BloomShaderManager.registerPipelines(event);
     }
 
     @SubscribeEvent

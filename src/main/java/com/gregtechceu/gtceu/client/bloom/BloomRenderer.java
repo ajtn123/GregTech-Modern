@@ -1,391 +1,174 @@
 package com.gregtechceu.gtceu.client.bloom;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.client.renderer.GTRenderTypes;
-import com.gregtechceu.gtceu.client.util.TextureMetadataHelper;
-import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.core.config.GTEarlyConfig;
-import com.gregtechceu.gtceu.core.mixins.GTMixinPlugin;
-import com.gregtechceu.gtceu.core.mixins.client.bloom.BufferBuilderAccessor;
-import com.gregtechceu.gtceu.core.mixins.client.bloom.LevelRendererAccessor;
-import com.gregtechceu.gtceu.utils.ScopedValue;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.*;
-import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.renderer.DynamicUniforms;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.SectionPos;
+import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.ClientHooks;
-import net.neoforged.neoforge.client.event.AddSectionGeometryEvent;
 
-import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.blaze3d.pipeline.RenderCall;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.shaders.Uniform;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
-import lombok.Getter;
-import lombok.experimental.Accessors;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
+import org.joml.Matrix4fc;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.locks.ReadWriteLock;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
-
-import static com.gregtechceu.gtceu.api.GTValues.MODID_SODIUM;
-import static com.gregtechceu.gtceu.client.bloom.BloomShaderManager.BLOOM_TARGET;
-import static com.gregtechceu.gtceu.core.config.GTEarlyConfig.isModLoaded;
+import java.util.List;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
 
 /**
- * The actual rendering logic for bloom
+ * The actual rendering logic for bloom.
+ * <p>
+ * After the translucent particles, as before 26.1: the bloom target is cleared and given a copy of the level's depth,
+ * the bloom effects and the block faces with bloom are drawn into it, the post chain turns it into the bloom, and the
+ * result is blended onto the main target.
  */
 @ApiStatus.Internal
 @UtilityClass
 public class BloomRenderer {
 
-    static final ReadWriteLock BLOOM_RENDER_LOCK = new ReentrantReadWriteLock();
+    private static @Nullable MultiBufferSource.BufferSource effectBuffers;
 
-    @Accessors(fluent = true)
-    @Getter
-    private static final ScopedValue.Object<Supplier<VertexConsumer>> bloomChunkContext = new ScopedValue.Object<>();
-
-    public static boolean usesChunkPassBackend() {
-        return !SafeMode.enabled() && isModLoaded(MODID_SODIUM);
-    }
-
-    @ApiStatus.Internal
-    static void renderBloom(Camera camera, PoseStack poseStack, Frustum frustum,
-                            Matrix4f frustumMatrix, Matrix4f projectionMatrix, float partialTicks,
-                            LevelRenderer levelRenderer, ProfilerFiller profilerFiller) {
-        if (!BloomShaderManager.isBloomActive()) return;
-
-        Vec3 camPos = camera.getPosition();
-
-        profilerFiller.popPush("gtceu:bloom");
-        setupBloomShaderUniforms();
-        BLOOM_TARGET.copyDepthFrom(Minecraft.getInstance().getMainRenderTarget());
-        GTRenderTypes.bloom().setupRenderState();
-
-        renderSpecialBloom(camera, poseStack, frustum, partialTicks, profilerFiller);
-
-        // safe mode disabled -> use deeper, faster hackery
-        if (usesChunkPassBackend()) {
-            ((LevelRendererAccessor) levelRenderer).invokeRenderSectionLayer(GTRenderTypes.bloom(),
-                    camPos.x, camPos.y, camPos.z, frustumMatrix, projectionMatrix);
-
-            // have to re-setup here. so sad. very aw.
-            GTRenderTypes.bloom().setupRenderState();
-        }
-        // safe mode enabled -> don't draw block bloom the 'normal' way; use BloomSafeMode.drawBlockBloom instead
-        else {
-            SafeMode.drawBlockBloom(camera, poseStack, frustum, frustumMatrix, projectionMatrix, levelRenderer,
-                    profilerFiller);
-        }
-
-        processPostEffect(partialTicks, profilerFiller);
-
-        // clear state. again.
-        GTRenderTypes.bloom().clearRenderState();
-
-        // profiler section is popped by popPush() in the calling function; don't pop it here
-    }
-
-    private static void renderSpecialBloom(Camera camera, PoseStack poseStack, Frustum frustum, float partialTicks,
-                                           ProfilerFiller profilerFiller) {
-        profilerFiller.push("special");
-
-        // render state is set up & cleared in calling function
-
-        BLOOM_RENDER_LOCK.writeLock().lock();
-        try {
-            BloomHandler.initializeScheduledRenders();
-        } finally {
-            BLOOM_RENDER_LOCK.writeLock().unlock();
-        }
-        if (!BloomHandler.BLOOM_RENDERS.isEmpty()) {
-            EffectRenderContext context = EffectRenderContext.getInstance().update(camera, frustum, partialTicks);
-
-            BLOOM_RENDER_LOCK.readLock().lock();
-            try {
-                BloomHandler.BLOOM_RENDERS.forEach((renderSetup, list) -> {
-                    list.draw(poseStack, context);
-                });
-            } finally {
-                BLOOM_RENDER_LOCK.readLock().unlock();
-            }
-
-            BLOOM_RENDER_LOCK.writeLock().lock();
-            try {
-                BloomHandler.removeInvalidatedRenders();
-            } finally {
-                BLOOM_RENDER_LOCK.writeLock().unlock();
-            }
-        }
-
-        profilerFiller.pop();
-    }
-
-    private static void processPostEffect(float partialTicks, ProfilerFiller profilerFiller) {
+    static void renderBloom(Matrix4fc modelViewMatrix) {
         Minecraft minecraft = Minecraft.getInstance();
-        RenderTarget mainTarget = minecraft.getMainRenderTarget();
+        RenderTarget main = minecraft.getMainRenderTarget();
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("gtceu:bloom");
 
-        profilerFiller.push("processPostEffect");
-
-        BloomShaderManager.BLOOM_CHAIN.process(partialTicks);
-
-        mainTarget.bindWrite(false);
-
-        RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                GlStateManager.SourceFactor.ZERO,
-                GlStateManager.DestFactor.ONE);
-
-        BLOOM_TARGET.blitToScreen(mainTarget.width, mainTarget.height, false);
-        BLOOM_TARGET.unbindRead();
-
-        RenderSystem.disableBlend();
-        RenderSystem.defaultBlendFunc();
-
-        profilerFiller.pop();
-    }
-
-    private static void setupBloomShaderUniforms() {
-        final var config = ConfigHolder.INSTANCE.client.bloom;
-
-        // Forcefully insert config values to shader
-        BloomShaderManager.BLOOM_CHAIN.setUniform("DepthNear", GameRenderer.PROJECTION_Z_NEAR);
-        BloomShaderManager.BLOOM_CHAIN.setUniform("DepthFar", Minecraft.getInstance().gameRenderer.getDepthFar());
-
-        BloomShaderManager.BLOOM_CHAIN.setUniform("SampleStep", config.blurSampleStep);
-
-        BloomShaderManager.BLOOM_CHAIN.setUniform("BloomStrength", config.strength);
-        BloomShaderManager.BLOOM_CHAIN.setUniform("BaseBrightness", config.baseBrightness);
-        BloomShaderManager.BLOOM_CHAIN.setUniform("MinBrightness", config.minBrightness);
-        BloomShaderManager.BLOOM_CHAIN.setUniform("MaxBrightness", config.maxBrightness);
-    }
-
-    /// Copies bloom-enabled quads drawn with non-bloom render types
-    public static void copyBloomQuad(BakedQuad quad, int[] packedLights, @Nullable RenderType renderType,
-                                     Consumer<VertexConsumer> drawConsumer) {
-        if (renderType == GTRenderTypes.bloom()) {
+        BloomSectionMeshes.uploadBuilt();
+        BloomPostChain chain = BloomShaderManager.chain(main);
+        if (chain == null) {
+            profiler.pop();
             return;
         }
 
-        if (TextureMetadataHelper.hasBloom(quad, packedLights)) {
-            Supplier<VertexConsumer> currentVertexConsumer = bloomChunkContext().getValue();
-            if (currentVertexConsumer == null) return;
+        TextureTarget bloomTarget = chain.finalTarget();
+        CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+        encoder.clearColorAndDepthTextures(bloomTarget.getColorTexture(), 0, bloomTarget.getDepthTexture(), 1.0);
+        bloomTarget.copyDepthFrom(main);
 
-            drawConsumer.accept(currentVertexConsumer.get());
-        }
+        Camera camera = minecraft.gameRenderer.getMainCamera();
+        renderSpecialBloom(camera, bloomTarget, profiler);
+        renderBlockBloom(camera, modelViewMatrix, bloomTarget, profiler);
+
+        profiler.push("processPostEffect");
+        chain.process(main);
+        bloomTarget.blitAndBlendToTexture(main.getColorTextureView());
+        profiler.pop();
+
+        profiler.pop();
     }
 
-    /**
-     * A 'safe mode' for bloom rendering that's less intrusive but slower than the normal implementation.
-     */
-    @ApiStatus.Internal
-    @UtilityClass
-    public static class SafeMode {
+    private static void renderSpecialBloom(Camera camera, TextureTarget bloomTarget, ProfilerFiller profiler) {
+        profiler.push("special");
 
-        // it's most likely better to use ConcurrentHashMaps rather than synchronized Long2ObjectMaps for this
-        // even with the boxing overhead
-        public static Map<SectionPos, VertexBuffer> BLOOM_BUFFERS = new ConcurrentHashMap<>();
-        public static Map<SectionPos, BufferBuilder> BLOOM_BUFFER_BUILDERS = new ConcurrentHashMap<>();
-        public static Map<SectionPos, ByteBufferBuilder> BLOOM_BYTE_BUFFERS = new ConcurrentHashMap<>();
-        public static Map<SectionPos, MeshData.SortState> BLOOM_BUFFER_SORT_STATES = new ConcurrentHashMap<>();
-
-        public static boolean enabled() {
-            return GTMixinPlugin.isOptionEnabled(GTEarlyConfig.BLOOM_SAFE_MODE);
+        BloomHandler.BLOOM_RENDER_LOCK.writeLock().lock();
+        try {
+            BloomHandler.initializeScheduledRenders();
+        } finally {
+            BloomHandler.BLOOM_RENDER_LOCK.writeLock().unlock();
         }
+        if (!BloomHandler.BLOOM_RENDERS.isEmpty()) {
+            EffectRenderContext context = EffectRenderContext.getInstance().update(camera, camera.getCullFrustum(),
+                    Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+            if (effectBuffers == null) {
+                effectBuffers = MultiBufferSource.immediate(new ByteBufferBuilder(256 * 1024));
+            }
+            MultiBufferSource.BufferSource buffers = effectBuffers;
+            PoseStack poseStack = new PoseStack();
 
-        @SubscribeEvent
-        public static void registerSafeModeChunkGeometryRenderer(AddSectionGeometryEvent event) {
-            if (BloomRenderer.usesChunkPassBackend()) return;
-            if (!BloomShaderManager.isBloomActive()) return;
-
-            final BlockPos sectionMinBlock = event.getSectionOrigin().immutable();
-            final SectionPos sectionOrigin = SectionPos.of(sectionMinBlock);
-
-            event.addRenderer(context -> {
-                if (!BloomRenderer.SafeMode.BLOOM_BUFFER_BUILDERS.containsKey(sectionOrigin)) {
-                    return;
-                }
-
-                Vector3f camPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().toVector3f();
-                camPos = camPos.sub(sectionMinBlock.getX(), sectionMinBlock.getY(), sectionMinBlock.getZ());
-                VertexSorting vertexSorting = VertexSorting.byDistance(camPos);
-
-                BloomRenderer.SafeMode.bakeBloomChunkBuffers(sectionOrigin, vertexSorting);
-            });
-        }
-
-        private static void drawBlockBloom(Camera camera, PoseStack poseStack, Frustum frustum,
-                                           Matrix4f frustumMatrix, Matrix4f projectionMatrix,
-                                           LevelRenderer levelRenderer, ProfilerFiller profilerFiller) {
-            // re-setup in case someone touched-a my spaghetti
-            GTRenderTypes.bloom().setupRenderState();
-
-            Vec3 camPos = camera.getPosition();
-            profilerFiller.push("safe_mode");
-
-            ShaderInstance shader = setupBlockShaderUniforms(frustumMatrix, projectionMatrix);
-            Uniform chunkOffset = shader.CHUNK_OFFSET;
-
-            BLOOM_RENDER_LOCK.readLock().lock();
+            GpuTextureView colorOverride = RenderSystem.outputColorTextureOverride;
+            GpuTextureView depthOverride = RenderSystem.outputDepthTextureOverride;
+            RenderSystem.outputColorTextureOverride = bloomTarget.getColorTextureView();
+            RenderSystem.outputDepthTextureOverride = bloomTarget.getDepthTextureView();
+            BloomHandler.BLOOM_RENDER_LOCK.readLock().lock();
             try {
-                for (var entry : BLOOM_BUFFERS.entrySet()) {
-                    SectionPos sectionPos = entry.getKey();
-                    VertexBuffer buffer = entry.getValue();
-
-                    // noinspection ConstantValue it just isn't annotated :))
-                    if (buffer.isInvalid() || buffer.getFormat() == null) {
-                        // return early if buffer is invalid or has no vertex data
-                        continue;
-                    }
-
-                    if (chunkOffset != null) {
-                        chunkOffset.set(sectionPos.minBlockX() - (float) camPos.x(),
-                                sectionPos.minBlockY() - (float) camPos.y(),
-                                sectionPos.minBlockZ() - (float) camPos.z());
-                        chunkOffset.upload();
-                    }
-
-                    buffer.bind();
-                    buffer.draw();
-                }
+                BloomHandler.BLOOM_RENDERS.forEach((renderSetup, list) -> list.draw(poseStack, buffers, context));
             } finally {
-                BLOOM_RENDER_LOCK.readLock().unlock();
+                BloomHandler.BLOOM_RENDER_LOCK.readLock().unlock();
+                RenderSystem.outputColorTextureOverride = colorOverride;
+                RenderSystem.outputDepthTextureOverride = depthOverride;
             }
 
-            if (chunkOffset != null) {
-                chunkOffset.set(0.0f, 0.0f, 0.0f);
-            }
-            shader.clear();
-            VertexBuffer.unbind();
-
-            // pop the "safe_mode" profiler section before posting forge render stage event
-            profilerFiller.pop();
-
-            ClientHooks.dispatchRenderStage(BloomHandler.RenderStage.AFTER_BLOOM, levelRenderer,
-                    poseStack, frustumMatrix, projectionMatrix, levelRenderer.getTicks(), camera, frustum);
-        }
-
-        private static void finishBloomBuffer(SectionPos sectionPos, MeshData mesh, BufferBuilder builder,
-                                              VertexSorting vertexSorting) {
-            BLOOM_RENDER_LOCK.writeLock().lock();
+            BloomHandler.BLOOM_RENDER_LOCK.writeLock().lock();
             try {
-                BLOOM_BUFFER_BUILDERS.remove(sectionPos);
-
-                ByteBufferBuilder byteBuffer = BLOOM_BYTE_BUFFERS.remove(sectionPos);
-                if (byteBuffer != null) {
-                    MeshData.SortState sortState = mesh.sortQuads(byteBuffer, vertexSorting);
-                    assert sortState != null;
-                    BLOOM_BUFFER_SORT_STATES.put(sectionPos, sortState);
-                }
-
-                RenderCall upload = () -> {
-                    VertexBuffer vertexBuffer = BLOOM_BUFFERS.computeIfAbsent(sectionPos,
-                            $ -> new VertexBuffer(VertexBuffer.Usage.STATIC));
-                    uploadBloomBuffer(mesh, vertexBuffer);
-                };
-                if (RenderSystem.isOnRenderThread()) {
-                    upload.execute();
-                } else {
-                    RenderSystem.recordRenderCall(upload);
-                }
+                BloomHandler.removeInvalidatedRenders();
             } finally {
-                BLOOM_RENDER_LOCK.writeLock().unlock();
+                BloomHandler.BLOOM_RENDER_LOCK.writeLock().unlock();
             }
         }
 
-        private static void uploadBloomBuffer(MeshData mesh, VertexBuffer buffer) {
-            if (!buffer.isInvalid()) {
-                buffer.bind();
-                buffer.upload(mesh);
-                VertexBuffer.unbind();
+        profiler.pop();
+    }
+
+    private static void renderBlockBloom(Camera camera, Matrix4fc modelViewMatrix, TextureTarget bloomTarget,
+                                         ProfilerFiller profiler) {
+        profiler.push("blocks");
+        List<BloomSectionMeshes.SectionMesh> meshes = BloomSectionMeshes.visibleMeshes(camera.getCullFrustum());
+        if (meshes.isEmpty()) {
+            profiler.pop();
+            return;
+        }
+
+        Minecraft minecraft = Minecraft.getInstance();
+        GpuTextureView blockAtlas = minecraft.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS)
+                .getTextureView();
+        int atlasWidth = blockAtlas.getWidth(0);
+        int atlasHeight = blockAtlas.getHeight(0);
+
+        int maxIndexCount = 0;
+        DynamicUniforms.ChunkSectionInfo[] infos = new DynamicUniforms.ChunkSectionInfo[meshes.size()];
+        for (int i = 0; i < meshes.size(); i++) {
+            BloomSectionMeshes.SectionMesh mesh = meshes.get(i);
+            SectionPos pos = SectionPos.of(mesh.sectionNode());
+            infos[i] = new DynamicUniforms.ChunkSectionInfo(new Matrix4f(modelViewMatrix), pos.minBlockX(),
+                    pos.minBlockY(), pos.minBlockZ(), 1.0F, atlasWidth, atlasHeight);
+            maxIndexCount = Math.max(maxIndexCount, mesh.indexCount());
+        }
+        GpuBufferSlice[] sectionUniforms = RenderSystem.getDynamicUniforms().writeChunkSections(infos);
+
+        RenderSystem.AutoStorageIndexBuffer autoIndices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        GpuBuffer indexBuffer = autoIndices.getBuffer(maxIndexCount);
+
+        try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                () -> "GT block bloom", bloomTarget.getColorTextureView(), OptionalInt.empty(),
+                bloomTarget.getDepthTextureView(), OptionalDouble.empty())) {
+            // with Sodium the faces come from its chunk meshing, as GT's Sodium chunk pass drew them before 26.1
+            renderPass.setPipeline(GTCEu.Mods.isSodiumLoaded() ? GTRenderTypes.BLOOM_BLOCK_SODIUM_PIPELINE :
+                    GTRenderTypes.BLOOM_BLOCK_PIPELINE);
+            RenderSystem.bindDefaultUniforms(renderPass);
+            // the mipmapped block sheet as GT drew bloom before 26.1: nearest texels, linear between mip levels
+            renderPass.bindTexture("Sampler0", blockAtlas,
+                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, true));
+            renderPass.bindTexture("Sampler2", minecraft.gameRenderer.lightmap(),
+                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            renderPass.setIndexBuffer(indexBuffer, autoIndices.type());
+
+            for (int i = 0; i < meshes.size(); i++) {
+                BloomSectionMeshes.SectionMesh mesh = meshes.get(i);
+                renderPass.setUniform("ChunkSection", sectionUniforms[i]);
+                renderPass.setVertexBuffer(0, mesh.vertexBuffer());
+                renderPass.drawIndexed(0, 0, mesh.indexCount(), 1);
             }
         }
-
-        public static BufferBuilder getOrStartBloomBuffer(SectionPos sectionPos) {
-            BLOOM_RENDER_LOCK.writeLock().lock();
-            try {
-                return BLOOM_BUFFER_BUILDERS.computeIfAbsent(sectionPos, $ -> {
-                    ByteBufferBuilder byteBuffer = BLOOM_BYTE_BUFFERS.computeIfAbsent(sectionPos,
-                            unused -> new ByteBufferBuilder(GTRenderTypes.bloom().bufferSize()));
-
-                    return new BufferBuilder(byteBuffer, GTRenderTypes.bloom().mode(), GTRenderTypes.bloom().format());
-                });
-            } finally {
-                BLOOM_RENDER_LOCK.writeLock().unlock();
-            }
-        }
-
-        public static void bakeBloomChunkBuffers(SectionPos sectionPos, VertexSorting vertexSorting) {
-            if (!BloomShaderManager.isBloomActive()) return;
-
-            BufferBuilder builder = BLOOM_BUFFER_BUILDERS.get(sectionPos);
-            if (builder == null || !((BufferBuilderAccessor) builder).isBuilding()) return;
-
-            MeshData mesh = builder.build();
-            if (mesh == null) return;
-
-            finishBloomBuffer(sectionPos, mesh, builder, vertexSorting);
-        }
-
-        /// @return the shader to use for drawing block bloom.
-        private static ShaderInstance setupBlockShaderUniforms(Matrix4f frustumMatrix, Matrix4f projectionMatrix) {
-            ShaderInstance shader = RenderSystem.getShader();
-            assert shader != null;
-
-            shader.setDefaultUniforms(VertexFormat.Mode.QUADS, frustumMatrix, projectionMatrix,
-                    Minecraft.getInstance().getWindow());
-            shader.apply();
-
-            return shader;
-        }
-
-        static void invalidateLevelData() {
-            BLOOM_RENDER_LOCK.writeLock().lock();
-            try {
-                BLOOM_BUFFERS.clear();
-                BLOOM_BUFFER_BUILDERS.clear();
-                BLOOM_BYTE_BUFFERS.clear();
-                BLOOM_BUFFER_SORT_STATES.clear();
-            } finally {
-                BLOOM_RENDER_LOCK.writeLock().unlock();
-            }
-        }
-
-        static void invalidateSectionData(SectionPos sectionPos) {
-            BLOOM_RENDER_LOCK.writeLock().lock();
-
-            try {
-                BLOOM_BUFFER_BUILDERS.remove(sectionPos);
-                BLOOM_BYTE_BUFFERS.remove(sectionPos);
-                BLOOM_BUFFER_SORT_STATES.remove(sectionPos);
-                VertexBuffer buffer = BLOOM_BUFFERS.remove(sectionPos);
-
-                if (buffer != null) {
-                    if (!RenderSystem.isOnRenderThread()) {
-                        RenderSystem.recordRenderCall(buffer::close);
-                    } else {
-                        buffer.close();
-                    }
-                }
-            } finally {
-                BLOOM_RENDER_LOCK.writeLock().unlock();
-            }
-        }
+        profiler.pop();
     }
 }
