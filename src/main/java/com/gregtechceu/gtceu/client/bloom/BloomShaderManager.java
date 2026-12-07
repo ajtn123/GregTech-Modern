@@ -6,12 +6,14 @@ import com.gregtechceu.gtceu.core.config.GTEarlyConfig;
 
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Method;
+import java.util.List;
 
 /**
  * Whether bloom is on, and the post chain that draws it.
@@ -39,6 +41,11 @@ public class BloomShaderManager {
     /** Registers the pipelines of the bloom post passes. */
     public static void registerPipelines(RegisterRenderPipelinesEvent event) {
         BloomPostChain.registerPipelines(event);
+    }
+
+    /** @return the pipelines of the bloom post passes */
+    public static List<RenderPipeline> postPipelines() {
+        return BloomPostChain.PIPELINES;
     }
 
     /** Checks again whether a shader pack has been turned on or off. */

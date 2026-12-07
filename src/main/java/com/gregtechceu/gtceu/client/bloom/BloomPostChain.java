@@ -84,11 +84,11 @@ final class BloomPostChain implements AutoCloseable {
         return builder.build();
     }
 
+    static final List<RenderPipeline> PIPELINES = List.of(BLIT, BLUR, DOWN_SAMPLING, UP_SAMPLING, UNITY_COMPOSITE,
+            UNREAL_COMPOSITE);
+
     static void registerPipelines(RegisterRenderPipelinesEvent event) {
-        for (RenderPipeline pipeline : List.of(BLIT, BLUR, DOWN_SAMPLING, UP_SAMPLING, UNITY_COMPOSITE,
-                UNREAL_COMPOSITE)) {
-            event.registerPipeline(pipeline);
-        }
+        PIPELINES.forEach(event::registerPipeline);
     }
 
     private record Aux(String sampler, String target) {}

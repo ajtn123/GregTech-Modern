@@ -39,6 +39,7 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
 import com.gregtechceu.gtceu.data.model.builder.PipeModelBuilder;
 import com.gregtechceu.gtceu.data.pack.event.RegisterDynamicResourcesEvent;
+import com.gregtechceu.gtceu.integration.iris.GTIrisPipelines;
 import com.gregtechceu.gtceu.integration.kjs.GregTechKubeJSPlugin;
 import com.gregtechceu.gtceu.integration.map.ClientCacheManager;
 import com.gregtechceu.gtceu.integration.map.cache.client.GTClientCache;
@@ -162,6 +163,7 @@ public class ClientProxy {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         // FTB Chunks is not in the pack; its integration is not ported
+        event.enqueueWork(GTIrisPipelines::assign);
     }
 
     private static void initializeDynamicRenders() {
