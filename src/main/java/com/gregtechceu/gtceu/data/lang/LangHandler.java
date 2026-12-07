@@ -481,6 +481,29 @@ public class LangHandler {
         provider.add("cover.machine_controller.control", "Controller Target");
         provider.add("cover.machine_controller.redstone", "Min Redstone Strength: %d");
         provider.add("cover.machine_controller.suspend_powerfail", "Prevent Power Failing:");
+        provider.add("cover.recipe_handler_control.status", "Recipe Handling: %s, Redstone: %s");
+        provider.add("cover.recipe_handler_control.status.on", "Enabled");
+        provider.add("cover.recipe_handler_control.status.off", "Disabled");
+        provider.add("cover.recipe_handler_control.redstone_blocked", "Cut by Redstone");
+        provider.add("cover.recipe_handler_control.enabled", "Recipe Handling");
+        provider.add("cover.recipe_handler_control.enabled.tooltip",
+                "Same switch as the hatch's own button: off means recipes ignore this hatch; on means it supplies inputs and accepts outputs.");
+        provider.add("cover.recipe_handler_control.inverted", "Inverted");
+        provider.add("cover.recipe_handler_control.inverted.tooltip",
+                "Normal: allows while the signal is at or above the minimum strength. Inverted: allows while it is below.");
+        provider.add("cover.recipe_handler_control.min_strength", "Minimum Signal");
+        provider.add("cover.recipe_handler_control.min_strength.tooltip",
+                "0 ignores redstone, so only the switch decides.");
+        provider.add("item.gtceu.recipe_handler_control_cover.tooltip.0",
+                "Controls whether the item bus or fluid hatch it is attached to takes part in recipes");
+        provider.add("item.gtceu.recipe_handler_control_cover.tooltip.1",
+                "A disabled hatch supplies nothing, consumes nothing and accepts no outputs; automation keeps working");
+        provider.add("item.gtceu.recipe_handler_control_cover.tooltip.2",
+                "Minimum signal 0 ignores redstone; higher values cut recipe handling while the signal forbids it and restore it afterwards");
+        provider.add("gtceu.machine.recipe_handling.enabled",
+                "Recipe Handling: Enabled. This hatch takes part in recipes; click to disable it.");
+        provider.add("gtceu.machine.recipe_handling.disabled",
+                "Recipe Handling: Disabled. Recipes ignore this hatch: no matching, no consumption and no output. Automation keeps working; click to enable it.");
         provider.add("cover.advanced_machine_controller.section", "Auto Restart");
         provider.add("cover.advanced_machine_controller.status", "Restart State: %s");
         provider.add("cover.advanced_machine_controller.status.off", "Off");

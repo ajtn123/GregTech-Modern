@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.api.machine.mui;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IRecipeHandlingPart;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.steam.SimpleSteamMachine;
@@ -106,6 +107,10 @@ public class MachineUIPanelBuilder {
                 if (machine instanceof IDistinctPart distinctPart) {
                     attachRight.childIf(distinctPart.supportsDistinct(),
                             () -> GTMuiWidgets.createDistinctnessButton(distinctPart));
+                }
+                if (machine instanceof IRecipeHandlingPart part) {
+                    attachRight.childIf(part.hasRecipeContentHandlers(),
+                            () -> GTMuiWidgets.createRecipeHandlingButton(part));
                 }
             }
         }

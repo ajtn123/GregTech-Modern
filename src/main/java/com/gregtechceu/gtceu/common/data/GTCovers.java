@@ -84,6 +84,8 @@ public class GTCovers {
     // GTO edition
     public static final Holder<CoverDefinition> ADVANCED_MACHINE_CONTROLLER = REGISTRATE.cover(
             "advanced_machine_controller", AdvancedMachineControllerCover::new);
+    public static final Holder<CoverDefinition> RECIPE_HANDLER_CONTROL = REGISTRATE.cover(
+            "recipe_handler_control", RecipeHandlerControlCover::new);
 
     // Voiding
     public static final Holder<CoverDefinition> ITEM_VOIDING = REGISTRATE.cover("item_voiding", ItemVoidingCover::new);

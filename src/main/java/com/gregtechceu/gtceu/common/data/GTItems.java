@@ -1502,6 +1502,16 @@ public class GTItems {
             }), new CoverPlaceBehavior(GTCovers.ADVANCED_MACHINE_CONTROLLER)))
             .register();
 
+    public static ItemEntry<ComponentItem> COVER_RECIPE_HANDLER_CONTROL = REGISTRATE
+            .item("recipe_handler_control_cover", ComponentItem::new)
+            .lang("Recipe Handler Control")
+            .onRegister(attach(new TooltipBehavior(lines -> {
+                lines.add(Component.translatable("item.gtceu.recipe_handler_control_cover.tooltip.0"));
+                lines.add(Component.translatable("item.gtceu.recipe_handler_control_cover.tooltip.1"));
+                lines.add(Component.translatable("item.gtceu.recipe_handler_control_cover.tooltip.2"));
+            }), new CoverPlaceBehavior(GTCovers.RECIPE_HANDLER_CONTROL)))
+            .register();
+
     public static ItemEntry<ComponentItem> COVER_ACTIVITY_DETECTOR = REGISTRATE
             .item("activity_detector_cover", ComponentItem::new)
             .lang("Activity Detector")

@@ -20,7 +20,23 @@ public abstract class NotifiableRecipeHandlerTrait<T> extends MachineTrait imple
     @Getter
     protected boolean isDistinct;
 
+    /**
+     * GTO: whether recipes may use this handler. When off it matches, consumes and outputs nothing and shows no
+     * contents to the recipe lookup; automation still reaches the storage.
+     */
+    @SaveField
+    @SyncToClient
+    @Getter
+    protected boolean recipeHandlingActive = true;
+
     public NotifiableRecipeHandlerTrait() {}
+
+    public void setRecipeHandlingActive(boolean active) {
+        if (recipeHandlingActive == active) return;
+        recipeHandlingActive = active;
+        syncDataHolder.markClientSyncFieldDirty("recipeHandlingActive");
+        notifyListeners();
+    }
 
     public void setDistinct(boolean distinct) {
         isDistinct = distinct;

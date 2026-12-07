@@ -86,6 +86,7 @@ public class NotifiableFluidTank extends NotifiableRecipeHandlerTrait<SizedFluid
     public List<SizedFluidIngredient> handleRecipeInner(IO io, @Nullable GTRecipe recipe,
                                                         List<SizedFluidIngredient> left,
                                                         boolean simulate) {
+        if (!recipeHandlingActive) return left;
         if (io != handlerIO) return left;
         if (io != IO.IN && io != IO.OUT) return left;
 
@@ -247,6 +248,7 @@ public class NotifiableFluidTank extends NotifiableRecipeHandlerTrait<SizedFluid
 
     @Override
     public List<Object> getContents() {
+        if (!recipeHandlingActive) return new ArrayList<>();
         List<FluidStack> ingredients = new ArrayList<>();
         for (int i = 0; i < getTanks(); ++i) {
             FluidStack stack = getFluidInTank(i);
@@ -259,6 +261,7 @@ public class NotifiableFluidTank extends NotifiableRecipeHandlerTrait<SizedFluid
 
     @Override
     public double getTotalContentAmount() {
+        if (!recipeHandlingActive) return 0;
         long amount = 0;
         for (int i = 0; i < getTanks(); ++i) {
             FluidStack stack = getFluidInTank(i);

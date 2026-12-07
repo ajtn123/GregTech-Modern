@@ -93,6 +93,7 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
     @Override
     public List<SizedIngredient> handleRecipeInner(IO io, @Nullable GTRecipe recipe, List<SizedIngredient> left,
                                                    boolean simulate) {
+        if (!recipeHandlingActive) return left;
         return handleRecipe(io, recipe, left, simulate, handlerIO, storage, getMachine());
     }
 
@@ -242,6 +243,7 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
 
     @Override
     public List<Object> getContents() {
+        if (!recipeHandlingActive) return new ArrayList<>();
         List<ItemStack> stacks = new ArrayList<>();
         for (int i = 0; i < getSlots(); ++i) {
             ItemStack stack = getStackInSlot(i);
@@ -254,6 +256,7 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
 
     @Override
     public double getTotalContentAmount() {
+        if (!recipeHandlingActive) return 0;
         long amount = 0;
         for (int i = 0; i < getSlots(); ++i) {
             ItemStack stack = getStackInSlot(i);
