@@ -1,8 +1,8 @@
 package com.gregtechceu.gtceu.client.model;
 
+import net.minecraft.data.AtlasIds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 public abstract class BaseBakedModel implements GTBakedModel {
@@ -15,7 +15,7 @@ public abstract class BaseBakedModel implements GTBakedModel {
     }
 
     public static TextureAtlasSprite missingSprite() {
-        return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(TextureAtlas.LOCATION_BLOCKS)
+        return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS)
                 .getSprite(MissingTextureAtlasSprite.getLocation());
     }
 }
