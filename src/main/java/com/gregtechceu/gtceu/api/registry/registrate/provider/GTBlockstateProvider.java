@@ -18,6 +18,7 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.state.BlockState;
@@ -115,6 +116,7 @@ public class GTBlockstateProvider implements RegistrateProvider, ModelSerializer
      * ({@code gtceu:blockstates/foo.json}). Nested models are saved as files of their own first.
      */
     public void collect(BiConsumer<Identifier, JsonElement> consumer) {
+        addBlockItemDefinitions();
         for (Map.Entry<Block, IGeneratedBlockState> entry : registeredBlocks.entrySet()) {
             Identifier blockId = BuiltInRegistries.BLOCK.getKey(entry.getKey());
             consumer.accept(blockId.withPath(path -> "blockstates/" + path + ".json"),
@@ -346,6 +348,32 @@ public class GTBlockstateProvider implements RegistrateProvider, ModelSerializer
     public void simpleItem(Item item, Identifier model) {
         itemDefinitions.put(BuiltInRegistries.ITEM.getKey(item),
                 clientItem(GTItemTints.withTints(item, plainItemModel(model))));
+    }
+
+    /**
+     * Gives each block item of a block made here a client item definition, unless it has one. Before 26.1 a block
+     * item without a model of its own got {@code item/<name>}, whose parent is the block's model; 26.1 needs an
+     * {@code items/<name>.json}. It renders the item model if one was made, otherwise the block's model.
+     */
+    protected void addBlockItemDefinitions() {
+        for (Block block : registeredBlocks.keySet()) {
+            Item item = block.asItem();
+            if (item == Items.AIR) continue;
+            Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
+            if (itemDefinitions.containsKey(itemId)) continue;
+            Identifier itemModel = itemId.withPrefix(ModelProvider.ITEM_FOLDER + "/");
+            if (itemModels.generatedModels.containsKey(itemModel) ||
+                    (existingFileHelper.isEnabled() && existingFileHelper.exists(itemModel, ExistingFileHelper.MODEL))) {
+                ensureClientItem(item);
+                continue;
+            }
+            Identifier blockModel = BuiltInRegistries.BLOCK.getKey(block).withPrefix(ModelProvider.BLOCK_FOLDER + "/");
+            if (!blockModels.generatedModels.containsKey(blockModel) &&
+                    !existingFileHelper.exists(blockModel, ExistingFileHelper.MODEL)) {
+                continue;
+            }
+            itemDefinitions.put(itemId, clientItem(GTItemTints.withTints(item, plainItemModel(blockModel))));
+        }
     }
 
     /**

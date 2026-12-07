@@ -23,6 +23,7 @@
         "client.MultiPlayerGameModeMixin",
         "client.TextureAtlasMixin",
         "dev.client.KeyboardHandlerMixin",
+        "dev.datagen.BlockStateGeneratorCollectorMixin",
         "dev.datagen.ModelProviderMixin",
     ],
     "mixins": [
