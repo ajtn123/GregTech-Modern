@@ -1491,6 +1491,17 @@ public class GTItems {
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.MACHINE_CONTROLLER)))
             .register();
 
+    // GTO edition
+    public static ItemEntry<ComponentItem> COVER_ADVANCED_MACHINE_CONTROLLER = REGISTRATE
+            .item("advanced_machine_controller_cover", ComponentItem::new)
+            .lang("Advanced Machine Controller")
+            .onRegister(attach(new TooltipBehavior(lines -> {
+                lines.add(Component.translatable("item.gtceu.advanced_machine_controller_cover.tooltip.0"));
+                lines.add(Component.translatable("item.gtceu.advanced_machine_controller_cover.tooltip.1"));
+                lines.add(Component.translatable("item.gtceu.advanced_machine_controller_cover.tooltip.2"));
+            }), new CoverPlaceBehavior(GTCovers.ADVANCED_MACHINE_CONTROLLER)))
+            .register();
+
     public static ItemEntry<ComponentItem> COVER_ACTIVITY_DETECTOR = REGISTRATE
             .item("activity_detector_cover", ComponentItem::new)
             .lang("Activity Detector")

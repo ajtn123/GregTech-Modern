@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.capability.IWorkable;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.api.cover.IMachineShutdownListener;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
@@ -355,6 +356,8 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
                             runAttempt = 0;
                             // The reason recorded by setWaiting above carries over into SUSPEND.
                             setStatus(Status.SUSPEND);
+                            // GTO: lets the Advanced Machine Controller restart the machine later
+                            IMachineShutdownListener.notify(getMachine());
                         }
                     }
                     runDelay = runAttempt * 60;

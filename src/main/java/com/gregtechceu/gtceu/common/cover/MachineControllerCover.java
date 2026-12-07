@@ -160,7 +160,7 @@ public class MachineControllerCover extends CoverBehavior implements IMuiCover {
         }
     }
 
-    private boolean shouldAllowWorking() {
+    public boolean shouldAllowWorking() {
         boolean shouldAllowWorking = getInputSignal() < minRedstoneStrength;
 
         return isInverted != shouldAllowWorking;
@@ -199,9 +199,10 @@ public class MachineControllerCover extends CoverBehavior implements IMuiCover {
 
         syncManager.syncValue("controllerMode", controllerModeValue);
 
-        return ModularPanel.defaultPanel(coverDefinition.getId().getPath() + "." + data.getSide().getName(), 176, 245)
+        return ModularPanel.defaultPanel(coverDefinition.getId().getPath() + "." + data.getSide().getName(), 176,
+                245 + getExtraUIHeight())
                 .child(GTMuiWidgets.createTitleBar(() -> this.self().getAttachItem(), 176, GTGuiTextures.BACKGROUND))
-                .child(Flow.col().top(7).margin(7, 0)
+                .child(addExtraSettings(Flow.col().top(7).margin(7, 0)
                         .childPadding(2)
                         .widthRel(1.0f)
                         .coverChildrenHeight()
@@ -264,8 +265,20 @@ public class MachineControllerCover extends CoverBehavior implements IMuiCover {
                                 .child(modeColumn(controllerModeValue, ControllerMode.COVER_NORTH, Text.str("N")))
                                 .child(modeColumn(controllerModeValue, ControllerMode.COVER_SOUTH, Text.str("S")))
                                 .child(modeColumn(controllerModeValue, ControllerMode.COVER_EAST, Text.str("E")))
-                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_WEST, Text.str("W")))))
+                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_WEST, Text.str("W")))),
+                        syncManager))
                 .bindPlayerInventory();
+    }
+
+    /**
+     * Lets a subclass add rows below the controller settings.
+     */
+    protected Flow addExtraSettings(Flow column, PanelSyncManager syncManager) {
+        return column;
+    }
+
+    protected int getExtraUIHeight() {
+        return 0;
     }
 
     private Flow modeColumn(EnumSyncValue<ControllerMode> syncValue, ControllerMode mode, Text title) {

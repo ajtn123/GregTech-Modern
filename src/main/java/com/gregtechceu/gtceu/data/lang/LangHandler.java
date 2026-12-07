@@ -481,6 +481,22 @@ public class LangHandler {
         provider.add("cover.machine_controller.control", "Controller Target");
         provider.add("cover.machine_controller.redstone", "Min Redstone Strength: %d");
         provider.add("cover.machine_controller.suspend_powerfail", "Prevent Power Failing:");
+        provider.add("cover.advanced_machine_controller.section", "Auto Restart");
+        provider.add("cover.advanced_machine_controller.status", "Restart State: %s");
+        provider.add("cover.advanced_machine_controller.status.off", "Off");
+        provider.add("cover.advanced_machine_controller.status.standby", "Standby");
+        provider.add("cover.advanced_machine_controller.status.waiting", "Restarting in %s s");
+        provider.add("cover.advanced_machine_controller.auto", "Restart After Power Failure");
+        provider.add("cover.advanced_machine_controller.auto.tooltip",
+                "After the multiblock suspends itself for lack of power, it restarts once the delay has passed. It does not restart while the redstone condition forbids running.");
+        provider.add("cover.advanced_machine_controller.delay", "Restart Delay (s)");
+        provider.add("cover.advanced_machine_controller.delay.tooltip", "0 restarts on the next tick.");
+        provider.add("item.gtceu.advanced_machine_controller_cover.tooltip.0",
+                "Includes every function of the Machine Controller");
+        provider.add("item.gtceu.advanced_machine_controller_cover.tooltip.1",
+                "Restarts a multiblock after it suspends itself for lack of power, after a delay of 0 to 3600 s");
+        provider.add("item.gtceu.advanced_machine_controller_cover.tooltip.2",
+                "Machines turned off by hand or kept off by redstone are not restarted");
         provider.add("cover.machine_controller.mode.machine", "Control Machine");
         provider.add("cover.machine_controller.mode.cover_up", "Control Cover (Top)");
         provider.add("cover.machine_controller.mode.cover_down", "Control Cover (Bottom)");
