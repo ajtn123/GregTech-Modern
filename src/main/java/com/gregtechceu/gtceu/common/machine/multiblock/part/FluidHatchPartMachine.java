@@ -113,7 +113,8 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IMuiMa
     }
 
     public static int getTankCapacity(int initialCapacity, int tier) {
-        return initialCapacity * (1 << Math.min(9, tier));
+        // GTO: no cap at UHV
+        return initialCapacity * (1 << tier);
     }
 
     @Override

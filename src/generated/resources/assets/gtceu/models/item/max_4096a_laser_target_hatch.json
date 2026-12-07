@@ -1,0 +1,6 @@
+{
+  "parent": "gtceu:block/machine/max_4096a_laser_target_hatch",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/max/side"
+  }
+}

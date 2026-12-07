@@ -57,12 +57,14 @@ public class DualHatchPartMachine extends ItemBusPartMachine {
     // ***** Initialization ******//
     ////////////////////////////////
 
+    // GTO: a quarter of the initial capacity, doubled per tier, from LV
     public static int getTankCapacity(int initialCapacity, int tier) {
-        return initialCapacity * (1 << (tier - 6));
+        return initialCapacity / 4 * (1 << tier);
     }
 
+    // GTO: tier squared slots, so tier tanks
     public static int getDualHatchInventorySize(int tier) {
-        return (int) Math.pow((tier - 4), 2);
+        return tier * tier;
     }
 
     @Override

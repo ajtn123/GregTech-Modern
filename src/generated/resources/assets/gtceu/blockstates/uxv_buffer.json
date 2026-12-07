@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": {
+      "type": "gtceu:model",
+      "model": "gtceu:block/machine/uxv_buffer"
+    }
+  }
+}

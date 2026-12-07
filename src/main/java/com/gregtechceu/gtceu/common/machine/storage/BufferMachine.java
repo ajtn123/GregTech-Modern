@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.common.machine.storage;
 
+import com.gregtechceu.gtceu.common.machine.multiblock.part.DualHatchPartMachine;
+import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.TieredMachine;
@@ -26,8 +28,6 @@ import java.util.List;
 
 public class BufferMachine extends TieredMachine implements IMuiMachine {
 
-    public static final int TANK_SIZE = 64000;
-
     @SaveField
     @Getter
     protected final NotifiableItemStackHandler inventory;
@@ -42,7 +42,7 @@ public class BufferMachine extends TieredMachine implements IMuiMachine {
     public BufferMachine(BlockEntityCreationInfo info, int tier) {
         super(info, tier);
         this.inventory = attachTrait(new NotifiableItemStackHandler(getInventorySize(tier), IO.BOTH));
-        this.tank = attachTrait(new NotifiableFluidTank(getTankSize(tier), TANK_SIZE, IO.BOTH));
+        this.tank = attachTrait(new NotifiableFluidTank(getTankSize(tier), getTankCapacity(tier), IO.BOTH));
         this.autoOutput = attachTrait(new AutoOutputTrait(List.of(inventory), List.of(tank)));
     }
 
@@ -52,6 +52,11 @@ public class BufferMachine extends TieredMachine implements IMuiMachine {
 
     public static int getInventorySize(int tier) {
         return (int) Math.pow(tier + 2, 2);
+    }
+
+    // GTO: the tanks grow per tier like a fluid hatch's
+    public static int getTankCapacity(int tier) {
+        return FluidHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier);
     }
 
     public static int getTankSize(int tier) {

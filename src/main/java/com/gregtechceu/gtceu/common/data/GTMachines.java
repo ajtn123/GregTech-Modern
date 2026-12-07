@@ -572,9 +572,9 @@ public class GTMachines {
                                     BufferMachine.getInventorySize(tier)),
                             Component.translatable(
                                     "gtceu.universal.tooltip.fluid_storage_capacity_mult",
-                                    BufferMachine.getTankSize(tier), BufferMachine.TANK_SIZE))
+                                    BufferMachine.getTankSize(tier), BufferMachine.getTankCapacity(tier)))
                     .register(),
-            LV, MV, HV);
+            BUFFER_TIERS);
 
     public static final BiConsumer<ItemStack, List<Component>> CREATIVE_TOOLTIPS = (stack, list) -> list.add(
             Component.translatable("gtceu.creative_tooltip.1")
@@ -1077,10 +1077,10 @@ public class GTMachines {
                             Component.translatable("gtceu.machine.dual_hatch.import.tooltip"),
                             Component.translatable(
                                     "gtceu.universal.tooltip.item_storage_capacity",
-                                    (int) Math.pow((tier - 4), 2)),
+                                    DualHatchPartMachine.getDualHatchInventorySize(tier)),
                             Component.translatable(
                                     "gtceu.universal.tooltip.fluid_storage_capacity_mult",
-                                    (tier - 4),
+                                    tier,
                                     DualHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY,
                                             tier)),
                             Component.translatable("gtceu.part_sharing.enabled"))
@@ -1100,10 +1100,10 @@ public class GTMachines {
                             Component.translatable("gtceu.machine.dual_hatch.export.tooltip"),
                             Component.translatable(
                                     "gtceu.universal.tooltip.item_storage_capacity",
-                                    (int) Math.pow((tier - 4), 2)),
+                                    DualHatchPartMachine.getDualHatchInventorySize(tier)),
                             Component.translatable(
                                     "gtceu.universal.tooltip.fluid_storage_capacity_mult",
-                                    (tier - 4),
+                                    tier,
                                     DualHatchPartMachine.getTankCapacity(
                                             DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier)),
                             Component.translatable("gtceu.part_sharing.enabled"))

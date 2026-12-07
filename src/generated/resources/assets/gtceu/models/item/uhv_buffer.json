@@ -1,0 +1,6 @@
+{
+  "parent": "gtceu:block/machine/uhv_buffer",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uhv/side"
+  }
+}
