@@ -826,6 +826,17 @@ public class MachineLang {
                 "Specialized Access Bus that only holds valid items");
         provider.add("gtceu.machine.machine_hatch.processing_array",
                 "When in the §eProcessing Array§7, only holds machines that work in the §eProcessing Array");
+        provider.add("gtceu.machine.control_hatch.tooltip",
+                "Allows controlling multiblock operation via redstone signals input into the front face.");
+        provider.add("gtceu.machine.control_hatch.min_strength", "Min Redstone Strength");
+        provider.add("gtceu.machine.control_hatch.min_strength.tooltip",
+                "Threshold signal strength (1~15) required at the front face to trigger control.");
+        provider.add("gtceu.machine.control_hatch.inverted", "Inverted");
+        provider.add("gtceu.machine.control_hatch.inverted.tooltip",
+                "Off: the target runs while the input signal is below the minimum strength and pauses once it is reached. On: the target runs only while the input signal is at or above the minimum strength.");
+        provider.add("gtceu.machine.control_hatch.redstone_mode", "Redstone Mode");
+        provider.add("gtceu.machine.control_hatch.redstone_mode.tooltip",
+                "When enabled, machine operation is controlled by redstone signals received at the front face. When disabled, redstone is ignored and the machine runs normally.");
         provider.add("gtceu.machine.fluid_tank.max_multiblock", "Max Multiblock Size: %dx%dx%d");
         provider.add("gtceu.machine.fluid_tank.fluid", "Contains %s L of %s");
 

@@ -264,7 +264,11 @@ public class Predicates {
                                                boolean checkEnergyIn, boolean checkEnergyOut,
                                                boolean checkItemIn, boolean checkItemOut,
                                                boolean checkFluidIn, boolean checkFluidOut) {
-        MultiPredicate predicate = MultiPredicate.empty();
+        // GTO: any multiblock with recipe parts takes one Machine Control Hatch
+        MultiPredicate predicate = abilities(PartAbility.MACHINE_CONTROL)
+                .setMaxGlobalLimited(1)
+                .setPreviewCount(0)
+                .setPriority(4);
         if (checkEnergyIn) {
             for (var type : recipeType) {
                 if (type.getMaxInputs(EURecipeCapability.CAP) > 0) {

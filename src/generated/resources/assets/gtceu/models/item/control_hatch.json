@@ -1,0 +1,6 @@
+{
+  "parent": "gtceu:block/machine/control_hatch",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/mv/side"
+  }
+}

@@ -25,6 +25,7 @@ import com.gregtechceu.gtceu.common.machine.GTMachineInstanceFactories;
 import com.gregtechceu.gtceu.common.machine.electric.*;
 import com.gregtechceu.gtceu.common.machine.misc.EquipmentFoundryMachine;
 import com.gregtechceu.gtceu.common.machine.mui.TestMuiMachine;
+import com.gregtechceu.gtceu.common.machine.multiblock.part.ControlPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.*;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.monitor.AdvancedMonitorPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.monitor.MonitorPartMachine;
@@ -1009,6 +1010,18 @@ public class GTMachines {
             .modelProperty(GTMachineModelProperties.IS_TAPED, false)
             .model(createMaintenanceModel(GTCEu.id("block/machine/part/maintenance_hatch")))
             .tier(LV)
+            .register();
+
+    public static final MachineEntry<MachineDefinition> CONTROL_HATCH = REGISTRATE
+            .machine("control_hatch", ControlPartMachine::new)
+            .langValue("Machine Control Hatch")
+            .rotationState(RotationState.ALL)
+            .abilities(PartAbility.MACHINE_CONTROL)
+            .modelProperty(IS_FORMED, false)
+            .overlayTieredHullModel("hull")
+            .tooltips(Component.translatable("gtceu.machine.control_hatch.tooltip"),
+                    Component.translatable("gtceu.part_sharing.enabled"))
+            .tier(MV)
             .register();
 
     public static final MachineEntry<MachineDefinition> CONFIGURABLE_MAINTENANCE_HATCH = REGISTRATE
