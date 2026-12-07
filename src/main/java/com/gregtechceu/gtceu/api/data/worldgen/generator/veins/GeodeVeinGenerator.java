@@ -53,10 +53,12 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 @Accessors(chain = true, fluent = true)
@@ -113,18 +115,28 @@ public class GeodeVeinGenerator extends VeinGenerator {
     @Override
     public List<VeinEntry> getAllEntries() {
         RandomSource source = new LegacyRandomSource(0);
-        // listing the entries has no level; GT's geode providers do not read it
-        return List.of(
-                new VeinEntry(geodeBlockSettings.fillingProvider
-                        .mapLeft(provider -> provider.getState(null, source, BlockPos.ZERO)), 1),
-                new VeinEntry(geodeBlockSettings.innerLayerProvider
-                        .mapLeft(provider -> provider.getState(null, source, BlockPos.ZERO)), 1),
-                new VeinEntry(geodeBlockSettings.alternateInnerLayerProvider
-                        .mapLeft(provider -> provider.getState(null, source, BlockPos.ZERO)), 1),
-                new VeinEntry(geodeBlockSettings.middleLayerProvider
-                        .mapLeft(provider -> provider.getState(null, source, BlockPos.ZERO)), 1),
-                new VeinEntry(geodeBlockSettings.outerLayerProvider
-                        .mapLeft(provider -> provider.getState(null, source, BlockPos.ZERO)), 1));
+        List<VeinEntry> entries = new ArrayList<>();
+        for (var provider : List.of(geodeBlockSettings.fillingProvider, geodeBlockSettings.innerLayerProvider,
+                geodeBlockSettings.alternateInnerLayerProvider, geodeBlockSettings.middleLayerProvider,
+                geodeBlockSettings.outerLayerProvider)) {
+            provider.map(blockProvider -> Optional.ofNullable(stateWithoutLevel(blockProvider, source))
+                    .map(Either::<BlockState, Material>left), material -> Optional.of(Either.<BlockState, Material>right(material)))
+                    .ifPresent(vein -> entries.add(new VeinEntry(vein, 1)));
+        }
+        return entries;
+    }
+
+    /**
+     * @return a state of the provider for listing the vein's blocks, or {@code null} if the provider needs a level to
+     *         give one, as rule-based providers do since 26.1; GT's geode providers do not
+     */
+    private static @Nullable BlockState stateWithoutLevel(BlockStateProvider provider, RandomSource source) {
+        try {
+            // noinspection DataFlowIssue
+            return provider.getState(null, source, BlockPos.ZERO);
+        } catch (NullPointerException e) {
+            return null;
+        }
     }
 
     @Override
