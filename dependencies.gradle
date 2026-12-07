@@ -98,5 +98,5 @@ dependencies {
 
     // Minecraft 26.1.2 port: these integrations have no 26.1.2 release yet and are excluded from compilation in
     // build.gradle. REI, Create (Ponder, Flywheel), Sable and Create Aeronautics, JourneyMap,
-    // GameStages, Argonauts and Heracles. Iris compatibility waits for the renderer port.
+    // GameStages, Argonauts and Heracles. Iris is reached through its API by reflection (integration/iris).
 }
