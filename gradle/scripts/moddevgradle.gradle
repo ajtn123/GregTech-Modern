@@ -148,6 +148,10 @@ neoForge {
 
         // applies to all the run configs above
         configureEach {
+            // Jade still translates the description key NeoForge 26.1 renamed; NeoForge shows a warning screen for it
+            // in development only
+            systemProperty('neoforge.warnings.mods.info.description.hide', 'true')
+
             // Recommended logging data for a userdev environment
             // The markers can be added/remove as needed separated by commas.
             // "SCAN": For mods scan.
