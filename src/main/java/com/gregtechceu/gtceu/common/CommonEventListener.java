@@ -62,6 +62,7 @@ import com.gregtechceu.gtceu.integration.map.cache.server.ServerCache;
 import com.gregtechceu.gtceu.utils.GTStringUtils;
 import com.gregtechceu.gtceu.utils.GlobalPosWithRot;
 import com.gregtechceu.gtceu.utils.TaskHandler;
+import com.gregtechceu.gtceu.utils.dev.ParityDump;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -103,6 +104,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
@@ -278,6 +280,11 @@ public class CommonEventListener {
         ServerLevel mainLevel = event.getServer().overworld();
         WorldIDSaveData.init(mainLevel);
         CapeRegistry.registerToServer(mainLevel);
+    }
+
+    @SubscribeEvent
+    public static void serverStarted(ServerStartedEvent event) {
+        ParityDump.onServerStarted(event.getServer());
     }
 
     @SubscribeEvent

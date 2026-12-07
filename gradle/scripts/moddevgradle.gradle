@@ -100,6 +100,18 @@ neoForge {
             environment('TEST', 'true')
         }
 
+        // Writes the parity dump (utils/dev/ParityDump) to build/parity and stops; no tests run.
+        parityDump {
+            type = "gameTestServer"
+            sourceSet = sourceSets.test
+            ideName = "Parity Dump"
+
+            gameDirectory.set(file('run/parity'))
+            systemProperty('neoforge.enabledGameTestNamespaces', project.mod_id)
+            systemProperty('gtceu.parityDump', file('build/parity').absolutePath)
+            systemProperty('gtceu.parityDump.exit', 'true')
+        }
+
         gameTestClient {
             client()
             sourceSet = sourceSets.test
