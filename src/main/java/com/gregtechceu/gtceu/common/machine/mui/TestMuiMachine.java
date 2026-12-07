@@ -22,6 +22,10 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
+import brachy.modularui.drawable.schema.BlockHighlight;
+import brachy.modularui.drawable.schema.ArraySchema;
+import brachy.modularui.drawable.SchemaRenderer;
+import brachy.modularui.widgets.SchemaWidget;
 import brachy.modularui.api.IPanelHandler;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
@@ -559,8 +563,16 @@ public class TestMuiMachine extends MetaMachine implements IMuiMachine {
         page.sizeRel(1f);
         page.child(Text.str("Schema").asWidget());
 
-        // the schema widget returns once ModularUI's 26.1 schema renderer is ported
-        page.child(Text.str("Schema rendering is not ported to 26.1 yet").asWidget().pos(20, 20));
+        if (getLevel().isClientSide()) {
+            page.child(new SchemaWidget(
+                    new SchemaRenderer(ArraySchema.of(data.getPlayer(), 20))
+                            .highlightRenderer(
+                                    new BlockHighlight(Color.withAlpha(Color.GREEN.brighter(1), 0.9f), 1 / 32f))
+            /* .isometric(true) */)
+                    .enableAllInteraction(true)
+                    .pos(20, 20)
+                    .size(100, 100));
+        }
 
         return page;
     }
