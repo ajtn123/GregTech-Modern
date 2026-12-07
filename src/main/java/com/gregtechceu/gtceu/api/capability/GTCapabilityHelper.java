@@ -166,10 +166,6 @@ public class GTCapabilityHelper {
     }
 
     @Nullable
-    public static IHazardParticleContainer getHazardContainer(Level level, BlockPos pos, @Nullable Direction side) {
-        return level.getCapability(GTCapability.CAPABILITY_HAZARD_CONTAINER, pos, side);
-    }
-
     public static MedicalConditionTracker getMedicalConditionTracker(@NotNull Player entity) {
         return entity.getData(GTAttachmentTypes.MEDICAL_CONDITION_TRACKER);
     }

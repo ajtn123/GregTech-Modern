@@ -37,10 +37,5 @@ public class GTBlockEntities {
             .validBlocks(GTBlocks.OPTICAL_PIPES)
             .register();
 
-    public static final BlockEntityEntry<DuctPipeBlockEntity> DUCT_PIPE = REGISTRATE
-            .blockEntity("duct_pipe", DuctPipeBlockEntity::new)
-            .validBlocks(GTBlocks.DUCT_PIPES)
-            .register();
-
     public static void init() {}
 }

@@ -23,7 +23,6 @@ import com.gregtechceu.gtceu.common.data.models.GTModels;
 import com.gregtechceu.gtceu.common.data.worldgen.GTConfiguredFeatures;
 import com.gregtechceu.gtceu.common.item.LampBlockItem;
 import com.gregtechceu.gtceu.common.item.LaserPipeBlockItem;
-import com.gregtechceu.gtceu.common.pipelike.duct.DuctPipeType;
 import com.gregtechceu.gtceu.common.pipelike.laser.LaserPipeType;
 import com.gregtechceu.gtceu.common.pipelike.optical.OpticalPipeType;
 import com.gregtechceu.gtceu.core.mixins.BlockPropertiesAccessor;
@@ -101,7 +100,6 @@ public class GTBlocks {
 
     public static final BlockEntry<LaserPipeBlock>[] LASER_PIPES = new BlockEntry[LaserPipeType.values().length];
     public static final BlockEntry<OpticalPipeBlock>[] OPTICAL_PIPES = new BlockEntry[OpticalPipeType.values().length];
-    public static final BlockEntry<DuctPipeBlock>[] DUCT_PIPES = new BlockEntry[DuctPipeType.VALUES.length];
 
     //////////////////////////////////////
     // Pipes Blocks //
@@ -165,31 +163,8 @@ public class GTBlocks {
     }
 
     // Duct Pipe Blocks
-    private static void generateDuctPipeBlocks() {
-        GTCEu.LOGGER.debug("Generating GTCEu Duct Pipe Blocks...");
-        for (int i = 0; i < DuctPipeType.VALUES.length; ++i) {
-            registerDuctPipeBlock(i);
-        }
-        GTCEu.LOGGER.debug("Generating GTCEu Duct Pipe Blocks... Complete!");
-    }
-
-    private static void registerDuctPipeBlock(int index) {
-        var type = DuctPipeType.VALUES[index];
-        var entry = REGISTRATE
-                .block("%s_duct_pipe".formatted(type.getSerializedName()), (p) -> new DuctPipeBlock(p, type))
-                .initialProperties(() -> Blocks.IRON_BLOCK)
-                .properties(p -> p.dynamicShape().noOcclusion().forceSolidOn())
-                .gtBlockstate(GTModels::createPipeBlockModel)
-                .defaultLoot()
-                .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH)
-                .item(PipeBlockItem::new)
-                .model(() -> NonNullBiConsumer.noop())
-                .build()
-                .register();
-        DUCT_PIPES[index] = entry;
-    }
-
     //////////////////////////////////////
+
     // ****** Casing Blocks *****//
     //////////////////////////////////////
     static {
@@ -1351,7 +1326,6 @@ public class GTBlocks {
         REGISTRATE.creativeModeTab(GTCreativeModeTabs.MATERIAL_PIPE);
         generateLaserPipeBlocks();    // Laser Pipe Blocks
         generateOpticalPipeBlocks();  // Optical Pipe Blocks
-        generateDuctPipeBlocks();     // Duct Pipe Blocks
 
         // GCYM
         GCYMBlocks.init();

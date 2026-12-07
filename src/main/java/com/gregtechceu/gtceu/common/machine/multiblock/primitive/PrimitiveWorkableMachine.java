@@ -10,12 +10,9 @@ import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
-import com.gregtechceu.gtceu.common.data.GTMedicalConditions;
-import com.gregtechceu.gtceu.common.machine.trait.hazard.EnvironmentalHazardEmitterTrait;
 
 import net.neoforged.neoforge.fluids.FluidType;
 
-import lombok.Getter;
 import org.jspecify.annotations.NullMarked;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -32,9 +29,6 @@ public class PrimitiveWorkableMachine extends WorkableMultiblockMachine {
     public final NotifiableFluidTank importFluids;
     @SaveField
     public final NotifiableFluidTank exportFluids;
-
-    @Getter
-    private final EnvironmentalHazardEmitterTrait hazardEmitter;
 
     /**
      * Creates a {@link PrimitiveWorkableMachine}.
@@ -56,9 +50,6 @@ public class PrimitiveWorkableMachine extends WorkableMultiblockMachine {
         this.exportItems = attachTrait(new NotifiableItemStackHandler(exportSlots, IO.OUT));
         this.importFluids = attachTrait(new NotifiableFluidTank(fluidImportSlots, tankCapacity, IO.IN));
         this.exportFluids = attachTrait(new NotifiableFluidTank(fluidExportSlots, tankCapacity, IO.OUT));
-        this.hazardEmitter = attachTrait(
-                new EnvironmentalHazardEmitterTrait(GTMedicalConditions.CARBON_MONOXIDE_POISONING,
-                        0.1f));
     }
 
     /**
@@ -82,8 +73,5 @@ public class PrimitiveWorkableMachine extends WorkableMultiblockMachine {
         this.exportFluids = attachTrait(
                 new NotifiableFluidTank(getDefinition().getOutputSize(FluidRecipeCapability.CAP, getRecipeTypes()),
                         32 * FluidType.BUCKET_VOLUME, IO.OUT));
-        this.hazardEmitter = attachTrait(
-                new EnvironmentalHazardEmitterTrait(GTMedicalConditions.CARBON_MONOXIDE_POISONING,
-                        0.1f));
     }
 }

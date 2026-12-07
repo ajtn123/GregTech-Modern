@@ -6,12 +6,10 @@ import com.gregtechceu.gtceu.api.capability.IWorkable;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
-import com.gregtechceu.gtceu.common.capability.EnvironmentalHazardSavedData;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.CleanroomMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 
 import lombok.Getter;
@@ -58,12 +56,8 @@ public class CleanroomLogic extends RecipeLogic implements IWorkable {
     public void serverTick() {
         // always run this logic
         if (duration > 0) {
-            EnvironmentalHazardSavedData environmentalHazards = EnvironmentalHazardSavedData
-                    .getOrCreate((ServerLevel) this.getMachine().getLevel());
-            var zone = environmentalHazards.getZoneByContainedPos(getMachine().getBlockPos());
-            // all maintenance problems not being fixed or there are environmental hazards in the area
-            // means the machine does not run
-            if (maintenanceMachine == null || maintenanceMachine.getNumMaintenanceProblems() < 6 || zone != null) {
+            // all maintenance problems not being fixed means the machine does not run
+            if (maintenanceMachine == null || maintenanceMachine.getNumMaintenanceProblems() < 6) {
                 // drain the energy
                 if (!consumeEnergy()) {
                     if (progress > 0 && regressWhenWaiting) {

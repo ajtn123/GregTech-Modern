@@ -203,7 +203,6 @@ public class GTMachines {
     public static final MachineEntry<MachineDefinition>[] ASSEMBLER = new SimpleMachineBuilder(REGISTRATE, "assembler",
             GTRecipeTypes.ASSEMBLER_RECIPES)
             .tankScalingFunction(hvCappedTankSizeFunction)
-            .hasPollutionDebuff(true)
             .register();
     public static final MachineEntry<MachineDefinition>[] WELDER = new SimpleMachineBuilder(REGISTRATE, "welder",
             GTRecipeTypes.WELDER_RECIPES)
@@ -237,7 +236,6 @@ public class GTMachines {
             "chemical_reactor",
             GTRecipeTypes.CHEMICAL_RECIPES)
             .tankScalingFunction(tier -> 16 * FluidType.BUCKET_VOLUME)
-            .hasPollutionDebuff(true)
             .register();
     public static final MachineEntry<MachineDefinition>[] COMPRESSOR = new SimpleMachineBuilder(REGISTRATE,
             "compressor",
@@ -304,7 +302,6 @@ public class GTMachines {
             "laser_engraver",
             GTRecipeTypes.LASER_ENGRAVER_RECIPES)
             .tankScalingFunction(defaultTankSizeFunction)
-            .hasPollutionDebuff(true)
             .register();
     public static final MachineEntry<MachineDefinition>[] SIFTER = new SimpleMachineBuilder(REGISTRATE, "sifter",
             GTRecipeTypes.SIFTER_RECIPES)
@@ -318,7 +315,6 @@ public class GTMachines {
             "circuit_assembler",
             GTRecipeTypes.CIRCUIT_ASSEMBLER_RECIPES)
             .tankScalingFunction(hvCappedTankSizeFunction)
-            .hasPollutionDebuff(true)
             .register();
     public static final MachineEntry<MachineDefinition>[] MACERATOR = registerTieredMachines(REGISTRATE, "macerator",
             SimpleTieredMachine::new, (tier, builder) -> builder
@@ -336,7 +332,6 @@ public class GTMachines {
             "gas_collector",
             GTRecipeTypes.GAS_COLLECTOR_RECIPES)
             .tankScalingFunction(largeTankSizeFunction)
-            .hasPollutionDebuff(true)
             .register();
 
     public static final MachineEntry<MachineDefinition>[] ROCK_CRUSHER = registerTieredMachines(REGISTRATE,
@@ -372,15 +367,15 @@ public class GTMachines {
     // **** Simple Generator ****//
     //////////////////////////////////////
     public static final MachineEntry<MachineDefinition>[] COMBUSTION = registerSimpleGenerator(REGISTRATE, "combustion",
-            GTRecipeTypes.COMBUSTION_GENERATOR_FUELS, genericGeneratorTankSizeFunction, 0.1f, GTValues.LV, GTValues.MV,
+            GTRecipeTypes.COMBUSTION_GENERATOR_FUELS, genericGeneratorTankSizeFunction, GTValues.LV, GTValues.MV,
             GTValues.HV);
     public static final MachineEntry<MachineDefinition>[] STEAM_TURBINE = registerSimpleGenerator(REGISTRATE,
             "steam_turbine",
-            GTRecipeTypes.STEAM_TURBINE_FUELS, steamGeneratorTankSizeFunction, 0.0f, GTValues.LV, GTValues.MV,
+            GTRecipeTypes.STEAM_TURBINE_FUELS, steamGeneratorTankSizeFunction, GTValues.LV, GTValues.MV,
             GTValues.HV);
     public static final MachineEntry<MachineDefinition>[] GAS_TURBINE = registerSimpleGenerator(REGISTRATE,
             "gas_turbine",
-            GTRecipeTypes.GAS_TURBINE_FUELS, genericGeneratorTankSizeFunction, 0.1f, GTValues.LV, GTValues.MV,
+            GTRecipeTypes.GAS_TURBINE_FUELS, genericGeneratorTankSizeFunction, GTValues.LV, GTValues.MV,
             GTValues.HV);
 
     //////////////////////////////////////

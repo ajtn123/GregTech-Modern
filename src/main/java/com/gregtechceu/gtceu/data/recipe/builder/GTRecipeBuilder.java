@@ -9,7 +9,6 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.ItemMaterialInfo;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
-import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
@@ -1277,22 +1276,6 @@ public class GTRecipeBuilder {
 
     public GTRecipeBuilder posY(int min, int max) {
         return posY(min, max, false);
-    }
-
-    public GTRecipeBuilder environmentalHazard(MedicalCondition condition, boolean reverse) {
-        return addCondition(new EnvironmentalHazardCondition(condition).setReverse(reverse));
-    }
-
-    public GTRecipeBuilder environmentalHazard(MedicalCondition condition) {
-        return environmentalHazard(condition, false);
-    }
-
-    public GTRecipeBuilder environmentalHazard(Holder<MedicalCondition> condition, boolean reverse) {
-        return addCondition(new EnvironmentalHazardCondition(condition.value()).setReverse(reverse));
-    }
-
-    public GTRecipeBuilder environmentalHazard(Holder<MedicalCondition> condition) {
-        return environmentalHazard(condition, false);
     }
 
     public final GTRecipeBuilder adjacentFluids(Fluid... fluids) {

@@ -27,7 +27,6 @@ public final class GTRecipeConditions {
     public static final RegistryEntry<RecipeConditionType<?>, RecipeConditionType<CleanroomCondition>> CLEANROOM = register("cleanroom", CleanroomCondition::new, CleanroomCondition.CODEC);
     public static final RegistryEntry<RecipeConditionType<?>, RecipeConditionType<EUToStartCondition>> EU_TO_START = register("eu_to_start", EUToStartCondition::new, EUToStartCondition.CODEC);
     public static final RegistryEntry<RecipeConditionType<?>, RecipeConditionType<ResearchCondition>> RESEARCH = register("research", ResearchCondition::new, ResearchCondition.CODEC);
-    public static final RegistryEntry<RecipeConditionType<?>, RecipeConditionType<EnvironmentalHazardCondition>> ENVIRONMENTAL_HAZARD = register("environmental_hazard", EnvironmentalHazardCondition::new, EnvironmentalHazardCondition.CODEC);
     public static final RegistryEntry<RecipeConditionType<?>, RecipeConditionType<DaytimeCondition>> DAYTIME = register("daytime", DaytimeCondition::new, DaytimeCondition.CODEC);
     public static RegistryEntry<RecipeConditionType<?>, RecipeConditionType<FTBQuestCondition>> FTB_QUEST;
 //     public static RecipeConditionType<GameStageCondition> GAMESTAGE;

@@ -3,8 +3,6 @@ package com.gregtechceu.gtceu.common.machine.multiblock.part;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
-import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
-import com.gregtechceu.gtceu.api.capability.IHazardParticleContainer;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
@@ -14,9 +12,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredPartMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
-import com.gregtechceu.gtceu.common.data.GTMedicalConditions;
 import com.gregtechceu.gtceu.common.data.GTParticleTypes;
-import com.gregtechceu.gtceu.common.machine.trait.hazard.EnvironmentalHazardEmitterTrait;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.BlockPos;
@@ -52,16 +48,11 @@ public class MufflerPartMachine extends TieredPartMachine implements IMuiMachine
     private final CustomItemStackHandler inventory;
 
     private @Nullable TickableSubscription snowSubscription;
-    @Getter
-    private final EnvironmentalHazardEmitterTrait hazardEmitter;
 
     public MufflerPartMachine(BlockEntityCreationInfo info, int tier) {
         super(info, tier);
         this.recoveryChance = Math.max(1, tier * 10);
         this.inventory = new CustomItemStackHandler((int) Math.pow(tier + 1, 2));
-        this.hazardEmitter = attachTrait(
-                new EnvironmentalHazardEmitterTrait(GTMedicalConditions.CARBON_MONOXIDE_POISONING,
-                        2.5f / Math.max(tier, 1)));
     }
 
     //////////////////////////////////////
@@ -100,7 +91,6 @@ public class MufflerPartMachine extends TieredPartMachine implements IMuiMachine
 
     @Override
     public void afterWorking(WorkableMultiblockMachine controller) {
-        hazardEmitter.emitHazard();
         var supplier = controller.getDefinition().getRecoveryItems();
         if (supplier != null) {
             recoverItemsTable(supplier.get());
@@ -139,9 +129,7 @@ public class MufflerPartMachine extends TieredPartMachine implements IMuiMachine
 
     public boolean isFrontFaceFree() {
         var frontPos = getBlockPos().relative(getFrontFacing());
-        return getLevel().getBlockState(frontPos).isAir() ||
-                GTCapabilityHelper.getHazardContainer(getLevel(),
-                        frontPos, getFrontFacing().getOpposite()) != null;
+        return getLevel().getBlockState(frontPos).isAir();
     }
 
     public void emitPollutionParticles() {
@@ -149,13 +137,6 @@ public class MufflerPartMachine extends TieredPartMachine implements IMuiMachine
         var facing = getFrontFacing();
         Vector3d normal = new Vector3d(
                 facing.getStepX(), facing.getStepY(), facing.getStepZ());
-
-        IHazardParticleContainer container = GTCapabilityHelper.getHazardContainer(getLevel(),
-                pos.relative(facing), facing.getOpposite());
-        if (container != null) {
-            // do not emit particles if front face has a duct on it.
-            return;
-        }
 
         var center = pos.getCenter();
 

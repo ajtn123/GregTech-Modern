@@ -10,7 +10,6 @@ import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidPipeProperties;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
-import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.PropertyFluidFilter;
 import com.gregtechceu.gtceu.api.machine.*;
@@ -34,7 +33,6 @@ import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry
 import com.gregtechceu.gtceu.client.renderer.machine.*;
 import com.gregtechceu.gtceu.common.block.BoilerFireboxType;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.gregtechceu.gtceu.common.data.GTMedicalConditions;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
@@ -58,7 +56,6 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -70,7 +67,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-import brachy.modularui.api.drawable.Text;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
@@ -238,11 +234,9 @@ public class GTMachineUtils {
     public static MachineEntry<MachineDefinition>[] registerSimpleGenerator(GTRegistrate registrate, String name,
                                                                             DeferredHolder<RecipeType<?>, GTRecipeType> recipeType,
                                                                             Int2IntFunction tankScalingFunction,
-                                                                            float hazardStrengthPerOperation,
                                                                             int... tiers) {
         return registerTieredMachines(registrate, name,
-                (holder, tier) -> new SimpleGeneratorMachine(holder, tier, hazardStrengthPerOperation * tier,
-                        tankScalingFunction),
+                (holder, tier) -> new SimpleGeneratorMachine(holder, tier, tankScalingFunction),
                 (tier, builder) -> builder
                         .langValue("%s %s Generator %s".formatted(VLVH[tier], toEnglishName(name), VLVT[tier]))
                         .rotationState(RotationState.ALL)
@@ -703,16 +697,6 @@ public class GTMachineUtils {
         return null;
     }
 
-    public static Component environmentRequirement(Holder<MedicalCondition> condition) {
-        // Dynamic to avoid resolving the medical condition holder until the component is actually used.
-        return Text.dynamic(() -> Component.translatable("gtceu.recipe.environmental_hazard.reverse",
-                condition.value().getTranslatableName()));
-    }
-
-    public static Component defaultEnvironmentRequirement() {
-        return environmentRequirement(GTMedicalConditions.CARBON_MONOXIDE_POISONING);
-    }
-
     public static BiConsumer<ItemStack, List<Component>> TANK_TOOLTIPS = (stack, list) -> {
         var largeContent = stack.get(GTDataComponents.LARGE_FLUID_CONTENT);
         if (largeContent != null) {
@@ -784,8 +768,6 @@ public class GTMachineUtils {
         @Setter
         private Supplier<RecipeLogic> recipeLogic = RecipeLogic::new;
         @Setter
-        private boolean hasPollutionDebuff = false;
-        @Setter
         private PanelFactory panelFactory = null;
         private int[] tiers = ELECTRIC_TIERS;
 
@@ -809,16 +791,7 @@ public class GTMachineUtils {
             return registerTieredMachines(registrate, name,
                     (holder, tier) -> new SimpleTieredMachine(holder, tier, recipeLogic.get(), tankScalingFunction),
                     (tier, builder) -> {
-                        if (hasPollutionDebuff) {
-                            builder.recipeModifiers(GTRecipeModifiers.ENVIRONMENT_REQUIREMENT
-                                    .apply(GTMedicalConditions.CARBON_MONOXIDE_POISONING, 100 * tier),
-                                    GTRecipeModifiers.OC_NON_PERFECT)
-                                    .conditionalTooltip(defaultEnvironmentRequirement(),
-                                            ConfigHolder.INSTANCE.gameplay.environmentalHazards);
-                        } else {
-                            builder.recipeModifier(GTRecipeModifiers.OC_NON_PERFECT);
-                        }
-                        builder
+                        builder.recipeModifier(GTRecipeModifiers.OC_NON_PERFECT)
                                 .langValue("%s %s %s".formatted(VLVH[tier], toEnglishName(name), VLVT[tier]))
                                 .rotationState(RotationState.NON_Y_AXIS)
                                 .recipeType(recipeType)

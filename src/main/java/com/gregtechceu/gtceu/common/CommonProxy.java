@@ -459,8 +459,6 @@ public class CommonProxy {
                 itemPipe.attachCapabilities(event);
             } else if (block instanceof LaserPipeBlock laserPipe) {
                 laserPipe.attachCapabilities(event);
-            } else if (block instanceof DuctPipeBlock duct) {
-                duct.attachCapabilities(event);
             } else if (block instanceof MetaMachineBlock machine) {
                 machine.attachCapabilities(event);
             } else if (block instanceof OpticalPipeBlock optical) {
