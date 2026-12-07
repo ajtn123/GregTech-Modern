@@ -301,6 +301,17 @@ public class FluidBuilder {
                     .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                     .properties(p -> p.mapColor(GTUtil.determineMapColor(material.getMaterialRGB())))
                     .setData(ProviderType.LANG, NonNullBiConsumer.noop())
+                    // Registrate 26.1 expects a hand-written block model, as vanilla's water has; the block model
+                    // only gives the block's particles their texture
+                    .blockstate(() -> (ctx, prov) -> {
+                        var model = net.minecraft.client.data.models.model.ModelTemplates.PARTICLE_ONLY.create(
+                                ctx.getEntry(), net.minecraft.client.data.models.model.TextureMapping.particle(
+                                        new net.minecraft.client.resources.model.sprite.Material(still)),
+                                prov.modelOutput);
+                        prov.blockStateOutput.accept(net.minecraft.client.data.models.BlockModelGenerators
+                                .createSimpleBlock(ctx.getEntry(),
+                                        net.minecraft.client.data.models.BlockModelGenerators.plainVariant(model)));
+                    })
                     .register();
         } else {
             builder.noBlock();
