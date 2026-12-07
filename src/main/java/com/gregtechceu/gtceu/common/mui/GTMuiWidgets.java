@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.cover.IMuiCover;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
+import com.gregtechceu.gtceu.api.machine.feature.IOverclockMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IVoidable;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
@@ -253,6 +254,38 @@ public class GTMuiWidgets {
         return createToggleButton(autoOutput::allowsFluidInputFromOutputSide,
                 autoOutput::setAllowFluidInputFromOutputSide, GTGuiTextures.BUTTON_FLUID_ALLOW_INPUT_OUTPUT,
                 "gtceu.gui.fluid_input_from_output");
+    }
+
+    /**
+     * GTO: the overclock count limit. Left click or scrolling up raises it, right click or scrolling down lowers it,
+     * middle click resets it.
+     */
+    public static ButtonWidget<?> createOverclockCountButton(IOverclockMachine machine, PanelSyncManager syncManager) {
+        IntSyncValue value = new IntSyncValue(machine::getOverclockCountLimit, machine::setOverclockCountLimit)
+                .allowC2S();
+        syncManager.syncValue("overclockCountLimit", value);
+        return new ButtonWidget<>()
+                .size(18)
+                .overlay(Text.dynamic(() -> Component.literal(Integer.toString(value.getIntValue()))))
+                .onMousePressed((context, b) -> {
+                    int limit = value.getIntValue();
+                    if (b == InputConstants.MOUSE_BUTTON_LEFT) limit++;
+                    else if (b == InputConstants.MOUSE_BUTTON_RIGHT) limit--;
+                    else if (b == InputConstants.MOUSE_BUTTON_MIDDLE) limit = IOverclockMachine.MAX_OVERCLOCK_COUNT;
+                    value.setValue(Math.clamp(limit, 0, IOverclockMachine.MAX_OVERCLOCK_COUNT));
+                    return true;
+                })
+                .onMouseScrolled((context, scrollX, scrollY) -> {
+                    int limit = value.getIntValue() + (scrollY > 0 ? 1 : -1);
+                    value.setValue(Math.clamp(limit, 0, IOverclockMachine.MAX_OVERCLOCK_COUNT));
+                    return true;
+                })
+                .tooltipAutoUpdate(true)
+                .tooltipBuilder(t -> {
+                    t.addLine(Text.dynamic(() -> Component.translatable("gtceu.gui.overclock_count.title",
+                            value.getIntValue())));
+                    t.addLine(Text.lang("gtceu.gui.overclock_count.tooltip"));
+                });
     }
 
     public static ButtonWidget<?> createRecipeTypeButton(WorkableElectricMultiblockMachine workableMultiblock,

@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.api.recipe;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.feature.IOverclockMachine;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
@@ -73,7 +74,11 @@ public interface OverclockingLogic {
         int maximumTier = GTUtil.getOCTierByVoltage(maxVoltage);
         int OCs = maximumTier - recipeTier;
         if (recipeTier == GTValues.ULV) OCs--;
-        if (OCs == 0) return ModifierFunction.IDENTITY;
+        // GTO: the machine's overclock count limit
+        if (machine instanceof IOverclockMachine overclockMachine) {
+            OCs = Math.min(OCs, overclockMachine.getOverclockCountLimit());
+        }
+        if (OCs <= 0) return ModifierFunction.IDENTITY;
 
         int maxParallels;
         if (!shouldParallel || this == PERFECT_OVERCLOCK || this == NON_PERFECT_OVERCLOCK) { // don't parallel

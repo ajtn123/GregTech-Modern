@@ -41,6 +41,9 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
     protected @Nullable EnergyContainerList energyContainer;
     @Getter
     protected int tier;
+    /** GTO: how many times recipes may overclock; 0 disables overclocking. */
+    @SaveField
+    protected int overclockCountLimit = MAX_OVERCLOCK_COUNT;
     @SaveField
     @Getter
     protected boolean batchEnabled;
@@ -123,6 +126,16 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
 
     @Override
     public void setOverclockTier(int tier) {}
+
+    @Override
+    public int getOverclockCountLimit() {
+        return overclockCountLimit;
+    }
+
+    @Override
+    public void setOverclockCountLimit(int count) {
+        overclockCountLimit = Math.clamp(count, 0, MAX_OVERCLOCK_COUNT);
+    }
 
     @Override
     public long getOverclockVoltage() {

@@ -2528,6 +2528,8 @@
   "gtceu.gui.overclock.off": "X",
   "gtceu.gui.overclock.range": "[%2$s '%1$s] sɹǝı⟘ ǝןqɐןıɐʌⱯ",
   "gtceu.gui.overclock.title": "ɹǝı⟘ ʞɔoןɔɹǝʌO",
+  "gtceu.gui.overclock_count.title": "%1$s :ʇıɯıꞀ ʇunoƆ ʞɔoןɔɹǝʌO",
+  "gtceu.gui.overclock_count.tooltip": "˙ʇı sʇǝsǝɹ ʞɔıןɔ ǝןppıɯ 'ʇı sɹǝʍoן uʍop ןןoɹɔs ɹo ʞɔıןɔ ʇɥbıɹ 'ʇı sǝsıɐɹ dn ןןoɹɔs ɹo ʞɔıןɔ ʇɟǝꞀ ˙buıʞɔoןɔɹǝʌo sǝןqɐsıp 0 ؛ʞɔoןɔɹǝʌo ʎɐɯ sǝdıɔǝɹ sǝɯıʇ ʎuɐɯ ʍoH",
   "gtceu.gui.pattern_buffer.set_custom_name": " :ǝɯɐN ɯoʇsnƆ ʇǝS",
   "gtceu.gui.silktouch.disabled.0": "˙ǝןqɐuƎ oʇ ʞɔıןƆ :pǝןqɐsıᗡ ɥɔno⟘ ʞןıS",
   "gtceu.gui.silktouch.disabled.1": "˙ǝuıɥɔɐɯ ǝןpı uɐ sǝɹınbǝɹ buıɥɔʇıʍSㄥ§",

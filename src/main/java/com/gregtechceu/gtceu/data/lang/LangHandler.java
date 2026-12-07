@@ -504,6 +504,9 @@ public class LangHandler {
                 "Recipe Handling: Enabled. This hatch takes part in recipes; click to disable it.");
         provider.add("gtceu.machine.recipe_handling.disabled",
                 "Recipe Handling: Disabled. Recipes ignore this hatch: no matching, no consumption and no output. Automation keeps working; click to enable it.");
+        provider.add("gtceu.gui.overclock_count.title", "Overclock Count Limit: %s");
+        provider.add("gtceu.gui.overclock_count.tooltip",
+                "How many times recipes may overclock; 0 disables overclocking. Left click or scroll up raises it, right click or scroll down lowers it, middle click resets it.");
         provider.add("cover.advanced_machine_controller.section", "Auto Restart");
         provider.add("cover.advanced_machine_controller.status", "Restart State: %s");
         provider.add("cover.advanced_machine_controller.status.off", "Off");

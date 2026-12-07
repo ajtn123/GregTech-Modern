@@ -95,6 +95,10 @@ public class MachineUIPanelBuilder {
 
                 attachRight.child(GTMuiWidgets.createVoidingButton(workableMultiblockMachine));
 
+                if (machine instanceof WorkableElectricMultiblockMachine electric) {
+                    attachRight.child(GTMuiWidgets.createOverclockCountButton(electric, syncManager));
+                }
+
                 if (machine.getDefinition().getRecipeTypes().length > 1 &&
                         machine instanceof WorkableElectricMultiblockMachine workableMachine) {
                     attachRight.child(GTMuiWidgets.createRecipeTypeButton(workableMachine, syncManager));
