@@ -686,7 +686,8 @@ public class GTRecipeTypes {
                                 .circuitMeta(i + 1);
 
                         int ratio = RecipeHelper.getRatioForDistillery(input, output, outputItem);
-                        int recipeDuration = (int) (recipeBuilder.duration * OverclockingLogic.STD_DURATION_FACTOR_INV);
+                        // GTO: half the tower's duration, where upstream takes twice it
+                        int recipeDuration = recipeBuilder.duration / 2;
                         boolean shouldDivide = ratio != 1;
 
                         boolean fluidsDivisible = RecipeHelper.isFluidStackDivisibleForDistillery(input, ratio) &&
