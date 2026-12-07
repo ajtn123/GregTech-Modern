@@ -5,28 +5,64 @@
       "faces": {
         "down": {
           "texture": "#side",
-          "tintindex": 0
+          "tintindex": 0,
+          "uv": [
+            5,
+            0,
+            11,
+            16
+          ]
         },
         "east": {
           "texture": "#side",
-          "tintindex": 0
+          "tintindex": 0,
+          "uv": [
+            0,
+            5,
+            16,
+            11
+          ]
         },
         "north": {
           "cullface": "north",
           "texture": "#end",
-          "tintindex": 1
+          "tintindex": 1,
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         },
         "south": {
           "texture": "#side",
-          "tintindex": 0
+          "tintindex": 0,
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         },
         "up": {
           "texture": "#side",
-          "tintindex": 0
+          "tintindex": 0,
+          "uv": [
+            5,
+            0,
+            11,
+            16
+          ]
         },
         "west": {
           "texture": "#side",
-          "tintindex": 0
+          "tintindex": 0,
+          "uv": [
+            0,
+            5,
+            16,
+            11
+          ]
         }
       },
       "from": [
@@ -44,23 +80,53 @@
       "faces": {
         "down": {
           "texture": "#side_overlay",
-          "tintindex": 2
+          "tintindex": 2,
+          "uv": [
+            5,
+            0,
+            11,
+            16
+          ]
         },
         "east": {
           "texture": "#side_overlay",
-          "tintindex": 2
+          "tintindex": 2,
+          "uv": [
+            0,
+            5,
+            16,
+            11
+          ]
         },
         "south": {
           "texture": "#side_overlay",
-          "tintindex": 2
+          "tintindex": 2,
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         },
         "up": {
           "texture": "#side_overlay",
-          "tintindex": 2
+          "tintindex": 2,
+          "uv": [
+            5,
+            0,
+            11,
+            16
+          ]
         },
         "west": {
           "texture": "#side_overlay",
-          "tintindex": 2
+          "tintindex": 2,
+          "uv": [
+            0,
+            5,
+            16,
+            11
+          ]
         }
       },
       "from": [

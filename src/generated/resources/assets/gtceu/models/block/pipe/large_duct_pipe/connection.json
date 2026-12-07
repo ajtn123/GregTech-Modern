@@ -6,23 +6,53 @@
         "down": {
           "cullface": "down",
           "texture": "#end",
-          "tintindex": 1
+          "tintindex": 1,
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
         },
         "east": {
           "texture": "#side",
-          "tintindex": 0
+          "tintindex": 0,
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ]
         },
         "north": {
           "texture": "#side",
-          "tintindex": 0
+          "tintindex": 0,
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ]
         },
         "south": {
           "texture": "#side",
-          "tintindex": 0
+          "tintindex": 0,
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ]
         },
         "west": {
           "texture": "#side",
-          "tintindex": 0
+          "tintindex": 0,
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ]
         }
       },
       "from": [

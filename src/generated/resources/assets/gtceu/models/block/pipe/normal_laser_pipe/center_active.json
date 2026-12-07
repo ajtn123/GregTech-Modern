@@ -5,27 +5,63 @@
       "faces": {
         "down": {
           "texture": "#side",
-          "tintindex": 0
+          "tintindex": 0,
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         },
         "east": {
           "texture": "#side",
-          "tintindex": 0
+          "tintindex": 0,
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         },
         "north": {
           "texture": "#side",
-          "tintindex": 0
+          "tintindex": 0,
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         },
         "south": {
           "texture": "#side",
-          "tintindex": 0
+          "tintindex": 0,
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         },
         "up": {
           "texture": "#side",
-          "tintindex": 0
+          "tintindex": 0,
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         },
         "west": {
           "texture": "#side",
-          "tintindex": 0
+          "tintindex": 0,
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         }
       },
       "from": [
@@ -47,7 +83,13 @@
             "light_emission": 15
           },
           "texture": "#side_overlay",
-          "tintindex": 2
+          "tintindex": 2,
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         },
         "east": {
           "neoforge_data": {
@@ -55,7 +97,13 @@
             "light_emission": 15
           },
           "texture": "#side_overlay",
-          "tintindex": 2
+          "tintindex": 2,
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         },
         "north": {
           "neoforge_data": {
@@ -63,7 +111,13 @@
             "light_emission": 15
           },
           "texture": "#side_overlay",
-          "tintindex": 2
+          "tintindex": 2,
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         },
         "south": {
           "neoforge_data": {
@@ -71,7 +125,13 @@
             "light_emission": 15
           },
           "texture": "#side_overlay",
-          "tintindex": 2
+          "tintindex": 2,
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         },
         "up": {
           "neoforge_data": {
@@ -79,7 +139,13 @@
             "light_emission": 15
           },
           "texture": "#side_overlay",
-          "tintindex": 2
+          "tintindex": 2,
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         },
         "west": {
           "neoforge_data": {
@@ -87,7 +153,13 @@
             "light_emission": 15
           },
           "texture": "#side_overlay",
-          "tintindex": 2
+          "tintindex": 2,
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
         }
       },
       "from": [
