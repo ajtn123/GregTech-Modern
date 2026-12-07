@@ -14,8 +14,7 @@ neoForge {
         from(file)
         publish(file)
     }
-    // TODO(26.1.2): re-enable after the access transformers are updated for 26.1.2
-    validateAccessTransformers = false
+    validateAccessTransformers = true
 
     interfaceInjectionData {
         var file = project.file('injected_interfaces/interfaces.json')
