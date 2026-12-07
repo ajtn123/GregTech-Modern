@@ -1,36 +1,25 @@
 package com.gregtechceu.gtceu.integration.map.xaeros.worldmap.ore;
 
-import com.gregtechceu.gtceu.api.data.chemical.material.Material;
-import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconType;
-import com.gregtechceu.gtceu.api.data.worldgen.ores.GeneratedVeinMetadata;
-import com.gregtechceu.gtceu.client.util.RenderUtil;
-import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.integration.map.GroupingMapRenderer;
-import com.gregtechceu.gtceu.integration.map.layer.builtin.OreRenderLayer;
 import com.gregtechceu.gtceu.integration.map.xaeros.common.ore.OreVeinElement;
+import com.gregtechceu.gtceu.integration.map.xaeros.common.ore.OreVeinIcon;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.inventory.InventoryMenu;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import xaero.map.element.MapElementReader;
-import xaero.map.element.MapElementRenderProvider;
-import xaero.map.element.MapElementRenderer;
+import xaero.map.element.MapElementGraphics;
+import xaero.map.element.render.ElementReader;
+import xaero.map.element.render.ElementRenderInfo;
+import xaero.map.element.render.ElementRenderLocation;
+import xaero.map.element.render.ElementRenderProvider;
+import xaero.map.element.render.ElementRenderer;
 import xaero.map.graphics.renderer.multitexture.MultiTextureRenderTypeRendererProvider;
 
 public class OreVeinElementRenderer extends
-                                    MapElementRenderer<OreVeinElement, OreVeinElementContext, OreVeinElementRenderer> {
-
-    protected static final Identifier STONE = Identifier.withDefaultNamespace("block/stone");
+                                    ElementRenderer<OreVeinElement, OreVeinElementContext, OreVeinElementRenderer> {
 
     protected OreVeinElementRenderer(OreVeinElementContext context,
-                                     MapElementRenderProvider<OreVeinElement, OreVeinElementContext> provider,
-                                     MapElementReader<OreVeinElement, OreVeinElementContext, OreVeinElementRenderer> reader) {
+                                     ElementRenderProvider<OreVeinElement, OreVeinElementContext> provider,
+                                     ElementReader<OreVeinElement, OreVeinElementContext, OreVeinElementRenderer> reader) {
         super(context, provider, reader);
     }
 
@@ -40,90 +29,30 @@ public class OreVeinElementRenderer extends
     }
 
     @Override
-    public void beforeRender(int location, Minecraft mc, GuiGraphicsExtractor guiGraphics,
-                             double cameraX, double cameraZ, double mouseX, double mouseZ,
-                             float brightness, double scale, double screenSizeBasedScale, TextureManager textureManager,
-                             Font fontRenderer,
-                             MultiBufferSource.BufferSource renderTypeBuffers,
-                             MultiTextureRenderTypeRendererProvider rendererProvider,
-                             boolean pre) {}
+    public void preRender(ElementRenderInfo renderInfo, MultiBufferSource.BufferSource renderTypeBuffers,
+                          MultiTextureRenderTypeRendererProvider rendererProvider, boolean shadow) {}
 
     @Override
-    public void afterRender(int location, Minecraft mc, GuiGraphicsExtractor guiGraphics,
-                            double cameraX, double cameraZ, double mouseX, double mouseZ,
-                            float brightness, double scale, double screenSizeBasedScale,
-                            TextureManager textureManager, Font fontRenderer,
-                            MultiBufferSource.BufferSource renderTypeBuffers,
-                            MultiTextureRenderTypeRendererProvider rendererProvider,
-                            boolean pre) {}
+    public void postRender(ElementRenderInfo renderInfo, MultiBufferSource.BufferSource renderTypeBuffers,
+                           MultiTextureRenderTypeRendererProvider rendererProvider, boolean shadow) {}
 
     @Override
-    public void renderElementPre(int location, OreVeinElement w, boolean hovered,
-                                 Minecraft mc, GuiGraphicsExtractor guiGraphics,
-                                 double cameraX, double cameraZ, double mouseX, double mouseZ,
-                                 float brightness, double scale, double screenSizeBasedScale,
-                                 TextureManager textureManager, Font fontRenderer,
-                                 MultiBufferSource.BufferSource renderTypeBuffers,
-                                 MultiTextureRenderTypeRendererProvider rendererProvider,
-                                 float optionalScale, double partialX, double partialY,
-                                 boolean cave,
-                                 float partialTicks) {}
+    public void renderElementShadow(OreVeinElement element, boolean hovered, float optionalScale, double partialX,
+                                    double partialY, ElementRenderInfo renderInfo, MapElementGraphics graphics,
+                                    MultiBufferSource.BufferSource renderTypeBuffers,
+                                    MultiTextureRenderTypeRendererProvider rendererProvider) {}
 
     @Override
-    public boolean renderElement(int location, OreVeinElement element,
-                                 boolean hovered,
-                                 Minecraft mc, GuiGraphicsExtractor graphics,
-                                 double cameraX, double cameraZ, double mouseX, double mouseZ,
-                                 float brightness, double scale, double screenSizeBasedScale,
-                                 TextureManager textureManager, Font fontRenderer,
-                                 MultiBufferSource.BufferSource renderTypeBuffers,
-                                 MultiTextureRenderTypeRendererProvider rendererProvider,
-                                 int elementIndex, double optionalDepth, float optionalScale,
-                                 double partialX, double partialY,
-                                 boolean cave, float partialTicks) {
-        GeneratedVeinMetadata vein = element.getVein();
-        int iconSize = ConfigHolder.INSTANCE.compat.minimap.oreIconSize;
-
-        Material material = OreRenderLayer.getMaterial(vein);
-        int materialARGB = material == null ? 0xFFFFFFFF : material.getMaterialARGB();
-        float[] colors = RenderUtil.floats(materialARGB);
-        RenderSystem.setShaderColor(1, 1, 1, 1);
-
-        Identifier oreTexture = MaterialIconType.rawOre
-                .getItemTexturePath(material.getMaterialIconSet(), true);
-        if (oreTexture != null) {
-            var oreSprite = Minecraft.getInstance()
-                    .getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                    .apply(oreTexture);
-            graphics.blit(-iconSize / 2, -iconSize / 2, 200, iconSize, iconSize,
-                    oreSprite, colors[0], colors[1], colors[2], 1);
-        }
-
-        oreTexture = MaterialIconType.rawOre.getItemTexturePath(material.getMaterialIconSet(), "secondary", true);
-        if (oreTexture != null) {
-            int materialSecondaryARGB = material.getMaterialSecondaryARGB();
-            colors = RenderUtil.floats(materialSecondaryARGB);
-            var oreSprite = Minecraft.getInstance()
-                    .getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                    .apply(oreTexture);
-            graphics.blit(-iconSize / 2, -iconSize / 2, 200, iconSize, iconSize,
-                    oreSprite, colors[0], colors[1], colors[2], 1);
-        }
-
-        RenderSystem.setShaderColor(1, 1, 1, 1);
-        int borderColor = ConfigHolder.INSTANCE.compat.minimap.getBorderColor(materialARGB | 0xFF000000);
-        if ((borderColor & 0xFF000000) != 0) {
-            int thickness = iconSize / 16;
-            graphics.fill(-iconSize / 2, -iconSize / 2, iconSize, thickness, borderColor);
-            graphics.fill(-iconSize / 2, -iconSize / 2 - thickness, iconSize, thickness, borderColor);
-            graphics.fill(-iconSize / 2, -iconSize / 2, thickness, iconSize, borderColor);
-            graphics.fill(-iconSize / 2 - thickness, -iconSize / 2, thickness, iconSize, borderColor);
-        }
+    public boolean renderElement(OreVeinElement element, boolean hovered, double optionalDepth, float optionalScale,
+                                 double partialX, double partialY, ElementRenderInfo renderInfo,
+                                 MapElementGraphics graphics, MultiBufferSource.BufferSource renderTypeBuffers,
+                                 MultiTextureRenderTypeRendererProvider rendererProvider) {
+        OreVeinIcon.draw(graphics.pose(), renderTypeBuffers, element, true);
         return true;
     }
 
     @Override
-    public boolean shouldRender(int location, boolean pre) {
+    public boolean shouldRender(ElementRenderLocation location, boolean shadow) {
         return GroupingMapRenderer.getInstance().doShowLayer("ore_veins");
     }
 

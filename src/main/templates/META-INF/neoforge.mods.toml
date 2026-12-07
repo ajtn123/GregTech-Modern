@@ -24,8 +24,12 @@ credits = "GregoriusT, Mr_Touchyou, Zerrens for making GregTech and textures, th
 [[mixins]]
     config = "mixin_configs/${mod_id}-jei.mixins.json"
     requiredMods = ["jei"]
-# TODO(26.1): restore the ftbchunks, xaerominimap and xaeroworldmap mixin configs (mixin_configs/) once the map
-#  integrations are ported; their mixin classes are excluded from the build.
+[[mixins]]
+    config = "mixin_configs/${mod_id}-xaerominimap.mixins.json"
+    requiredMods = ["xaerominimap"]
+[[mixins]]
+    config = "mixin_configs/${mod_id}-xaeroworldmap.mixins.json"
+    requiredMods = ["xaeroworldmap"]
 [[accessTransformers]]
     file = "META-INF/accesstransformer.cfg"
 

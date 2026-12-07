@@ -33,12 +33,9 @@ sourceSets {
         exclude 'com/gregtechceu/gtceu/integration/sable/**'
         exclude 'com/gregtechceu/gtceu/integration/sodium/**'
         exclude 'com/gregtechceu/gtceu/integration/map/journeymap/**'
-        // Xaero's maps and FTB Chunks reworked their map APIs for 26.1; these integrations are not ported yet
-        exclude 'com/gregtechceu/gtceu/integration/map/xaeros/**'
+        // FTB Chunks is not in the pack; its integration is not ported
         exclude 'com/gregtechceu/gtceu/integration/map/ftbchunks/**'
         exclude 'com/gregtechceu/gtceu/core/mixins/ftbchunks/**'
-        exclude 'com/gregtechceu/gtceu/core/mixins/xaerominimap/**'
-        exclude 'com/gregtechceu/gtceu/core/mixins/xaeroworldmap/**'
         exclude 'com/gregtechceu/gtceu/core/mixins/sable/**'
         exclude 'com/gregtechceu/gtceu/core/mixins/client/customchunk/sodium/**'
         exclude 'com/gregtechceu/gtceu/core/mixins/client/customchunk/iris/**'

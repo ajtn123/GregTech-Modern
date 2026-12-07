@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.integration.map;
 
+import com.gregtechceu.gtceu.integration.map.xaeros.XaerosRenderer;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.worldgen.ores.GeneratedVeinMetadata;
@@ -26,8 +27,11 @@ public class GroupingMapRenderer extends GenericMapRenderer {
 
     static {
         Map<String, GenericMapRenderer> renderers = new HashMap<>();
-        // TODO(26.1): JourneyMap integration is not ported yet
-        // TODO(26.1): Xaero's maps and FTB Chunks integrations are not ported yet
+        // JourneyMap and FTB Chunks are not in the pack; their integrations are not ported
+        var toggle = ConfigHolder.INSTANCE.compat.minimap.toggle;
+        if (toggle.xaerosMapIntegration && GTCEu.isModLoaded(GTValues.MODID_XAEROS_MINIMAP)) {
+            renderers.put(GTValues.MODID_XAEROS_MINIMAP, new XaerosRenderer());
+        }
 
         instance = new GroupingMapRenderer(renderers);
     }

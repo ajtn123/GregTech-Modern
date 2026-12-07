@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.integration.map;
 
+import com.gregtechceu.gtceu.integration.map.xaeros.XaeroWaypointHandler;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.config.ConfigHolder;
@@ -26,7 +27,12 @@ public class WaypointManager {
     private static boolean active = false;
 
     public static void init() {
-        // TODO(26.1): Xaero's maps, JourneyMap and FTB Chunks waypoint handlers are not ported yet
+        // JourneyMap and FTB Chunks are not in the pack; their waypoint handlers are not ported
+        var toggle = ConfigHolder.INSTANCE.compat.minimap.toggle;
+        if (toggle.xaerosMapIntegration && GTCEu.isModLoaded(GTValues.MODID_XAEROS_MINIMAP)) {
+            WaypointManager.registerWaypointHandler(new XaeroWaypointHandler());
+            active = true;
+        }
     }
 
     private static final Set<IWaypointHandler> handlers = new HashSet<>();

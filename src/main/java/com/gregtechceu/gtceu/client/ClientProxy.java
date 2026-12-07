@@ -165,7 +165,7 @@ public class ClientProxy {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
-        // TODO(26.1): FTB Chunks integration is not ported yet
+        // FTB Chunks is not in the pack; its integration is not ported
     }
 
     private static void initializeDynamicRenders() {
