@@ -48,14 +48,19 @@ public class QuantumChestItemRender extends DynamicRender<QuantumChestMachine, Q
     }
 
     @Override
+    public boolean rendersItems() {
+        return true;
+    }
+
+    @Override
     public void renderByItem(ItemStack stack, ItemDisplayContext displayContext,
                              PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         if (CREATIVE_CHEST_ITEM == null) CREATIVE_CHEST_ITEM = GTMachines.CREATIVE_ITEM.asItem();
 
         LargeItemContent content = stack.get(GTDataComponents.LARGE_ITEM_CONTENT);
         if (content != null) {
+            // 26.1 item renders draw in the block's space, as in the world
             poseStack.pushPose();
-            poseStack.translate(-0.5f, -0.5f, -0.5f);
 
             ItemStack itemStack = content.stored();
             long storedAmount = content.amount();

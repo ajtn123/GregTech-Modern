@@ -42,6 +42,13 @@ public class MachineModelBuilder<T extends ModelBuilder<T>> extends CustomLoader
     @Getter
     private final MachineDefinition owner;
     private final List<DynamicRender<?, ?>> dynamicRenders = new ArrayList<>();
+
+    /**
+     * Whether a dynamic render of this model draws the machine's item.
+     */
+    public boolean rendersItems() {
+        return dynamicRenders.stream().anyMatch(DynamicRender::rendersItems);
+    }
     @Getter
     private final Map<PartialState<T>, ConfiguredModelList> models = new LinkedHashMap<>();
     @Getter

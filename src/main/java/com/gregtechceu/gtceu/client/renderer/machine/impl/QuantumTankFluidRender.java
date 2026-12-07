@@ -51,6 +51,11 @@ public class QuantumTankFluidRender extends DynamicRender<QuantumTankMachine, Qu
     }
 
     @Override
+    public boolean rendersItems() {
+        return true;
+    }
+
+    @Override
     public void renderByItem(ItemStack stack, ItemDisplayContext displayContext,
                              PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         if (CREATIVE_FLUID_ITEM == null) CREATIVE_FLUID_ITEM = GTMachines.CREATIVE_FLUID.asItem();

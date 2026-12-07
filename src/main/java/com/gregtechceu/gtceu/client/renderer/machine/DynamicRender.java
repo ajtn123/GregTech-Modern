@@ -38,4 +38,12 @@ public abstract class DynamicRender<T extends IMachineFeature, S extends Dynamic
     public boolean isBlockEntityRenderer() {
         return true;
     }
+
+    /**
+     * Whether {@link #renderByItem} draws anything. The items of machines with such a render get a client item that
+     * draws it.
+     */
+    public boolean rendersItems() {
+        return false;
+    }
 }

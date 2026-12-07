@@ -1,23 +1,35 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "gtceu:item/uxv_quantum_tank",
-    "tints": [
+    "type": "minecraft:composite",
+    "models": [
       {
-        "type": "gtceu:item_tint",
-        "index": 0
+        "type": "minecraft:model",
+        "model": "gtceu:item/uxv_quantum_tank",
+        "tints": [
+          {
+            "type": "gtceu:item_tint",
+            "index": 0
+          },
+          {
+            "type": "gtceu:item_tint",
+            "index": 1
+          },
+          {
+            "type": "gtceu:item_tint",
+            "index": 2
+          },
+          {
+            "type": "gtceu:item_tint",
+            "index": 3
+          }
+        ]
       },
       {
-        "type": "gtceu:item_tint",
-        "index": 1
-      },
-      {
-        "type": "gtceu:item_tint",
-        "index": 2
-      },
-      {
-        "type": "gtceu:item_tint",
-        "index": 3
+        "type": "minecraft:special",
+        "base": "gtceu:item/uxv_quantum_tank",
+        "model": {
+          "type": "gtceu:machine_item"
+        }
       }
     ]
   }

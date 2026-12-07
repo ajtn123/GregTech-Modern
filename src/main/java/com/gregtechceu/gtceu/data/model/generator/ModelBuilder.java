@@ -64,6 +64,10 @@ public class ModelBuilder<T extends ModelBuilder<T>> extends ModelFile {
         return parent;
     }
 
+    public @Nullable CustomLoaderBuilder<T> getCustomLoader() {
+        return customLoader;
+    }
+
     public T parent(ModelFile parent) {
         Preconditions.checkNotNull(parent, "Parent must not be null");
         parent.assertExistence();

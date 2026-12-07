@@ -13,6 +13,7 @@ import com.gregtechceu.gtceu.client.renderer.GTRenderTypes;
 import com.gregtechceu.gtceu.client.item.LampItemProperty;
 import com.gregtechceu.gtceu.client.model.GTUnbakedBlockStateModel;
 import com.gregtechceu.gtceu.client.model.item.FacadeItemModel;
+import com.gregtechceu.gtceu.client.renderer.item.MachineItemSpecialRenderer;
 import com.gregtechceu.gtceu.client.model.machine.MachineModelLoader;
 import com.gregtechceu.gtceu.client.model.pipe.PipeModel;
 import com.gregtechceu.gtceu.client.model.pipe.PipeModelLoader;
@@ -66,6 +67,7 @@ import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyE
 import net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
+import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -189,6 +191,11 @@ public class ClientProxy {
     @SubscribeEvent
     public static void registerItemModels(RegisterItemModelsEvent event) {
         event.register(FacadeItemModel.ID, FacadeItemModel.Unbaked.MAP_CODEC);
+    }
+
+    @SubscribeEvent
+    public static void registerSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {
+        event.register(MachineItemSpecialRenderer.ID, MachineItemSpecialRenderer.Unbaked.MAP_CODEC);
     }
 
     @SubscribeEvent

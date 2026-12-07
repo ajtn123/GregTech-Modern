@@ -1,5 +1,8 @@
 package com.gregtechceu.gtceu.api.registry.registrate.provider;
 
+import com.gregtechceu.gtceu.data.model.generator.ModelBuilder;
+import com.gregtechceu.gtceu.data.model.builder.MachineModelBuilder;
+import com.gregtechceu.gtceu.client.renderer.item.MachineItemSpecialRenderer;
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
 import com.gregtechceu.gtceu.data.GTProviderTypes;
 import com.gregtechceu.gtceu.api.data.RotationState;
@@ -397,7 +400,31 @@ public class GTBlockstateProvider implements RegistrateProvider, ModelSerializer
         if (model != null && !model.getOverrides().isEmpty()) {
             itemModel = rangeDispatch(itemModel, model.getOverrides());
         }
+        if (model != null && model.getParent() != null &&
+                blockModels.generatedModels.get(model.getParent().getLocation()) instanceof ModelBuilder<?> parent &&
+                parent.getCustomLoader() instanceof MachineModelBuilder<?> machine && machine.rendersItems()) {
+            itemModel = withMachineItemRender(itemModel, modelId);
+        }
         itemDefinitions.put(itemId, clientItem(itemModel));
+    }
+
+    /**
+     * Draws the machine's item renders, such as a quantum chest's contents, over its model.
+     */
+    private static JsonObject withMachineItemRender(JsonObject itemModel, Identifier model) {
+        JsonObject renderer = new JsonObject();
+        renderer.addProperty("type", MachineItemSpecialRenderer.ID.toString());
+        JsonObject special = new JsonObject();
+        special.addProperty("type", "minecraft:special");
+        special.addProperty("base", model.toString());
+        special.add("model", renderer);
+        com.google.gson.JsonArray models = new com.google.gson.JsonArray();
+        models.add(itemModel);
+        models.add(special);
+        JsonObject composite = new JsonObject();
+        composite.addProperty("type", "minecraft:composite");
+        composite.add("models", models);
+        return composite;
     }
 
     private static JsonObject clientItem(JsonObject itemModel) {
