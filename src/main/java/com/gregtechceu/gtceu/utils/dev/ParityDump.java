@@ -81,7 +81,7 @@ public final class ParityDump {
         try {
             new ParityDump().write(server, Path.of(dir));
             GTCEu.LOGGER.info("Parity dump written to {}", dir);
-        } catch (Exception e) {
+        } catch (Throwable e) {
             GTCEu.LOGGER.error("Parity dump failed", e);
         }
         // the test world is thrown away; halting the game test server would exit with -1
@@ -136,6 +136,11 @@ public final class ParityDump {
         save(dir, "recipes", recipes);
 
         save(dir, "config", reflect(ConfigHolder.INSTANCE, 0));
+
+        JsonObject tags = new JsonObject();
+        tags.add("item", tags(BuiltInRegistries.ITEM));
+        tags.add("fluid", tags(BuiltInRegistries.FLUID));
+        save(dir, "tags", tags);
     }
 
     /**
@@ -238,6 +243,18 @@ public final class ParityDump {
         return names.size() == 1 ? names.get(0) : names.toString();
     }
 
+    /** Each tag's members, for comparing tag ingredients with the GTO edition's item ingredients. */
+    private JsonObject tags(Registry<?> registry) {
+        JsonObject out = new JsonObject();
+        new TreeMap<String, HolderSet.Named<?>>(registry.getTags()
+                .collect(java.util.stream.Collectors.toMap(t -> "#" + t.key().location(), t -> t))).forEach((k, set) -> {
+                    JsonArray a = new JsonArray();
+                    set.stream().map(h -> name((Object) h)).sorted().forEach(a::add);
+                    out.add(k, a);
+                });
+        return out;
+    }
+
     private static <T> JsonArray ids(Registry<T> registry) {
         JsonArray a = new JsonArray();
         registry.keySet().stream().filter(k -> k.getNamespace().equals(GTCEu.MOD_ID)).map(Identifier::toString)
@@ -327,7 +344,7 @@ public final class ParityDump {
         if (o instanceof Supplier<?> supplier && depth <= MAX_DEPTH) {
             try {
                 return reflect(supplier.get(), depth + 1);
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 return new JsonPrimitive("<supplier " + e.getClass().getSimpleName() + ">");
             }
         }
@@ -375,7 +392,7 @@ public final class ParityDump {
                     try {
                         f.setAccessible(true);
                         out.add(f.getName(), reflect(f.get(o), depth + 1));
-                    } catch (Exception e) {
+                    } catch (Throwable e) {
                         out.addProperty(f.getName(), "<" + e.getClass().getSimpleName() + ">");
                     }
                 }
