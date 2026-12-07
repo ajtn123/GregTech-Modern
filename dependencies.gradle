@@ -1,15 +1,25 @@
 configurations {
     xaeroMap { transitive = false }
+    sodiumMod { transitive = false }
 }
 
 dependencies {
     xaeroMap(forge.xaerosworldmap)
+    sodiumMod(forge.sodium)
 }
 
 // Xaero's maps need XaeroLib, which is not published on its own: the map jars embed it under META-INF/jarjar.
 def extractXaeroLib = tasks.register("extractXaeroLib", Sync) {
     from({ zipTree(configurations.xaeroMap.singleFile).matching { include "META-INF/jarjar/xaerolib-*.jar" } })
     into(layout.buildDirectory.dir("xaerolib"))
+    eachFile { path = name }
+    includeEmptyDirs = false
+}
+
+// Sodium's published jar nests the mod jar under META-INF/jarjar; GT compiles its bloom mixins against that one.
+def extractSodium = tasks.register("extractSodium", Sync) {
+    from({ zipTree(configurations.sodiumMod.singleFile).matching { include "META-INF/jarjar/*sodium*-mod.jar" } })
+    into(layout.buildDirectory.dir("sodium"))
     eachFile { path = name }
     includeEmptyDirs = false
 }
@@ -67,6 +77,13 @@ dependencies {
     compileOnly(forge.curios)
     localRuntime(forge.curios)
 
+    // Sodium: GT copies the faces with bloom from Sodium's chunk meshing (core/mixins/client/bloom/sodium)
+    compileOnly(files(layout.buildDirectory.dir("sodium").map { it.asFileTree.matching { include "*.jar" } })
+            .builtBy(extractSodium))
+    if (providers.gradleProperty("withSodium").isPresent()) {
+        clientLocalRuntime(forge.sodium)
+    }
+
     // CC: Tweaked
     compileOnly(forge.cc.tweaked.core.api)
     compileOnly(forge.cc.tweaked.forge.api)
@@ -81,5 +98,5 @@ dependencies {
 
     // Minecraft 26.1.2 port: these integrations have no 26.1.2 release yet and are excluded from compilation in
     // build.gradle. REI, Create (Ponder, Flywheel), Sable and Create Aeronautics, JourneyMap,
-    // GameStages, Argonauts and Heracles. Sodium and Iris compatibility waits for the renderer port.
+    // GameStages, Argonauts and Heracles. Iris compatibility waits for the renderer port.
 }

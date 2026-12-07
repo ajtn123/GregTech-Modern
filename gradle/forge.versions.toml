@@ -23,6 +23,7 @@ xaerosMinimap = "neoforge-26.1.2-26.6.2"
 ## modrinth maven ##
 jade = "26.1.12+neoforge"
 modernfix = "5.27.27+mc26.1.2"
+sodium = "mc26.1.2-0.9.2-neoforge"
 
 [libraries]
 registrate          = { module = "com.tterrag.registrate:Registrate", version.ref = "registrate" }
@@ -48,6 +49,7 @@ xaerosminimap       = { module = "maven.modrinth:xaeros-minimap", version.ref = 
 
 jade                = { module = "maven.modrinth:jade", version.ref = "jade" }
 modernfix           = { module = "maven.modrinth:modernfix", version.ref = "modernfix" }
+sodium              = { module = "maven.modrinth:sodium", version.ref = "sodium" }
 
 cc-tweaked-core-api   = { module = "cc.tweaked:cc-tweaked-26.1.2-core-api", version.ref = "ccTweaked" }
 cc-tweaked-forge-api  = { module = "cc.tweaked:cc-tweaked-26.1.2-forge-api", version.ref = "ccTweaked" }
