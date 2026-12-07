@@ -99,6 +99,11 @@ public class ItemTagLoader {
                 .add(ChemicalHelper.getItemOrThrow(plate, TreatedWood))
                 .add(ChemicalHelper.getItemOrThrow(plate, Wood));
 
+        // every tier's circuit tag exists, though GT has no circuits past UHV: 26.1 rejects recipes that name a tag
+        // that does not exist, and machine recipes up to MAX use them. Addons and packs fill the higher tiers.
+        for (var circuits : CustomTags.CIRCUITS_ARRAY) {
+            provider.tag(circuits);
+        }
         provider.tag(CustomTags.CIRCUITS)
                 .addTag(CustomTags.ULV_CIRCUITS)
                 .addTag(CustomTags.LV_CIRCUITS)
