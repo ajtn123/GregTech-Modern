@@ -150,3 +150,8 @@ jacocoTestReport {
         }))
     }
 }
+
+// GTO edition port: ship the license and the GTO notice in the jar
+tasks.named("jar") {
+    from("LICENSE", "NOTICE-GTO.md")
+}

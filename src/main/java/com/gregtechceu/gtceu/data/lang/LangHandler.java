@@ -348,6 +348,19 @@ public class LangHandler {
         provider.add("cover.filter.blacklist.disabled", "Whitelist");
         provider.add("cover.filter.blacklist.enabled", "Blacklist");
         provider.add("cover.tag_filter.title", "Tag Filter");
+        multilineLang(provider, "cover.id_filter.info",
+                "§bFilter by registry id§r: separate entries with commas / spaces, multiple allowed.\n" +
+                        "Mod id only (§6minecraft§r) matches the whole mod; §6minecraft:iron§r matches ids starting with it; without a colon the path prefix works too (§6iron§r).");
+        provider.add("cover.nbt_filter.strict", "Exact Match");
+        provider.add("cover.nbt_filter.slot.tooltip", "Put an item here to copy its data");
+        multilineLang(provider, "cover.nbt_filter.info",
+                "Matches the item's component data, written as SNBT, e.g. §6{\"minecraft:damage\":5}§r.\n" +
+                        "Off: the item must contain the written data. On: its data must be exactly equal.");
+        provider.add("cover.durability_filter.min", "Min Durability %");
+        provider.add("cover.durability_filter.max", "Max Durability %");
+        provider.add("cover.durability_filter.reverse", "Outside Range");
+        provider.add("cover.durability_filter.info",
+                "Matches by remaining durability in percent (0~100). Items without durability never match; turn the switch on to match outside the range.");
         multilineLang(provider, "cover.tag_filter.info",
                 """
                         §bAccepts complex expressions

@@ -19,6 +19,7 @@ import com.gregtechceu.gtceu.utils.ResearchManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -188,6 +189,18 @@ public class GTDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<TagFilter<FluidStack, Fluid>>> FLUID_TAG_FILTER = DATA_COMPONENTS
             .registerComponentType("fluid_tag_filter",
                     builder -> builder.persistent(TagFilter.codec(FluidStack::getFluid, stack -> stack.typeHolder().tags())));
+
+    // GTO edition filters
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<IdFilter<ItemStack, Item>>> ITEM_ID_FILTER = DATA_COMPONENTS
+            .registerComponentType("item_id_filter",
+                    builder -> builder.persistent(IdFilter.codec(ItemStack::getItem, BuiltInRegistries.ITEM::getKey)));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<IdFilter<FluidStack, Fluid>>> FLUID_ID_FILTER = DATA_COMPONENTS
+            .registerComponentType("fluid_id_filter",
+                    builder -> builder.persistent(IdFilter.codec(FluidStack::getFluid, BuiltInRegistries.FLUID::getKey)));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ComponentItemFilter>> ITEM_NBT_FILTER = DATA_COMPONENTS
+            .registerComponentType("item_nbt_filter", builder -> builder.persistent(ComponentItemFilter.CODEC));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<DurabilityItemFilter>> ITEM_DURABILITY_FILTER = DATA_COMPONENTS
+            .registerComponentType("item_durability_filter", builder -> builder.persistent(DurabilityItemFilter.CODEC));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompositeFilter<ItemStack>>> COMPOSITE_ITEM_FILTER = DATA_COMPONENTS
             .registerComponentType("item_composite_filter",

@@ -46,6 +46,7 @@ import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
 import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.stats.Stats;
@@ -1414,6 +1415,47 @@ public class GTItems {
             .onRegister(attach(
                     new FilterBehaviour<>(FluidStack.class, () -> new TagFilter<>(FluidStack::getFluid,
                             f -> f.getFluid().defaultFluidState().tags()), GTDataComponents.FLUID_TAG_FILTER),
+                    new CoverPlaceBehavior(GTCovers.FLUID_FILTER)))
+            .onRegister(
+                    materialInfo(() -> new ItemMaterialInfo(new MaterialStack(GTMaterials.Zinc, GTValues.M * 3 / 2))))
+            .register();
+
+    // GTO edition filters
+    public static ItemEntry<ComponentItem> ID_ITEM_FILTER = REGISTRATE
+            .item("item_id_filter", ComponentItem::new)
+            .lang("Item ID Filter")
+            .onRegister(attach(
+                    new FilterBehaviour<>(ItemStack.class,
+                            () -> new IdFilter<>(ItemStack::getItem, BuiltInRegistries.ITEM::getKey),
+                            GTDataComponents.ITEM_ID_FILTER),
+                    new CoverPlaceBehavior(GTCovers.ITEM_FILTER)))
+            .onRegister(materialInfo(() -> new ItemMaterialInfo(new MaterialStack(GTMaterials.Zinc, GTValues.M * 2))))
+            .register();
+    public static ItemEntry<ComponentItem> NBT_ITEM_FILTER = REGISTRATE
+            .item("item_nbt_filter", ComponentItem::new)
+            .lang("Item NBT Filter")
+            .onRegister(attach(
+                    new FilterBehaviour<>(ItemStack.class, ComponentItemFilter::new,
+                            GTDataComponents.ITEM_NBT_FILTER),
+                    new CoverPlaceBehavior(GTCovers.ITEM_FILTER)))
+            .onRegister(materialInfo(() -> new ItemMaterialInfo(new MaterialStack(GTMaterials.Zinc, GTValues.M * 2))))
+            .register();
+    public static ItemEntry<ComponentItem> DURABILITY_ITEM_FILTER = REGISTRATE
+            .item("item_durability_filter", ComponentItem::new)
+            .lang("Item Durability Filter")
+            .onRegister(attach(
+                    new FilterBehaviour<>(ItemStack.class, DurabilityItemFilter::new,
+                            GTDataComponents.ITEM_DURABILITY_FILTER),
+                    new CoverPlaceBehavior(GTCovers.ITEM_FILTER)))
+            .onRegister(materialInfo(() -> new ItemMaterialInfo(new MaterialStack(GTMaterials.Zinc, GTValues.M * 2))))
+            .register();
+    public static ItemEntry<ComponentItem> ID_FLUID_FILTER = REGISTRATE
+            .item("fluid_id_filter", ComponentItem::new)
+            .lang("Fluid ID Filter")
+            .onRegister(attach(
+                    new FilterBehaviour<>(FluidStack.class,
+                            () -> new IdFilter<>(FluidStack::getFluid, BuiltInRegistries.FLUID::getKey),
+                            GTDataComponents.FLUID_ID_FILTER),
                     new CoverPlaceBehavior(GTCovers.FLUID_FILTER)))
             .onRegister(
                     materialInfo(() -> new ItemMaterialInfo(new MaterialStack(GTMaterials.Zinc, GTValues.M * 3 / 2))))
