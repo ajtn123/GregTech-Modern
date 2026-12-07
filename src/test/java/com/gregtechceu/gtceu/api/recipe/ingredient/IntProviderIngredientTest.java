@@ -13,19 +13,19 @@ import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ParallelHatchPartMachine;
+import com.gregtechceu.gtceu.gametest.framework.BeforeBatch;
+import com.gregtechceu.gtceu.gametest.framework.GameTest;
+import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
+import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.BeforeBatch;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.testframework.annotation.ForEachTest;
 import net.neoforged.testframework.annotation.TestHolder;
 
@@ -202,17 +202,17 @@ public class IntProviderIngredientTest {
      */
     private static BusHolder getBussesAndFormLCR(GameTestHelper helper) {
         WorkableMultiblockMachine controller = (WorkableMultiblockMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(1, 2, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(1, 2, 0)));
         TestUtils.formMultiblock(helper, controller);
         controller.setRecipeType(LCR_RECIPE_TYPE);
         ItemBusPartMachine inputBus1 = (ItemBusPartMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(2, 1, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(2, 1, 0)));
         FluidHatchPartMachine inputHatch1 = (FluidHatchPartMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(2, 2, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(2, 2, 0)));
         ItemBusPartMachine outputBus1 = (ItemBusPartMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(0, 1, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0)));
         FluidHatchPartMachine outputHatch1 = (FluidHatchPartMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(0, 2, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(0, 2, 0)));
         return new BusHolder(inputBus1, inputHatch1, outputBus1, outputHatch1, controller);
     }
 
@@ -224,19 +224,19 @@ public class IntProviderIngredientTest {
      */
     private static BusHolderBatchParallel getBussesAndFormLCENT(GameTestHelper helper) {
         WorkableElectricMultiblockMachine controller = (WorkableElectricMultiblockMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(2, 2, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(2, 2, 0)));
         TestUtils.formMultiblock(helper, controller);
         controller.setRecipeType(CENTRIFUGE_RECIPE_TYPE);
         ItemBusPartMachine inputBus1 = (ItemBusPartMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(1, 2, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(1, 2, 0)));
         FluidHatchPartMachine inputHatch1 = (FluidHatchPartMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(0, 2, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(0, 2, 0)));
         ItemBusPartMachine outputBus1 = (ItemBusPartMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(2, 1, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(2, 1, 0)));
         FluidHatchPartMachine outputHatch1 = (FluidHatchPartMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(1, 1, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(1, 1, 0)));
         ParallelHatchPartMachine parallelHatch = (ParallelHatchPartMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(3, 3, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(3, 3, 0)));
         return new BusHolderBatchParallel(inputBus1, inputHatch1, outputBus1, outputHatch1, controller, parallelHatch);
     }
 
@@ -265,12 +265,14 @@ public class IntProviderIngredientTest {
 
         // This will print a "Cannot get items" warning to the log. Ignore it.
         GTCEu.LOGGER.warn("This test will warn that it cannot get items. This is supposed to happen.");
-        helper.assertTrue(ingredient.getItems().toList().size() == 0,
+        helper.assertTrue(ingredient.getItemStacks().length == 0,
                 "A ranged ingredient should not return items!");
         GTCEu.LOGGER.warn("If you are reading this line it means the test passed.");
 
         ingredient.rollSampledCount();
-        var stacks = ingredient.collapse().getItems();
+        var collapsed = ingredient.collapse();
+        var stacks = collapsed.ingredient().items().map(item -> new ItemStack(item, collapsed.count()))
+                .toArray(ItemStack[]::new);
         helper.assertTrue(stacks.length == 1,
                 "Replaced IntProviderIngredient should only return 1 item when made with 1 item");
         helper.assertTrue(stacks[0].is(new ItemStack(Items.BRICK, 1).getItem()),
@@ -285,7 +287,7 @@ public class IntProviderIngredientTest {
     @GameTest(template = "singleblock_charged_cr", batch = "RangedIngredients")
     public static void singleblockRangedItemInputFailure(GameTestHelper helper) {
         SimpleTieredMachine machine = (SimpleTieredMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(0, 1, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0)));
 
         machine.setRecipeType(CR_RECIPE_TYPE);
         NotifiableItemStackHandler itemIn = machine.importItems;
@@ -314,7 +316,7 @@ public class IntProviderIngredientTest {
     @GameTest(template = "singleblock_charged_cr", batch = "RangedIngredients")
     public static void singleblockRangedItemOutputPreroll(GameTestHelper helper) {
         SimpleTieredMachine machine = (SimpleTieredMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(0, 1, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0)));
 
         machine.setRecipeType(CR_RECIPE_TYPE);
         NotifiableItemStackHandler itemIn = machine.importItems;
@@ -344,7 +346,7 @@ public class IntProviderIngredientTest {
     @GameTest(template = "singleblock_charged_cr", batch = "RangedIngredients")
     public static void singleblockRangedItemInput(GameTestHelper helper) {
         SimpleTieredMachine machine = (SimpleTieredMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(0, 1, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0)));
 
         machine.setRecipeType(CR_RECIPE_TYPE);
         NotifiableItemStackHandler itemIn = machine.importItems;
@@ -401,7 +403,7 @@ public class IntProviderIngredientTest {
     @GameTest(template = "singleblock_charged_cr", batch = "RangedIngredients")
     public static void singleblockRangedItemOutput(GameTestHelper helper) {
         SimpleTieredMachine machine = (SimpleTieredMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(0, 1, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0)));
 
         machine.setRecipeType(CR_RECIPE_TYPE);
         NotifiableItemStackHandler itemIn = machine.importItems;
@@ -1075,7 +1077,7 @@ public class IntProviderIngredientTest {
     @GameTest(template = "singleblock_charged_cr", batch = "RangedIngredients")
     public static void singleblockRangedTickItemInput(GameTestHelper helper) {
         SimpleTieredMachine machine = (SimpleTieredMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(0, 1, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0)));
 
         machine.setRecipeType(CR_RECIPE_TYPE);
         NotifiableItemStackHandler itemIn = machine.importItems;
@@ -1128,7 +1130,7 @@ public class IntProviderIngredientTest {
     @GameTest(template = "singleblock_charged_cr", batch = "RangedIngredients")
     public static void singleblockRangedTickItemOutput(GameTestHelper helper) {
         SimpleTieredMachine machine = (SimpleTieredMachine) getMetaMachine(
-                helper.getBlockEntity(new BlockPos(0, 1, 0)));
+                TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0)));
 
         machine.setRecipeType(CR_RECIPE_TYPE);
         NotifiableItemStackHandler itemIn = machine.importItems;

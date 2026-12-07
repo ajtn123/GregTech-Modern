@@ -7,6 +7,8 @@ import com.gregtechceu.gtceu.common.machine.electric.BatteryBufferMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.CentralMonitorMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.monitor.MonitorGroup;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.DataAccessHatchMachine;
+import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
+import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
@@ -14,8 +16,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.testframework.annotation.ForEachTest;
 
 import java.util.function.Supplier;
@@ -29,11 +29,11 @@ public class WirelessTransmitterCoverTest {
     // @TestHolder()
     // @GameTest(template = "central_monitor", batch = "coverTests", required = false)
     public static void wirelessTransmitterCoverTest(GameTestHelper helper) {
-        CentralMonitorMachine machine = helper.getBlockEntity(new BlockPos(1, 3, 2));
+        CentralMonitorMachine machine = TestUtils.getBlockEntity(helper, new BlockPos(1, 3, 2));
         machine.invalidateStructure();
         machine.checkAndFormStructure();
-        DataAccessHatchMachine dataHatch = helper.getBlockEntity(new BlockPos(1, 2, 2));
-        BatteryBufferMachine batteryBuffer = helper.getBlockEntity(new BlockPos(2, 2, 3));
+        DataAccessHatchMachine dataHatch = TestUtils.getBlockEntity(helper, new BlockPos(1, 2, 2));
+        BatteryBufferMachine batteryBuffer = TestUtils.getBlockEntity(helper, new BlockPos(2, 2, 3));
         WirelessTransmitterCover cover = (WirelessTransmitterCover) batteryBuffer.getCoverContainer()
                 .getCoverAtSide(Direction.UP);
         MonitorGroup group = machine.getMonitorGroups().getFirst();

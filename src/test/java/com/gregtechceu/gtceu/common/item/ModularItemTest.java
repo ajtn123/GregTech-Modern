@@ -12,10 +12,12 @@ import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.machine.electric.BatteryBufferMachine;
 import com.gregtechceu.gtceu.common.module.AutoChargeItemModule;
+import com.gregtechceu.gtceu.gametest.framework.GameTest;
+import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
+import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.*;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -29,8 +31,6 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
 
 import org.jetbrains.annotations.NotNull;
@@ -190,7 +190,7 @@ public class ModularItemTest {
         entity.getAttribute(Attributes.KNOCKBACK_RESISTANCE).addPermanentModifier(
                 new AttributeModifier(GTCEu.id("no_knockback"), 1000, AttributeModifier.Operation.ADD_VALUE));
         helper.spawn(EntityType.IRON_GOLEM, 2, 1, 2);
-        entity.equipItemIfPossible(armor);
+        entity.equipItemIfPossible(helper.getLevel(), armor);
 
         TestUtils.assertEqual(helper, entity.getHealth(), entity.getMaxHealth(),
                 "entity health wasn't max when just spawned");
@@ -205,7 +205,7 @@ public class ModularItemTest {
         IModularItem modular = getModularItem(helper, armor);
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.moveTo(helper.absoluteVec(Vec3.atBottomCenterOf(Vec3i.ZERO)));
+        player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(Vec3i.ZERO)));
         helper.getLevel().addFreshEntity(player);
 
         BatteryBufferMachine buffer = (BatteryBufferMachine) TestUtils.setMachine(helper, BlockPos.ZERO,

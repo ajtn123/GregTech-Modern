@@ -6,19 +6,19 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
+import com.gregtechceu.gtceu.gametest.framework.BeforeBatch;
+import com.gregtechceu.gtceu.gametest.framework.GameTest;
+import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
+import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.BeforeBatch;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.testframework.annotation.ForEachTest;
 
 import appeng.api.networking.IGrid;
@@ -60,16 +60,15 @@ public class PatternBufferTest {
      * @return the busses, in the BusHolder record.
      */
     private static BusHolder getBussesAndForm(GameTestHelper helper) {
-        WorkableMultiblockMachine controller = (WorkableMultiblockMachine) helper.getBlockEntity(new BlockPos(1, 2, 0));
+        WorkableMultiblockMachine controller = (WorkableMultiblockMachine) TestUtils.getBlockEntity(helper, new BlockPos(1, 2, 0));
         assert controller != null;
         TestUtils.formMultiblock(helper, controller);
         controller.setRecipeType(LCR_RECIPE_TYPE);
-        ItemBusPartMachine inputBus1 = (ItemBusPartMachine) helper.getBlockEntity(new BlockPos(2, 1, 0));
-        ItemBusPartMachine inputBus2 = (ItemBusPartMachine) helper.getBlockEntity(new BlockPos(2, 2, 0));
-        ItemBusPartMachine outputBus1 = (ItemBusPartMachine) helper.getBlockEntity(new BlockPos(0, 1, 0));
-        FluidHatchPartMachine outputHatch1 = (FluidHatchPartMachine) helper.getBlockEntity(new BlockPos(0, 2, 0));
-        MEPatternBufferPartMachine patternBuffer = (MEPatternBufferPartMachine) helper
-                .getBlockEntity(new BlockPos(2, 2, 1));
+        ItemBusPartMachine inputBus1 = (ItemBusPartMachine) TestUtils.getBlockEntity(helper, new BlockPos(2, 1, 0));
+        ItemBusPartMachine inputBus2 = (ItemBusPartMachine) TestUtils.getBlockEntity(helper, new BlockPos(2, 2, 0));
+        ItemBusPartMachine outputBus1 = (ItemBusPartMachine) TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0));
+        FluidHatchPartMachine outputHatch1 = (FluidHatchPartMachine) TestUtils.getBlockEntity(helper, new BlockPos(0, 2, 0));
+        MEPatternBufferPartMachine patternBuffer = (MEPatternBufferPartMachine) TestUtils.getBlockEntity(helper, new BlockPos(2, 2, 1));
         return new BusHolder(inputBus1, inputBus2, outputBus1, outputHatch1, patternBuffer, controller);
     }
 
@@ -100,7 +99,7 @@ public class PatternBufferTest {
 
         ICraftingService craftingService = grid.getCraftingService();
 
-        CableBusBlockEntity cbbe = (CableBusBlockEntity) helper.getBlockEntity(new BlockPos(3, 2, 1));
+        CableBusBlockEntity cbbe = (CableBusBlockEntity) TestUtils.getBlockEntity(helper, new BlockPos(3, 2, 1));
         PatternEncodingTerminalPart terminal = (PatternEncodingTerminalPart) cbbe.getCableBus()
                 .getPart(Direction.NORTH);
 
@@ -144,7 +143,7 @@ public class PatternBufferTest {
         IGrid grid = busHolder.patternBuffer.getGrid();
         ICraftingService craftingService = grid.getCraftingService();
 
-        CableBusBlockEntity cbbe = (CableBusBlockEntity) helper.getBlockEntity(new BlockPos(3, 2, 1));
+        CableBusBlockEntity cbbe = (CableBusBlockEntity) TestUtils.getBlockEntity(helper, new BlockPos(3, 2, 1));
         PatternEncodingTerminalPart terminal = (PatternEncodingTerminalPart) cbbe.getCableBus()
                 .getPart(Direction.NORTH);
 
@@ -189,7 +188,7 @@ public class PatternBufferTest {
         IGrid grid = busHolder.patternBuffer.getGrid();
         ICraftingService craftingService = grid.getCraftingService();
 
-        CableBusBlockEntity cbbe = helper.getBlockEntity(new BlockPos(3, 2, 1));
+        CableBusBlockEntity cbbe = TestUtils.getBlockEntity(helper, new BlockPos(3, 2, 1));
         PatternEncodingTerminalPart terminal = (PatternEncodingTerminalPart) cbbe.getCableBus()
                 .getPart(Direction.NORTH);
 

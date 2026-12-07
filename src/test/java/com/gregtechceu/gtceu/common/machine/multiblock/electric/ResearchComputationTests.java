@@ -9,16 +9,16 @@ import com.gregtechceu.gtceu.common.machine.multiblock.electric.research.HPCAMac
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.research.ResearchStationMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ObjectHolderMachine;
 import com.gregtechceu.gtceu.common.machine.storage.CreativeComputationProviderMachine;
+import com.gregtechceu.gtceu.gametest.framework.BeforeBatch;
+import com.gregtechceu.gtceu.gametest.framework.GameTest;
+import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
+import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.BeforeBatch;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -81,8 +81,7 @@ public class ResearchComputationTests {
     }
 
     private static ResearchStationMachine formResearchStation(GameTestHelper helper) {
-        ResearchStationMachine researchStation = (ResearchStationMachine) helper
-                .getBlockEntity(new BlockPos(4, 4, 1));
+        ResearchStationMachine researchStation = (ResearchStationMachine) TestUtils.getBlockEntity(helper, new BlockPos(4, 4, 1));
         helper.assertTrue(researchStation != null, "Research Station controller not found");
         TestUtils.formMultiblock(helper, researchStation);
         researchStation.setRecipeType(RESEARCH_RECIPE_TYPE);
@@ -90,7 +89,7 @@ public class ResearchComputationTests {
     }
 
     private static ObjectHolderMachine getObjectHolder(GameTestHelper helper) {
-        ObjectHolderMachine holder = (ObjectHolderMachine) helper.getBlockEntity(new BlockPos(1, 4, 1));
+        ObjectHolderMachine holder = (ObjectHolderMachine) TestUtils.getBlockEntity(helper, new BlockPos(1, 4, 1));
         helper.assertTrue(holder != null, "Object Holder not found");
         return holder;
     }
@@ -106,7 +105,7 @@ public class ResearchComputationTests {
               timeoutTicks = 200)
     public static void ResearchStationAndHPCAWholeSystemResearchCompletesTest(GameTestHelper helper) {
         formOpticalPipeNet(helper, RESEARCH_COMPUTER_AND_HPCA_PIPES);
-        HPCAMachine hpca = (HPCAMachine) helper.getBlockEntity(new BlockPos(13, 2, 2));
+        HPCAMachine hpca = (HPCAMachine) TestUtils.getBlockEntity(helper, new BlockPos(13, 2, 2));
         helper.assertTrue(hpca != null, "HPCA controller not found");
         TestUtils.formMultiblock(helper, hpca);
 
@@ -124,7 +123,7 @@ public class ResearchComputationTests {
               timeoutTicks = 200)
     public static void ResearchStationAndHPCAWholeSystemFailsWithoutHpcaComputationTest(GameTestHelper helper) {
         formOpticalPipeNet(helper, RESEARCH_COMPUTER_AND_HPCA_PIPES);
-        HPCAMachine hpca = (HPCAMachine) helper.getBlockEntity(new BlockPos(13, 2, 2));
+        HPCAMachine hpca = (HPCAMachine) TestUtils.getBlockEntity(helper, new BlockPos(13, 2, 2));
         helper.assertTrue(hpca != null, "HPCA controller not found");
         TestUtils.formMultiblock(helper, hpca);
         // Turn the HPCA off, so it can no longer provide any computation.
@@ -153,8 +152,8 @@ public class ResearchComputationTests {
     @GameTest(template = "research_computer", batch = "ResearchComputation", setupTicks = 40, timeoutTicks = 200)
     public static void ResearchStationFailsWithoutCreativeComputationTest(GameTestHelper helper) {
         formOpticalPipeNet(helper, RESEARCH_COMPUTER_PIPES);
-        CreativeComputationProviderMachine creative = (CreativeComputationProviderMachine) helper
-                .getBlockEntity(new BlockPos(8, 3, 1));
+        CreativeComputationProviderMachine creative = (CreativeComputationProviderMachine) TestUtils.getBlockEntity(helper,
+                new BlockPos(8, 3, 1));
         helper.assertTrue(creative != null, "Creative Computation Provider not found");
         creative.setWorkingEnabled(false);
 
@@ -169,7 +168,7 @@ public class ResearchComputationTests {
 
     @GameTest(template = "hpca", batch = "ResearchComputation", setupTicks = 40, timeoutTicks = 200)
     public static void HPCAProvidesComputationTest(GameTestHelper helper) {
-        HPCAMachine hpca = (HPCAMachine) helper.getBlockEntity(new BlockPos(5, 1, 1));
+        HPCAMachine hpca = (HPCAMachine) TestUtils.getBlockEntity(helper, new BlockPos(5, 1, 1));
         helper.assertTrue(hpca != null, "HPCA controller not found");
         TestUtils.formMultiblock(helper, hpca);
 
@@ -186,7 +185,7 @@ public class ResearchComputationTests {
 
     @GameTest(template = "hpca", batch = "ResearchComputation", setupTicks = 40, timeoutTicks = 200)
     public static void HPCAProvidesNoComputationWhenDisabledTest(GameTestHelper helper) {
-        HPCAMachine hpca = (HPCAMachine) helper.getBlockEntity(new BlockPos(5, 1, 1));
+        HPCAMachine hpca = (HPCAMachine) TestUtils.getBlockEntity(helper, new BlockPos(5, 1, 1));
         helper.assertTrue(hpca != null, "HPCA controller not found");
         TestUtils.formMultiblock(helper, hpca);
         hpca.setWorkingEnabled(false);
@@ -202,7 +201,7 @@ public class ResearchComputationTests {
 
     @GameTest(template = "hpca_overload", batch = "ResearchComputation", setupTicks = 40, timeoutTicks = 3000)
     public static void HPCAOverheatsWithInsufficientCoolingTest(GameTestHelper helper) {
-        HPCAMachine hpca = (HPCAMachine) helper.getBlockEntity(new BlockPos(5, 1, 1));
+        HPCAMachine hpca = (HPCAMachine) TestUtils.getBlockEntity(helper, new BlockPos(5, 1, 1));
         helper.assertTrue(hpca != null, "HPCA controller not found");
         TestUtils.formMultiblock(helper, hpca);
         helper.assertTrue(!hpca.getParts().isEmpty(), "no parts were found");

@@ -16,16 +16,18 @@ import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
 import com.gregtechceu.gtceu.common.machine.storage.CrateMachine;
+import com.gregtechceu.gtceu.gametest.framework.BeforeBatch;
+import com.gregtechceu.gtceu.gametest.framework.GameTest;
+import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
+import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.BeforeBatch;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,8 +35,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 import com.tterrag.registrate.util.entry.ItemEntry;
@@ -79,13 +79,13 @@ public class SpoilableBehaviourTest {
     }
 
     private static BusHolder getBussesAndForm(GameTestHelper helper) {
-        WorkableMultiblockMachine controller = helper.getBlockEntity(new BlockPos(1, 2, 0));
+        WorkableMultiblockMachine controller = TestUtils.getBlockEntity(helper, new BlockPos(1, 2, 0));
         TestUtils.formMultiblock(helper, controller);
         controller.setRecipeType(LCR_RECIPE_TYPE);
-        ItemBusPartMachine inputBus1 = helper.getBlockEntity(new BlockPos(2, 1, 0));
-        ItemBusPartMachine inputBus2 = helper.getBlockEntity(new BlockPos(2, 2, 0));
-        ItemBusPartMachine outputBus1 = helper.getBlockEntity(new BlockPos(0, 1, 0));
-        FluidHatchPartMachine outputHatch1 = helper.getBlockEntity(new BlockPos(0, 2, 0));
+        ItemBusPartMachine inputBus1 = TestUtils.getBlockEntity(helper, new BlockPos(2, 1, 0));
+        ItemBusPartMachine inputBus2 = TestUtils.getBlockEntity(helper, new BlockPos(2, 2, 0));
+        ItemBusPartMachine outputBus1 = TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0));
+        FluidHatchPartMachine outputHatch1 = TestUtils.getBlockEntity(helper, new BlockPos(0, 2, 0));
         return new BusHolder(inputBus1, inputBus2, outputBus1, outputHatch1, controller);
     }
 
@@ -95,8 +95,8 @@ public class SpoilableBehaviourTest {
     @GameTest(template = "empty_5x5", batch = "spoilageTests")
     public static void itemSpoilsInChest(GameTestHelper helper) {
         helper.setBlock(1, 1, 1, Blocks.CHEST);
-        IItemHandlerModifiable itemHandler = (IItemHandlerModifiable) TestUtils.getItemHandler(helper,
-                new BlockPos(1, 1, 1));
+        IItemHandlerModifiable itemHandler = SpoilUtils.getSpoilableItemHandler(helper.getLevel(),
+                helper.absolutePos(new BlockPos(1, 1, 1)), null);
 
         var newStack = SPOILABLE_4.get().getDefaultInstance().copyWithCount(23);
         SpoilUtils.update(newStack, SpoilContext.EMPTY);
@@ -128,8 +128,8 @@ public class SpoilableBehaviourTest {
     @GameTest(template = "empty_5x5", batch = "spoilageTests")
     public static void itemSpoilsRecursively(GameTestHelper helper) {
         helper.setBlock(1, 1, 1, Blocks.CHEST);
-        IItemHandlerModifiable itemHandler = (IItemHandlerModifiable) TestUtils.getItemHandler(helper,
-                new BlockPos(1, 1, 1));
+        IItemHandlerModifiable itemHandler = SpoilUtils.getSpoilableItemHandler(helper.getLevel(),
+                helper.absolutePos(new BlockPos(1, 1, 1)), null);
 
         helper.startSequence()
                 .thenExecute(() -> {
@@ -220,7 +220,8 @@ public class SpoilableBehaviourTest {
                 .thenSucceed();
     }
 
-    @GameTest(template = "empty", batch = "spoilageTests")
+    // the crate must be inside the template: 26.1 encases the template in barriers
+    @GameTest(template = "empty_5x5", batch = "spoilageTests")
     public static void entitySpoilage(GameTestHelper helper) {
         CrateMachine crate = (CrateMachine) TestUtils.setMachine(helper, new BlockPos(1, 1, 1), GTMachines.STEEL_CRATE);
 
@@ -231,8 +232,9 @@ public class SpoilableBehaviourTest {
                 .thenExecute(() -> {
                     TestUtils.assertEqual(helper, crate.inventory.getStackInSlot(0),
                             Items.DRAGON_EGG.getDefaultInstance().copyWithCount(6));
+                    // the entities spawn next to the crate, on whichever side is free
                     List<Pig> pigs = helper.getLevel().getEntities(EntityType.PIG,
-                            new AABB(helper.absolutePos(new BlockPos(1, 0, 1))), Entity::isAlive);
+                            new AABB(helper.absolutePos(new BlockPos(1, 1, 1))).inflate(1), Entity::isAlive);
                     TestUtils.assertEqual(helper, pigs.size(), 6, "incorrect amount of entities spawned");
                 })
                 .thenSucceed();

@@ -4,13 +4,16 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.common.recipe.condition.AdjacentBlockCondition;
 import com.gregtechceu.gtceu.common.recipe.condition.AdjacentFluidCondition;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
+import com.gregtechceu.gtceu.gametest.framework.GameTest;
+import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
+import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.tags.TagKey;
@@ -19,8 +22,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.testframework.annotation.TestHolder;
 import net.neoforged.testframework.gametest.EmptyTemplate;
 
@@ -50,8 +51,8 @@ public class GTRecipeSerializerTest {
         HolderSet<Fluid> waterSet = HolderSet.direct(Fluids.WATER.builtInRegistryHolder(),
                 Fluids.FLOWING_WATER.builtInRegistryHolder());
         HolderSet<Fluid> lavaSet = helper.getLevel().registryAccess()
-                .registryOrThrow(Registries.FLUID)
-                .getOrCreateTag(lavaTag);
+                .lookupOrThrow(Registries.FLUID)
+                .getOrThrow(lavaTag);
         List<HolderSet<Fluid>> fluidSetIn = List.of(waterSet, lavaSet);
         AdjacentFluidCondition fluidCondition = new AdjacentFluidCondition(fluidSetIn);
 
@@ -60,8 +61,8 @@ public class GTRecipeSerializerTest {
         HolderSet<Block> blockSet = HolderSet.direct(Blocks.DIAMOND_BLOCK.builtInRegistryHolder(),
                 Blocks.GOLD_BLOCK.builtInRegistryHolder());
         HolderSet<Block> oreSet = helper.getLevel().registryAccess()
-                .registryOrThrow(Registries.BLOCK)
-                .getOrCreateTag(oreTag);
+                .lookupOrThrow(Registries.BLOCK)
+                .getOrThrow(oreTag);
         List<HolderSet<Block>> blockSetIn = List.of(blockSet, oreSet);
         AdjacentBlockCondition blockCondition = new AdjacentBlockCondition(blockSetIn);
 
@@ -71,10 +72,10 @@ public class GTRecipeSerializerTest {
                 .addCondition(blockCondition)
                 .build();
         JsonElement recipeJson = Recipe.CODEC.encodeStart(ops, originalRecipe)
-                .getOrThrow(GameTestAssertException::new);
+                .getOrThrow(message -> new GameTestAssertException(Component.literal(message), 0));
 
         Recipe<?> parsedRecipe = Recipe.CODEC.parse(ops, recipeJson)
-                .getOrThrow(GameTestAssertException::new);
+                .getOrThrow(message -> new GameTestAssertException(Component.literal(message), 0));
         if (!(parsedRecipe instanceof GTRecipe recipe)) {
             helper.fail("Expected recipe to deserialize back to itself, but it didn't. Got %s instead"
                     .formatted(parsedRecipe));
@@ -114,8 +115,8 @@ public class GTRecipeSerializerTest {
         HolderSet<Fluid> waterSet = HolderSet.direct(Fluids.WATER.builtInRegistryHolder(),
                 Fluids.FLOWING_WATER.builtInRegistryHolder());
         HolderSet<Fluid> lavaSet = helper.getLevel().registryAccess()
-                .registryOrThrow(Registries.FLUID)
-                .getOrCreateTag(lavaTag);
+                .lookupOrThrow(Registries.FLUID)
+                .getOrThrow(lavaTag);
         List<HolderSet<Fluid>> fluidSetIn = List.of(waterSet, lavaSet);
         AdjacentFluidCondition condition = new AdjacentFluidCondition(fluidSetIn);
 
@@ -141,8 +142,8 @@ public class GTRecipeSerializerTest {
         HolderSet<Block> blockSet = HolderSet.direct(Blocks.DIAMOND_BLOCK.builtInRegistryHolder(),
                 Blocks.GOLD_BLOCK.builtInRegistryHolder());
         HolderSet<Block> oreSet = helper.getLevel().registryAccess()
-                .registryOrThrow(Registries.BLOCK)
-                .getOrCreateTag(oreTag);
+                .lookupOrThrow(Registries.BLOCK)
+                .getOrThrow(oreTag);
         List<HolderSet<Block>> blockSetIn = List.of(blockSet, oreSet);
         AdjacentBlockCondition condition = new AdjacentBlockCondition(blockSetIn);
 

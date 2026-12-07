@@ -241,7 +241,7 @@
 // @GameTest(template = "singleblock_chem_reactor", batch = "NBTPredicateTest")
 // public static void NBTPredicateMachineCRTestSucceeds(GameTestHelper helper) {
 // SimpleTieredMachine machine = (SimpleTieredMachine) getMetaMachine(
-// helper.getBlockEntity(new BlockPos(0, 1, 0)));
+// TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0)));
 
 // machine.setRecipeType(CR_RECIPE_TYPE);
 // NotifiableItemStackHandler itemIn = (NotifiableItemStackHandler) machine
@@ -262,7 +262,7 @@
 // @GameTest(template = "singleblock_chem_reactor", batch = "NBTPredicateTest")
 // public static void NBTPredicateMachineCRTestDoesntSucceed(GameTestHelper helper) {
 // SimpleTieredMachine machine = (SimpleTieredMachine) getMetaMachine(
-// helper.getBlockEntity(new BlockPos(0, 1, 0)));
+// TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0)));
 
 // machine.setRecipeType(CR_RECIPE_TYPE);
 // NotifiableItemStackHandler itemIn = (NotifiableItemStackHandler) machine
@@ -283,7 +283,7 @@
 // @GameTest(template = "singleblock_chem_reactor", batch = "NBTPredicateTest")
 // public static void NBTPredicateMachineCRTestChanced(GameTestHelper helper) {
 // SimpleTieredMachine machine = (SimpleTieredMachine) getMetaMachine(
-// helper.getBlockEntity(new BlockPos(0, 1, 0)));
+// TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0)));
 
 // machine.setRecipeType(CR_RECIPE_TYPE);
 // NotifiableItemStackHandler itemIn = (NotifiableItemStackHandler) machine
@@ -311,7 +311,7 @@
 // @GameTest(template = "singleblock_chem_reactor", batch = "NBTPredicateTest")
 // public static void NBTPredicateMachineCRTestRanged(GameTestHelper helper) {
 // SimpleTieredMachine machine = (SimpleTieredMachine) getMetaMachine(
-// helper.getBlockEntity(new BlockPos(0, 1, 0)));
+// TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0)));
 
 // machine.setRecipeType(CR_RECIPE_TYPE);
 // NotifiableItemStackHandler itemIn = (NotifiableItemStackHandler) machine
@@ -339,7 +339,7 @@
 // @GameTest(template = "singleblock_chem_reactor", batch = "NBTPredicateTest")
 // public static void NBTPredicateMachineCRTestChancedRanged(GameTestHelper helper) {
 // SimpleTieredMachine machine = (SimpleTieredMachine) getMetaMachine(
-// helper.getBlockEntity(new BlockPos(0, 1, 0)));
+// TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0)));
 
 // machine.setRecipeType(CR_RECIPE_TYPE);
 // NotifiableItemStackHandler itemIn = (NotifiableItemStackHandler) machine

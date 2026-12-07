@@ -25,9 +25,11 @@ import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.fakeplayer.FakeServerGamePacketListenerImpl;
 
 import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestAssertPosException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
@@ -48,6 +50,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedstoneLampBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.items.IItemHandler;
 
@@ -69,6 +72,15 @@ public class TestUtils {
      *
      * @return {@code true} if items and amounts are equal
      */
+    /**
+     * Gets the block entity at a position of the test, as the type it is assigned to. 26.1's
+     * {@link GameTestHelper#getBlockEntity(BlockPos, Class)} takes the type; the tests were written to infer it.
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> T getBlockEntity(GameTestHelper helper, BlockPos pos) {
+        return (T) helper.getBlockEntity(pos, BlockEntity.class);
+    }
+
     public static boolean isItemStackEqual(ItemStack stack1, ItemStack stack2) {
         return ItemStack.isSameItem(stack1, stack2) && stack1.getCount() == stack2.getCount();
     }
@@ -245,9 +257,9 @@ public class TestUtils {
                                                 int maxFluidOutputs) {
         if (BuiltInRegistries.RECIPE_TYPE.containsKey(GTCEu.id(name)))
             return (GTRecipeType) BuiltInRegistries.RECIPE_TYPE.getValue(GTCEu.id(name));
-        ((MappedRegistry<GTRecipeCategory>) GTRegistries.RECIPE_CATEGORIES).unfreeze();
-        ((MappedRegistry<RecipeType<?>>) BuiltInRegistries.RECIPE_TYPE).unfreeze();
-        ((MappedRegistry<RecipeSerializer<?>>) BuiltInRegistries.RECIPE_SERIALIZER).unfreeze();
+        ((MappedRegistry<GTRecipeCategory>) GTRegistries.RECIPE_CATEGORIES).unfreeze(false);
+        ((MappedRegistry<RecipeType<?>>) BuiltInRegistries.RECIPE_TYPE).unfreeze(false);
+        ((MappedRegistry<RecipeSerializer<?>>) BuiltInRegistries.RECIPE_SERIALIZER).unfreeze(false);
 
         GTRecipeType.Properties properties = new GTRecipeType.Properties(ELECTRIC, RecipeType.SMELTING);
         properties.maxInputs().put(EURecipeCapability.CAP, 1);
@@ -298,12 +310,12 @@ public class TestUtils {
 
     public static MetaMachine setMachine(GameTestHelper helper, BlockPos pos, MachineEntry<MachineDefinition> entry) {
         helper.setBlock(pos, entry.getBlock());
-        return Objects.requireNonNull(helper.getBlockEntity(pos));
+        return Objects.requireNonNull(getBlockEntity(helper, pos));
     }
 
     public static MetaMachine setMachine(GameTestHelper helper, BlockPos pos, MachineDefinition machineDefinition) {
         helper.setBlock(pos, machineDefinition.getBlock());
-        return Objects.requireNonNull(helper.getBlockEntity(pos));
+        return Objects.requireNonNull(getBlockEntity(helper, pos));
     }
 
     public static void assertEqual(GameTestHelper helper, List<MutableComponent> text, String s) {
@@ -395,8 +407,8 @@ public class TestUtils {
         int strength = helper.getLevel().getBestNeighborSignal(absolutePos);
         if (strength > max || strength < min) {
             throw new GameTestAssertPosException(
-                    "Expected redstone signal between %d and %d, got %d".formatted(min, max, strength),
-                    absolutePos, pos, helper.getTick());
+                    Component.literal("Expected redstone signal between %d and %d, got %d".formatted(min, max, strength)),
+                    absolutePos, pos, (int) helper.getTick());
         }
     }
 
@@ -412,8 +424,8 @@ public class TestUtils {
         }
         if (!pass) {
             throw new GameTestAssertPosException(
-                    "Expected redstone signal to be one of %s, got %d".formatted(values, strength),
-                    absolutePos, pos, helper.getTick());
+                    Component.literal("Expected redstone signal to be one of %s, got %d".formatted(values, strength)),
+                    absolutePos, pos, (int) helper.getTick());
         }
     }
 
@@ -428,9 +440,9 @@ public class TestUtils {
                 this.doTick();
             }
         };
-        player.setGameMode(GameType.SURVIVAL);
-
+        // 26.1 announces the game mode change with the player's latency, so the connection must come first
         player.connection = new FakeServerGamePacketListenerImpl(server, player);
+        player.setGameMode(GameType.SURVIVAL);
         return player;
     }
 

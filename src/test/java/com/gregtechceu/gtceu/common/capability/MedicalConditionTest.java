@@ -7,22 +7,23 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTMedicalConditions;
+import com.gregtechceu.gtceu.gametest.framework.BeforeBatch;
+import com.gregtechceu.gtceu.gametest.framework.GameTest;
+import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
+import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
-import net.minecraft.gametest.framework.BeforeBatch;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import lombok.experimental.ExtensionMethod;
 
@@ -48,7 +49,7 @@ public class MedicalConditionTest {
                 .thenExecuteFor(2 * 20, () -> helper.tickEntity(player))
                 // check if player has nausea effect
                 // they should, as the nausea condition hasn't gone below 600 'counts' yet
-                .thenExecute(() -> helper.assertTrue(player.hasEffect(MobEffects.CONFUSION),
+                .thenExecute(() -> helper.assertTrue(player.hasEffect(MobEffects.NAUSEA),
                         "Player " + player + " should have nausea effect"))
                 // remove extra nausea
                 .thenExecute(() -> helper.addMedicalConditionCounts(player, GTMedicalConditions.NAUSEA, -550))
@@ -201,8 +202,9 @@ public class MedicalConditionTest {
                     // constantly eat another item
                     var result = helper.useItem(player,
                             player.getItemInHand(InteractionHand.MAIN_HAND));
-                    if (result.getResult().consumesAction()) {
-                        player.setItemInHand(InteractionHand.MAIN_HAND, result.getObject());
+                    // 26.1 returns the stack the held one became, if it is a different stack
+                        if (result instanceof InteractionResult.Success success && success.heldItemTransformedTo() != null) {
+                        player.setItemInHand(InteractionHand.MAIN_HAND, success.heldItemTransformedTo());
                     }
                 })
                 .thenExecute(() -> {
@@ -237,8 +239,9 @@ public class MedicalConditionTest {
                     // constantly eat another item
                     var result = helper.useItem(player,
                             player.getItemInHand(InteractionHand.MAIN_HAND));
-                    if (result.getResult().consumesAction()) {
-                        player.setItemInHand(InteractionHand.MAIN_HAND, result.getObject());
+                    // 26.1 returns the stack the held one became, if it is a different stack
+                        if (result instanceof InteractionResult.Success success && success.heldItemTransformedTo() != null) {
+                        player.setItemInHand(InteractionHand.MAIN_HAND, success.heldItemTransformedTo());
                     }
                 })
                 .thenExecute(() -> {
@@ -272,8 +275,9 @@ public class MedicalConditionTest {
                     // constantly eat another item
                     var result = helper.useItem(player,
                             player.getItemInHand(InteractionHand.MAIN_HAND));
-                    if (result.getResult().consumesAction()) {
-                        player.setItemInHand(InteractionHand.MAIN_HAND, result.getObject());
+                    // 26.1 returns the stack the held one became, if it is a different stack
+                        if (result instanceof InteractionResult.Success success && success.heldItemTransformedTo() != null) {
+                        player.setItemInHand(InteractionHand.MAIN_HAND, success.heldItemTransformedTo());
                     }
                 })
                 .thenExecute(() -> {
@@ -307,8 +311,9 @@ public class MedicalConditionTest {
                     // constantly eat another item
                     var result = helper.useItem(player,
                             player.getItemInHand(InteractionHand.MAIN_HAND));
-                    if (result.getResult().consumesAction()) {
-                        player.setItemInHand(InteractionHand.MAIN_HAND, result.getObject());
+                    // 26.1 returns the stack the held one became, if it is a different stack
+                        if (result instanceof InteractionResult.Success success && success.heldItemTransformedTo() != null) {
+                        player.setItemInHand(InteractionHand.MAIN_HAND, success.heldItemTransformedTo());
                     }
                 })
                 .thenExecute(() -> {

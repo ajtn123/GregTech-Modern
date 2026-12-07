@@ -33,8 +33,7 @@ neoForge {
         "${mod_id}" {
             sourceSet(sourceSets.main)
             sourceSet(sourceSets.client)
-            // TODO 26.1: bind the test sources again once the GameTests are ported to the 26.1 GameTest registries
-            // sourceSet(sourceSets.test)
+            sourceSet(sourceSets.test)
             sourceSet(sourceSets.extra)
             sourceSet(sourceSets.clientExtra)
         }
