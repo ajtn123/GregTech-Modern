@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.client.model.runtimegen;
 
+import com.gregtechceu.gtceu.client.color.GTItemTints;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.ArmorProperty;
 import com.gregtechceu.gtceu.api.item.armor.ArmorLayer;
@@ -37,11 +38,51 @@ public class ArmorItemModelGenerator {
                 continue;
             }
 
-            GTDynamicResourcePack.addItemModel(BuiltInRegistries.ITEM.getKey(model.item), original);
+            Identifier itemId = BuiltInRegistries.ITEM.getKey(model.item);
+            // 26.1 picks the trimmed model by the trim material in the client item, not by model overrides
+            JsonArray overrides = original.has("overrides") ? original.getAsJsonArray("overrides") : new JsonArray();
+            original.remove("overrides");
+            Identifier itemModel = itemId.withPrefix("item/");
+            GTDynamicResourcePack.addModel(itemModel, original);
+            GTDynamicResourcePack.addClientItem(itemId, trimSelect(model.item, itemModel, overrides));
             if (model.item instanceof GTArmorItem armor) {
                 addEquipmentAsset(armor.armorProperty);
             }
         }
+    }
+
+    /** The trim materials GT's armor models had overrides for, by their old {@code trim_type} predicate value. */
+    private static final String[] TRIM_MATERIALS = { "quartz", "iron", "netherite", "redstone", "copper", "gold",
+            "emerald", "diamond", "lapis", "amethyst" };
+
+    /**
+     * A {@code select} over the stack's trim material, from the base model's old {@code trim_type} overrides.
+     */
+    private static JsonObject trimSelect(Item item, Identifier baseModel, JsonArray overrides) {
+        JsonArray cases = new JsonArray();
+        for (var element : overrides) {
+            JsonObject override = element.getAsJsonObject();
+            float trimType = override.getAsJsonObject("predicate").get("trim_type").getAsFloat();
+            int index = Math.round(trimType * 10) - 1;
+            if (index < 0 || index >= TRIM_MATERIALS.length) continue;
+            JsonObject entry = new JsonObject();
+            entry.addProperty("when", "minecraft:" + TRIM_MATERIALS[index]);
+            entry.add("model", plainModel(item, Identifier.parse(override.get("model").getAsString())));
+            cases.add(entry);
+        }
+        JsonObject select = new JsonObject();
+        select.addProperty("type", "minecraft:select");
+        select.addProperty("property", "minecraft:trim_material");
+        select.add("cases", cases);
+        select.add("fallback", plainModel(item, baseModel));
+        return select;
+    }
+
+    private static JsonObject plainModel(Item item, Identifier model) {
+        JsonObject json = new JsonObject();
+        json.addProperty("type", "minecraft:model");
+        json.addProperty("model", model.toString());
+        return GTItemTints.withTints(item, json);
     }
 
     /**

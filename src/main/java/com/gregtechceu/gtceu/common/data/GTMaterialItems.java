@@ -274,7 +274,7 @@ public class GTMaterialItems {
                         return super.getArmorLayerTintColor(stack, layer, layerIdx, fallbackColor);
                     }
                 })
-                // TODO 26.1: tint the inventory icon with the material colors through the client item definition
+                .transform(itemTint(() -> () -> TagPrefixItem.tintColor(material)))
                 .register());
     }
 }
