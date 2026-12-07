@@ -21,7 +21,6 @@ import net.minecraft.world.ticks.*;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
@@ -129,8 +128,7 @@ public class BlockSpoilTicker {
     }
 
     private @Nullable IItemHandlerModifiable resolveHandler(Level level, BlockPos pos, @Nullable Direction side) {
-        IItemHandler handler = GTCapabilityHelper.getItemHandler(level, pos, side);
-        return handler instanceof IItemHandlerModifiable m ? m : null;
+        return SpoilUtils.getSpoilableItemHandler(level, pos, side);
     }
 
     @SuppressWarnings("RedundantIfStatement") // neater this way

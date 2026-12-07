@@ -14,6 +14,8 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -24,6 +26,8 @@ import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -100,8 +104,25 @@ public class SpoilUtils {
     }
 
     public static void updateBlock(Level level, BlockPos pos, @Nullable Direction side) {
-        var cap = GTCapabilityHelper.getItemHandler(level, pos, side);
-        if (cap != null) updateBlockItemHandler(cap, level, pos);
+        var handler = getSpoilableItemHandler(level, pos, side);
+        if (handler != null) updateBlockItemHandler(handler, level, pos);
+    }
+
+    /**
+     * @return the block's inventory on the side, if its stacks can be changed in place, which spoilage needs
+     * @implNote 26.1 exposes vanilla containers through NeoForge's resource handlers, whose stacks are copies. Before
+     *           26.1 they were {@link InvWrapper}s, so they are wrapped as such again.
+     */
+    @SuppressWarnings("removal")
+    public static @Nullable IItemHandlerModifiable getSpoilableItemHandler(Level level, BlockPos pos,
+                                                                           @Nullable Direction side) {
+        IItemHandler handler = GTCapabilityHelper.getItemHandler(level, pos, side);
+        if (handler instanceof IItemHandlerModifiable modifiable) return modifiable;
+        if (handler != null && level.getBlockEntity(pos) instanceof Container container) {
+            return container instanceof WorldlyContainer worldly && side != null ?
+                    new SidedInvWrapper(worldly, side) : new InvWrapper(container);
+        }
+        return null;
     }
 
     public static void updateBlockItemHandler(IItemHandler handler, @Nullable Level level, @Nullable BlockPos pos) {
@@ -125,6 +146,12 @@ public class SpoilUtils {
         }
 
         var cap = GTCapabilityHelper.getItemHandler(entity);
+        if (cap != null && !(cap instanceof IItemHandlerModifiable) && entity instanceof Container container) {
+            // as for blocks, see getSpoilableItemHandler
+            @SuppressWarnings("removal")
+            IItemHandler wrapper = new InvWrapper(container);
+            cap = wrapper;
+        }
         if (cap != null) updateEntityItemHandler(cap, entity);
     }
 

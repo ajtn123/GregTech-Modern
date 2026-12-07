@@ -24,6 +24,8 @@ import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
@@ -157,13 +159,13 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
                                         RecipeLogic logic = controller.getTrait(RecipeLogic.class);
                                         if (logic != null && logic.getStartingRecipe() == recipe) {
                                             logic.getConsumedInputs().addConsumedInput(ItemRecipeCapability.CAP,
-                                                    new SizedIngredient(SizedIngredientExtensions.ingredientOf(copied), 1));
+                                                    new SizedIngredient(consumedIngredient(copied), 1));
                                         }
                                     }
                                 } else if (machine != null) machine.getTraitOptional(RecipeLogic.class)
                                         .map(RecipeLogic::getConsumedInputs)
                                         .ifPresent(inputs -> inputs.addConsumedInput(ItemRecipeCapability.CAP,
-                                                new SizedIngredient(SizedIngredientExtensions.ingredientOf(copied), 1)));
+                                                new SizedIngredient(consumedIngredient(copied), 1)));
                             }
                         }
                         amount -= extracted.getCount();
@@ -370,5 +372,13 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
 
             return ItemStack.EMPTY;
         }
+    }
+
+    /**
+     * @return an ingredient recording a consumed input, which keeps the stack's components, such as its spoilage, for
+     *         {@link GTRecipe#outputModifier}; before 26.1, {@code Ingredient.of(stack)} kept them
+     */
+    private static Ingredient consumedIngredient(ItemStack stack) {
+        return DataComponentIngredient.of(false, stack.getComponentsPatch(), stack.typeHolder());
     }
 }
