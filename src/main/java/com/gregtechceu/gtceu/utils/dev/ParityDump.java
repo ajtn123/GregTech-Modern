@@ -10,12 +10,16 @@ import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
+import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
+import com.gregtechceu.gtceu.api.recipe.ingredient.IntCircuitIngredient;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.common.data.GTRecipeCapabilities;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -28,6 +32,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.SimpleFluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import com.google.gson.GsonBuilder;
@@ -133,16 +138,33 @@ public final class ParityDump {
         save(dir, "config", reflect(ConfigHolder.INSTANCE, 0));
     }
 
+    /**
+     * A recipe in the schema shared with the GTO edition's dump: signed EU/t (negative when produced), and item and
+     * fluid entries written as {@code item:<id>}, {@code fluid:<id>}, {@code #<tag>} or {@code circuit:<n>}, with
+     * an amount and a chance out of 10,000 when not certain. Other capabilities are written by reflection.
+     */
     private JsonObject recipe(GTRecipe recipe) {
         JsonObject r = new JsonObject();
         r.addProperty("type", id(recipe.recipeType));
         r.addProperty("duration", recipe.duration);
-        r.add("inputs", contents(recipe.inputs));
-        r.add("outputs", contents(recipe.outputs));
-        r.add("tick_inputs", contents(recipe.tickInputs));
-        r.add("tick_outputs", contents(recipe.tickOutputs));
-        r.add("input_chance_logics", reflect(recipe.inputChanceLogics, 0));
-        r.add("output_chance_logics", reflect(recipe.outputChanceLogics, 0));
+        long eut = 0;
+        for (Content c : recipe.tickInputs.getOrDefault(GTRecipeCapabilities.EU.get(), List.of())) {
+            eut += ((EnergyStack) c.content()).getTotalEU();
+        }
+        for (Content c : recipe.tickOutputs.getOrDefault(GTRecipeCapabilities.EU.get(), List.of())) {
+            eut -= ((EnergyStack) c.content()).getTotalEU();
+        }
+        r.addProperty("eut", eut);
+        r.add("item_inputs", entries(recipe.inputs.get(GTRecipeCapabilities.ITEM.get())));
+        r.add("item_outputs", entries(recipe.outputs.get(GTRecipeCapabilities.ITEM.get())));
+        r.add("fluid_inputs", entries(recipe.inputs.get(GTRecipeCapabilities.FLUID.get())));
+        r.add("fluid_outputs", entries(recipe.outputs.get(GTRecipeCapabilities.FLUID.get())));
+        JsonObject other = new JsonObject();
+        other(other, "in", recipe.inputs);
+        other(other, "out", recipe.outputs);
+        other(other, "tick_in", recipe.tickInputs);
+        other(other, "tick_out", recipe.tickOutputs);
+        r.add("other", other);
         JsonArray conditions = new JsonArray();
         recipe.conditions.forEach(c -> conditions.add(reflect(c, 0)));
         r.add("conditions", conditions);
@@ -150,20 +172,70 @@ public final class ParityDump {
         return r;
     }
 
-    private JsonObject contents(Map<RecipeCapability<?>, List<Content>> map) {
-        JsonObject out = new JsonObject();
-        new TreeMap<>(stringKeys(map)).forEach((cap, list) -> {
-            JsonArray a = new JsonArray();
-            for (Object e : (List<?>) list) {
-                Content c = (Content) e;
-                JsonObject o = new JsonObject();
-                o.add("content", reflect(c.content(), 0));
-                if (c.chance() != c.maxChance()) o.addProperty("chance", c.chance() + "/" + c.maxChance());
-                a.add(o);
+    private void other(JsonObject out, String prefix, Map<RecipeCapability<?>, List<Content>> map) {
+        map.forEach((cap, list) -> {
+            if (cap == GTRecipeCapabilities.ITEM.get() || cap == GTRecipeCapabilities.FLUID.get() ||
+                    cap == GTRecipeCapabilities.EU.get()) {
+                return;
             }
-            out.add(cap, a);
+            JsonArray a = new JsonArray();
+            list.forEach(c -> a.add(reflect(c.content(), 0)));
+            out.add(prefix + ":" + cap.id, a);
         });
-        return out;
+    }
+
+    private JsonArray entries(List<Content> list) {
+        JsonArray a = new JsonArray();
+        if (list == null) return a;
+        for (Content c : list) {
+            JsonObject o = new JsonObject();
+            Object content = c.content();
+            long amount = 1;
+            Object ingredient = content;
+            if (content instanceof SizedIngredient sized) {
+                amount = sized.count();
+                ingredient = sized.ingredient();
+            } else if (content instanceof SizedFluidIngredient sized) {
+                amount = sized.amount();
+                ingredient = sized.ingredient();
+            } else if (content instanceof ItemStack stack) {
+                amount = stack.getCount();
+                ingredient = "item:" + key(stack.getItem()) +
+                        (stack.getComponentsPatch().isEmpty() ? "" : stack.getComponentsPatch().toString());
+            } else if (content instanceof FluidStack stack) {
+                amount = stack.getAmount();
+                ingredient = "fluid:" + key(stack.getFluid());
+            }
+            o.addProperty("i", entry(ingredient));
+            o.addProperty("n", amount);
+            if (c.chance() != c.maxChance()) o.addProperty("chance", (long) c.chance() * 10_000 / c.maxChance());
+            a.add(o);
+        }
+        return a;
+    }
+
+    private String entry(Object ingredient) {
+        if (ingredient instanceof String s) return s;
+        if (ingredient instanceof Ingredient i) {
+            if (i.isCustom()) {
+                if (i.getCustomIngredient() instanceof IntCircuitIngredient circuit) {
+                    return "circuit:" + fields(circuit, 0).get("configuration");
+                }
+                return "custom:" + reflect(i.getCustomIngredient(), 0);
+            }
+            return items(i.getValues(), "item:");
+        }
+        if (ingredient instanceof FluidIngredient i) {
+            if (i instanceof SimpleFluidIngredient simple) return items(simple.fluidSet(), "fluid:");
+            return "custom:" + reflect(i, 0);
+        }
+        return "custom:" + reflect(ingredient, 0);
+    }
+
+    private String items(HolderSet<?> set, String prefix) {
+        if (set.unwrapKey().isPresent()) return "#" + set.unwrapKey().get().location();
+        List<String> names = set.stream().map(h -> prefix + name((Object) h)).sorted().toList();
+        return names.size() == 1 ? names.get(0) : names.toString();
     }
 
     private static <T> JsonArray ids(Registry<T> registry) {
@@ -189,6 +261,7 @@ public final class ParityDump {
         if (o instanceof MaterialFlag flag) return "flag:" + flag;
         if (o instanceof PropertyKey<?> key) return "property:" + key;
         if (o instanceof Component component) return component.getString();
+        if (o instanceof DataComponentPatch patch) return patch.toString();
         if (o instanceof ItemStack stack) {
             return stack.isEmpty() ? "empty" : stack.getCount() + "x" + key(stack.getItem()) +
                     (stack.getComponentsPatch().isEmpty() ? "" : stack.getComponentsPatch().toString());
