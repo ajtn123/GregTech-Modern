@@ -14,10 +14,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import com.tterrag.registrate.util.entry.ItemProviderEntry;
+import snownee.jade.api.*;
 import snownee.jade.api.harvest.ToolTier;
 import snownee.jade.api.harvest.ToolType;
 import snownee.jade.api.harvest.ToolTypeRegistry;
-import snownee.jade.api.*;
 
 import java.util.List;
 import java.util.Objects;

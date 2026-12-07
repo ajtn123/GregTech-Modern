@@ -1,10 +1,9 @@
 package com.gregtechceu.gtceu.common.mui.widgets.prospector;
 
 import com.gregtechceu.gtceu.api.item.component.prospector.ProspectingUpdatePacket;
-import org.joml.Matrix3x2fStack;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import com.gregtechceu.gtceu.api.item.component.prospector.ProspectorMode;
 
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
@@ -17,6 +16,7 @@ import brachy.modularui.theme.WidgetTheme;
 import com.mojang.blaze3d.platform.NativeImage;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.NullMarked;
 
 import java.lang.reflect.Array;

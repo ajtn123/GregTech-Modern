@@ -1,11 +1,11 @@
 package com.gregtechceu.gtceu.integration.jade.provider;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.client.util.TooltipHelper;
 import com.gregtechceu.gtceu.integration.ae2.machine.MEPatternBufferPartMachine;
 import com.gregtechceu.gtceu.integration.jade.GTElementHelper;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -15,9 +15,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.fluids.FluidStack;
 
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
@@ -77,7 +75,6 @@ public class MEPatternBufferProvider extends MachineInfoProvider<MEPatternBuffer
     }
 
     public static void readBufferTag(ITooltip iTooltip, CompoundTag serverData) {
-
         HolderLookup.Provider provider = Minecraft.getInstance().level.registryAccess();
         ListTag itemsTag = serverData.getListOrEmpty("items");
         for (Tag t : itemsTag) {

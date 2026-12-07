@@ -2,13 +2,14 @@ package com.gregtechceu.gtceu.common.data.loot;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.common.loot.condition.GTConfigValueCondition;
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import com.mojang.serialization.MapCodec;
 
 public class GTLootConditions {
     // spotless:off

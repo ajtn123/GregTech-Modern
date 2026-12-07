@@ -1,7 +1,7 @@
 package com.gregtechceu.gtceu.common.item.datacomponents;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;

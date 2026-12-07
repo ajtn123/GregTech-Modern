@@ -7,7 +7,6 @@ import dev.latvian.mods.kubejs.recipe.schema.RecipeNamespace;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchemaType;
 
-
 public class WrappingRecipeSchemaType extends RecipeSchemaType {
 
     public WrappingRecipeSchemaType(RecipeNamespace namespace, Identifier id, RecipeSchema schema,

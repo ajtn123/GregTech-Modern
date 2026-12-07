@@ -15,9 +15,9 @@ public interface ModelSerializer {
     Identifier GT_MODEL_TYPE = Identifier.fromNamespaceAndPath("gtceu", "model");
 
     /**
-     * @param model    a model a blockstate or model refers to
-     * @param owner    the location of what refers to it
-     * @param index    the reference's index within its owner, to name nested models
+     * @param model a model a blockstate or model refers to
+     * @param owner the location of what refers to it
+     * @param index the reference's index within its owner, to name nested models
      * @return the model's location; a nested model is saved under one derived from its owner
      */
     Identifier locate(ModelFile model, Identifier owner, int index);

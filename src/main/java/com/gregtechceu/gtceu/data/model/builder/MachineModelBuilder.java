@@ -1,25 +1,23 @@
 package com.gregtechceu.gtceu.data.model.builder;
 
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
-import com.gregtechceu.gtceu.utils.GTUtil;
-import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
 import com.gregtechceu.gtceu.client.model.machine.MachineModelLoader;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRender;
+import com.gregtechceu.gtceu.data.model.generator.*;
+import com.gregtechceu.gtceu.data.model.generator.ConfiguredModelList;
+import com.gregtechceu.gtceu.data.model.generator.ExistingFileHelper;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.Property;
-import com.gregtechceu.gtceu.data.model.generator.*;
-import com.gregtechceu.gtceu.data.model.generator.ConfiguredModelList;
-import com.gregtechceu.gtceu.data.model.generator.ExistingFileHelper;
 
 import com.google.common.base.Preconditions;
 import com.google.common.collect.*;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.JsonOps;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -49,6 +47,7 @@ public class MachineModelBuilder<T extends ModelBuilder<T>> extends CustomLoader
     public boolean rendersItems() {
         return dynamicRenders.stream().anyMatch(DynamicRender::rendersItems);
     }
+
     @Getter
     private final Map<PartialState<T>, ConfiguredModelList> models = new LinkedHashMap<>();
     @Getter

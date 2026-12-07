@@ -2,14 +2,14 @@ package com.gregtechceu.gtceu.core.mixins;
 
 import com.gregtechceu.gtceu.core.IGTTagLoader;
 import com.gregtechceu.gtceu.core.MixinHelpers;
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
-import net.minecraft.core.Registry;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagLoader;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;

@@ -3,13 +3,13 @@ package com.gregtechceu.gtceu.integration.jade.provider;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IEnergyInfoProvider;
+import com.gregtechceu.gtceu.integration.jade.GTElementHelper;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -19,9 +19,6 @@ import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.BoxStyle;
-import snownee.jade.api.ui.JadeUI;
-
-import com.gregtechceu.gtceu.integration.jade.GTElementHelper;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -58,7 +55,8 @@ public class ElectricContainerBlockProvider extends CapabilityBlockProvider<IEne
         var progress = getProgress(energy, maxEnergy);
 
         tooltip.add(
-                GTElementHelper.progress(progress, Component.translatable("gtceu.jade.energy_stored", energyStr, maxEnergyStr), 0xFFEEE600, BoxStyle.viewGroup()));
+                GTElementHelper.progress(progress, Component.translatable("gtceu.jade.energy_stored", energyStr, maxEnergyStr), 0xFFEEE600,
+                        BoxStyle.viewGroup()));
     }
 
     @Override

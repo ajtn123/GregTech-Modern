@@ -18,7 +18,6 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import org.jetbrains.annotations.NotNull;
 
-
 public class SCPacketMonitorGroupNBTChange implements CustomPacketPayload {
 
     public static final Identifier ID = GTCEu.id("spacket_monitor_group_nbt_change");

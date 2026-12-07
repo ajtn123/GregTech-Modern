@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.api.transfer.fluid;
 
 import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
-
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.HolderLookup;

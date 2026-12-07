@@ -12,8 +12,8 @@ import net.minecraft.network.chat.Component;
 import xaero.lib.client.gui.widget.Tooltip;
 import xaero.map.WorldMap;
 import xaero.map.common.config.option.WorldMapProfiledConfigOptions;
-import xaero.map.element.render.ElementRenderLocation;
 import xaero.map.element.render.ElementReader;
+import xaero.map.element.render.ElementRenderLocation;
 import xaero.map.gui.IRightClickableElement;
 import xaero.map.gui.dropdown.rightclick.RightClickOption;
 

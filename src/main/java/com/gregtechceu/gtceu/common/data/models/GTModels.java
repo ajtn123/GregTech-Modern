@@ -10,11 +10,14 @@ import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.machine.multiblock.IBatteryData;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
+import com.gregtechceu.gtceu.client.item.LampItemProperty;
 import com.gregtechceu.gtceu.common.block.*;
 import com.gregtechceu.gtceu.core.MixinHelpers;
-import com.gregtechceu.gtceu.data.pack.GTDynamicResourcePack;
-import com.gregtechceu.gtceu.client.item.LampItemProperty;
 import com.gregtechceu.gtceu.data.GTProviderTypes;
+import com.gregtechceu.gtceu.data.model.generator.ConfiguredModel;
+import com.gregtechceu.gtceu.data.model.generator.ModelFile;
+import com.gregtechceu.gtceu.data.model.generator.ModelProvider;
+import com.gregtechceu.gtceu.data.pack.GTDynamicResourcePack;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -23,16 +26,12 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
-import com.gregtechceu.gtceu.data.model.generator.ConfiguredModel;
-import com.gregtechceu.gtceu.data.model.generator.ModelFile;
-import com.gregtechceu.gtceu.data.model.generator.ModelProvider;
 
 import com.google.gson.JsonObject;
-import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.builders.ItemBuilder;
+import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
-
 
 public class GTModels {
 
@@ -46,7 +45,8 @@ public class GTModels {
      * Generates an item's models and client item definition with GT's builders, in place of Registrate's. Use with
      * {@code ItemBuilder#transform}.
      */
-    public static <T extends Item, P> NonNullUnaryOperator<ItemBuilder<T, P>> gtItemModel(NonNullBiConsumer<DataGenContext<Item, T>, GTBlockstateProvider> cons) {
+    public static <T extends Item,
+            P> NonNullUnaryOperator<ItemBuilder<T, P>> gtItemModel(NonNullBiConsumer<DataGenContext<Item, T>, GTBlockstateProvider> cons) {
         return builder -> builder.model(() -> NonNullBiConsumer.noop())
                 .setData(GTProviderTypes.GT_ITEM_MODEL, (ctx, prov) -> {
                     cons.accept(ctx, prov);
@@ -89,7 +89,7 @@ public class GTModels {
 
     public static <
             T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, GTBlockstateProvider> overrideModel(Identifier predicate,
-                                                                                                                  int modelNumber) {
+                                                                                                           int modelNumber) {
         if (modelNumber <= 0) return NonNullBiConsumer.noop();
         return (ctx, prov) -> {
             var rootModel = prov.generated(ctx::getEntry, prov.modLoc("item/%s/1".formatted(prov.name(ctx))));
@@ -118,7 +118,7 @@ public class GTModels {
     public static final Identifier CUBE_ALL_EMISSIVE = GTCEu.id("block/cube/emissive/all");
 
     public static NonNullBiConsumer<DataGenContext<Block, LampBlock>, GTBlockstateProvider> lampModel(DyeColor color,
-                                                                                                              boolean border) {
+                                                                                                      boolean border) {
         return (ctx, prov) -> {
             final String textureBase = "block/lamps/" + color.getSerializedName() + (border ? "" : "_borderless");
 

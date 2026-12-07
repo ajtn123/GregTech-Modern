@@ -9,9 +9,9 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.storage.LevelResource;
 
 import com.mojang.serialization.Codec;
 import org.jetbrains.annotations.Nullable;
@@ -39,7 +39,7 @@ public interface ITagSavedData {
      * @param loader      loads data from a tag written by {@link #save}
      */
     static <T extends SavedData & ITagSavedData> SavedDataType<T> type(String name, Supplier<T> constructor,
-                                                                        BiFunction<CompoundTag, HolderLookup.Provider, T> loader) {
+                                                                       BiFunction<CompoundTag, HolderLookup.Provider, T> loader) {
         String path = name.startsWith(GTCEu.MOD_ID + "_") || name.startsWith(GTCEu.MOD_ID + ".") ?
                 name.substring(GTCEu.MOD_ID.length() + 1) : name;
         return new SavedDataType<>(GTCEu.id(path), level -> loadLegacy(level, name, loader, constructor),
@@ -47,7 +47,7 @@ public interface ITagSavedData {
     }
 
     private static <T extends SavedData & ITagSavedData> Codec<T> codec(@Nullable ServerLevel level,
-                                                                         BiFunction<CompoundTag, HolderLookup.Provider, T> loader) {
+                                                                        BiFunction<CompoundTag, HolderLookup.Provider, T> loader) {
         return CompoundTag.CODEC.xmap(tag -> loader.apply(tag, registries(level)),
                 data -> data.save(new CompoundTag(), registries(level)));
     }

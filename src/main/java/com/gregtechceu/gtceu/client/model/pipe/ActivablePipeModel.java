@@ -4,13 +4,13 @@ import com.gregtechceu.gtceu.api.block.PipeBlock;
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
 import com.gregtechceu.gtceu.data.model.builder.PipeModelBuilder;
-
-import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
 import com.gregtechceu.gtceu.data.model.generator.BlockModelBuilder;
 import com.gregtechceu.gtceu.data.model.generator.IGeneratedBlockState;
 import com.gregtechceu.gtceu.data.model.generator.ModelBuilder;
 import com.gregtechceu.gtceu.data.model.generator.ModelFile;
+
+import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 
 import lombok.Setter;
 import org.jetbrains.annotations.ApiStatus;

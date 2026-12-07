@@ -1,11 +1,11 @@
 package com.gregtechceu.gtceu.integration.ae2.gui;
 
-import com.gregtechceu.gtceu.integration.ae2.utils.AEUtil;
 import com.gregtechceu.gtceu.client.util.RenderUtil;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.gregtechceu.gtceu.integration.ae2.utils.AEUtil;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.neoforged.neoforge.fluids.FluidStack;
 

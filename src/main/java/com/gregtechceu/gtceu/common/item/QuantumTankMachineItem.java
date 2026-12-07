@@ -33,6 +33,7 @@ public class QuantumTankMachineItem extends MetaMachineItem {
 
         final long finalCapacity = capacity;
 
-        event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess, stack -> new QuantumFluidHandlerItemStack(stack, finalCapacity)), this);
+        event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess,
+                stack -> new QuantumFluidHandlerItemStack(stack, finalCapacity)), this);
     }
 }

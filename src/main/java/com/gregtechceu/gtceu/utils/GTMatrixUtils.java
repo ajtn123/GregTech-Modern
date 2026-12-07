@@ -27,7 +27,6 @@ public class GTMatrixUtils {
     private static final Table<Direction, Direction, Matrix4fc> rotations = Tables
             .synchronizedTable(HashBasedTable.create());
 
-
     /**
      * @param from the original vector
      * @param to   the wanted vector

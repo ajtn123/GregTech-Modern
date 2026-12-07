@@ -10,8 +10,8 @@ import net.neoforged.neoforge.fluids.crafting.SimpleFluidIngredient;
 
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collections;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class FluidStackMapIngredient extends AbstractMapIngredient {

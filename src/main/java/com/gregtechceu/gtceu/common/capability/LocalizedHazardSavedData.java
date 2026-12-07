@@ -1,12 +1,12 @@
 package com.gregtechceu.gtceu.common.capability;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 import com.gregtechceu.gtceu.common.particle.HazardParticleOptions;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.BreadthFirstBlockSearch;
@@ -50,7 +50,8 @@ public class LocalizedHazardSavedData extends SavedData implements ITagSavedData
 
     public static LocalizedHazardSavedData getOrCreate(ServerLevel serverLevel) {
         return serverLevel.getDataStorage()
-                .computeIfAbsent(ITagSavedData.type("gtceu_localized_hazard_tracker", () -> new LocalizedHazardSavedData(serverLevel), (tag, provider) -> new LocalizedHazardSavedData(serverLevel, tag)));
+                .computeIfAbsent(ITagSavedData.type("gtceu_localized_hazard_tracker", () -> new LocalizedHazardSavedData(serverLevel),
+                        (tag, provider) -> new LocalizedHazardSavedData(serverLevel, tag)));
     }
 
     public LocalizedHazardSavedData(ServerLevel serverLevel) {

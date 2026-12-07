@@ -1,8 +1,8 @@
 package com.gregtechceu.gtceu.integration.map.ftbchunks;
 
 import dev.ftb.mods.ftbchunks.api.FTBChunksAPI;
-import dev.ftb.mods.ftblibrary.config.value.BooleanValue;
 import dev.ftb.mods.ftblibrary.config.ConfigUtil;
+import dev.ftb.mods.ftblibrary.config.value.BooleanValue;
 import dev.ftb.mods.ftblibrary.snbt.config.SNBTConfig;
 
 import java.util.HashMap;

@@ -8,9 +8,9 @@ import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.entity.vehicle.boat.ChestBoat;
 import net.minecraft.world.item.Item;
 
-import java.util.function.Supplier;
-
 import com.tterrag.registrate.util.entry.EntityEntry;
+
+import java.util.function.Supplier;
 
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 

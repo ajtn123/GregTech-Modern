@@ -136,7 +136,7 @@ public class MachineModelLoader implements UnbakedModelLoader<UnbakedMachineMode
     }
 
     public static Predicate<MachineRenderState> predicate(StateDefinition<MachineDefinition, MachineRenderState> container,
-                                                           String variant) {
+                                                          String variant) {
         Map<Property<?>, Comparable<?>> properties = Maps.newHashMap();
 
         for (String propertyEntry : COMMA_SPLITTER.split(variant)) {

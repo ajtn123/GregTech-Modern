@@ -1,9 +1,9 @@
 package com.gregtechceu.gtceu.api.data.worldgen.bedrockore;
 
 import com.gregtechceu.gtceu.api.GTValues;
-import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 import com.gregtechceu.gtceu.api.data.worldgen.WorldGeneratorUtils;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTMath;
 
@@ -40,7 +40,8 @@ public class BedrockOreVeinSavedData extends SavedData implements ITagSavedData 
 
     public static BedrockOreVeinSavedData getOrCreate(ServerLevel serverLevel) {
         return serverLevel.getDataStorage()
-                .computeIfAbsent(ITagSavedData.type("gtceu_bedrock_ore", () -> new BedrockOreVeinSavedData(serverLevel), (tag, provider) -> new BedrockOreVeinSavedData(serverLevel, tag)));
+                .computeIfAbsent(ITagSavedData.type("gtceu_bedrock_ore", () -> new BedrockOreVeinSavedData(serverLevel),
+                        (tag, provider) -> new BedrockOreVeinSavedData(serverLevel, tag)));
     }
 
     public BedrockOreVeinSavedData(ServerLevel serverLevel) {

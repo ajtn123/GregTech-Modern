@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.saveddata.SavedData;
 
 public class LevelOpticalPipeNet extends LevelPipeNet<OpticalPipeProperties, OpticalPipeNet> {
 
@@ -14,7 +13,8 @@ public class LevelOpticalPipeNet extends LevelPipeNet<OpticalPipeProperties, Opt
 
     public static LevelOpticalPipeNet getOrCreate(ServerLevel serverLevel) {
         return serverLevel.getDataStorage()
-                .computeIfAbsent(ITagSavedData.type(DATA_ID, () -> new LevelOpticalPipeNet(serverLevel), (tag, provider) -> new LevelOpticalPipeNet(serverLevel, tag, provider)));
+                .computeIfAbsent(ITagSavedData.type(DATA_ID, () -> new LevelOpticalPipeNet(serverLevel),
+                        (tag, provider) -> new LevelOpticalPipeNet(serverLevel, tag, provider)));
     }
 
     public LevelOpticalPipeNet(ServerLevel level) {

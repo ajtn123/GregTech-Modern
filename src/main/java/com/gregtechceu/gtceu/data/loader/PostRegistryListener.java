@@ -8,8 +8,6 @@ import com.gregtechceu.gtceu.integration.map.cache.server.ServerCache;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.neoforged.neoforge.resource.ContextAwareReloadListener;
 
 import org.jetbrains.annotations.NotNullByDefault;

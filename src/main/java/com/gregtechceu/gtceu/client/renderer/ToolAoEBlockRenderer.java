@@ -21,7 +21,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.BlockBreakingRenderState;
-import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.InteractionHand;
@@ -108,8 +107,7 @@ public final class ToolAoEBlockRenderer {
             }
 
             Vec3 cameraPos = levelRenderState.cameraRenderState.pos;
-            float lineWidth = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState
-                    .appropriateLineWidth;
+            float lineWidth = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
             VertexConsumer buffer = bufferSource.getBuffer(RenderTypes.lines());
             for (BlockPos pos : positions) {
                 BlockState state = level.getBlockState(pos);

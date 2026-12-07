@@ -32,7 +32,6 @@ import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
-
 import java.util.function.BiFunction;
 import java.util.function.Function;
 

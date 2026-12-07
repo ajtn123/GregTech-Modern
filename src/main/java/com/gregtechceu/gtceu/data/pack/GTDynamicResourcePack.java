@@ -2,8 +2,16 @@ package com.gregtechceu.gtceu.data.pack;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.addon.AddonFinder;
-import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.client.color.GTItemTints;
+import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.data.model.generator.BlockModelBuilder;
+import com.gregtechceu.gtceu.data.model.generator.ConfiguredModel;
+import com.gregtechceu.gtceu.data.model.generator.IGeneratedBlockState;
+import com.gregtechceu.gtceu.data.model.generator.ItemModelBuilder;
+import com.gregtechceu.gtceu.data.model.generator.ModelBuilder;
+import com.gregtechceu.gtceu.data.model.generator.ModelFile;
+import com.gregtechceu.gtceu.data.model.generator.ModelSerializer;
+import com.gregtechceu.gtceu.data.model.generator.VariantBlockStateBuilder;
 import com.gregtechceu.gtceu.integration.kjs.GregTechKubeJSPlugin;
 
 import net.minecraft.SharedConstants;
@@ -17,18 +25,10 @@ import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
-import net.minecraft.util.InclusiveRange;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.world.level.block.Block;
-import com.gregtechceu.gtceu.data.model.generator.BlockModelBuilder;
-import com.gregtechceu.gtceu.data.model.generator.ConfiguredModel;
-import com.gregtechceu.gtceu.data.model.generator.ItemModelBuilder;
-import com.gregtechceu.gtceu.data.model.generator.IGeneratedBlockState;
-import com.gregtechceu.gtceu.data.model.generator.ModelBuilder;
-import com.gregtechceu.gtceu.data.model.generator.ModelFile;
-import com.gregtechceu.gtceu.data.model.generator.ModelSerializer;
-import com.gregtechceu.gtceu.data.model.generator.VariantBlockStateBuilder;
 
 import com.google.common.collect.Sets;
 import com.google.gson.JsonElement;

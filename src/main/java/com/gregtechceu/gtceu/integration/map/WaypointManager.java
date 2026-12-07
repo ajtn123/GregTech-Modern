@@ -1,9 +1,9 @@
 package com.gregtechceu.gtceu.integration.map;
 
-import com.gregtechceu.gtceu.integration.map.xaeros.XaeroWaypointHandler;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.integration.map.xaeros.XaeroWaypointHandler;
 import com.gregtechceu.gtceu.utils.GTMath;
 
 import net.minecraft.client.multiplayer.ClientLevel;

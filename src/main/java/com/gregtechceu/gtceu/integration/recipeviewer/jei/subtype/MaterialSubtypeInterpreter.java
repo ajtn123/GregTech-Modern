@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.jei.subtype;
 
-import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 
 import net.minecraft.world.item.ItemStack;
@@ -19,5 +18,4 @@ public class MaterialSubtypeInterpreter implements ISubtypeInterpreter<ItemStack
     public @Nullable Object getSubtypeData(ItemStack ingredient, UidContext context) {
         return ingredient.get(GTDataComponents.ITEM_MATERIAL);
     }
-
 }

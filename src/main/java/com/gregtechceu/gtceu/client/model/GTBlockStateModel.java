@@ -1,9 +1,10 @@
 package com.gregtechceu.gtceu.client.model;
 
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import com.gregtechceu.gtceu.client.model.ctm.CTMBlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -11,8 +12,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
 import net.neoforged.neoforge.model.data.ModelData;
 
-import java.util.List;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Adapts a {@link GTBakedModel} to a 26.1 block state model. The model is asked for its quads each time a section is

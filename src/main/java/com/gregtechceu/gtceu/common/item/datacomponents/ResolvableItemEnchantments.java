@@ -1,9 +1,9 @@
 package com.gregtechceu.gtceu.common.item.datacomponents;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -21,7 +21,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
 import java.util.*;
@@ -205,7 +204,6 @@ public class ResolvableItemEnchantments implements TooltipProvider {
             set(keyOf(enchantment), level);
         }
 
-
         public void set(ResourceKey<Enchantment> enchantment, int level) {
             if (level <= 0) {
                 this.enchantments.removeInt(enchantment);
@@ -217,7 +215,6 @@ public class ResolvableItemEnchantments implements TooltipProvider {
         public void upgrade(Holder<Enchantment> enchantment, int level) {
             upgrade(keyOf(enchantment), level);
         }
-
 
         public void upgrade(ResourceKey<Enchantment> enchantment, int level) {
             if (level > 0) {
@@ -232,7 +229,6 @@ public class ResolvableItemEnchantments implements TooltipProvider {
         public int getLevel(Holder<Enchantment> enchantment) {
             return getLevel(keyOf(enchantment));
         }
-
 
         public int getLevel(ResourceKey<Enchantment> enchantment) {
             return this.enchantments.getOrDefault(enchantment, 0);

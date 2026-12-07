@@ -1,9 +1,9 @@
 package com.gregtechceu.gtceu.client.model;
 
-import net.minecraft.data.AtlasIds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.data.AtlasIds;
 
 public abstract class BaseBakedModel implements GTBakedModel {
 

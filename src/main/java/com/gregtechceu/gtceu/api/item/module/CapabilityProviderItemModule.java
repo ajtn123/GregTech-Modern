@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.api.item.module;
 
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
-import java.util.function.Function;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -10,6 +9,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Function;
 
 /**
  * An item module which adds capability data to the item its attached to.<br>

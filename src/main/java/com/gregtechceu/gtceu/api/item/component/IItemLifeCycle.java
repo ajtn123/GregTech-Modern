@@ -1,11 +1,11 @@
 package com.gregtechceu.gtceu.api.item.component;
 
-import net.minecraft.world.entity.Entity;
-import org.jetbrains.annotations.Nullable;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
+
+import org.jetbrains.annotations.Nullable;
 
 public interface IItemLifeCycle extends IItemComponent {
 

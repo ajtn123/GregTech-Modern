@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.saveddata.SavedData;
 
 public class LevelDuctPipeNet extends LevelPipeNet<DuctPipeProperties, DuctPipeNet> {
 
@@ -14,7 +13,8 @@ public class LevelDuctPipeNet extends LevelPipeNet<DuctPipeProperties, DuctPipeN
 
     public static LevelDuctPipeNet getOrCreate(ServerLevel serverLevel) {
         return serverLevel.getDataStorage()
-                .computeIfAbsent(ITagSavedData.type(DATA_ID, () -> new LevelDuctPipeNet(serverLevel), (tag, provider) -> new LevelDuctPipeNet(serverLevel, tag, provider)));
+                .computeIfAbsent(ITagSavedData.type(DATA_ID, () -> new LevelDuctPipeNet(serverLevel),
+                        (tag, provider) -> new LevelDuctPipeNet(serverLevel, tag, provider)));
     }
 
     public LevelDuctPipeNet(ServerLevel serverLevel) {

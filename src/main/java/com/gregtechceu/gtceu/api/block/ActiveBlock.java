@@ -2,9 +2,9 @@ package com.gregtechceu.gtceu.api.block;
 
 import com.gregtechceu.gtceu.api.multiblock.pattern.IStructureChangeIgnored;
 
-import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;

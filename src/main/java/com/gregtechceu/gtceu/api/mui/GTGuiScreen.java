@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.api.mui;
 
 import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
 
-
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.ModularScreen;
 import org.jetbrains.annotations.NotNull;

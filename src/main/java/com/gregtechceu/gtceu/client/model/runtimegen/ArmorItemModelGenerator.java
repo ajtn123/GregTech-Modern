@@ -1,9 +1,9 @@
 package com.gregtechceu.gtceu.client.model.runtimegen;
 
-import com.gregtechceu.gtceu.client.color.GTItemTints;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.ArmorProperty;
 import com.gregtechceu.gtceu.api.item.armor.ArmorLayer;
+import com.gregtechceu.gtceu.client.color.GTItemTints;
 import com.gregtechceu.gtceu.common.item.armor.GTArmorItem;
 import com.gregtechceu.gtceu.data.pack.GTDynamicResourcePack;
 
@@ -14,8 +14,8 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.equipment.ArmorType;
 
-import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 
 import java.io.BufferedReader;
 import java.io.IOException;

@@ -4,11 +4,11 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic.Status;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
 import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.common.data.models.GTModels;
+import com.gregtechceu.gtceu.data.model.generator.ExistingFileHelper;
 import com.gregtechceu.gtceu.utils.data.RuntimeExistingFileHelper;
 
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import com.gregtechceu.gtceu.data.model.generator.ExistingFileHelper;
 
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;

@@ -18,5 +18,4 @@ public class CircuitSubtypeInterpreter implements ISubtypeInterpreter<ItemStack>
     public @Nullable Object getSubtypeData(ItemStack ingredient, UidContext context) {
         return ingredient.getOrDefault(GTDataComponents.CIRCUIT_CONFIG, -100);
     }
-
 }

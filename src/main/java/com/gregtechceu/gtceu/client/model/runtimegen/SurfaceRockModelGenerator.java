@@ -7,7 +7,6 @@ import com.gregtechceu.gtceu.data.model.generator.VariantBlockStateBuilder;
 import com.gregtechceu.gtceu.data.pack.GTDynamicResourcePack;
 
 import net.minecraft.client.data.models.model.DelegatedModel;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;

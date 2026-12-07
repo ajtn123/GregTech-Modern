@@ -36,6 +36,7 @@ public class MultiPartSelector {
         JsonObject jsonobject = json.getAsJsonObject();
         return new MultiPartSelector(getSelector(jsonobject), MachineVariants.fromJson(jsonobject.get("apply")));
     }
+
     private static PartCondition getSelector(JsonObject json) {
         return json.has("when") ?
                 getCondition(GsonHelper.getAsJsonObject(json, "when")) :

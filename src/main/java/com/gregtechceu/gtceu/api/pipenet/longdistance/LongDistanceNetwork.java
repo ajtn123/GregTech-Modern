@@ -1,7 +1,7 @@
 package com.gregtechceu.gtceu.api.pipenet.longdistance;
 
-import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -333,7 +333,8 @@ public class LongDistanceNetwork {
         public static WorldData get(LevelAccessor level) {
             if (level instanceof ServerLevel serverLevel) {
                 return serverLevel.getDataStorage()
-                        .computeIfAbsent(ITagSavedData.type("gtceu_long_dist_pipe", () -> WorldData.create(serverLevel), (tag, provider) -> WorldData.load(tag, serverLevel)));
+                        .computeIfAbsent(ITagSavedData.type("gtceu_long_dist_pipe", () -> WorldData.create(serverLevel),
+                                (tag, provider) -> WorldData.load(tag, serverLevel)));
             }
             return null;
         }

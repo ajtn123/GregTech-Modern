@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.api.mui.SteamTextureSet;
 import com.gregtechceu.gtceu.api.recipe.gui.ProgressBarTextureSet;
 
 import net.minecraft.network.chat.FontDescription;
-import net.minecraft.resources.Identifier;
 
 import brachy.modularui.api.GuiAxis;
 import brachy.modularui.drawable.ColorType;

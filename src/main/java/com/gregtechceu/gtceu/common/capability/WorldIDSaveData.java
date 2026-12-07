@@ -1,7 +1,8 @@
 package com.gregtechceu.gtceu.common.capability;
 
-import net.minecraft.core.HolderLookup;
 import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
+
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -35,7 +36,8 @@ public class WorldIDSaveData extends SavedData implements ITagSavedData {
 
     public static void init(ServerLevel level) {
         instance = level.getDataStorage()
-                .computeIfAbsent(ITagSavedData.type(DATA_NAME, () -> new WorldIDSaveData(level), (tag, provider) -> new WorldIDSaveData(tag)));
+                .computeIfAbsent(
+                        ITagSavedData.type(DATA_NAME, () -> new WorldIDSaveData(level), (tag, provider) -> new WorldIDSaveData(tag)));
     }
 
     public static String getWorldID() {

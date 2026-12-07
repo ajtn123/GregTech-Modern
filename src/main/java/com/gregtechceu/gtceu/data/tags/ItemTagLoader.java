@@ -224,7 +224,7 @@ public class ItemTagLoader {
     }
 
     private static TagAppender<Item, Item> addTag(RegistrateItemTagsProvider provider,
-                                                                                 TagPrefix prefix, Material material) {
+                                                  TagPrefix prefix, Material material) {
         return provider.tag(Objects.requireNonNull(ChemicalHelper.getTag(prefix, material),
                 "%s/%s doesn't have any tags!".formatted(prefix, material)));
     }

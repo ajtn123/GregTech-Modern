@@ -3,9 +3,8 @@ package com.gregtechceu.gtceu.common.item.armor;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.item.armor.ModularArmorItem;
 
-import net.minecraft.resources.Identifier;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;

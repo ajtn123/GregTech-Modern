@@ -8,7 +8,6 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.*;
 
-
 @Mixin(BakedQuad.class)
 public class BakedQuadMixin implements BakedQuadExt {
 

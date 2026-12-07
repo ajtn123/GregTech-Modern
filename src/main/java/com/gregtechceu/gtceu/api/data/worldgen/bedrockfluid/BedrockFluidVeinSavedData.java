@@ -1,9 +1,9 @@
 package com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid;
 
 import com.gregtechceu.gtceu.api.GTValues;
-import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 import com.gregtechceu.gtceu.api.data.worldgen.WorldGeneratorUtils;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 import com.gregtechceu.gtceu.utils.GTMath;
 
 import net.minecraft.core.BlockPos;
@@ -37,7 +37,8 @@ public class BedrockFluidVeinSavedData extends SavedData implements ITagSavedDat
 
     public static BedrockFluidVeinSavedData getOrCreate(ServerLevel serverLevel) {
         return serverLevel.getDataStorage()
-                .computeIfAbsent(ITagSavedData.type("gtceu_bedrock_fluid", () -> new BedrockFluidVeinSavedData(serverLevel), (tag, provider) -> new BedrockFluidVeinSavedData(serverLevel, tag)));
+                .computeIfAbsent(ITagSavedData.type("gtceu_bedrock_fluid", () -> new BedrockFluidVeinSavedData(serverLevel),
+                        (tag, provider) -> new BedrockFluidVeinSavedData(serverLevel, tag)));
     }
 
     public BedrockFluidVeinSavedData(ServerLevel serverLevel) {

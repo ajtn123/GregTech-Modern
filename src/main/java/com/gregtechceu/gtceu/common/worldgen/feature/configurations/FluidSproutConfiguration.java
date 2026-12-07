@@ -1,8 +1,8 @@
 package com.gregtechceu.gtceu.common.worldgen.feature.configurations;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.valueproviders.IntProviders;
 import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.util.valueproviders.IntProviders;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.material.Fluid;
 

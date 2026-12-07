@@ -1,18 +1,18 @@
 package com.gregtechceu.gtceu.api.registry.registrate.provider;
 
-import com.gregtechceu.gtceu.data.model.generator.ModelBuilder;
-import com.gregtechceu.gtceu.data.model.builder.MachineModelBuilder;
-import com.gregtechceu.gtceu.client.renderer.item.MachineItemSpecialRenderer;
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
-import com.gregtechceu.gtceu.data.GTProviderTypes;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
-import com.gregtechceu.gtceu.client.util.ExtendedBlockModelRotation;
 import com.gregtechceu.gtceu.client.color.GTItemTints;
 import com.gregtechceu.gtceu.client.item.GTItemProperties;
 import com.gregtechceu.gtceu.client.item.GTItemPropertyRange;
+import com.gregtechceu.gtceu.client.renderer.item.MachineItemSpecialRenderer;
+import com.gregtechceu.gtceu.client.util.ExtendedBlockModelRotation;
 import com.gregtechceu.gtceu.client.util.VariantRotationHelpers;
+import com.gregtechceu.gtceu.data.GTProviderTypes;
+import com.gregtechceu.gtceu.data.model.builder.MachineModelBuilder;
 import com.gregtechceu.gtceu.data.model.generator.*;
+import com.gregtechceu.gtceu.data.model.generator.ModelBuilder;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,8 +22,8 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.LogicalSide;
 
@@ -164,10 +164,10 @@ public class GTBlockstateProvider implements RegistrateProvider, ModelSerializer
             return blockModels.saveNested(builder, base.withSuffix("/part_" + index));
         } else if (model instanceof ItemModelBuilder builder &&
                 !itemModels.isGenerated(builder.getUncheckedLocation())) {
-            Identifier base = owner.getPath().contains("/") ? owner : owner.withPrefix(ModelProvider.ITEM_FOLDER +
-                    "/");
-            return itemModels.saveNested(builder, base.withSuffix("/part_" + index));
-        }
+                    Identifier base = owner.getPath().contains("/") ? owner : owner.withPrefix(ModelProvider.ITEM_FOLDER +
+                            "/");
+                    return itemModels.saveNested(builder, base.withSuffix("/part_" + index));
+                }
         return model.getLocation();
     }
 
@@ -264,9 +264,9 @@ public class GTBlockstateProvider implements RegistrateProvider, ModelSerializer
     }
 
     private static net.minecraft.world.level.block.state.properties.Property<?>[] ignoredFacingProperties(
-                                                                                                         Block block,
-                                                                                                         RotationState rotationState,
-                                                                                                         boolean allowExtendedFacing) {
+                                                                                                          Block block,
+                                                                                                          RotationState rotationState,
+                                                                                                          boolean allowExtendedFacing) {
         List<net.minecraft.world.level.block.state.properties.Property<?>> ignored = new ArrayList<>(
                 block.getStateDefinition().getProperties());
         ignored.remove(rotationState.property);

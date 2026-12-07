@@ -59,7 +59,6 @@ import com.gregtechceu.gtceu.common.fluid.potion.BottleItemFluidHandler;
 import com.gregtechceu.gtceu.common.fluid.potion.PotionItemFluidHandler;
 import com.gregtechceu.gtceu.common.item.DrumMachineItem;
 import com.gregtechceu.gtceu.common.item.GTBucketItem;
-import com.gregtechceu.gtceu.common.item.armor.GTArmorMaterials;
 import com.gregtechceu.gtceu.common.item.tool.rotation.CustomBlockRotations;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
@@ -421,7 +420,8 @@ public class CommonProxy {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess, BottleItemFluidHandler::new), Items.GLASS_BOTTLE);
+        event.registerItem(Capabilities.Fluid.ITEM,
+                (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess, BottleItemFluidHandler::new), Items.GLASS_BOTTLE);
 
         Stream<MachineEntry<MachineDefinition>> quantumTanks = Stream.of(GTMachines.SUPER_TANK, GTMachines.QUANTUM_TANK)
                 .flatMap(Arrays::stream);
@@ -478,7 +478,8 @@ public class CommonProxy {
             } else if (item instanceof GTBucketItem) {
                 event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> new BucketResourceHandler(capAccess), item);
             } else if (item instanceof PotionItem) {
-                event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess, PotionItemFluidHandler::new), item);
+                event.registerItem(Capabilities.Fluid.ITEM,
+                        (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess, PotionItemFluidHandler::new), item);
             }
         }
     }

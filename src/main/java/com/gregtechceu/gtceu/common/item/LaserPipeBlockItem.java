@@ -2,9 +2,8 @@ package com.gregtechceu.gtceu.common.item;
 
 import com.gregtechceu.gtceu.api.block.PipeBlock;
 import com.gregtechceu.gtceu.api.item.PipeBlockItem;
-import com.gregtechceu.gtceu.common.block.LaserPipeBlock;
 import com.gregtechceu.gtceu.client.color.GTItemTint;
-
+import com.gregtechceu.gtceu.common.block.LaserPipeBlock;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 

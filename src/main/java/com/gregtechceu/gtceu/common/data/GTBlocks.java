@@ -1,10 +1,6 @@
 package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.GTCEu;
-import java.util.Optional;
-import java.util.function.Consumer;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.world.item.component.TooltipDisplay;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.addon.AddonFinder;
@@ -34,13 +30,14 @@ import com.gregtechceu.gtceu.common.pipelike.item.longdistance.LDItemPipeType;
 import com.gregtechceu.gtceu.common.pipelike.laser.LaserPipeType;
 import com.gregtechceu.gtceu.common.pipelike.optical.OpticalPipeType;
 import com.gregtechceu.gtceu.core.mixins.BlockPropertiesAccessor;
+import com.gregtechceu.gtceu.data.model.generator.ModelProvider;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.utils.TagUtil;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
 import net.minecraft.advancements.criterion.StatePropertiesPredicate;
-import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.color.block.BlockTintSources;
+import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.ModelTemplates;
@@ -48,12 +45,14 @@ import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.Block;
@@ -71,8 +70,6 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePrope
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
-import com.gregtechceu.gtceu.data.model.generator.ModelFile;
-import com.gregtechceu.gtceu.data.model.generator.ModelProvider;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.datamaps.builtin.Compostable;
 import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
@@ -89,12 +86,14 @@ import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import static com.gregtechceu.gtceu.common.data.models.GTModels.gtItemModel;
-import static com.gregtechceu.gtceu.client.color.GTItemTints.itemTint;
 import static com.gregtechceu.gtceu.api.GTValues.*;
+import static com.gregtechceu.gtceu.client.color.GTItemTints.itemTint;
 import static com.gregtechceu.gtceu.common.data.GCYMBlocks.*;
+import static com.gregtechceu.gtceu.common.data.models.GTModels.gtItemModel;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
 @SuppressWarnings({ "removal", "unchecked" })
@@ -787,7 +786,8 @@ public class GTBlocks {
             .block("rubber_slab", SlabBlock::new)
             .initialProperties(() -> Blocks.SPRUCE_SLAB)
             .lang("Rubber Slab")
-            .blockstate(() -> (ctx, prov) -> prov.generateSlabBlock(ctx.getEntry(), BlockModelGenerators.plainVariant(ModelLocationUtils.getModelLocation(GTBlocks.RUBBER_PLANK.get())),
+            .blockstate(() -> (ctx, prov) -> prov.generateSlabBlock(ctx.getEntry(),
+                    BlockModelGenerators.plainVariant(ModelLocationUtils.getModelLocation(GTBlocks.RUBBER_PLANK.get())),
                     prov.blockTexture(GTBlocks.RUBBER_PLANK.get())))
             .tag(BlockTags.WOODEN_SLABS, BlockTags.MINEABLE_WITH_AXE)
             .item()
@@ -917,7 +917,9 @@ public class GTBlocks {
             .initialProperties(() -> Blocks.SPRUCE_DOOR)
             .lang("Rubber Door")
             .loot((table, block) -> table.add(block, table.createDoorTable(block)))
-            .blockstate(() -> (ctx, prov) -> prov.generateDoorBlock(ctx.getEntry(), new net.minecraft.client.resources.model.sprite.Material(GTCEu.id("block/rubber_door_bottom")), new net.minecraft.client.resources.model.sprite.Material(GTCEu.id("block/rubber_door_top"))))
+            .blockstate(() -> (ctx, prov) -> prov.generateDoorBlock(ctx.getEntry(),
+                    new net.minecraft.client.resources.model.sprite.Material(GTCEu.id("block/rubber_door_bottom")),
+                    new net.minecraft.client.resources.model.sprite.Material(GTCEu.id("block/rubber_door_top"))))
             .tag(BlockTags.WOODEN_DOORS, BlockTags.MINEABLE_WITH_AXE)
             .item()
             .defaultModel()
@@ -946,8 +948,9 @@ public class GTBlocks {
             .block("treated_wood_slab", SlabBlock::new)
             .initialProperties(() -> Blocks.SPRUCE_SLAB)
             .lang("Treated Wood Slab")
-            .blockstate(() -> (ctx, prov) -> prov.generateSlabBlock(ctx.getEntry(), BlockModelGenerators.plainVariant(ModelLocationUtils.getModelLocation(GTBlocks.TREATED_WOOD_PLANK.get())),
-                            prov.blockTexture(GTBlocks.TREATED_WOOD_PLANK.get())))
+            .blockstate(() -> (ctx, prov) -> prov.generateSlabBlock(ctx.getEntry(),
+                    BlockModelGenerators.plainVariant(ModelLocationUtils.getModelLocation(GTBlocks.TREATED_WOOD_PLANK.get())),
+                    prov.blockTexture(GTBlocks.TREATED_WOOD_PLANK.get())))
             .tag(BlockTags.WOODEN_SLABS, BlockTags.MINEABLE_WITH_AXE)
             .item()
             .tag(ItemTags.WOODEN_SLABS)
@@ -1074,7 +1077,9 @@ public class GTBlocks {
             .initialProperties(() -> Blocks.SPRUCE_DOOR)
             .lang("Treated Wood Door")
             .loot((table, block) -> table.add(block, table.createDoorTable(block)))
-            .blockstate(() -> (ctx, prov) -> prov.generateDoorBlock(ctx.getEntry(), new net.minecraft.client.resources.model.sprite.Material(GTCEu.id("block/treated_wood_door_bottom")), new net.minecraft.client.resources.model.sprite.Material(GTCEu.id("block/treated_wood_door_top"))))
+            .blockstate(() -> (ctx, prov) -> prov.generateDoorBlock(ctx.getEntry(),
+                    new net.minecraft.client.resources.model.sprite.Material(GTCEu.id("block/treated_wood_door_bottom")),
+                    new net.minecraft.client.resources.model.sprite.Material(GTCEu.id("block/treated_wood_door_top"))))
             .tag(BlockTags.WOODEN_DOORS)
             .item()
             .defaultModel()

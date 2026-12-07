@@ -366,13 +366,14 @@ public class FluidRecipeCapability extends RecipeCapability<SizedFluidIngredient
             return mapIntersection(intersection, amount);
         } else if (ingredient.ingredient() instanceof SimpleFluidIngredient simple &&
                 simple.fluidSet().unwrapKey().isPresent()) {
-            return FluidTagList.of(simple.fluidSet().unwrapKey().get(), amount, DataComponentPatch.EMPTY);
-        } else if (ingredient.ingredient() instanceof DataComponentFluidIngredient component) {
-            var key = component.fluidSet().unwrapKey();
-            if (key.isPresent()) {
-                return FluidTagList.of(key.get(), amount, component.components().asPatch());
+                    return FluidTagList.of(simple.fluidSet().unwrapKey().get(), amount, DataComponentPatch.EMPTY);
+                } else
+            if (ingredient.ingredient() instanceof DataComponentFluidIngredient component) {
+                var key = component.fluidSet().unwrapKey();
+                if (key.isPresent()) {
+                    return FluidTagList.of(key.get(), amount, component.components().asPatch());
+                }
             }
-        }
         // a local, as Lombok's extension methods don't resolve inside generic varargs
         FluidStack[] fluids = ingredient.getFluids();
         return FluidStackList.of(Arrays.asList(fluids));

@@ -1,7 +1,7 @@
 package com.gregtechceu.gtceu.integration.map.cache.server;
 
-import com.gregtechceu.gtceu.integration.map.cache.DimensionCache;
 import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
+import com.gregtechceu.gtceu.integration.map.cache.DimensionCache;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -20,7 +20,8 @@ public class ServerCacheSavedData extends SavedData implements ITagSavedData {
 
     public static ServerCacheSavedData init(ServerLevel world, final DimensionCache backingCache) {
         ServerCacheSavedData instance = world.getDataStorage()
-                .computeIfAbsent(ITagSavedData.type(DATA_NAME, () -> new ServerCacheSavedData(backingCache), (tag, registries) -> new ServerCacheSavedData(backingCache, tag, registries)));
+                .computeIfAbsent(ITagSavedData.type(DATA_NAME, () -> new ServerCacheSavedData(backingCache),
+                        (tag, registries) -> new ServerCacheSavedData(backingCache, tag, registries)));
 
         instance.backingCache = backingCache;
         if (backingCache.dirty) {

@@ -22,7 +22,8 @@ public class PlaceholderSavedData extends SavedData implements ITagSavedData {
 
     public static PlaceholderSavedData getOrCreate(ServerLevel level) {
         return level.getDataStorage()
-                .computeIfAbsent(ITagSavedData.type("gtceu_placeholder_data", () -> new PlaceholderSavedData(level), (tag, provider) -> new PlaceholderSavedData(level, tag, provider)));
+                .computeIfAbsent(ITagSavedData.type("gtceu_placeholder_data", () -> new PlaceholderSavedData(level),
+                        (tag, provider) -> new PlaceholderSavedData(level, tag, provider)));
     }
 
     public PlaceholderSavedData(ServerLevel level) {

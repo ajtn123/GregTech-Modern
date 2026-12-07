@@ -2,13 +2,14 @@ package com.gregtechceu.gtceu.common.data.loot;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.common.loot.function.SetEUChargeFunction;
-import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import com.mojang.serialization.MapCodec;
 
 public class GTLootFunctions {
     // spotless:off

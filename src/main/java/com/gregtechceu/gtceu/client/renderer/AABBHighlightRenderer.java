@@ -1,8 +1,8 @@
 package com.gregtechceu.gtceu.client.renderer;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
@@ -36,8 +36,7 @@ public class AABBHighlightRenderer {
         stack.pushPose();
         stack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
         VertexConsumer buffer = bufferSource.getBuffer(RenderTypes.lines());
-        float lineWidth = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState
-                .appropriateLineWidth;
+        float lineWidth = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
         for (AABBHighlight highlight : highlights) {
             highlight.render(buffer, stack, time, lineWidth);
         }

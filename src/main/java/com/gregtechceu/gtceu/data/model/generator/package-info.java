@@ -9,5 +9,4 @@
 
 package com.gregtechceu.gtceu.data.model.generator;
 
-
 import javax.annotation.ParametersAreNonnullByDefault;

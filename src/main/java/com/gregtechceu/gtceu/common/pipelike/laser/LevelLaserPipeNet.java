@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.saveddata.SavedData;
 
 public class LevelLaserPipeNet extends LevelPipeNet<LaserPipeProperties, LaserPipeNet> {
 
@@ -14,7 +13,8 @@ public class LevelLaserPipeNet extends LevelPipeNet<LaserPipeProperties, LaserPi
 
     public static LevelLaserPipeNet getOrCreate(ServerLevel serverLevel) {
         return serverLevel.getDataStorage()
-                .computeIfAbsent(ITagSavedData.type(DATA_ID, () -> new LevelLaserPipeNet(serverLevel), (tag, provider) -> new LevelLaserPipeNet(serverLevel, tag, provider)));
+                .computeIfAbsent(ITagSavedData.type(DATA_ID, () -> new LevelLaserPipeNet(serverLevel),
+                        (tag, provider) -> new LevelLaserPipeNet(serverLevel, tag, provider)));
     }
 
     public LevelLaserPipeNet(ServerLevel serverLevel) {

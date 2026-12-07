@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.api.item.armor;
 
 import net.minecraft.client.resources.model.EquipmentClientInfo;
-import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
@@ -14,6 +13,8 @@ import net.minecraft.world.item.equipment.Equippable;
 
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Base class for GT armor. Minecraft 26.1 removed {@code ArmorItem}: armor is a plain item whose properties carry the
@@ -57,9 +58,9 @@ public class BaseArmorItem extends Item {
             properties.enchantable(material.enchantmentValue());
         }
         properties.component(DataComponents.EQUIPPABLE, Equippable.builder(type.getSlot())
-                        .setEquipSound(material.equipSound())
-                        .setAsset(material.assetId())
-                        .build());
+                .setEquipSound(material.equipSound())
+                .setAsset(material.assetId())
+                .build());
         if (material.repairIngredient() != null) {
             properties.repairable(material.repairIngredient());
         }

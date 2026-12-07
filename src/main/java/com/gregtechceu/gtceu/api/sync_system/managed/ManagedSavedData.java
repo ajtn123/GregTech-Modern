@@ -1,7 +1,7 @@
 package com.gregtechceu.gtceu.api.sync_system.managed;
 
-import com.gregtechceu.gtceu.api.sync_system.SyncDataHolder;
 import com.gregtechceu.gtceu.api.saveddata.ITagSavedData;
+import com.gregtechceu.gtceu.api.sync_system.SyncDataHolder;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;

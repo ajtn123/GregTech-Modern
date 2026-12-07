@@ -17,7 +17,6 @@ import com.gregtechceu.gtceu.common.pipelike.cable.Insulation;
 import com.gregtechceu.gtceu.common.pipelike.fluidpipe.FluidPipeType;
 import com.gregtechceu.gtceu.common.pipelike.item.ItemPipeType;
 
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -30,6 +29,7 @@ import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Map;
+
 import static com.gregtechceu.gtceu.client.color.GTItemTints.itemTint;
 
 @SuppressWarnings("removal")

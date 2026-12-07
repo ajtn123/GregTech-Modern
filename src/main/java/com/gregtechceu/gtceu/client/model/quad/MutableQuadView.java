@@ -18,8 +18,8 @@ package com.gregtechceu.gtceu.client.model.quad;
 import com.gregtechceu.gtceu.client.util.TextureHelper;
 import com.gregtechceu.gtceu.client.util.quad.GeometryHelper;
 
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.model.geom.builders.UVPair;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;

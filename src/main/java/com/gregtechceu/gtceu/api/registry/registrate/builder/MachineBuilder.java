@@ -28,10 +28,10 @@ import com.gregtechceu.gtceu.client.renderer.BlockEntityWithBERModelRenderer;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.model.builder.MachineModelBuilder;
+import com.gregtechceu.gtceu.data.model.generator.BlockModelBuilder;
 import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
 import com.gregtechceu.gtceu.integration.kjs.events.ModifyMachineEventJS;
 
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -46,7 +46,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.fml.ModLoader;
-import com.gregtechceu.gtceu.data.model.generator.BlockModelBuilder;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import com.tterrag.registrate.builders.AbstractBuilder;
@@ -74,9 +73,9 @@ import org.jspecify.annotations.NonNull;
 import java.util.*;
 import java.util.function.*;
 
-import static com.gregtechceu.gtceu.common.data.models.GTModels.gtItemModel;
 import static com.gregtechceu.gtceu.client.color.GTItemTints.itemTint;
 import static com.gregtechceu.gtceu.common.data.models.GTMachineModels.*;
+import static com.gregtechceu.gtceu.common.data.models.GTModels.gtItemModel;
 
 @SuppressWarnings("unused")
 @Accessors(chain = true, fluent = true)
