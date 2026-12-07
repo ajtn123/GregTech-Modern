@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uv_extruder"
+  "parent": "gtceu:block/machine/uv_extruder",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uv/side"
+  }
 }

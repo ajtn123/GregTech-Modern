@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/zpm_electrolyzer"
+  "parent": "gtceu:block/machine/zpm_electrolyzer",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/zpm/side"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/hpca_computation_component"
+  "parent": "gtceu:block/machine/hpca_computation_component",
+  "textures": {
+    "particle": "gtceu:block/casings/hpca/computer_casing/side"
+  }
 }

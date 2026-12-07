@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uev_output_bus"
+  "parent": "gtceu:block/machine/uev_output_bus",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uev/side"
+  }
 }

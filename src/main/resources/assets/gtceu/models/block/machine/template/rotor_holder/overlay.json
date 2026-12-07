@@ -2,6 +2,7 @@
   "parent": "block/block",
   "textures": {
     "overlay_base": "gtceu:block/multiblock/large_turbine/base_bg",
+        "particle": "#overlay_base",
     "overlay_ring": "gtceu:block/multiblock/large_turbine/base_ring"
   },
   "elements": [

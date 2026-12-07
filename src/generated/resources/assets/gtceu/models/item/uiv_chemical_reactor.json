@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uiv_chemical_reactor"
+  "parent": "gtceu:block/machine/uiv_chemical_reactor",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uiv/side"
+  }
 }

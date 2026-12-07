@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/ulv_battery_buffer_8x"
+  "parent": "gtceu:block/machine/ulv_battery_buffer_8x",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/ulv/side"
+  }
 }

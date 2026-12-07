@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/zpm_dual_output_hatch"
+  "parent": "gtceu:block/machine/zpm_dual_output_hatch",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/zpm/side"
+  }
 }

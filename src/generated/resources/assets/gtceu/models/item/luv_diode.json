@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/luv_diode"
+  "parent": "gtceu:block/machine/luv_diode",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/luv/side"
+  }
 }

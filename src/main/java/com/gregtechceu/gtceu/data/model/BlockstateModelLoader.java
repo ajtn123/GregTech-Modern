@@ -35,6 +35,7 @@ public class BlockstateModelLoader {
         // Create the steam vent overlay model here so we don't add the element to it 16 times
         models.getBuilder(VENT_OVERLAY.toString())
                 .texture("steam_vent", VENT_OVERLAY)
+                .texture("particle", "#steam_vent")
                 .element()
                 .from(0, 0, -0.002f).to(16, 16, -0.002f)
                 .face(Direction.NORTH).uvs(0, 0, 16, 16).texture("#steam_vent").cullface(Direction.NORTH).end()

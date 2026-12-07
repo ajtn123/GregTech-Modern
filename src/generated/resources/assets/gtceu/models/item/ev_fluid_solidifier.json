@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/ev_fluid_solidifier"
+  "parent": "gtceu:block/machine/ev_fluid_solidifier",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/ev/side"
+  }
 }

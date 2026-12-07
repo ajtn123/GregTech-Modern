@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uv_fermenter"
+  "parent": "gtceu:block/machine/uv_fermenter",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uv/side"
+  }
 }

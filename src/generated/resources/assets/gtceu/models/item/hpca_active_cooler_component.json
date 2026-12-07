@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/hpca_active_cooler_component"
+  "parent": "gtceu:block/machine/hpca_active_cooler_component",
+  "textures": {
+    "particle": "gtceu:block/casings/hpca/advanced_computer_casing/side"
+  }
 }

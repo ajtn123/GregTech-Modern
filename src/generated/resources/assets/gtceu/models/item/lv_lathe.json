@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/lv_lathe"
+  "parent": "gtceu:block/machine/lv_lathe",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/lv/side"
+  }
 }

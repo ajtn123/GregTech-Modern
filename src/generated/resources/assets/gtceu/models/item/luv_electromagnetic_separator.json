@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/luv_electromagnetic_separator"
+  "parent": "gtceu:block/machine/luv_electromagnetic_separator",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/luv/side"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/mv_ore_washer"
+  "parent": "gtceu:block/machine/mv_ore_washer",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/mv/side"
+  }
 }

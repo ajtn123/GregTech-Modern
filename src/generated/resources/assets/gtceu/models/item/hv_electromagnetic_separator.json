@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/hv_electromagnetic_separator"
+  "parent": "gtceu:block/machine/hv_electromagnetic_separator",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/hv/side"
+  }
 }

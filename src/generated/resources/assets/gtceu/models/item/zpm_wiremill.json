@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/zpm_wiremill"
+  "parent": "gtceu:block/machine/zpm_wiremill",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/zpm/side"
+  }
 }

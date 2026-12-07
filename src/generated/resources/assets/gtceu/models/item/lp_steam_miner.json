@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/lp_steam_miner"
+  "parent": "gtceu:block/machine/lp_steam_miner",
+  "textures": {
+    "particle": "gtceu:block/casings/steam/bricked_bronze/side"
+  }
 }

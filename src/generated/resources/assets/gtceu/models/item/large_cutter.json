@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/large_cutter"
+  "parent": "gtceu:block/machine/large_cutter",
+  "textures": {
+    "particle": "gtceu:block/casings/gcym/shock_proof_cutting_casing"
+  }
 }

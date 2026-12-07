@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uev_forming_press"
+  "parent": "gtceu:block/machine/uev_forming_press",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uev/side"
+  }
 }

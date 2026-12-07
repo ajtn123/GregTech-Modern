@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/iv_alloy_smelter"
+  "parent": "gtceu:block/machine/iv_alloy_smelter",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/iv/side"
+  }
 }

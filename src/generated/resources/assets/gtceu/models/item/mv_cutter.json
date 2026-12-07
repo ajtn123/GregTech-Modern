@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/mv_cutter"
+  "parent": "gtceu:block/machine/mv_cutter",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/mv/side"
+  }
 }

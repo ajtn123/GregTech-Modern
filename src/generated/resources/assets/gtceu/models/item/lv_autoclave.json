@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/lv_autoclave"
+  "parent": "gtceu:block/machine/lv_autoclave",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/lv/side"
+  }
 }

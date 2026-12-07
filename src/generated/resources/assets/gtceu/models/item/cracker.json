@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/cracker"
+  "parent": "gtceu:block/machine/cracker",
+  "textures": {
+    "particle": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel"
+  }
 }

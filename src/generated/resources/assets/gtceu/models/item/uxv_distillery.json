@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uxv_distillery"
+  "parent": "gtceu:block/machine/uxv_distillery",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uxv/side"
+  }
 }

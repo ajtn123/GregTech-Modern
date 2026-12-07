@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/electric_blast_furnace"
+  "parent": "gtceu:block/machine/electric_blast_furnace",
+  "textures": {
+    "particle": "gtceu:block/casings/solid/machine_casing_heatproof"
+  }
 }

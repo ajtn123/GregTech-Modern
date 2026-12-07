@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uxv_polarizer"
+  "parent": "gtceu:block/machine/uxv_polarizer",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uxv/side"
+  }
 }

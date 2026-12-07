@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/opv_wireless_charger"
+  "parent": "gtceu:block/machine/opv_wireless_charger",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/opv/side"
+  }
 }

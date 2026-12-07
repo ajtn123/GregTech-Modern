@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uiv_assembler"
+  "parent": "gtceu:block/machine/uiv_assembler",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uiv/side"
+  }
 }

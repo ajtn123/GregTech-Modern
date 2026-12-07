@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/mv_gas_turbine"
+  "parent": "gtceu:block/machine/mv_gas_turbine",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/mv/side"
+  }
 }

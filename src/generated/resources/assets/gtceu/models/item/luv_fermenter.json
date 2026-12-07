@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/luv_fermenter"
+  "parent": "gtceu:block/machine/luv_fermenter",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/luv/side"
+  }
 }

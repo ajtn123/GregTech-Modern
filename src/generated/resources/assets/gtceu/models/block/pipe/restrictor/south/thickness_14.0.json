@@ -28,6 +28,7 @@
     }
   ],
   "textures": {
+    "particle": "#restrictor",
     "restrictor": "gtceu:block/pipe/blocked/pipe_blocked"
   }
 }

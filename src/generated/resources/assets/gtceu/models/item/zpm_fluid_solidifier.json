@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/zpm_fluid_solidifier"
+  "parent": "gtceu:block/machine/zpm_fluid_solidifier",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/zpm/side"
+  }
 }

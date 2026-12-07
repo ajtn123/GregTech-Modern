@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/hv_assembler"
+  "parent": "gtceu:block/machine/hv_assembler",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/hv/side"
+  }
 }

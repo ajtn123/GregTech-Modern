@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/large_assembler"
+  "parent": "gtceu:block/machine/large_assembler",
+  "textures": {
+    "particle": "gtceu:block/casings/gcym/large_scale_assembling_casing"
+  }
 }

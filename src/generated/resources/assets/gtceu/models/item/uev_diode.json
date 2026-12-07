@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uev_diode"
+  "parent": "gtceu:block/machine/uev_diode",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uev/side"
+  }
 }

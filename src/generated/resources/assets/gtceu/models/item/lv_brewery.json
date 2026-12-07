@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/lv_brewery"
+  "parent": "gtceu:block/machine/lv_brewery",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/lv/side"
+  }
 }

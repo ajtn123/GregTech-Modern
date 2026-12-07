@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/opv_chemical_bath"
+  "parent": "gtceu:block/machine/opv_chemical_bath",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/opv/side"
+  }
 }

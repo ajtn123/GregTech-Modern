@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/ev_rotor_holder"
+  "parent": "gtceu:block/machine/ev_rotor_holder",
+  "textures": {
+    "particle": "gtceu:block/multiblock/large_turbine/rotor_idle"
+  }
 }

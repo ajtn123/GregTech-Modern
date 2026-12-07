@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/me_pattern_buffer_proxy"
+  "parent": "gtceu:block/machine/me_pattern_buffer_proxy",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/luv/side"
+  }
 }

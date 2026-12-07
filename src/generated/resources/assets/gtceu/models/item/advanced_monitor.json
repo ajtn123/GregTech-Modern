@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/advanced_monitor"
+  "parent": "gtceu:block/machine/advanced_monitor",
+  "textures": {
+    "particle": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel"
+  }
 }

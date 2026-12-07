@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/extreme_combustion_engine"
+  "parent": "gtceu:block/machine/extreme_combustion_engine",
+  "textures": {
+    "particle": "gtceu:block/casings/solid/machine_casing_robust_tungstensteel"
+  }
 }

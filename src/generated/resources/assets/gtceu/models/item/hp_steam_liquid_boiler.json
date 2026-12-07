@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/hp_steam_liquid_boiler"
+  "parent": "gtceu:block/machine/hp_steam_liquid_boiler",
+  "textures": {
+    "particle": "gtceu:block/casings/steam/bricked_steel/side"
+  }
 }

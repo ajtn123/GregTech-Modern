@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/alloy_blast_smelter"
+  "parent": "gtceu:block/machine/alloy_blast_smelter",
+  "textures": {
+    "particle": "gtceu:block/casings/gcym/high_temperature_smelting_casing"
+  }
 }

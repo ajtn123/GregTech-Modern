@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/distillation_tower"
+  "parent": "gtceu:block/machine/distillation_tower",
+  "textures": {
+    "particle": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel"
+  }
 }

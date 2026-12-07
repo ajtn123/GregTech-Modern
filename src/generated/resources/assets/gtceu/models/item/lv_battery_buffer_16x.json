@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/lv_battery_buffer_16x"
+  "parent": "gtceu:block/machine/lv_battery_buffer_16x",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/lv/side"
+  }
 }

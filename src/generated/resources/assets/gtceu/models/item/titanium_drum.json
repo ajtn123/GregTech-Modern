@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/titanium_drum"
+  "parent": "gtceu:block/machine/titanium_drum",
+  "textures": {
+    "particle": "gtceu:block/storage/drums/drum/side"
+  }
 }

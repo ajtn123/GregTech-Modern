@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/lv_compressor"
+  "parent": "gtceu:block/machine/lv_compressor",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/lv/side"
+  }
 }

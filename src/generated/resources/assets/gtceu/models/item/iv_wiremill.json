@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/iv_wiremill"
+  "parent": "gtceu:block/machine/iv_wiremill",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/iv/side"
+  }
 }

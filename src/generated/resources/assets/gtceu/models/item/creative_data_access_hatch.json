@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/creative_data_access_hatch"
+  "parent": "gtceu:block/machine/creative_data_access_hatch",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/max/side"
+  }
 }

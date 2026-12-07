@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/mv_air_scrubber"
+  "parent": "gtceu:block/machine/mv_air_scrubber",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/mv/side"
+  }
 }

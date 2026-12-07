@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/zpm_cutter"
+  "parent": "gtceu:block/machine/zpm_cutter",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/zpm/side"
+  }
 }

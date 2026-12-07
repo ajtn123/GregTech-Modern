@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/hp_steam_rock_crusher"
+  "parent": "gtceu:block/machine/hp_steam_rock_crusher",
+  "textures": {
+    "particle": "gtceu:block/casings/steam/bricked_steel/side"
+  }
 }

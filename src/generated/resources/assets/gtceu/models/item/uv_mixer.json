@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uv_mixer"
+  "parent": "gtceu:block/machine/uv_mixer",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uv/side"
+  }
 }

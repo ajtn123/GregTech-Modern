@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/large_solidifier"
+  "parent": "gtceu:block/machine/large_solidifier",
+  "textures": {
+    "particle": "gtceu:block/casings/gcym/watertight_casing"
+  }
 }

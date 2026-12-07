@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/luv_fusion_reactor"
+  "parent": "gtceu:block/machine/luv_fusion_reactor",
+  "textures": {
+    "particle": "gtceu:block/casings/fusion/fusion_casing"
+  }
 }

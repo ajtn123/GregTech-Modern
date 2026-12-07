@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/opv_sifter"
+  "parent": "gtceu:block/machine/opv_sifter",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/opv/side"
+  }
 }

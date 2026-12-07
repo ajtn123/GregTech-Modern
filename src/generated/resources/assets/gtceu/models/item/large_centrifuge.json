@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/large_centrifuge"
+  "parent": "gtceu:block/machine/large_centrifuge",
+  "textures": {
+    "particle": "gtceu:block/casings/gcym/vibration_safe_casing"
+  }
 }

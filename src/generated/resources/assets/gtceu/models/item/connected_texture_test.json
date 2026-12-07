@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/connected_texture_test"
+  "parent": "gtceu:block/machine/connected_texture_test",
+  "textures": {
+    "particle": "gtceu:block/ctm_test"
+  }
 }

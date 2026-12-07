@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/hv_thermal_centrifuge"
+  "parent": "gtceu:block/machine/hv_thermal_centrifuge",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/hv/side"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/hv_lathe"
+  "parent": "gtceu:block/machine/hv_lathe",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/hv/side"
+  }
 }

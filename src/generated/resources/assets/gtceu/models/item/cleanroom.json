@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/cleanroom"
+  "parent": "gtceu:block/machine/cleanroom",
+  "textures": {
+    "particle": "gtceu:block/casings/cleanroom/plascrete"
+  }
 }

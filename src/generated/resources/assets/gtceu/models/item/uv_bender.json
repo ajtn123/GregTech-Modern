@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uv_bender"
+  "parent": "gtceu:block/machine/uv_bender",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uv/side"
+  }
 }

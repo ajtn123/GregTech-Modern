@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/hv_input_hatch"
+  "parent": "gtceu:block/machine/hv_input_hatch",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/hv/side"
+  }
 }

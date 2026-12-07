@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/test_mui"
+  "parent": "gtceu:block/machine/test_mui",
+  "textures": {
+    "particle": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel"
+  }
 }

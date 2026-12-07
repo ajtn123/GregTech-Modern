@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/zpm_quantum_tank"
+  "parent": "gtceu:block/machine/zpm_quantum_tank",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/zpm/side"
+  }
 }

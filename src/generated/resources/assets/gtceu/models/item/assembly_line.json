@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/assembly_line"
+  "parent": "gtceu:block/machine/assembly_line",
+  "textures": {
+    "particle": "gtceu:block/casings/solid/machine_casing_solid_steel"
+  }
 }

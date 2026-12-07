@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/hv_bedrock_ore_miner"
+  "parent": "gtceu:block/machine/hv_bedrock_ore_miner",
+  "textures": {
+    "particle": "gtceu:block/casings/solid/machine_casing_stable_titanium"
+  }
 }

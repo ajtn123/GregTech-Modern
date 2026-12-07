@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/opv_polarizer"
+  "parent": "gtceu:block/machine/opv_polarizer",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/opv/side"
+  }
 }

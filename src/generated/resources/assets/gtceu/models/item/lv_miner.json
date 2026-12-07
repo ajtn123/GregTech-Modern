@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/lv_miner"
+  "parent": "gtceu:block/machine/lv_miner",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/lv/side"
+  }
 }

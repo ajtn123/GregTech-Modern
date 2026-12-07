@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/lv_transformer_2a"
+  "parent": "gtceu:block/machine/lv_transformer_2a",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/lv/side"
+  }
 }

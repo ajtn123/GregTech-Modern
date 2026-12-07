@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/zpm_laser_engraver"
+  "parent": "gtceu:block/machine/zpm_laser_engraver",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/zpm/side"
+  }
 }

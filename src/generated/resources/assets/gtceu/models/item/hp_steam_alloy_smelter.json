@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/hp_steam_alloy_smelter"
+  "parent": "gtceu:block/machine/hp_steam_alloy_smelter",
+  "textures": {
+    "particle": "gtceu:block/casings/steam/bricked_steel/side"
+  }
 }

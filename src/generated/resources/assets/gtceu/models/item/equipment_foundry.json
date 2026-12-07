@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/equipment_foundry"
+  "parent": "gtceu:block/machine/equipment_foundry",
+  "textures": {
+    "particle": "gtceu:block/equipment_foundry/front"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/luv_chemical_reactor"
+  "parent": "gtceu:block/machine/luv_chemical_reactor",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/luv/side"
+  }
 }

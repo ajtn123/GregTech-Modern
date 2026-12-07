@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/ev_assembler"
+  "parent": "gtceu:block/machine/ev_assembler",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/ev/side"
+  }
 }

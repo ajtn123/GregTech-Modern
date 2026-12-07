@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/long_distance_fluid_pipeline_endpoint"
+  "parent": "gtceu:block/machine/long_distance_fluid_pipeline_endpoint",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/lv/side"
+  }
 }

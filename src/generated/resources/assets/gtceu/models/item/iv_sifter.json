@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/iv_sifter"
+  "parent": "gtceu:block/machine/iv_sifter",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/iv/side"
+  }
 }

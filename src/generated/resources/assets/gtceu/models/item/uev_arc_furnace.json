@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uev_arc_furnace"
+  "parent": "gtceu:block/machine/uev_arc_furnace",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uev/side"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/data_bank"
+  "parent": "gtceu:block/machine/data_bank",
+  "textures": {
+    "particle": "gtceu:block/casings/hpca/high_power_casing"
+  }
 }

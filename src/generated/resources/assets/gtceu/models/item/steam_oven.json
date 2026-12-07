@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/steam_oven"
+  "parent": "gtceu:block/machine/steam_oven",
+  "textures": {
+    "particle": "gtceu:block/casings/solid/machine_casing_bronze_plated_bricks"
+  }
 }

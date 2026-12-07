@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uev_output_hatch_9x"
+  "parent": "gtceu:block/machine/uev_output_hatch_9x",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uev/side"
+  }
 }

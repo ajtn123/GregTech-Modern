@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uxv_electrolyzer"
+  "parent": "gtceu:block/machine/uxv_electrolyzer",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uxv/side"
+  }
 }

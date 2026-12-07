@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/opv_packer"
+  "parent": "gtceu:block/machine/opv_packer",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/opv/side"
+  }
 }

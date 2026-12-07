@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/max_battery_buffer_16x"
+  "parent": "gtceu:block/machine/max_battery_buffer_16x",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/max/side"
+  }
 }

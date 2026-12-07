@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/zpm_welder"
+  "parent": "gtceu:block/machine/zpm_welder",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/zpm/side"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/mv_battery_buffer_4x"
+  "parent": "gtceu:block/machine/mv_battery_buffer_4x",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/mv/side"
+  }
 }

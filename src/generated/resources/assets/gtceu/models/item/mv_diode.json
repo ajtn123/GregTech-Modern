@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/mv_diode"
+  "parent": "gtceu:block/machine/mv_diode",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/mv/side"
+  }
 }

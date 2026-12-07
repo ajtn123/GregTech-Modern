@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/large_mixer"
+  "parent": "gtceu:block/machine/large_mixer",
+  "textures": {
+    "particle": "gtceu:block/casings/gcym/reaction_safe_mixing_casing"
+  }
 }

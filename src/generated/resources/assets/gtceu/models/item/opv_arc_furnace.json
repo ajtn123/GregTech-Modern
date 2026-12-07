@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/opv_arc_furnace"
+  "parent": "gtceu:block/machine/opv_arc_furnace",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/opv/side"
+  }
 }

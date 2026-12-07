@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/ev_block_breaker"
+  "parent": "gtceu:block/machine/ev_block_breaker",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/ev/side"
+  }
 }

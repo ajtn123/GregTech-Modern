@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/opv_machine_hull"
+  "parent": "gtceu:block/machine/opv_machine_hull",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/opv/side"
+  }
 }

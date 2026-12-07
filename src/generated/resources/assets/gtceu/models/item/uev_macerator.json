@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uev_macerator"
+  "parent": "gtceu:block/machine/uev_macerator",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uev/side"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/lp_steam_solid_boiler"
+  "parent": "gtceu:block/machine/lp_steam_solid_boiler",
+  "textures": {
+    "particle": "gtceu:block/casings/steam/bricked_bronze/side"
+  }
 }

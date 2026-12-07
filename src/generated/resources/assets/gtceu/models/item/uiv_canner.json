@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uiv_canner"
+  "parent": "gtceu:block/machine/uiv_canner",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uiv/side"
+  }
 }

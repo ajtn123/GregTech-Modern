@@ -355,6 +355,7 @@ public class PipeModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBui
             Vector3f maxPos = coords.getSecond();
             BlockModelBuilder model = provider.getBuilder(modelPath);
             model.texture("restrictor", PIPE_BLOCKED_OVERLAY)
+                    .texture("particle", "#restrictor")
                     .element()
                     .from(minPos.x, minPos.y, minPos.z)
                     .to(maxPos.x, maxPos.y, maxPos.z)

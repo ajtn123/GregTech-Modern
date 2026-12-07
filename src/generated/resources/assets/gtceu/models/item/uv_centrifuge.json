@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uv_centrifuge"
+  "parent": "gtceu:block/machine/uv_centrifuge",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uv/side"
+  }
 }

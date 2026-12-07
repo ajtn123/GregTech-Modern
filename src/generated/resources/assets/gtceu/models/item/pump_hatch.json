@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/pump_hatch"
+  "parent": "gtceu:block/machine/pump_hatch",
+  "textures": {
+    "particle": "gtceu:block/casings/pump_deck/top"
+  }
 }

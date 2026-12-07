@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/large_welder"
+  "parent": "gtceu:block/machine/large_welder",
+  "textures": {
+    "particle": "gtceu:block/casings/gcym/corrosion_proof_casing"
+  }
 }

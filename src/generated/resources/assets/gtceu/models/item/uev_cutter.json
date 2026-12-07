@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uev_cutter"
+  "parent": "gtceu:block/machine/uev_cutter",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uev/side"
+  }
 }

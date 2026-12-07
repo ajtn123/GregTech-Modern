@@ -402,10 +402,65 @@ public class GTBlockstateProvider implements RegistrateProvider, ModelSerializer
         }
         if (model != null && model.getParent() != null &&
                 blockModels.generatedModels.get(model.getParent().getLocation()) instanceof ModelBuilder<?> parent &&
-                parent.getCustomLoader() instanceof MachineModelBuilder<?> machine && machine.rendersItems()) {
-            itemModel = withMachineItemRender(itemModel, modelId);
+                parent.getCustomLoader() instanceof MachineModelBuilder<?> machine) {
+            // the machine model has no textures of its own; items take their particle from its default state
+            String particle = machineParticle(parent);
+            if (particle != null) model.texture("particle", particle);
+            if (machine.rendersItems()) {
+                itemModel = withMachineItemRender(itemModel, modelId);
+            }
         }
         itemDefinitions.put(itemId, clientItem(itemModel));
+    }
+
+    /**
+     * The particle texture of a machine model's first variant, following its parents and texture references.
+     */
+    private @Nullable String machineParticle(ModelBuilder<?> machineModel) {
+        JsonObject json = machineModel.toJson();
+        JsonElement variant;
+        if (json.has("variants") && !json.getAsJsonObject("variants").isEmpty()) {
+            variant = json.getAsJsonObject("variants").entrySet().iterator().next().getValue();
+        } else if (json.has("multipart") && !json.getAsJsonArray("multipart").isEmpty()) {
+            variant = json.getAsJsonArray("multipart").get(0).getAsJsonObject().get("apply");
+        } else {
+            return null;
+        }
+        if (variant.isJsonArray()) variant = variant.getAsJsonArray().get(0);
+        if (!variant.isJsonObject() || !variant.getAsJsonObject().has("model")) return null;
+
+        Map<String, String> textures = new HashMap<>();
+        Identifier current = Identifier.parse(variant.getAsJsonObject().get("model").getAsString());
+        for (int depth = 0; current != null && depth < 32; depth++) {
+            JsonObject model = modelJson(current);
+            if (model == null) break;
+            if (model.has("textures")) {
+                for (var entry : model.getAsJsonObject("textures").entrySet()) {
+                    if (entry.getValue().isJsonPrimitive()) {
+                        textures.putIfAbsent(entry.getKey(), entry.getValue().getAsString());
+                    }
+                }
+            }
+            current = model.has("parent") ? Identifier.parse(model.get("parent").getAsString()) : null;
+        }
+        String particle = textures.get("particle");
+        for (int i = 0; particle != null && particle.startsWith("#") && i < 16; i++) {
+            particle = textures.get(particle.substring(1));
+        }
+        return particle;
+    }
+
+    private @Nullable JsonObject modelJson(Identifier id) {
+        ModelBuilder<?> builder = blockModels.generatedModels.get(id);
+        if (builder == null) builder = itemModels.generatedModels.get(id);
+        if (builder != null) return builder.toJson();
+        if (!existingFileHelper.exists(id, ExistingFileHelper.MODEL)) return null;
+        try (var reader = existingFileHelper.getResource(id, net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
+                ".json", "models").openAsReader()) {
+            return com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+        } catch (java.io.IOException | RuntimeException e) {
+            return null;
+        }
     }
 
     /**

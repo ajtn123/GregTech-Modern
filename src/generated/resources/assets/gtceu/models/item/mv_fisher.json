@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/mv_fisher"
+  "parent": "gtceu:block/machine/mv_fisher",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/mv/side"
+  }
 }

@@ -26,6 +26,7 @@
     }
   ],
   "textures": {
+    "particle": "#steam_vent",
     "steam_vent": "gtceu:block/overlay/machine/overlay_steam_vent"
   }
 }

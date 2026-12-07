@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/lp_steam_furnace"
+  "parent": "gtceu:block/machine/lp_steam_furnace",
+  "textures": {
+    "particle": "gtceu:block/casings/steam/bricked_bronze/side"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/iv_energy_input_hatch_4a"
+  "parent": "gtceu:block/machine/iv_energy_input_hatch_4a",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/iv/side"
+  }
 }

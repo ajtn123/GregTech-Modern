@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/active_transformer"
+  "parent": "gtceu:block/machine/active_transformer",
+  "textures": {
+    "particle": "gtceu:block/casings/hpca/high_power_casing"
+  }
 }

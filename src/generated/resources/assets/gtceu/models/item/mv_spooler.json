@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/mv_spooler"
+  "parent": "gtceu:block/machine/mv_spooler",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/mv/side"
+  }
 }

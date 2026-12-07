@@ -1,7 +1,8 @@
 {
     "parent": "block/block",
     "textures": {
-        "overlay_rotor": "gtceu:block/multiblock/large_turbine/rotor_idle"
+        "overlay_rotor": "gtceu:block/multiblock/large_turbine/rotor_idle",
+        "particle": "#overlay_rotor"
     },
     "elements": [
         {

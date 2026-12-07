@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uiv_rock_crusher"
+  "parent": "gtceu:block/machine/uiv_rock_crusher",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uiv/side"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/luv_canner"
+  "parent": "gtceu:block/machine/luv_canner",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/luv/side"
+  }
 }

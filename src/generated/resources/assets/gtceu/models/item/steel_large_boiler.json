@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/steel_large_boiler"
+  "parent": "gtceu:block/machine/steel_large_boiler",
+  "textures": {
+    "particle": "gtceu:block/casings/solid/machine_casing_solid_steel"
+  }
 }

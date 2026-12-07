@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/lv_welder"
+  "parent": "gtceu:block/machine/lv_welder",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/lv/side"
+  }
 }

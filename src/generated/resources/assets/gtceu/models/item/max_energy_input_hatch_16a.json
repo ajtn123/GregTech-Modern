@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/max_energy_input_hatch_16a"
+  "parent": "gtceu:block/machine/max_energy_input_hatch_16a",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/max/side"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/large_material_press"
+  "parent": "gtceu:block/machine/large_material_press",
+  "textures": {
+    "particle": "gtceu:block/casings/gcym/stress_proof_casing"
+  }
 }

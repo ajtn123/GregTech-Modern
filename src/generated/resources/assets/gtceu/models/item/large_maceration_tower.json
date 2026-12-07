@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/large_maceration_tower"
+  "parent": "gtceu:block/machine/large_maceration_tower",
+  "textures": {
+    "particle": "gtceu:block/casings/gcym/secure_maceration_casing"
+  }
 }

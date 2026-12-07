@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/large_sifting_funnel"
+  "parent": "gtceu:block/machine/large_sifting_funnel",
+  "textures": {
+    "particle": "gtceu:block/casings/gcym/vibration_safe_casing"
+  }
 }

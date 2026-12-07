@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/ev_energy_output_hatch_16a"
+  "parent": "gtceu:block/machine/ev_energy_output_hatch_16a",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/ev/side"
+  }
 }

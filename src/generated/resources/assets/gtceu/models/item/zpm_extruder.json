@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/zpm_extruder"
+  "parent": "gtceu:block/machine/zpm_extruder",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/zpm/side"
+  }
 }

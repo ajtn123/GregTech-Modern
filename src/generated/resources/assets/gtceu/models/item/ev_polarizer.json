@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/ev_polarizer"
+  "parent": "gtceu:block/machine/ev_polarizer",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/ev/side"
+  }
 }

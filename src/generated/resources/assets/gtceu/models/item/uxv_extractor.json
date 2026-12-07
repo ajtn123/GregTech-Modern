@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uxv_extractor"
+  "parent": "gtceu:block/machine/uxv_extractor",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uxv/side"
+  }
 }

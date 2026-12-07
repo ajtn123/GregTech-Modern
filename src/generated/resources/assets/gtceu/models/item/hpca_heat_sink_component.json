@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/hpca_heat_sink_component"
+  "parent": "gtceu:block/machine/hpca_heat_sink_component",
+  "textures": {
+    "particle": "gtceu:block/casings/hpca/computer_casing/side"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/luv_chemical_bath"
+  "parent": "gtceu:block/machine/luv_chemical_bath",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/luv/side"
+  }
 }

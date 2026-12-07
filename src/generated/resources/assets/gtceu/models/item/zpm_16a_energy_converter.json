@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/zpm_16a_energy_converter"
+  "parent": "gtceu:block/machine/zpm_16a_energy_converter",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/zpm/side"
+  }
 }

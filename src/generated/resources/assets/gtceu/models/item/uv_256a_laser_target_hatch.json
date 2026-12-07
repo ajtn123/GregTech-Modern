@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/uv_256a_laser_target_hatch"
+  "parent": "gtceu:block/machine/uv_256a_laser_target_hatch",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/uv/side"
+  }
 }

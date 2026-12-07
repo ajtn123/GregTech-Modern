@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/research_station"
+  "parent": "gtceu:block/machine/research_station",
+  "textures": {
+    "particle": "gtceu:block/casings/hpca/advanced_computer_casing/side"
+  }
 }

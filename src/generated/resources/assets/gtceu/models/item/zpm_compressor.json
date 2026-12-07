@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/zpm_compressor"
+  "parent": "gtceu:block/machine/zpm_compressor",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/zpm/side"
+  }
 }

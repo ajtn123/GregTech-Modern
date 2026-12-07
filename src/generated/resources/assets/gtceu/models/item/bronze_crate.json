@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/bronze_crate"
+  "parent": "gtceu:block/machine/bronze_crate",
+  "textures": {
+    "particle": "gtceu:block/storage/crates/metal_crate"
+  }
 }

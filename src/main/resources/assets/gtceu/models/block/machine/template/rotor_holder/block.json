@@ -1,6 +1,7 @@
 {
     "parent": "gtceu:block/overlay/front",
     "textures": {
-        "overlay": "gtceu:block/overlay/machine/overlay_rotor_holder"
+        "overlay": "gtceu:block/overlay/machine/overlay_rotor_holder",
+        "particle": "#side"
     }
 }

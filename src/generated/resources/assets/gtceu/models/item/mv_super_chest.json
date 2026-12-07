@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/mv_super_chest"
+  "parent": "gtceu:block/machine/mv_super_chest",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/mv/side"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/ev_fluid_drilling_rig"
+  "parent": "gtceu:block/machine/ev_fluid_drilling_rig",
+  "textures": {
+    "particle": "gtceu:block/casings/solid/machine_casing_robust_tungstensteel"
+  }
 }

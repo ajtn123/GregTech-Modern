@@ -1,3 +1,6 @@
 {
-  "parent": "gtceu:block/machine/rotary_hearth_furnace"
+  "parent": "gtceu:block/machine/rotary_hearth_furnace",
+  "textures": {
+    "particle": "gtceu:block/casings/gcym/high_temperature_smelting_casing"
+  }
 }
