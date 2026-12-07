@@ -1,6 +1,0 @@
-{
-  "parent": "gtceu:block/machine/uxv_item_passthrough_hatch",
-  "textures": {
-    "particle": "gtceu:block/casings/voltage/uxv/side"
-  }
-}

@@ -46,9 +46,7 @@ public class GTJadePlugin implements IWailaPlugin {
                 new DiodeModeProvider(),
                 new PrimitivePumpBlockProvider(),
                 new DataBankBlockProvider(),
-                new EnergyConverterModeProvider(),
                 new BatteryStorageInfoProvider(),
-                new LDPEndpointProvider(),
                 new ProgrammableCircuitProvider());
 
         if (GTCEu.Mods.isAE2Loaded()) {
@@ -83,8 +81,6 @@ public class GTJadePlugin implements IWailaPlugin {
                 new DiodeModeProvider(),
                 new PrimitivePumpBlockProvider(),
                 new DataBankBlockProvider(),
-                new LDPEndpointProvider(),
-                new EnergyConverterModeProvider(),
                 new BatteryStorageInfoProvider(),
                 new CableBlockProvider(),
                 new ProgrammableCircuitProvider());

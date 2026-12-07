@@ -104,49 +104,4 @@ public class ItemBusPartMachineTest {
         });
         TestUtils.succeedAfterTest(helper);
     }
-
-    // Test for passthrough busses auto passthrough'ing
-    @TestHolder()
-    // TODO this should use an actual structure instead of building it here
-    @EmptyTemplate("5")
-    @GameTest(template = "empty_5x5", batch = "ItemBusPartMachine")
-    public static void ItemBusPartMachineAutoPassthroughTest(GameTestHelper helper) {
-        helper.setBlock(new BlockPos(0, 1, 0), GTMachines.BRONZE_CRATE.getBlock());
-        helper.setBlock(new BlockPos(0, 2, 0), GTMachines.ITEM_PASSTHROUGH_HATCH[1].getBlock());
-        helper.setBlock(new BlockPos(0, 3, 0), GTMachines.BRONZE_CRATE.getBlock());
-        CrateMachine crate = (CrateMachine) TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0));
-        ItemBusPartMachine itemBus = (ItemBusPartMachine) TestUtils.getBlockEntity(helper, new BlockPos(0, 2, 0));
-        CrateMachine crate2 = (CrateMachine) TestUtils.getBlockEntity(helper, new BlockPos(0, 3, 0));
-        itemBus.setFrontFacing(Direction.DOWN);
-        crate.inventory.setStackInSlot(0, new ItemStack(Blocks.STONE, 16));
-        helper.succeedWhen(() -> {
-            helper.assertTrue(TestUtils.isItemStackEqual(
-                    crate2.inventory.getStackInSlot(0),
-                    new ItemStack(Blocks.STONE, 16)), "Passthrough bus didn't automatically export");
-        });
-    }
-
-    // Test for passthrough busses not auto passthrough when off
-    @TestHolder()
-    // TODO this should use an actual structure instead of building it here
-    @EmptyTemplate("5")
-    @GameTest(template = "empty_5x5", batch = "ItemBusPartMachine")
-    public static void ItemBusPartMachineAutoPassthroughFalseWhenOffTest(GameTestHelper helper) {
-        helper.setBlock(new BlockPos(0, 1, 0), GTMachines.BRONZE_CRATE.getBlock());
-        helper.setBlock(new BlockPos(0, 2, 0), GTMachines.ITEM_PASSTHROUGH_HATCH[1].getBlock());
-        helper.setBlock(new BlockPos(0, 3, 0), GTMachines.BRONZE_CRATE.getBlock());
-        CrateMachine crate = (CrateMachine) TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0));
-        ItemBusPartMachine itemBus = (ItemBusPartMachine) TestUtils.getBlockEntity(helper, new BlockPos(0, 2, 0));
-        CrateMachine crate2 = (CrateMachine) TestUtils.getBlockEntity(helper, new BlockPos(0, 3, 0));
-        itemBus.setFrontFacing(Direction.DOWN);
-        itemBus.setWorkingEnabled(false);
-        crate.inventory.setStackInSlot(0, new ItemStack(Blocks.STONE, 16));
-        helper.onEachTick(() -> {
-            helper.assertFalse(TestUtils.isItemStackEqual(
-                    crate2.inventory.getStackInSlot(0),
-                    new ItemStack(Blocks.STONE, 16)),
-                    "Passthrough bus automatically exported when they shouldn't have");
-        });
-        TestUtils.succeedAfterTest(helper);
-    }
 }

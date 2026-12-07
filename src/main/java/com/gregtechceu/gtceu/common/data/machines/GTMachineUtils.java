@@ -3,7 +3,6 @@ package com.gregtechceu.gtceu.common.data.machines;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
-import com.gregtechceu.gtceu.api.capability.compat.FeCompat;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
@@ -43,7 +42,6 @@ import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.common.item.DrumMachineItem;
 import com.gregtechceu.gtceu.common.item.QuantumTankMachineItem;
 import com.gregtechceu.gtceu.common.machine.electric.BatteryBufferMachine;
-import com.gregtechceu.gtceu.common.machine.electric.ConverterMachine;
 import com.gregtechceu.gtceu.common.machine.electric.TransformerMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.MultiblockTankMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.generator.LargeCombustionEngineMachine;
@@ -318,41 +316,6 @@ public class GTMachineUtils {
                                         itemSlotSize * BatteryBufferMachine.AMPS_PER_BATTERY_CHARGER))
                         .register(),
                 ALL_TIERS);
-    }
-
-    public static MachineEntry<MachineDefinition>[] registerConverter(GTRegistrate registrate, int amperage) {
-        final var tab = registrate.creativeModeTab();
-
-        if (!ConfigHolder.INSTANCE.compat.energy.enableFEConverters) {
-            registrate.creativeModeTab(() -> null);
-        }
-
-        MachineEntry<MachineDefinition>[] converters = registerTieredMachines(registrate,
-                amperage + "a_energy_converter",
-                (holder, tier) -> new ConverterMachine(holder, tier, amperage),
-                (tier, builder) -> builder
-                        .rotationState(RotationState.ALL)
-                        .langValue("%s %s§eA§r Energy Converter".formatted(VCF[tier] + VN[tier] + ChatFormatting.RESET,
-                                amperage))
-                        .modelProperty(GTMachineModelProperties.IS_FE_TO_EU, false)
-                        .model(GTMachineModels.createConverterModel(amperage))
-                        .tooltips(Component.translatable("gtceu.machine.energy_converter.description"),
-                                Component.translatable("gtceu.machine.energy_converter.tooltip_tool_usage"),
-                                Component.translatable("gtceu.machine.energy_converter.tooltip_conversion_native",
-                                        FeCompat.toFeLong(V[tier] * amperage,
-                                                FeCompat.ratio(true)),
-                                        amperage, V[tier], GTValues.VNF[tier]),
-                                Component.translatable("gtceu.machine.energy_converter.tooltip_conversion_eu", amperage,
-                                        V[tier], GTValues.VNF[tier],
-                                        FeCompat.toFeLong(V[tier] * amperage,
-                                                FeCompat.ratio(false))))
-                        .register(),
-                ALL_TIERS);
-
-        if (!ConfigHolder.INSTANCE.compat.energy.enableFEConverters) {
-            registrate.creativeModeTab(() -> tab);
-        }
-        return converters;
     }
 
     public static MachineEntry<MachineDefinition>[] registerLaserHatch(GTRegistrate registrate, IO io, int amperage,

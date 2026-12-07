@@ -363,43 +363,6 @@ public class GTMachineModels {
 
     public static final Identifier TRANSFORMER_LIKE = GTCEu.id("block/machine/template/transformer_like_machine");
 
-    public static final Identifier CONVERTER_FE_IN = GTCEu.id("block/overlay/converter/converter_native_in");
-    public static final Identifier CONVERTER_FE_OUT = GTCEu.id("block/overlay/converter/converter_native_out");
-
-    public static final Identifier CONVERTER_FE_IN_EMISSIVE = GTCEu.id("block/overlay/converter/converter_native_in_emissive");
-    public static final Identifier CONVERTER_FE_OUT_EMISSIVE = GTCEu.id("block/overlay/converter/converter_native_out_emissive");
-
-    public static MachineBuilder.ModelInitializer createConverterModel(int amperage) {
-        return (ctx, prov, builder) -> {
-            final EnergyIOOverlay energyIn = IN_OVERLAYS_FOR_AMP.get(amperage);
-            final EnergyIOOverlay energyOut = OUT_OVERLAYS_FOR_AMP.get(amperage);
-
-            BlockModelBuilder euToFeModel = prov.models().nested()
-                    .parent(prov.models().getExistingFile(TRANSFORMER_LIKE))
-                    .texture("overlay_in_io", energyIn.getIoPart())
-                    .texture("overlay_in_tinted", energyIn.getTintedPart())
-                    .texture("overlay_in_io_emissive", energyIn.getIoPartEmissive())
-                    .texture("overlay_out_io_emissive", CONVERTER_FE_OUT_EMISSIVE)
-                    .texture("overlay_out_io", CONVERTER_FE_OUT);
-            tieredHullTextures(euToFeModel, builder.getOwner().getTier());
-
-            BlockModelBuilder feToEuModel = prov.models().nested()
-                    .parent(prov.models().getExistingFile(TRANSFORMER_LIKE))
-                    .texture("overlay_in_io", energyOut.getIoPart())
-                    .texture("overlay_in_tinted", energyOut.getTintedPart())
-                    .texture("overlay_in_io_emissive", energyOut.getIoPartEmissive())
-                    .texture("overlay_out_io_emissive", CONVERTER_FE_IN_EMISSIVE)
-                    .texture("overlay_out_io", CONVERTER_FE_IN);
-            tieredHullTextures(feToEuModel, builder.getOwner().getTier());
-
-            builder.partialState()
-                        .with(IS_FE_TO_EU, false)
-                        .setModel(euToFeModel)
-                    .partialState()
-                        .with(IS_FE_TO_EU, true)
-                        .setModel(feToEuModel);
-        };
-    }
     // spotless:on
 
     public static MachineBuilder.ModelInitializer createCrateModel(boolean wooden) {

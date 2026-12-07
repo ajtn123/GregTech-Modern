@@ -328,17 +328,6 @@ public class MachineLang {
         provider.add("gtceu.machine.diode.tooltip_general",
                 "Allows Energy Flow in one direction and limits Amperage");
         provider.add("gtceu.machine.diode.tooltip_starts_at", "Starts as §f1A§7, use Soft Mallet to change");
-        provider.add("gtceu.machine.energy_converter.description", "Converts Energy between EU and FE");
-        provider.add("gtceu.machine.energy_converter.tooltip_tool_usage",
-                "Starts as §fFE Converter§7, use Soft Mallet to change");
-        provider.add("gtceu.machine.energy_converter.tooltip_conversion_native",
-                "§cNative Conversion: §f%d FE -> %dA %d EU (%s§f)");
-        provider.add("gtceu.machine.energy_converter.message_conversion_native",
-                "Converting Native Energy, In: %d FE, Out: %dA %d EU");
-        provider.add("gtceu.machine.energy_converter.tooltip_conversion_eu",
-                "§aEU Conversion: §f%dA %d EU (%s§f) -> %d Native");
-        provider.add("gtceu.machine.energy_converter.message_conversion_eu",
-                "Converting EU, In: %dA %d EU, Out: %d Native");
         provider.add("gtceu.machine.pump.tooltip", "§7The best way to empty Oceans!");
         provider.add("gtceu.machine.pump.tooltip_buckets", "§f%d §7ticks per Bucket");
         provider.add("gtceu.machine.item_collector.gui.collect_range",
@@ -712,19 +701,6 @@ public class MachineLang {
                 "Receiving power from distance",
                 "§cLaser cables must be in a straight line!§7");
 
-        multiLang(provider, "gtceu.machine.endpoint.tooltip",
-                "Connect with §fLong Distance Pipe§7 blocks to create a pipeline.",
-                "Pipelines must have exactly §f1 Input§7 and §f1 Output§7 endpoint.",
-                "Only pipeline endpoints need to be §fchunk-loaded§7.");
-        provider.add("block.gtceu.long_distance_item_pipeline_no_network", "No network found");
-        provider.add("block.gtceu.long_distance_item_pipeline_input_endpoint", "Input Endpoint");
-        provider.add("block.gtceu.long_distance_item_pipeline_output_endpoint", "Output Endpoint");
-        provider.add("block.gtceu.long_distance_item_pipeline_network_header", "Network:");
-        provider.add("block.gtceu.long_distance_item_pipeline_pipe_count", " - Pipes: %s");
-        provider.add("block.gtceu.long_distance_item_pipeline_input_pos", " - Input: %s");
-        provider.add("block.gtceu.long_distance_item_pipeline_output_pos", " - Output: %s");
-        provider.add("gtceu.machine.endpoint.tooltip.min_length", "§bMinimum Endpoint Distance: §f%d Blocks");
-
         provider.add("gtceu.bus.collapse_true", "Bus will collapse Items");
         provider.add("gtceu.bus.collapse_false", "Bus will not collapse Items");
         provider.add("gtceu.bus.collapse.error", "Bus must be attached to multiblock first");
@@ -850,9 +826,6 @@ public class MachineLang {
                 "Specialized Access Bus that only holds valid items");
         provider.add("gtceu.machine.machine_hatch.processing_array",
                 "When in the §eProcessing Array§7, only holds machines that work in the §eProcessing Array");
-        provider.add("gtceu.machine.passthrough_hatch_item.tooltip", "Sends Items from one Side to the other");
-        provider.add("gtceu.machine.passthrough_hatch_fluid.tooltip",
-                "Sends Fluids from one Side to the other");
         provider.add("gtceu.machine.fluid_tank.max_multiblock", "Max Multiblock Size: %dx%dx%d");
         provider.add("gtceu.machine.fluid_tank.fluid", "Contains %s L of %s");
 

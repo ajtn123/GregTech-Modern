@@ -13,7 +13,6 @@ import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.PipeBlockItem;
 import com.gregtechceu.gtceu.api.machine.multiblock.IBatteryData;
-import com.gregtechceu.gtceu.api.pipenet.longdistance.LongDistancePipeBlock;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.GTBlockBuilder;
 import com.gregtechceu.gtceu.common.block.*;
@@ -25,8 +24,6 @@ import com.gregtechceu.gtceu.common.data.worldgen.GTConfiguredFeatures;
 import com.gregtechceu.gtceu.common.item.LampBlockItem;
 import com.gregtechceu.gtceu.common.item.LaserPipeBlockItem;
 import com.gregtechceu.gtceu.common.pipelike.duct.DuctPipeType;
-import com.gregtechceu.gtceu.common.pipelike.fluidpipe.longdistance.LDFluidPipeType;
-import com.gregtechceu.gtceu.common.pipelike.item.longdistance.LDItemPipeType;
 import com.gregtechceu.gtceu.common.pipelike.laser.LaserPipeType;
 import com.gregtechceu.gtceu.common.pipelike.optical.OpticalPipeType;
 import com.gregtechceu.gtceu.core.mixins.BlockPropertiesAccessor;
@@ -191,26 +188,6 @@ public class GTBlocks {
                 .register();
         DUCT_PIPES[index] = entry;
     }
-
-    // Long Distance Item Pipe Blocks
-    public static final BlockEntry<LongDistancePipeBlock> LD_ITEM_PIPE = REGISTRATE
-            .block("long_distance_item_pipeline",
-                    properties -> new LongDistancePipeBlock(properties, LDItemPipeType.INSTANCE))
-            .initialProperties(() -> Blocks.IRON_BLOCK)
-            .exBlockstate(GTModels.cubeAllModel(GTCEu.id("block/pipe/ld_item_pipe/block")))
-            .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH, BlockTags.NEEDS_STONE_TOOL)
-            .simpleItem()
-            .register();
-
-    // Long Distance Fluid Pipe Blocks
-    public static final BlockEntry<LongDistancePipeBlock> LD_FLUID_PIPE = REGISTRATE
-            .block("long_distance_fluid_pipeline",
-                    properties -> new LongDistancePipeBlock(properties, LDFluidPipeType.INSTANCE))
-            .initialProperties(() -> Blocks.IRON_BLOCK)
-            .exBlockstate(GTModels.cubeAllModel(GTCEu.id("block/pipe/ld_fluid_pipe/block")))
-            .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH, BlockTags.NEEDS_STONE_TOOL)
-            .simpleItem()
-            .register();
 
     //////////////////////////////////////
     // ****** Casing Blocks *****//

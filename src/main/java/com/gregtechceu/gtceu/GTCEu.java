@@ -52,7 +52,6 @@ public class GTCEu {
         GTCEuAPI.initializeHighTier();
         if (GTCEu.isDev()) {
             ConfigHolder.INSTANCE.recipes.generateLowQualityGems = true;
-            ConfigHolder.INSTANCE.compat.energy.enableFEConverters = true;
         }
         CommonProxy.init(modBus);
 

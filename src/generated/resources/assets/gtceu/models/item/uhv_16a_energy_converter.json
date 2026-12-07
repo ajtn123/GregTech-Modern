@@ -1,6 +1,0 @@
-{
-  "parent": "gtceu:block/machine/uhv_16a_energy_converter",
-  "textures": {
-    "particle": "gtceu:block/casings/voltage/uhv/side"
-  }
-}

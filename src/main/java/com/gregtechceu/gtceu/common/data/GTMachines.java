@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.IMiner;
-import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
@@ -37,8 +36,6 @@ import com.gregtechceu.gtceu.common.machine.storage.*;
 import com.gregtechceu.gtceu.common.machine.trait.LatheRecipeLogic;
 import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
 import com.gregtechceu.gtceu.common.mui.GTSingleblockMachinePanels;
-import com.gregtechceu.gtceu.common.pipelike.fluidpipe.longdistance.LDFluidEndpointMachine;
-import com.gregtechceu.gtceu.common.pipelike.item.longdistance.LDItemEndpointMachine;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.lang.LangHandler;
 import com.gregtechceu.gtceu.data.model.generator.ConfiguredModel;
@@ -398,45 +395,6 @@ public class GTMachines {
             "Hi-Amp (4x)", 4);
     public static final MachineEntry<MachineDefinition>[] POWER_TRANSFORMER = registerTransformerMachines(REGISTRATE,
             "Power", 16);
-
-    public static final MachineEntry<MachineDefinition>[] ENERGY_CONVERTER_1A = registerConverter(REGISTRATE, 1);
-    public static final MachineEntry<MachineDefinition>[] ENERGY_CONVERTER_4A = registerConverter(REGISTRATE, 4);
-    public static final MachineEntry<MachineDefinition>[] ENERGY_CONVERTER_8A = registerConverter(REGISTRATE, 8);
-    public static final MachineEntry<MachineDefinition>[] ENERGY_CONVERTER_16A = registerConverter(REGISTRATE, 16);
-
-    public static final MachineEntry<MachineDefinition> LONG_DIST_ITEM_ENDPOINT = REGISTRATE
-            .machine("long_distance_item_pipeline_endpoint", LDItemEndpointMachine::new)
-            .langValue("Long Distance Item Pipeline Endpoint")
-            .rotationState(RotationState.ALL)
-            .tier(LV)
-            .modelProperty(IS_FORMED, false)
-            .overlayTieredHullModel("long_distance_item_pipeline_endpoint")
-            .tooltips(LangHandler.getMultiLang("gtceu.machine.endpoint.tooltip"))
-            .tooltipBuilder((stack, tooltip) -> {
-                if (ConfigHolder.INSTANCE.machines.ldItemPipeMinDistance > 0) {
-                    tooltip.add(Component.translatable("gtceu.machine.endpoint.tooltip.min_length",
-                            ConfigHolder.INSTANCE.machines.ldItemPipeMinDistance));
-                }
-            })
-            .register();
-
-    public static final MachineEntry<MachineDefinition> LONG_DIST_FLUID_ENDPOINT = REGISTRATE
-            .machine("long_distance_fluid_pipeline_endpoint", LDFluidEndpointMachine::new)
-            .langValue("Long Distance Fluid Pipeline Endpoint")
-            .rotationState(RotationState.ALL)
-            .tier(LV)
-            .modelProperty(IS_FORMED, false)
-            .overlayTieredHullModel("long_distance_fluid_pipeline_endpoint")
-            .tooltips(Component.translatable("gtceu.machine.endpoint.tooltip.0"),
-                    Component.translatable("gtceu.machine.endpoint.tooltip.1"),
-                    Component.translatable("gtceu.machine.endpoint.tooltip.2"))
-            .tooltipBuilder((stack, tooltip) -> {
-                if (ConfigHolder.INSTANCE.machines.ldFluidPipeMinDistance > 0) {
-                    tooltip.add(Component.translatable("gtceu.machine.endpoint.tooltip.min_length",
-                            ConfigHolder.INSTANCE.machines.ldFluidPipeMinDistance));
-                }
-            })
-            .register();
 
     public static final MachineEntry<MachineDefinition>[] BATTERY_BUFFER_4 = registerBatteryBuffer(REGISTRATE, 4);
 
@@ -1096,39 +1054,6 @@ public class GTMachines {
             .overlayTieredHullModel(GTCEu.id("block/machine/part/auto_maintenance_hatch"))
             .tier(HV)
             .register();
-
-    public static final MachineEntry<MachineDefinition>[] ITEM_PASSTHROUGH_HATCH = registerTieredMachines(REGISTRATE,
-            "item_passthrough_hatch",
-            (holder, tier) -> new ItemBusPartMachine(holder, tier, IO.BOTH),
-            (tier, builder) -> builder
-                    .langValue("%s Item Passthrough Hatch".formatted(VNF[tier]))
-                    .rotationState(RotationState.ALL)
-                    .abilities(PartAbility.PASSTHROUGH_HATCH)
-                    .modelProperty(IS_FORMED, false)
-                    .overlayTieredHullModel("item_passthrough_hatch")
-                    .tooltips(
-                            Component.translatable("gtceu.universal.tooltip.item_storage_capacity",
-                                    (1 + Math.min(9, tier)) * (1 + Math.min(9, tier))),
-                            Component.translatable("gtceu.part_sharing.enabled"))
-                    .register(),
-            ELECTRIC_TIERS);
-
-    public static final MachineEntry<MachineDefinition>[] FLUID_PASSTHROUGH_HATCH = registerTieredMachines(REGISTRATE,
-            "fluid_passthrough_hatch",
-            (holder, tier) -> new FluidHatchPartMachine(holder, tier, IO.BOTH,
-                    FluidHatchPartMachine.INITIAL_TANK_CAPACITY_1X, 1),
-            (tier, builder) -> builder
-                    .langValue("%s Fluid Passthrough Hatch".formatted(VNF[tier]))
-                    .rotationState(RotationState.ALL)
-                    .abilities(PartAbility.PASSTHROUGH_HATCH)
-                    .modelProperty(IS_FORMED, false)
-                    .overlayTieredHullModel("fluid_passthrough_hatch")
-                    .tooltips(
-                            Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity_mult", tier + 1,
-                                    16 * FluidType.BUCKET_VOLUME),
-                            Component.translatable("gtceu.part_sharing.enabled"))
-                    .register(),
-            ELECTRIC_TIERS);
 
     public static final MachineEntry<MachineDefinition> RESERVOIR_HATCH = REGISTRATE
             .machine("reservoir_hatch", ReservoirHatchPartMachine::new)

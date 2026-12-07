@@ -1,6 +1,0 @@
-{
-  "parent": "gtceu:block/machine/ev_4a_energy_converter",
-  "textures": {
-    "particle": "gtceu:block/casings/voltage/ev/side"
-  }
-}

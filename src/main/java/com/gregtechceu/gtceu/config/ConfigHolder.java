@@ -235,11 +235,6 @@ public class ConfigHolder {
             public boolean nativeEUToFE = true;
 
             @Configurable
-            @Configurable.Comment({ "Enable GTEU to FE (and vice versa) Converters.", "Default: false" })
-            @Configurable.UpdateRestriction(UpdateRestrictions.GAME_RESTART)
-            public boolean enableFEConverters = false;
-
-            @Configurable
             @Configurable.Comment({ "Forge Energy to GTEU ratio for converting FE to EU.", "Only affects converters.",
                     "Default: 4 FE == 1 EU" })
             @Configurable.Range(min = 1, max = Integer.MAX_VALUE)
@@ -585,14 +580,6 @@ public class ConfigHolder {
         @Configurable.UpdateRestriction(UpdateRestrictions.GAME_RESTART)
         // todo: implement or purge
         public boolean enableTieredCasings = false;
-        @Configurable
-        @Configurable.Comment({ "Minimum distance between Long Distance Item Pipe Endpoints", "Default: 50" })
-        @Configurable.UpdateRestriction(UpdateRestrictions.GAME_RESTART)
-        public int ldItemPipeMinDistance = 50;
-        @Configurable
-        @Configurable.Comment({ "Minimum distance betweeb Long Distance Fluid Pipe Endpoints", "Default: 50" })
-        @Configurable.UpdateRestriction(UpdateRestrictions.GAME_RESTART)
-        public int ldFluidPipeMinDistance = 50;
 
         @Configurable
         @Configurable.Comment({ "Whether ONLY owners can open a machine gui", "Default: false" })

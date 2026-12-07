@@ -29,7 +29,6 @@ public class GTMachineModelProperties {
     public static final EnumProperty<RelativeDirection> VENT_DIRECTION = EnumProperty.create("steam_vent", RelativeDirection.class);
 
     public static final EnumProperty<BatteryBufferMachine.State> CHARGER_STATE = EnumProperty.create("charger_state", BatteryBufferMachine.State.class);
-    public static final BooleanProperty IS_FE_TO_EU = BooleanProperty.create("fe_to_eu");
     public static final BooleanProperty IS_TRANSFORM_UP = BooleanProperty.create("transform_up");
     public static final EnumProperty<DiodePartMachine.AmpMode> DIODE_AMP_MODE = EnumProperty.create("amp_mode", DiodePartMachine.AmpMode.class);
 

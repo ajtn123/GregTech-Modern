@@ -419,16 +419,6 @@ public class MetaTileEntityLoader {
         // GTMachines.MACHINE_HATCH.getStackForm(), "CHS", 'C', CustomTags.IV), 'H',
         // GTMachines.HULL[GTValues.IV].getStackForm(), 'S', MetaItems.SENSOR_IV.getStackForm());
 
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "passthrough_hatch_item",
-                GTMachines.ITEM_PASSTHROUGH_HATCH[HV].asStack(), " C ", "GHG", " S ", 'C',
-                GTItems.CONVEYOR_MODULE_HV.asStack(), 'G', new MaterialEntry(TagPrefix.gearSmall, GTMaterials.Steel),
-                'H', GTMachines.HULL[HV].asStack(), 'S', Tags.Items.CHESTS_WOODEN);
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "passthrough_hatch_fluid",
-                GTMachines.FLUID_PASSTHROUGH_HATCH[HV].asStack(), " C ", "GHG", " S ", 'C',
-                GTItems.ELECTRIC_PUMP_HV.asStack(), 'G',
-                new MaterialEntry(TagPrefix.pipeSmallFluid, GTMaterials.Steel), 'H', GTMachines.HULL[HV].asStack(),
-                'S', GTBlocks.CASING_TEMPERED_GLASS);
-
         // STEAM MACHINES
         VanillaRecipeHelper.addShapedRecipe(provider, true, "bronze_hull", GTBlocks.BRONZE_HULL.asStack(), "PPP", "PhP",
                 "PPP", 'P', new MaterialEntry(TagPrefix.plate, GTMaterials.Bronze));
@@ -1215,18 +1205,6 @@ public class MetaTileEntityLoader {
                 'P', new MaterialEntry(TagPrefix.plate, GTMaterials.Steel),
                 'H', GTMachines.HULL[LV].asStack(),
                 'C', GTMachines.STEEL_CRATE.asStack());
-
-        if (ConfigHolder.INSTANCE.compat.energy.enableFEConverters) {
-            registerMachineRecipe(provider, true, GTMachines.ENERGY_CONVERTER_1A, " WW", "RMC", " WW", 'C', CIRCUIT,
-                    'M', HULL, 'W', CABLE, 'R', new MaterialEntry(TagPrefix.cableGtSingle, GTMaterials.RedAlloy));
-            registerMachineRecipe(provider, true, GTMachines.ENERGY_CONVERTER_4A, " WW", "RMC", " WW", 'C', CIRCUIT,
-                    'M', HULL, 'W', CABLE_QUAD, 'R',
-                    new MaterialEntry(TagPrefix.cableGtQuadruple, GTMaterials.RedAlloy));
-            registerMachineRecipe(provider, true, GTMachines.ENERGY_CONVERTER_8A, " WW", "RMC", " WW", 'C', CIRCUIT,
-                    'M', HULL, 'W', CABLE_OCT, 'R', new MaterialEntry(TagPrefix.cableGtOctal, GTMaterials.RedAlloy));
-            registerMachineRecipe(provider, true, GTMachines.ENERGY_CONVERTER_16A, " WW", "RMC", " WW", 'C', CIRCUIT,
-                    'M', HULL, 'W', CABLE_HEX, 'R', new MaterialEntry(TagPrefix.cableGtHex, GTMaterials.RedAlloy));
-        }
     }
 
     // Can only accept a subset of "Item" types:
