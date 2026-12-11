@@ -27,4 +27,12 @@ public class CleanroomProviderTrait extends MachineTrait {
         this.providedTypes = new ObjectOpenHashSet<>(providedTypes);
         this.isActive = false;
     }
+
+    /** Whether this provides {@code type}: a type of the same or a higher tier. */
+    public boolean provides(CleanroomType type) {
+        for (CleanroomType provided : providedTypes) {
+            if (provided.getTier() >= type.getTier()) return true;
+        }
+        return false;
+    }
 }
