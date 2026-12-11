@@ -234,6 +234,9 @@ public interface GTGuiTextures {
     UITexture[] BUTTON_RECIPE_HANDLING = slice("textures/gui/widget/button_recipe_handling.png", 16, 32, 16, 16,
             ColorType.DEFAULT);
 
+    UITexture[] BUTTON_ANTI_CLOG = slice("textures/gui/widget/button_anti_clog.png", 16, 32, 16, 16,
+            ColorType.DEFAULT);
+
     UITexture[] BUTTON_BATCH = slice("textures/gui/widget/button_batch.png", 16, 32, 16, 16, ColorType.DEFAULT);
 
     UITexture[] FLUID_TRANSFER_MODE_OVERLAY = slice(

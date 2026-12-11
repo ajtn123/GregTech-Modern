@@ -79,6 +79,13 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
         this(slots, handlerIO, handlerIO);
     }
 
+    /** GTO's anti-clog: see {@link CustomItemStackHandler#isUniqueItems()}. */
+    public void setUniqueItems(boolean uniqueItems) {
+        if (storage.isUniqueItems() == uniqueItems) return;
+        storage.setUniqueItems(uniqueItems);
+        syncDataHolder.markClientSyncFieldDirty("storage");
+    }
+
     public NotifiableItemStackHandler setFilter(Predicate<ItemStack> filter) {
         this.storage.setFilter(filter);
         return this;

@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
+import com.gregtechceu.gtceu.api.machine.feature.IAntiClogMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IRecipeHandlingPart;
@@ -40,8 +41,11 @@ import brachy.modularui.widgets.slot.SlotGroup;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 public class ItemBusPartMachine extends TieredIOPartMachine
-                                implements IDistinctPart, IMuiMachine, IPaintable, IRecipeHandlingPart {
+                                implements IDistinctPart, IMuiMachine, IPaintable, IRecipeHandlingPart,
+                                IAntiClogMachine {
 
     @Getter
     @SaveField
@@ -292,5 +296,10 @@ public class ItemBusPartMachine extends TieredIOPartMachine
         } else {
             mainWidget.child(grid.center());
         }
+    }
+
+    @Override
+    public List<NotifiableItemStackHandler> getAntiClogInventories() {
+        return io == IO.IN ? List.of(inventory) : List.of();
     }
 }

@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.cover.IMuiCover;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
+import com.gregtechceu.gtceu.api.machine.feature.IAntiClogMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IOverclockMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IVoidable;
@@ -226,6 +227,11 @@ public class GTMuiWidgets {
         return createToggleButton(part::isRecipeHandlingActive, part::setRecipeHandlingActive,
                 GTGuiTextures.BUTTON_RECIPE_HANDLING[0], GTGuiTextures.BUTTON_RECIPE_HANDLING[1],
                 "gtceu.machine.recipe_handling");
+    }
+
+    public static ToggleButton createAntiClogButton(IAntiClogMachine machine) {
+        return createToggleButton(machine::isAntiClog, machine::setAntiClog, GTGuiTextures.BUTTON_ANTI_CLOG[0],
+                GTGuiTextures.BUTTON_ANTI_CLOG[1], "gtceu.machine.anti_clog");
     }
 
     public static ToggleButton createBatchModeButton(WorkableElectricMultiblockMachine workableElectricMultiblockMachine) {

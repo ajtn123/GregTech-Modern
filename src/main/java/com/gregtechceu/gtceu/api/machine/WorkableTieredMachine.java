@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.*;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.feature.*;
+import com.gregtechceu.gtceu.api.machine.feature.IAntiClogMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableComputationContainer;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
@@ -26,12 +27,13 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.VisibleForTesting;
 
 import java.util.*;
+import java.util.List;
 
 /**
  * A tiered energy machine with recipe logic and item/fluid IO.
  */
 public abstract class WorkableTieredMachine extends TieredEnergyMachine implements IRecipeLogicMachine,
-                                            IMufflableMachine, IOverclockMachine {
+                                            IMufflableMachine, IOverclockMachine, IAntiClogMachine {
 
     @Getter
     @SaveField
@@ -259,5 +261,10 @@ public abstract class WorkableTieredMachine extends TieredEnergyMachine implemen
     @VisibleForTesting
     public void setRecipeType(GTRecipeType newType) {
         recipeTypes[activeRecipeType] = newType;
+    }
+
+    @Override
+    public List<NotifiableItemStackHandler> getAntiClogInventories() {
+        return List.of(importItems);
     }
 }

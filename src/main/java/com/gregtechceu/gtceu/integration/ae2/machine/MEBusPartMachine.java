@@ -17,6 +17,7 @@ import appeng.api.networking.security.IActionSource;
 import lombok.Getter;
 
 import java.util.EnumSet;
+import java.util.List;
 
 @Getter
 public abstract class MEBusPartMachine extends ItemBusPartMachine implements IGridConnectedMachine {
@@ -77,5 +78,11 @@ public abstract class MEBusPartMachine extends ItemBusPartMachine implements IGr
     @Override
     public boolean swapIO() {
         return false;
+    }
+
+    /** The ME network fills the slots, so anti-clog does not apply. */
+    @Override
+    public List<NotifiableItemStackHandler> getAntiClogInventories() {
+        return List.of();
     }
 }

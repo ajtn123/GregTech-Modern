@@ -537,6 +537,10 @@ public class LangHandler {
                 "Recipe Handling: Enabled. This hatch takes part in recipes; click to disable it.");
         provider.add("gtceu.machine.recipe_handling.disabled",
                 "Recipe Handling: Disabled. Recipes ignore this hatch: no matching, no consumption and no output. Automation keeps working; click to enable it.");
+        provider.add("gtceu.machine.anti_clog.enabled",
+                "Anti-Clog: Enabled. Each item occupies at most one input slot, so one ingredient cannot fill them all.");
+        provider.add("gtceu.machine.anti_clog.disabled",
+                "Anti-Clog: Disabled. The same item may fill all input slots.");
         provider.add("gtceu.gui.overclock_count.title", "Overclock Count Limit: %s");
         provider.add("gtceu.gui.overclock_count.tooltip",
                 "How many times recipes may overclock; 0 disables overclocking. Left click or scroll up raises it, right click or scroll down lowers it, middle click resets it.");

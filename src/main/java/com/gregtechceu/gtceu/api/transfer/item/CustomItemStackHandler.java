@@ -30,6 +30,13 @@ public class CustomItemStackHandler extends ItemStackHandler
     @Getter
     @Setter
     protected Predicate<ItemStack> filter = stack -> true;
+    /**
+     * GTO's anti-clog: while on, an item may only be in one slot, so one ingredient cannot fill every slot. Saved
+     * with the contents.
+     */
+    @Getter
+    @Setter
+    protected boolean uniqueItems;
 
     public CustomItemStackHandler() {
         super();
@@ -57,7 +64,14 @@ public class CustomItemStackHandler extends ItemStackHandler
 
     @Override
     public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-        return filter.test(stack);
+        return filter.test(stack) && (!uniqueItems || !isInOtherSlot(slot, stack));
+    }
+
+    private boolean isInOtherSlot(int slot, ItemStack stack) {
+        for (int i = 0; i < stacks.size(); i++) {
+            if (i != slot && ItemStack.isSameItemSameComponents(stacks.get(i), stack)) return true;
+        }
+        return false;
     }
 
     @Override
@@ -97,12 +111,15 @@ public class CustomItemStackHandler extends ItemStackHandler
     // NeoForge 26.1 handlers serialize through ValueIO; the tag keys are unchanged
     @Override
     public CompoundTag serializeNBT(HolderLookup.@NonNull Provider provider) {
-        return GTUtil.serializeToTag(this, provider);
+        var tag = GTUtil.serializeToTag(this, provider);
+        if (uniqueItems) tag.putBoolean("AntiClog", true);
+        return tag;
     }
 
     @Override
     public void deserializeNBT(HolderLookup.@NonNull Provider provider, CompoundTag nbt) {
         if (nbt.getIntOr("Size", 0) != stacks.size()) nbt.putInt("Size", stacks.size());
         GTUtil.deserializeFromTag(this, provider, nbt);
+        uniqueItems = nbt.getBooleanOr("AntiClog", false);
     }
 }

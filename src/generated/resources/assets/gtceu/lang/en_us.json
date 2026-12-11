@@ -2636,6 +2636,8 @@
   "gtceu.machine.active_transformer.tooltip.2": "§7Can transmit power at incredible distance with",
   "gtceu.machine.active_transformer.tooltip.3": " Lasers§7.",
   "gtceu.machine.advanced_processing_array.tooltip": "Parallelize the World",
+  "gtceu.machine.anti_clog.disabled": "Anti-Clog: Disabled. The same item may fill all input slots.",
+  "gtceu.machine.anti_clog.enabled": "Anti-Clog: Enabled. Each item occupies at most one input slot, so one ingredient cannot fill them all.",
   "gtceu.machine.assembly_line.tooltip": "Not a multiblock Assembling Machine!",
   "gtceu.machine.available_recipe_map_1.tooltip": "Available Recipe Types: %s",
   "gtceu.machine.available_recipe_map_2.tooltip": "Available Recipe Types: %s, %s",
