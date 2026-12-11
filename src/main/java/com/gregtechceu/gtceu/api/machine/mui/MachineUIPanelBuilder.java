@@ -4,8 +4,10 @@ import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.SimpleTieredMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IAntiClogMachine;
+import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IRecipeHandlingPart;
+import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.steam.SimpleSteamMachine;
@@ -129,6 +131,11 @@ public class MachineUIPanelBuilder {
                     attachRight.childIf(antiClog.hasAntiClog(), () -> GTMuiWidgets.createAntiClogButton(antiClog));
                 }
             }
+        }
+
+        if (addDefaultConfigurators &&
+                (machine instanceof IRecipeLogicMachine || machine instanceof MultiblockControllerMachine)) {
+            attachLeft.child(GTMuiWidgets.createDiagnosticsButton(machine, panel, syncManager));
         }
 
         leftConfigurators.accept(attachLeft);

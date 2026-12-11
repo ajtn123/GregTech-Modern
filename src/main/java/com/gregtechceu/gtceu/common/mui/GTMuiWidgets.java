@@ -7,6 +7,8 @@ import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.cover.IMuiCover;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
+import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.diagnosis.MachineDiagnosis;
 import com.gregtechceu.gtceu.api.machine.feature.IAntiClogMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IOverclockMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
@@ -29,6 +31,7 @@ import com.gregtechceu.gtceu.utils.GTMath;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
@@ -58,6 +61,7 @@ import brachy.modularui.value.sync.*;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widget.Widget;
 import brachy.modularui.widgets.*;
+import brachy.modularui.widgets.dynamic.DynamicWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.layout.Grid;
 import brachy.modularui.widgets.slot.FluidSlot;
@@ -305,6 +309,49 @@ public class GTMuiWidgets {
                             value.getIntValue())));
                     t.addLine(Text.lang("gtceu.gui.overclock_count.tooltip"));
                 });
+    }
+
+    /**
+     * Opens a panel listing why the machine is not running, from the GTO edition's run diagnostics (9e4152e4).
+     */
+    @SuppressWarnings("unchecked")
+    public static ButtonWidget<?> createDiagnosticsButton(MetaMachine machine, ModularPanel<?> parent,
+                                                          PanelSyncManager syncManager) {
+        GenericListSyncHandler<FriendlyByteBuf, Component> lines = syncManager.getOrCreateSyncHandler(
+                "diagnosis", GenericListSyncHandler.class,
+                () -> GenericListSyncHandler.<FriendlyByteBuf, Component>builder()
+                        .getter(() -> MachineDiagnosis.lines(machine))
+                        .adapter(GTByteBufAdapters.COMPONENT)
+                        .build());
+        IPanelHandler handler = syncManager.syncedPanel("diagnosis_panel", true, (sm, sh) -> {
+            var content = new DynamicLinkedSyncHandler<>(lines).widgetProvider((wsm, list) -> {
+                Flow column = Flow.col().coverChildrenHeight().childPadding(2).widthRel(1)
+                        .crossAxisAlignment(Alignment.CrossAxis.START);
+                for (Component line : list.getValue()) {
+                    column.child(Text.of(line).asWidget().widthRel(1));
+                }
+                return column;
+            });
+            return new ModularPanel<>("diagnosis_panel")
+                    .width(170)
+                    .coverChildrenHeight()
+                    .padding(7)
+                    .relative(parent)
+                    .leftRel(0.0f, -4, 1f)
+                    .child(Flow.col().coverChildrenHeight().widthRel(1).childPadding(4)
+                            .crossAxisAlignment(Alignment.CrossAxis.START)
+                            .child(Text.lang("gtceu.diagnosis.title").asWidget())
+                            .child(new DynamicWidget<>().widthRel(1).coverChildrenHeight().syncHandler(content)));
+        });
+        return new ButtonWidget<>()
+                .size(18)
+                .overlay(GuiTextures.HELP.asIcon().size(14))
+                .onMousePressed((context, b) -> {
+                    if (handler.isPanelOpen()) handler.closePanel();
+                    else handler.openPanel();
+                    return true;
+                })
+                .tooltip(r -> r.addLine(Text.lang("gtceu.diagnosis.title")));
     }
 
     /**
