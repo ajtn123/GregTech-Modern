@@ -18,6 +18,7 @@ import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.item.tool.IToolGridHighlight;
 import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
 import com.gregtechceu.gtceu.api.machine.feature.*;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTraitHolder;
@@ -1156,6 +1157,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
 
     private static final String MUFFLED = "muffled";
     private static final String CIRCUIT = "circuit_config";
+    private static final String DISTINCT = "distinct";
 
     @Override
     public void copyConfig(CompoundTag tag) {
@@ -1188,6 +1190,11 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
             tag.putInt(CIRCUIT, circuit.getCurrentCircuit());
         }
 
+        // Distinct buses copy too, as the GTO edition's data stick does (a93e1b63)
+        if (this instanceof IDistinctPart distinctPart && distinctPart.supportsDistinct()) {
+            tag.putBoolean(DISTINCT, distinctPart.isDistinct());
+        }
+
         var coverTag = new CompoundTag();
         getCoverContainer().copyConfig(coverTag);
         tag.put(COVER, coverTag);
@@ -1217,6 +1224,10 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
 
         if (this instanceof IMufflableMachine mufflableMachine) {
             if (tag.contains(MUFFLED)) mufflableMachine.setMuffled(tag.getBooleanOr(MUFFLED, false));
+        }
+
+        if (tag.contains(DISTINCT) && this instanceof IDistinctPart distinctPart && distinctPart.supportsDistinct()) {
+            distinctPart.setDistinct(tag.getBooleanOr(DISTINCT, false));
         }
 
         if (tag.contains(CIRCUIT)) {
