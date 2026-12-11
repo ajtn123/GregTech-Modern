@@ -139,6 +139,7 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
                 if (player instanceof ServerPlayer sPlayer) {
                     machine.setOwnerUUID(sPlayer.getUUID());
                 }
+                if (machine instanceof MultiblockControllerMachine controller) controller.markNewlyPlaced();
             }
         }
     }

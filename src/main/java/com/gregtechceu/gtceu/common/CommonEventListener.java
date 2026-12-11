@@ -24,6 +24,7 @@ import com.gregtechceu.gtceu.api.item.module.ModuleContext;
 import com.gregtechceu.gtceu.api.item.module.TieredAttributeItemModule;
 import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.client.TooltipsHandler;
 import com.gregtechceu.gtceu.common.capability.MedicalConditionTracker;
@@ -279,6 +280,7 @@ public class CommonEventListener {
     @SubscribeEvent
     public static void serverStopped(ServerStoppedEvent event) {
         ServerCache.instance.clear();
+        MultiblockControllerMachine.clearPendingMessages();
     }
 
     @SubscribeEvent
@@ -289,6 +291,7 @@ public class CommonEventListener {
         PacketDistributor.sendToPlayer(serverPlayer, new SPacketSendWorldID());
         CapeRegistry.detectNewCapes(serverPlayer);
         CapeRegistry.loadCurrentCapesOnLogin(serverPlayer);
+        MultiblockControllerMachine.sendPendingMessages(serverPlayer);
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)

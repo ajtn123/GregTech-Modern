@@ -28,10 +28,13 @@ import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -44,6 +47,8 @@ import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widget.Widget;
 import brachy.modularui.widgets.ListWidget;
 import com.google.common.collect.HashBasedTable;
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 import com.google.common.collect.Table;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.ints.*;
@@ -54,6 +59,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.VisibleForTesting;
 
 import java.util.*;
 import java.util.function.BiConsumer;
@@ -98,8 +104,63 @@ public class MultiblockControllerMachine extends MetaMachine {
     public void onLoad() {
         super.onLoad();
         if (!isRemote()) {
-            // run a structure check on the first tick
-            ((ServerLevel) getLevel()).getServer().schedule(new TickTask(2, this::checkAndFormStructure));
+            // run a structure check on the first tick; a newly placed controller has not been built yet, so it does
+            // not report
+            ((ServerLevel) getLevel()).getServer().schedule(new TickTask(2, () -> {
+                checkAndFormStructure();
+                if (!newlyPlaced && !isRemoved() && !isFormed) reportNotFormed();
+            }));
+        }
+    }
+
+    /** Set when a player places this controller, so the structure check after loading does not report it. */
+    private boolean newlyPlaced;
+
+    public void markNewlyPlaced() {
+        newlyPlaced = true;
+    }
+
+    /** Messages for owners who were offline when their multiblock failed to form, sent when they log in. */
+    private static final Multimap<UUID, Component> PENDING_MESSAGES = HashMultimap.create();
+
+    /** Tells the owner's team that this multiblock did not form, from the GTO edition. */
+    protected void reportNotFormed() {
+        var owner = getOwner();
+        if (owner == null || !ConfigHolder.INSTANCE.machines.sendMultiblockErrorMessages ||
+                !(getLevel() instanceof ServerLevel serverLevel))
+            return;
+        Component message = Component.translatable("gtceu.multiblock.invalid.message",
+                getDefinition().getBlock().getName().withStyle(ChatFormatting.YELLOW),
+                Component.literal(getBlockPos().toShortString()).withStyle(ChatFormatting.AQUA),
+                Component.literal(serverLevel.dimension().identifier().toString()).withStyle(ChatFormatting.GRAY));
+        for (UUID uuid : owner.getMembers()) {
+            ServerPlayer player = serverLevel.getServer().getPlayerList().getPlayer(uuid);
+            if (player != null) player.sendSystemMessage(message);
+            else synchronized (PENDING_MESSAGES) {
+                PENDING_MESSAGES.put(uuid, message);
+            }
+        }
+    }
+
+    /** Sends a player the messages that waited for them to log in. */
+    public static void sendPendingMessages(ServerPlayer player) {
+        Collection<Component> messages;
+        synchronized (PENDING_MESSAGES) {
+            messages = PENDING_MESSAGES.removeAll(player.getUUID());
+        }
+        messages.forEach(player::sendSystemMessage);
+    }
+
+    @VisibleForTesting
+    static List<Component> getPendingMessages(UUID player) {
+        synchronized (PENDING_MESSAGES) {
+            return List.copyOf(PENDING_MESSAGES.get(player));
+        }
+    }
+
+    public static void clearPendingMessages() {
+        synchronized (PENDING_MESSAGES) {
+            PENDING_MESSAGES.clear();
         }
     }
 

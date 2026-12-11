@@ -1277,6 +1277,7 @@ public class LangHandler {
         provider.add("gtceu.multiblock.pattern.min_count", "§cAt least: %d§r");
         provider.add("gtceu.multiblock.pattern.max_count", "§cAt most: %d§r");
         multilineLang(provider, "gtceu.multiblock.pattern.error", "Expected components at:\n  %s, %s, %s.");
+        provider.add("gtceu.multiblock.invalid.message", "Multiblock %s at (%s) in %s is not formed!");
         provider.add("gtceu.multiblock.pattern.error.limited.exact", "§cExactly: %d§r");
         provider.add("gtceu.multiblock.pattern.error.limited.range", "§cBetween %d and %d§r");
         provider.add("gtceu.multiblock.pattern.error.limited.max_count", "§cMaximum:§r %d, §cHas:§r %d");

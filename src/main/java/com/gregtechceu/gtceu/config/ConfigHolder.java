@@ -544,6 +544,11 @@ public class ConfigHolder {
         @Configurable.Range(min = 1, max = 3)
         public int dualChamberPressurizationMode = 1;
         @Configurable
+        @Configurable.Comment({ "Whether a multiblock that does not form when its chunk loads tells its owner in chat.",
+                "Owners who are offline get the message when they log in. From the GTO edition.",
+                "Default: true" })
+        public boolean sendMultiblockErrorMessages = true;
+        @Configurable
         @Configurable.Comment({
                 "How often to check for maintenance, rolling a 1/6000 chance every X ticks (before secondary effects like Configurable Maintenance Hatch).",
                 "In default settings, this equates to a 5% chance every hour of a machine running.",
