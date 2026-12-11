@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.item.behavior.PortableScannerBehavior;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
+import com.gregtechceu.gtceu.common.machine.trait.EnchantmentSlotTrait;
 import com.gregtechceu.gtceu.common.machine.trait.miner.MinerLogic;
 import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
 import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
@@ -54,6 +55,7 @@ public class MinerMachine extends WorkableTieredMachine
     @SaveField
     @SyncToClient
     public final AutoOutputTrait autoOutput;
+    private final EnchantmentSlotTrait enchantmentSlot = new EnchantmentSlotTrait();
 
     public MinerMachine(BlockEntityCreationInfo info, int tier, int speed, int maximumRadius, int fortune) {
         super(info, tier, new MinerLogic(fortune, speed, maximumRadius),
@@ -63,6 +65,7 @@ public class MinerMachine extends WorkableTieredMachine
         this.energyPerTick = GTValues.V[tier - 1];
 
         attachPersistentTrait("batterySlot", new BatterySlotTrait(energyContainer));
+        attachPersistentTrait("enchantmentSlot", enchantmentSlot);
 
         this.autoOutput = attachTrait(AutoOutputTrait.ofItems(exportItems));
         autoOutput.setItemOutputDirectionValidator(d -> d != Direction.DOWN);
@@ -75,11 +78,18 @@ public class MinerMachine extends WorkableTieredMachine
     }
 
     @Override
+    public EnchantmentSlotTrait getEnchantmentSlot() {
+        return enchantmentSlot;
+    }
+
+    @Override
     public boolean drainInput(boolean simulate) {
-        long resultEnergy = energyContainer.getEnergyStored() - energyPerTick;
+        long stored = energyContainer.getEnergyStored();
+        long cost = getRecipeLogic().resolveEnchantmentCost(energyPerTick, stored);
+        long resultEnergy = stored - cost;
         if (resultEnergy >= 0L && resultEnergy <= energyContainer.getEnergyCapacity()) {
             if (!simulate)
-                energyContainer.removeEnergy(energyPerTick);
+                energyContainer.removeEnergy(cost);
             return true;
         }
         return false;

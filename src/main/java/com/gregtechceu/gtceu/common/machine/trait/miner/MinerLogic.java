@@ -62,8 +62,13 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
     private final int speed;
     @Getter
     private final int maximumRadius;
-    @Getter
     public ItemStack pickaxeTool;
+    /** The pickaxe with a book's higher Fortune, rebuilt when that level changes. */
+    @Nullable
+    private ItemStack fortunePick;
+    private int fortunePickLevel;
+    /** The Efficiency speed-up paid for this tick, set by {@link #resolveEnchantmentCost}. */
+    private double activeSpeedMultiplier = 1.0D;
     @SaveField
     private final LinkedList<BlockPos> blocksToMine = new LinkedList<>();
     @SaveField
@@ -256,7 +261,7 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
             checkBlocksToMine();
 
             // if there are blocks to mine and the correct amount of time has passed, do the mining
-            if (getMachine().getOffsetTimer() % this.speed == 0 && !blocksToMine.isEmpty()) {
+            if (getMachine().getOffsetTimer() % getActiveSpeed() == 0 && !blocksToMine.isEmpty()) {
                 NonNullList<ItemStack> blockDrops = NonNullList.create();
                 BlockState blockState = serverLevel.getBlockState(blocksToMine.getFirst());
 
@@ -276,7 +281,7 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
                     // get the small ore drops, if a small ore
                     getSmallOreBlockDrops(blockDrops, blockState, builder);
                     // get the block's drops.
-                    if (isSilkTouchMode()) {
+                    if (isSilkTouchActive()) {
                         getSilkTouchDrops(blockDrops, blockState, builder);
                     } else {
                         getRegularBlockDrops(blockDrops, blockState, builder);
@@ -365,6 +370,73 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
 
     protected boolean isSilkTouchMode() {
         return false;
+    }
+
+    //////////////////////////////////////
+    // ****** Enchanted book ******//
+    //////////////////////////////////////
+
+    /** Whether blocks drop themselves: the miner's own silk touch mode, or a Silk Touch book. */
+    public boolean isSilkTouchActive() {
+        if (isSilkTouchMode()) return true;
+        var slot = getRLMachine().getEnchantmentSlot();
+        return slot != null && slot.hasSilkTouch();
+    }
+
+    /** The miner's own Fortune, which its base cost already pays for. */
+    protected int getBuiltInFortune() {
+        return fortune;
+    }
+
+    /** The Fortune mining uses: the miner's own or the book's, whichever is higher; none with silk touch. */
+    public int getFortuneLevel() {
+        if (isSilkTouchActive()) return 0;
+        var slot = getRLMachine().getEnchantmentSlot();
+        return Math.max(fortune, slot == null ? 0 : slot.getFortuneLevel());
+    }
+
+    /**
+     * What to drain this tick for a miner whose base cost is {@code baseCost}, given {@code available}. Fortune
+     * above the miner's own and Efficiency raise it, Unbreaking lowers it, and a short supply scales Efficiency's
+     * speed back. See {@link MinerEnchantments#resolveCost}.
+     */
+    public long resolveEnchantmentCost(long baseCost, long available) {
+        var slot = getRLMachine().getEnchantmentSlot();
+        if (slot == null) {
+            activeSpeedMultiplier = 1.0D;
+            return baseCost;
+        }
+        int extraFortune = isSilkTouchActive() ? 0 :
+                Math.max(0, slot.getFortuneLevel() - getBuiltInFortune());
+        var resolved = MinerEnchantments.resolveCost(baseCost, available,
+                MinerEnchantments.getFortuneMultiplier(extraFortune),
+                MinerEnchantments.getSpeedMultiplier(slot.getEfficiencyLevel(), getBaseToolSpeed()),
+                MinerEnchantments.getPowerSavingMultiplier(slot.getUnbreakingLevel()));
+        activeSpeedMultiplier = resolved.speedMultiplier();
+        return resolved.cost();
+    }
+
+    private double getBaseToolSpeed() {
+        float speed = pickaxeTool.getDestroySpeed(Blocks.STONE.defaultBlockState());
+        return speed > 0 ? speed : 1.0D;
+    }
+
+    /** The ticks per block mined, with the Efficiency paid for this tick. */
+    public int getActiveSpeed() {
+        return MinerEnchantments.getActiveSpeed(speed, activeSpeedMultiplier);
+    }
+
+    /** The pickaxe whose loot the miner collects, with {@link #getFortuneLevel()}. */
+    public ItemStack getPickaxeTool() {
+        int level = getFortuneLevel();
+        if (level <= 0 || getMachine().getLevel() == null) return pickaxeTool;
+        if (fortunePick == null || fortunePickLevel != level) {
+            fortunePick = pickaxeTool.copy();
+            var registry = getMachine().getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+            fortunePick.enchant(registry.getOrThrow(Enchantments.FORTUNE), level);
+            fortunePickLevel = level;
+        }
+        return fortunePick;
     }
 
     /**

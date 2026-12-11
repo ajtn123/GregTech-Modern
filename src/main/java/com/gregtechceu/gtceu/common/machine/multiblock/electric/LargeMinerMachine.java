@@ -18,6 +18,7 @@ import com.gregtechceu.gtceu.api.transfer.fluid.FluidHandlerList;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.item.behavior.PortableScannerBehavior;
+import com.gregtechceu.gtceu.common.machine.trait.EnchantmentSlotTrait;
 import com.gregtechceu.gtceu.common.machine.trait.miner.LargeMinerLogic;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
@@ -71,12 +72,19 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
     @Nullable
     protected FluidHandlerList inputFluidInventory;
     private final int drillingFluidConsumePerTick;
+    private final EnchantmentSlotTrait enchantmentSlot = new EnchantmentSlotTrait();
 
     public LargeMinerMachine(BlockEntityCreationInfo info, int tier, int speed, int maximumChunkDiameter, int fortune,
                              int drillingFluidConsumePerTick) {
         super(info, new LargeMinerLogic(fortune, speed, maximumChunkDiameter * CHUNK_LENGTH / 2));
         this.tier = tier;
         this.drillingFluidConsumePerTick = drillingFluidConsumePerTick;
+        attachPersistentTrait("enchantmentSlot", enchantmentSlot);
+    }
+
+    @Override
+    public EnchantmentSlotTrait getEnchantmentSlot() {
+        return enchantmentSlot;
     }
 
     @Override
@@ -160,8 +168,9 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
     public boolean drainInput(boolean simulate) {
         // drain energy
         if (energyContainer != null && energyContainer.getEnergyStored() > 0) {
-            long energyToDrain = GTValues.VA[getEnergyTier()];
-            long resultEnergy = energyContainer.getEnergyStored() - energyToDrain;
+            long stored = energyContainer.getEnergyStored();
+            long energyToDrain = getRecipeLogic().resolveEnchantmentCost(GTValues.VA[getEnergyTier()], stored);
+            long resultEnergy = stored - energyToDrain;
             if (resultEnergy >= 0L && resultEnergy <= energyContainer.getEnergyCapacity()) {
                 if (!simulate) {
                     energyContainer.changeEnergy(-energyToDrain);

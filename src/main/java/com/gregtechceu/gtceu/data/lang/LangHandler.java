@@ -237,6 +237,13 @@ public class LangHandler {
         replace(provider, "item.gtceu.tool.hammer", "%s Hammer");
         provider.add("item.gtceu.tool.hammer.tooltip", "§8Crushes Blocks when harvesting them");
         replace(provider, "item.gtceu.tool.mallet", "%s Soft Mallet");
+        multilineLang(provider, "gtceu.gui.enchantment_slot.tooltip",
+                "§fEnchantment Slot§r\n§7Place an §6Enchanted Book§7 here.\n" +
+                        "§7§6Fortune§7 above the miner's own adds drops, §6Efficiency§7 speeds up mining.\n" +
+                        "§7§6Unbreaking§7 cuts power use.\n" +
+                        "§7The first two draw §cextra power§7 in proportion.\n" +
+                        "§7§6Silk Touch§7 disables Fortune.\n" +
+                        "§cEfficiency weakens when power runs short.");
         multilineLang(provider, "item.gtceu.tool.mallet.tooltip",
                 "§8Sneak to Pause Machine After Current Recipe.\n§8Stops/Starts Machines");
         replace(provider, "item.gtceu.tool.wrench", "%s Wrench");

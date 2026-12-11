@@ -114,7 +114,13 @@ public class LargeMinerLogic extends MinerLogic {
 
     @Override
     protected boolean hasPostProcessing() {
-        return !isSilkTouchMode;
+        return !isSilkTouchActive();
+    }
+
+    /** Crushed ore always gets Fortune {@link #getDropCountMultiplier()}, so a book pays only for more. */
+    @Override
+    protected int getBuiltInFortune() {
+        return Math.max(super.getBuiltInFortune(), getDropCountMultiplier());
     }
 
     @Override
@@ -128,7 +134,7 @@ public class LargeMinerLogic extends MinerLogic {
 
         var fortuneHolder = level.registryAccess().holderOrThrow(Enchantments.FORTUNE);
         ItemStack fortunePick = this.pickaxeTool.copy();
-        fortunePick.enchant(fortuneHolder, getDropCountMultiplier());
+        fortunePick.enchant(fortuneHolder, Math.max(getDropCountMultiplier(), getFortuneLevel()));
 
         LootItemFunction fortuneDropMultiplier = ToolHelper.getOrInitOreDropMultiplier(level.registryAccess());
         LootContext lootContext = ToolHelper.createBlockLootContext(level, blockState,

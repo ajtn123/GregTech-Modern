@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.api.machine.steam.SteamWorkableMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.item.behavior.PortableScannerBehavior;
+import com.gregtechceu.gtceu.common.machine.trait.EnchantmentSlotTrait;
 import com.gregtechceu.gtceu.common.machine.trait.ExhaustVentMachineTrait;
 import com.gregtechceu.gtceu.common.machine.trait.miner.SteamMinerLogic;
 import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
@@ -63,6 +64,7 @@ public class SteamMinerMachine extends SteamWorkableMachine implements IControll
 
     @Getter
     private final ExhaustVentMachineTrait exhaustVentTrait;
+    private final EnchantmentSlotTrait enchantmentSlot = new EnchantmentSlotTrait();
 
     public SteamMinerMachine(BlockEntityCreationInfo info, boolean isHighPressure, int speed, int maximumRadius,
                              int fortune, int energyPerTick, NotifiableItemStackHandler exportItems) {
@@ -74,6 +76,7 @@ public class SteamMinerMachine extends SteamWorkableMachine implements IControll
         this.exhaustVentTrait = new ExhaustVentMachineTrait();
         attachPersistentTrait("exhaustVent", this.exhaustVentTrait);
         exhaustVentTrait.setVentingDamageAmount(isHighPressure() ? 12F : 6F);
+        attachPersistentTrait("enchantmentSlot", enchantmentSlot);
         getRecipeLogic().resetRecipeLogic();
     }
 
@@ -221,15 +224,23 @@ public class SteamMinerMachine extends SteamWorkableMachine implements IControll
                                     return slot;
                                 }, syncManager)
                                 .verticalCenter())
+                        .child(enchantmentSlot.createSlot(syncManager).verticalCenter())
                         .padding(4, 0));
     }
 
     @Override
+    public EnchantmentSlotTrait getEnchantmentSlot() {
+        return enchantmentSlot;
+    }
+
+    @Override
     public boolean drainInput(boolean simulate) {
-        long resultSteam = steamTank.getFluidInTank(0).getAmount() - energyPerTick;
+        long stored = steamTank.getFluidInTank(0).getAmount();
+        long cost = getRecipeLogic().resolveEnchantmentCost(energyPerTick, stored);
+        long resultSteam = stored - cost;
         if (!exhaustVentTrait.isVentingBlocked() && resultSteam >= 0L && resultSteam <= steamTank.getTankCapacity(0)) {
             if (!simulate)
-                steamTank.drainInternal(energyPerTick, IFluidHandler.FluidAction.EXECUTE);
+                steamTank.drainInternal((int) cost, IFluidHandler.FluidAction.EXECUTE);
             return true;
         }
         return false;
