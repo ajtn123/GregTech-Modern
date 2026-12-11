@@ -46,7 +46,8 @@ public class GTJadePlugin implements IWailaPlugin {
                 new PrimitivePumpBlockProvider(),
                 new DataBankBlockProvider(),
                 new BatteryStorageInfoProvider(),
-                new ProgrammableCircuitProvider());
+                new ProgrammableCircuitProvider(),
+                new TickTimeProvider());
 
         if (GTCEu.Mods.isAE2Loaded()) {
             register(registration, new MEGridConnectedProvider(), new MEPatternBufferProvider(),
@@ -81,7 +82,8 @@ public class GTJadePlugin implements IWailaPlugin {
                 new DataBankBlockProvider(),
                 new BatteryStorageInfoProvider(),
                 new CableBlockProvider(),
-                new ProgrammableCircuitProvider());
+                new ProgrammableCircuitProvider(),
+                new TickTimeProvider());
 
         if (GTCEu.Mods.isAE2Loaded()) {
             register(registration, new MEGridConnectedProvider(), new MEPatternBufferProvider(),

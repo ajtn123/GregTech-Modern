@@ -28,6 +28,7 @@ import com.gregtechceu.gtceu.api.machine.trait.feature.IRedstoneSignalTrait;
 import com.gregtechceu.gtceu.api.machine.trait.feature.IRenderingTrait;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.misc.*;
+import com.gregtechceu.gtceu.api.misc.MachineTickTimer;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.sync_system.SyncDataHolder;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
@@ -135,6 +136,8 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
     protected final MachineTraitHolder traitHolder;
 
     private final List<TickableSubscription> serverTicks;
+    @Nullable
+    private MachineTickTimer tickTimer;
     private final List<TickableSubscription> waitingToAdd;
 
     public MetaMachine(BlockEntityCreationInfo info) {
@@ -270,8 +273,24 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
 
     @ApiStatus.Internal
     public final void serverTick() {
+        var timer = tickTimer;
+        if (timer != null && getLevel() != null && timer.isWatched(getLevel().getGameTime())) {
+            long start = System.nanoTime();
+            super.serverTick();
+            executeTick();
+            timer.record(getLevel().getGameTime(), System.nanoTime() - start);
+            return;
+        }
         super.serverTick();
         executeTick();
+    }
+
+    /** Starts or extends timing this machine's ticks, for Jade's tick time line. */
+    public MachineTickTimer watchTickTime() {
+        var timer = tickTimer;
+        if (timer == null) tickTimer = timer = new MachineTickTimer();
+        if (getLevel() != null) timer.watch(getLevel().getGameTime());
+        return timer;
     }
 
     /**

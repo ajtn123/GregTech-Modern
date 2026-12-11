@@ -89,6 +89,8 @@ public class IntegrationLang {
         provider.add("gtceu.top.cable_overloaded", "§4OVERHEATING: %s%%§r");
         provider.add("gtceu.top.exhaust_vent_direction", "Exhaust Vent: %s");
         provider.add("gtceu.top.exhaust_vent_blocked", "Blocked");
+        provider.add("gtceu.top.tick_time", "Tick Time: %s/t");
+        provider.add("gtceu.top.tick_time.max", " (slowest %s)");
         provider.add("gtceu.top.machine_mode", "Machine Mode: ");
         provider.add("gtceu.top.stained", "Colored: %s");
         provider.add("gtceu.top.buffer_not_bound", "Buffer Not Currently Bound");
