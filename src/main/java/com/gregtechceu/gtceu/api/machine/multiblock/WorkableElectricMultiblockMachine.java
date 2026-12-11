@@ -15,6 +15,7 @@ import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
+import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import brachy.modularui.api.widget.IWidget;
@@ -199,16 +200,38 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
                 return voltage;
             }
         } else {
-            // Machines
-            long highestVoltage = energyContainer.getHighestInputVoltage();
-            if (energyContainer.getNumHighestInputContainers() > 1) {
-                // allow tier + 1 if there are multiple hatches present at the highest tier
-                int tier = GTUtil.getTierByVoltage(highestVoltage);
-                return GTValues.V[Math.min(tier + 1, GTValues.MAX)];
-            } else {
-                return highestVoltage;
+            // Machines: several hatches allow one tier more, by the configured rule
+            return boostedVoltage(energyContainer, ConfigHolder.INSTANCE.machines.dualChamberPressurizationMode);
+        }
+    }
+
+    /**
+     * The recipe voltage of a multiblock fed by these energy containers, with GTO's dual chamber pressurization
+     * modes. 1 (GregTech's rule): one tier above the highest container when two or more share the highest voltage.
+     * 2: the same, but only when every input container has that voltage. 3: one tier above the lowest input
+     * container when there are two or more.
+     */
+    public static long boostedVoltage(EnergyContainerList containers, int mode) {
+        long highest = containers.getHighestInputVoltage();
+        boolean boost;
+        long base;
+        switch (mode) {
+            case 2 -> {
+                base = highest;
+                boost = containers.getNumHighestInputContainers() > 1 &&
+                        containers.getNumHighestInputContainers() == containers.getNumInputContainers();
+            }
+            case 3 -> {
+                base = containers.getLowestInputVoltage();
+                boost = containers.getNumInputContainers() > 1;
+            }
+            default -> {
+                base = highest;
+                boost = containers.getNumHighestInputContainers() > 1;
             }
         }
+        if (!boost) return base;
+        return GTValues.V[Math.min(GTUtil.getTierByVoltage(base) + 1, GTValues.MAX)];
     }
 
     @Override

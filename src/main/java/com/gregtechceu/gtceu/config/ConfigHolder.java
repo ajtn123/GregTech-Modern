@@ -537,6 +537,13 @@ public class ConfigHolder {
         @Configurable.UpdateRestriction(UpdateRestrictions.GAME_RESTART)
         public boolean enableMaintenance = true;
         @Configurable
+        @Configurable.Comment({ "How several energy hatches raise a multiblock's recipe tier (GTO's dual chamber",
+                "pressurization). 1: one tier above the highest hatch when two or more hatches share the highest",
+                "voltage. 2: the same, but only when every energy hatch has that voltage. 3: one tier above the",
+                "lowest hatch when there are two or more hatches.", "Default: 1" })
+        @Configurable.Range(min = 1, max = 3)
+        public int dualChamberPressurizationMode = 1;
+        @Configurable
         @Configurable.Comment({
                 "How often to check for maintenance, rolling a 1/6000 chance every X ticks (before secondary effects like Configurable Maintenance Hatch).",
                 "In default settings, this equates to a 5% chance every hour of a machine running.",

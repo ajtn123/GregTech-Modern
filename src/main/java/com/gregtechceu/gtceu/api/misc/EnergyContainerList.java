@@ -33,6 +33,12 @@ public class EnergyContainerList implements IEnergyContainer {
     /** The number of energy containers at the highest input voltage in the list. */
     @Getter
     private final int numHighestInputContainers;
+    /** The lowest input voltage of the containers that take energy in, or 0 if none do. */
+    @Getter
+    private final long lowestInputVoltage;
+    /** The number of containers that take energy in. */
+    @Getter
+    private final int numInputContainers;
 
     public EnergyContainerList(List<? extends IEnergyContainer> energyContainerList) {
         this.energyContainerList = energyContainerList;
@@ -42,7 +48,15 @@ public class EnergyContainerList implements IEnergyContainer {
         long outputAmperage = 0;
         long highestInputVoltage = 0;
         int numHighestInputContainers = 0;
+        long lowestInputVoltage = 0;
+        int numInputContainers = 0;
         for (IEnergyContainer container : energyContainerList) {
+            if (container.getInputVoltage() > 0 && container.getInputAmperage() > 0) {
+                numInputContainers++;
+                if (lowestInputVoltage == 0 || container.getInputVoltage() < lowestInputVoltage) {
+                    lowestInputVoltage = container.getInputVoltage();
+                }
+            }
             totalInputVoltage += container.getInputVoltage() * container.getInputAmperage();
             totalOutputVoltage += container.getOutputVoltage() * container.getOutputAmperage();
             inputAmperage += container.getInputAmperage();
@@ -65,6 +79,8 @@ public class EnergyContainerList implements IEnergyContainer {
         this.outputAmperage = voltageAmperage.amperage();
         this.highestInputVoltage = highestInputVoltage;
         this.numHighestInputContainers = numHighestInputContainers;
+        this.lowestInputVoltage = lowestInputVoltage;
+        this.numInputContainers = numInputContainers;
     }
 
     /**
