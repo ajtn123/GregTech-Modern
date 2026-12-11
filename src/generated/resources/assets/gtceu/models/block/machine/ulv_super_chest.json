@@ -1,0 +1,15 @@
+{
+  "parent": "block/block",
+  "dynamic_renders": [
+    {
+      "type": "gtceu:quantum_chest_item"
+    }
+  ],
+  "loader": "gtceu:machine",
+  "machine": "gtceu:ulv_super_chest",
+  "variants": {
+    "": {
+      "model": "gtceu:block/machine/ulv_super_chest/part_0"
+    }
+  }
+}

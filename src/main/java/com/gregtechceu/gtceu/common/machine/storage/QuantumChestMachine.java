@@ -74,6 +74,7 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
     @Setter
     private boolean isVoiding;
 
+    @Getter
     private final long maxAmount;
     protected final ItemCache cache;
     @SyncToClient

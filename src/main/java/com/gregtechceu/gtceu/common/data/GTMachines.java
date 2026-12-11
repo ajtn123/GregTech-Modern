@@ -635,13 +635,13 @@ public class GTMachines {
             .register();
 
     public static final MachineEntry<MachineDefinition>[] SUPER_CHEST = registerQuantumChests(REGISTRATE, "super_chest",
-            LOW_TIERS);
+            ULTRA_LOW_TIERS);
     public static final MachineEntry<MachineDefinition>[] QUANTUM_CHEST = registerQuantumChests(REGISTRATE,
             "quantum_chest",
             HIGH_TIERS);
 
     public static final MachineEntry<MachineDefinition>[] SUPER_TANK = registerQuantumTanks(REGISTRATE, "super_tank",
-            LOW_TIERS);
+            ULTRA_LOW_TIERS);
     public static final MachineEntry<MachineDefinition>[] QUANTUM_TANK = registerQuantumTanks(REGISTRATE,
             "quantum_tank", HIGH_TIERS);
 

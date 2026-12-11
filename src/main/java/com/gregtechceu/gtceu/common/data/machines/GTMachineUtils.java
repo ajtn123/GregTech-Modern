@@ -98,6 +98,8 @@ public class GTMachineUtils {
     public static final int[] ALL_TIERS = GTValues.tiersBetween(ULV, GTCEuAPI.isHighTier() ? MAX : UHV);
     public static final int[] ELECTRIC_TIERS = GTValues.tiersBetween(LV, GTCEuAPI.isHighTier() ? OpV : UV);
     public static final int[] LOW_TIERS = GTValues.tiersBetween(LV, EV);
+    // GTO: super chests and tanks start at ULV
+    public static final int[] ULTRA_LOW_TIERS = GTValues.tiersBetween(ULV, EV);
     public static final int[] HIGH_TIERS = GTValues.tiersBetween(IV, GTCEuAPI.isHighTier() ? OpV : UHV);
     public static final int[] MULTI_HATCH_TIERS = GTValues.tiersBetween(EV, GTCEuAPI.isHighTier() ? MAX : UHV);
     // GTO: dual hatches from LV, laser hatches up to MAX
@@ -401,11 +403,11 @@ public class GTMachineUtils {
                                                                          int... tiers) {
         MachineEntry<MachineDefinition>[] definitions = new MachineEntry[GTValues.TIER_COUNT];
         for (int tier : tiers) {
-            long maxAmount = 4000 * FluidType.BUCKET_VOLUME * (long) Math.pow(2, tier - 1);
+            long maxAmount = quantumTankCapacity(tier);
             var register = registrate.machine(
                     VNL[tier] + "_" + name,
                     (holder) -> new QuantumTankMachine(holder, tier, maxAmount))
-                    .langValue(toEnglishName(name) + " " + LVT[tier])
+                    .langValue((toEnglishName(name) + " " + LVT[tier]).trim())
                     .item(QuantumTankMachineItem::new)
                     .build()
                     .block().properties(Block.Properties::dynamicShape).build()
@@ -426,12 +428,26 @@ public class GTMachineUtils {
         return definitions;
     }
 
+    /**
+     * GTO: power-of-two capacities, 2^(21 + tier) items (4,194,304 at LV); 2^19 at ULV and unlimited at MAX.
+     */
+    public static long quantumChestCapacity(int tier) {
+        if (tier == MAX) return Long.MAX_VALUE;
+        return tier == ULV ? 1L << 19 : 1L << (21 + tier);
+    }
+
+    /**
+     * GTO: power-of-two capacities, 2048 << tier buckets (4,096 B at LV); 512 B at ULV.
+     */
+    public static long quantumTankCapacity(int tier) {
+        return (tier == ULV ? 512L : 2048L << tier) * FluidType.BUCKET_VOLUME;
+    }
+
     public static MachineEntry<MachineDefinition>[] registerQuantumChests(GTRegistrate registrate, String name,
                                                                           int... tiers) {
         return registerTieredMachines(registrate, name,
-                (holder, tier) -> new QuantumChestMachine(holder, tier,
-                        tier == MAX ? Long.MAX_VALUE : 4_000_000 * (long) Math.pow(2, tier - 1)),
-                (tier, builder) -> builder.langValue(toEnglishName(name) + " " + LVT[tier])
+                (holder, tier) -> new QuantumChestMachine(holder, tier, quantumChestCapacity(tier)),
+                (tier, builder) -> builder.langValue((toEnglishName(name) + " " + LVT[tier]).trim())
                         .block().properties(BlockBehaviour.Properties::dynamicShape).build()
                         .rotationState(RotationState.ALL)
                         .allowExtendedFacing(true)
@@ -442,8 +458,7 @@ public class GTMachineUtils {
                         .tooltipBuilder(CHEST_TOOLTIPS)
                         .tooltips(Component.translatable("gtceu.machine.quantum_chest.tooltip"),
                                 Component.translatable("gtceu.universal.tooltip.item_storage_total",
-                                        FormattingUtil.formatNumbers(tier == MAX ? Long.MAX_VALUE :
-                                                4_000_000 * (long) Math.pow(2, tier - 1))))
+                                        FormattingUtil.formatNumbers(quantumChestCapacity(tier))))
                         .register(),
                 tiers);
     }

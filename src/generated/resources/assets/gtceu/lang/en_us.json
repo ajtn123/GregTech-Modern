@@ -1423,6 +1423,8 @@
   "block.gtceu.ulv_machine_hull": "§8ULV §fMachine Hull",
   "block.gtceu.ulv_output_bus": "§8ULV Output Bus",
   "block.gtceu.ulv_output_hatch": "§8ULV Output Hatch",
+  "block.gtceu.ulv_super_chest": "Super Chest",
+  "block.gtceu.ulv_super_tank": "Super Tank",
   "block.gtceu.ulv_transformer_16a": "§8Ultra Low Voltage§r Power Transformer",
   "block.gtceu.ulv_transformer_1a": "§8Ultra Low Voltage§r Transformer",
   "block.gtceu.ulv_transformer_2a": "§8Ultra Low Voltage§r Hi-Amp (2x) Transformer",

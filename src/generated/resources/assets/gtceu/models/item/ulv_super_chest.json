@@ -1,0 +1,6 @@
+{
+  "parent": "gtceu:block/machine/ulv_super_chest",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/ulv/side"
+  }
+}

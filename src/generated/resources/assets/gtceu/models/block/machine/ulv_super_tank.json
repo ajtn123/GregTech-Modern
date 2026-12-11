@@ -1,0 +1,15 @@
+{
+  "parent": "block/block",
+  "dynamic_renders": [
+    {
+      "type": "gtceu:quantum_tank_fluid"
+    }
+  ],
+  "loader": "gtceu:machine",
+  "machine": "gtceu:ulv_super_tank",
+  "variants": {
+    "": {
+      "model": "gtceu:block/machine/ulv_super_tank/part_0"
+    }
+  }
+}
