@@ -341,6 +341,13 @@ public class GTItems {
             .properties(p -> p.stacksTo(1))
             .onRegister(attach(new ColorSprayBehaviour(() -> SPRAY_EMPTY.asStack(), 1024, -1))).register();
 
+    // GTO: a reusable can that paints in a selected colour without running out; the recipe comes from GTOCore
+    public static ItemEntry<ComponentItem> INFINITE_SPRAY_CAN = REGISTRATE
+            .item("infinite_spray_can", ComponentItem::new)
+            .lang("Infinite Spray Can")
+            .properties(p -> p.stacksTo(1))
+            .onRegister(attach(new InfiniteSprayCanBehaviour())).register();
+
     public static ItemEntry<ComponentItem> PORTABLE_SCANNER = REGISTRATE.item("portable_scanner", ComponentItem::new)
             .lang("Portable Scanner")
             .properties(p -> p.stacksTo(1))

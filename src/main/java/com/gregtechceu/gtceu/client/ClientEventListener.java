@@ -14,8 +14,10 @@ import com.gregtechceu.gtceu.client.util.TooltipHelper;
 import com.gregtechceu.gtceu.common.commands.GTClientCommands;
 import com.gregtechceu.gtceu.common.data.GTAttributeModifierIds;
 import com.gregtechceu.gtceu.common.data.GTMobEffects;
+import com.gregtechceu.gtceu.common.item.behavior.InfiniteSprayCanBehaviour;
 import com.gregtechceu.gtceu.common.module.MovementSpeedItemModule;
 import com.gregtechceu.gtceu.common.module.SpeedItemModule;
+import com.gregtechceu.gtceu.common.network.packets.CPacketSprayCanCycle;
 import com.gregtechceu.gtceu.integration.map.ClientCacheManager;
 
 import net.minecraft.client.Minecraft;
@@ -26,6 +28,7 @@ import net.minecraft.core.ClientAsset;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -40,9 +43,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.PlayerHeartTypeEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
@@ -142,6 +147,26 @@ public class ClientEventListener {
         if (event.getEntity().hasEffect(GTMobEffects.WEAK_POISON)) {
             event.setType(Gui.HeartType.POISIONED);
         }
+    }
+
+    /** GTO: sneak and scroll with an infinite spray can to cycle its colour. */
+    @SubscribeEvent
+    public static void onMouseScroll(InputEvent.MouseScrollingEvent event) {
+        var mc = Minecraft.getInstance();
+        var player = mc.player;
+        if (player == null || mc.screen != null || !player.isShiftKeyDown() || event.getScrollDeltaY() == 0) return;
+        var hand = InteractionHand.MAIN_HAND;
+        var stack = player.getMainHandItem();
+        if (!InfiniteSprayCanBehaviour.isInfiniteSprayCan(stack)) {
+            hand = InteractionHand.OFF_HAND;
+            stack = player.getOffhandItem();
+            if (!InfiniteSprayCanBehaviour.isInfiniteSprayCan(stack)) return;
+        }
+        // Scrolling up selects the next colour
+        int direction = event.getScrollDeltaY() > 0 ? 1 : -1;
+        InfiniteSprayCanBehaviour.cycle(stack, direction);
+        ClientPacketDistributor.sendToServer(new CPacketSprayCanCycle(hand, direction));
+        event.setCanceled(true);
     }
 
     @SubscribeEvent

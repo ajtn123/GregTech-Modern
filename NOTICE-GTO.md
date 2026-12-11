@@ -11,3 +11,4 @@ Assets copied from the GTO edition:
 | `assets/gtceu/textures/item/item_id_filter.png`, `item_nbt_filter.png`, `item_durability_filter.png`, `fluid_id_filter.png` | `f5e4176d0` |
 | `assets/gtceu/textures/block/cover/advanced_machine_controller.png` (GTO: `overlay_advanced_controller.png`), `assets/gtceu/textures/item/advanced_machine_controller_cover.png` | `3407ed8e5` |
 | `assets/gtceu/textures/block/cover/recipe_handler_control.png` (GTO: `overlay_recipe_handler_control.png`), `assets/gtceu/textures/item/recipe_handler_control_cover.png`, `assets/gtceu/textures/gui/widget/button_recipe_handling.png` (cut from GTO's `widget_icons.png`) | `eb2478c9e` |
+| `assets/gtceu/textures/item/infinite_spray_can.png` | `2a8af155d` |

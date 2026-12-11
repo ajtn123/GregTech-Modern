@@ -321,6 +321,11 @@ public class LangHandler {
         provider.add("metaitem.tool.tooltip.durability", "§fDurability: §a%d / %d");
         provider.add("metaitem.tool.tooltip.rotor.efficiency", "Turbine Efficiency: §9%d%%");
         provider.add("metaitem.tool.tooltip.rotor.power", "Turbine Power: §9%d%%");
+        // GTO: infinite spray can
+        provider.add("behaviour.infinite_spray_can.color", "Color: %s");
+        provider.add("behaviour.infinite_spray_can.solvent", "Solvent");
+        provider.add("behaviour.infinite_spray_can.tooltip",
+                "§7Right-click a block to paint it. Sneak and right-click the air to choose a color, or sneak and scroll to cycle.");
         // GTO: coated turbine rotors, English from GTOCore
         provider.add("metaitem.tool.tooltip.rotor.coating_durability", "§aCoating Durability: %s / %s");
         provider.add("metaitem.tool.tooltip.rotor.coating", "Coating Material: %s");

@@ -118,6 +118,11 @@ public class GTDataComponents {
             .registerComponentType("scanner_mode",
                     builder -> builder.persistent(Codec.BYTE).networkSynchronized(ByteBufCodecs.BYTE));
 
+    // GTO: the colour slot an infinite spray can has selected
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> SPRAY_COLOR = DATA_COMPONENTS
+            .registerComponentType("spray_color", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CIRCUIT_CONFIG = DATA_COMPONENTS
             .registerComponentType("circuit_config", builder -> builder.persistent(Codec.INT));
 

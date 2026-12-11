@@ -176,7 +176,7 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
             return InteractionResult.PASS;
         }
 
-        int maxBlocksToRecolor = player.isShiftKeyDown() ? ConfigHolder.INSTANCE.tools.sprayCanChainLength : 1;
+        int maxBlocksToRecolor = maxBlocksToRecolor(player);
 
         BlockEntity first = level.getBlockEntity(pos);
         if (first == null || !handleSpecialBlockEntities(first, maxBlocksToRecolor, context)) {
@@ -184,6 +184,11 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
         }
         GTSoundEntries.SPRAY_CAN_TOOL.value().play(level, null, player.position(), 1.0f, 1.0f);
         return InteractionResult.SUCCESS;
+    }
+
+    /** How many connected blocks one use paints: a chain while sneaking, otherwise one. */
+    protected int maxBlocksToRecolor(Player player) {
+        return player.isShiftKeyDown() ? ConfigHolder.INSTANCE.tools.sprayCanChainLength : 1;
     }
 
     private static boolean paintPaintable(IPaintable paintable, DyeColor color) {

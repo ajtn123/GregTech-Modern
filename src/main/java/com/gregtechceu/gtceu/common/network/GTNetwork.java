@@ -21,6 +21,7 @@ public class GTNetwork {
         registar.playToClient(SPacketImageResponse.TYPE, SPacketImageResponse.CODEC, SPacketImageResponse::execute);
 
         registar.playToServer(CPacketKeyDown.TYPE, CPacketKeyDown.CODEC, CPacketKeyDown::execute);
+        registar.playToServer(CPacketSprayCanCycle.TYPE, CPacketSprayCanCycle.CODEC, CPacketSprayCanCycle::execute);
 
         registar.playToClient(SPacketProspectOre.TYPE, SPacketProspectOre.CODEC, SPacketProspectOre::execute);
         registar.playToClient(SPacketProspectBedrockOre.TYPE, SPacketProspectBedrockOre.CODEC,
