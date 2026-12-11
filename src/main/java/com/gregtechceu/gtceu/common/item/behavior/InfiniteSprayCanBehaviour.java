@@ -139,7 +139,8 @@ public class InfiniteSprayCanBehaviour implements IItemUIHolder, IDurabilityBar,
         syncManager.syncValue("spray_color", selected);
         var palette = new Grid()
                 .coverChildren()
-                .gridOfSizeWidth(SLOT_COUNT, 9, (x, y, slot) -> new ToggleButton()
+                // the grid fills whole rows, so the cells past the last slot stay empty
+                .gridOfSizeWidth(SLOT_COUNT, 9, (x, y, slot) -> slot >= SLOT_COUNT ? null : new ToggleButton()
                         .size(18)
                         .padding(1)
                         .overlay(new ItemDrawable().item(slotStack(slot)))

@@ -158,6 +158,24 @@ public class NanoSaberTest {
     @TestHolder()
     @EmptyTemplate("5")
     @GameTest(template = "empty_5x5", batch = "NanoSaber")
+    public static void infiniteChargeTest(GameTestHelper helper) {
+        // The saber a zombie spawns with: always full, and drawing from it changes nothing
+        var saber = GTItems.NANO_SABER.get().getInfiniteChargedStack();
+        var item = electric(helper, saber);
+        helper.assertValueEqual(item.getCharge(), item.getMaxCharge(), "Charge of an infinite saber");
+        NanoSaberBehavior.setItemActive(saber, true);
+        helper.assertTrue(NanoSaberBehavior.isPoweredStack(saber), "An infinite saber is not powered");
+        var before = saber.getComponentsPatch();
+        helper.assertValueEqual(item.discharge(1000, Integer.MAX_VALUE, true, false, false), 1000L,
+                "Energy drawn from an infinite saber");
+        helper.assertValueEqual(item.getCharge(), item.getMaxCharge(), "Charge after drawing");
+        helper.assertValueEqual(saber.getComponentsPatch(), before, "Data after drawing");
+        helper.succeed();
+    }
+
+    @TestHolder()
+    @EmptyTemplate("5")
+    @GameTest(template = "empty_5x5", batch = "NanoSaber")
     public static void chargesAtSixteenAmpsTest(GameTestHelper helper) {
         var charger = (BatteryBufferMachine) TestUtils.setMachine(helper, new BlockPos(2, 1, 2),
                 GTMachines.CHARGER_4[GTValues.UV]);

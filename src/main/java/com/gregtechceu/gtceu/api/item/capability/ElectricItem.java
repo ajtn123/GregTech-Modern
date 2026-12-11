@@ -75,7 +75,14 @@ public class ElectricItem implements IElectricItem {
         if (!container.has(componentType)) {
             return 0;
         }
-        return container.get(componentType).charge();
+        var content = container.get(componentType);
+        // An infinitely charged item is always full, as in GTM 1.7
+        return content.infinite() ? getMaxCharge() : content.charge();
+    }
+
+    /** Whether the item never runs out; it then reports full charge and discharging leaves it unchanged. */
+    public boolean isInfinite() {
+        return container.has(componentType) && container.get(componentType).infinite();
     }
 
     public void setInfiniteCharge(boolean infiniteCharge) {
@@ -139,7 +146,7 @@ public class ElectricItem implements IElectricItem {
             }
             long charge = getCharge();
             long discharged = Math.min(amount, charge);
-            if (!simulate) {
+            if (!simulate && !isInfinite()) {
                 setCharge(charge - discharged);
             }
             return discharged;
