@@ -38,6 +38,7 @@ import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.common.item.DrumMachineItem;
+import com.gregtechceu.gtceu.common.item.QuantumChestMachineItem;
 import com.gregtechceu.gtceu.common.item.QuantumTankMachineItem;
 import com.gregtechceu.gtceu.common.machine.electric.BatteryBufferMachine;
 import com.gregtechceu.gtceu.common.machine.electric.TransformerMachine;
@@ -448,6 +449,9 @@ public class GTMachineUtils {
         return registerTieredMachines(registrate, name,
                 (holder, tier) -> new QuantumChestMachine(holder, tier, quantumChestCapacity(tier)),
                 (tier, builder) -> builder.langValue((toEnglishName(name) + " " + LVT[tier]).trim())
+                        .item((block, properties) -> new QuantumChestMachineItem(block, properties,
+                                quantumChestCapacity(tier)))
+                        .build()
                         .block().properties(BlockBehaviour.Properties::dynamicShape).build()
                         .rotationState(RotationState.ALL)
                         .allowExtendedFacing(true)
