@@ -475,6 +475,7 @@ public interface GTGuiTextures {
 
     // BUTTON OVERLAYS
 
+    UITexture BUTTON_SORT = fullImage("textures/gui/widget/button_sort_overlay.png");
     UITexture BUTTON_ITEM_OUTPUT = fullImage("textures/gui/widget/button_item_output_overlay.png");
     UITexture BUTTON_FLUID_OUTPUT = fullImage(
             "textures/gui/widget/button_fluid_output_overlay.png");

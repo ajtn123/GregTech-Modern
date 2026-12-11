@@ -13,5 +13,6 @@ Assets copied from the GTO edition:
 | `assets/gtceu/textures/block/cover/recipe_handler_control.png` (GTO: `overlay_recipe_handler_control.png`), `assets/gtceu/textures/item/recipe_handler_control_cover.png`, `assets/gtceu/textures/gui/widget/button_recipe_handling.png` (cut from GTO's `widget_icons.png`) | `eb2478c9e` |
 | `assets/gtceu/textures/gui/widget/button_anti_clog.png` (cut from GTO's `widget_icons.png`) | `f7d7a9583` |
 | `assets/gtceu/textures/gui/widget/button_recipe_lock.png` (cut from GTO's `widget_icons.png`) | `d35347018` |
+| `assets/gtceu/textures/gui/widget/button_sort_overlay.png` (cut from GTO's `widget_icons.png`) | `d35347018` |
 | `assets/gtceu/textures/item/infinite_spray_can.png` | `2a8af155d` |
 | `assets/gtceu/textures/item/nano_saber/normal_1.png` to `normal_4.png`, `active_1.png` to `active_4.png` and their `.mcmeta` files | `3a6ba0234` |

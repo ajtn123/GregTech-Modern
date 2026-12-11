@@ -13,7 +13,9 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
+import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
+import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -25,9 +27,11 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
+import brachy.modularui.value.sync.InteractionSyncHandler;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.value.sync.SyncHandlers;
 import brachy.modularui.widget.ParentWidget;
+import brachy.modularui.widgets.ButtonWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.slot.ItemSlot;
 import lombok.Getter;
@@ -65,7 +69,17 @@ public class CrateMachine extends MetaMachine implements IMuiMachine {
 
     @Override
     public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        return MachineUIPanelBuilder.panelBuilder(this).addTitleBar(false);
+        // GTO: a button that merges and sorts the contents
+        var sort = new InteractionSyncHandler();
+        sort.setOnMousePressed(mouse -> {
+            if (!isRemote()) GTTransferUtils.sortInventory(inventory.storage);
+        });
+        return MachineUIPanelBuilder.panelBuilder(this).addTitleBar(false)
+                .rightConfigurators(flow -> flow.child(new ButtonWidget<>()
+                        .size(18)
+                        .overlay(GTGuiTextures.BUTTON_SORT)
+                        .syncHandler(sort)
+                        .tooltip(r -> r.addLine(Text.lang("gtceu.gui.sort")))));
     }
 
     @Override

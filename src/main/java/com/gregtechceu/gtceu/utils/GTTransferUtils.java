@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.api.transfer.item.IVirtualItemHandler;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +32,8 @@ import lombok.AllArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -468,5 +471,32 @@ public class GTTransferUtils {
             itemInfo.totalCount += itemStack.getCount();
         }
         return result;
+    }
+
+    /**
+     * Merges partial stacks and orders the inventory by item id, then components, then size, largest first. From the
+     * GTO edition's crate sort button.
+     */
+    public static void sortInventory(IItemHandlerModifiable storage) {
+        List<ItemStack> merged = new ArrayList<>();
+        for (int i = 0; i < storage.getSlots(); i++) {
+            var stack = storage.getStackInSlot(i).copy();
+            if (stack.isEmpty()) continue;
+            int limit = Math.min(stack.getMaxStackSize(), storage.getSlotLimit(i));
+            for (var existing : merged) {
+                if (stack.isEmpty()) break;
+                if (existing.getCount() >= limit || !ItemStack.isSameItemSameComponents(existing, stack)) continue;
+                int moved = Math.min(limit - existing.getCount(), stack.getCount());
+                existing.grow(moved);
+                stack.shrink(moved);
+            }
+            if (!stack.isEmpty()) merged.add(stack);
+        }
+        merged.sort(Comparator.comparing((ItemStack stack) -> BuiltInRegistries.ITEM.getKey(stack.getItem()))
+                .thenComparing(stack -> stack.getComponentsPatch().toString())
+                .thenComparing(ItemStack::getCount, Comparator.reverseOrder()));
+        for (int i = 0; i < storage.getSlots(); i++) {
+            storage.setStackInSlot(i, i < merged.size() ? merged.get(i) : ItemStack.EMPTY);
+        }
     }
 }
