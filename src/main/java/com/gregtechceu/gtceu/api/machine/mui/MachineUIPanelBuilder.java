@@ -14,6 +14,7 @@ import com.gregtechceu.gtceu.api.machine.steam.SimpleSteamMachine;
 import com.gregtechceu.gtceu.api.machine.trait.feature.IAttachConfiguratorsTrait;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
+import com.gregtechceu.gtceu.common.mui.FlowChart;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.common.mui.widgets.SteamDialWidget;
@@ -136,6 +137,9 @@ public class MachineUIPanelBuilder {
         if (addDefaultConfigurators &&
                 (machine instanceof IRecipeLogicMachine || machine instanceof MultiblockControllerMachine)) {
             attachLeft.child(GTMuiWidgets.createDiagnosticsButton(machine, panel, syncManager));
+            if (machine instanceof MultiblockControllerMachine controller) {
+                attachLeft.child(FlowChart.createButton(controller, panel, syncManager));
+            }
         }
 
         leftConfigurators.accept(attachLeft);

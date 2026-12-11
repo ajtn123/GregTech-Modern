@@ -202,6 +202,7 @@ public interface GTGuiTextures {
     UITexture[] BUTTON_MATCH_ALL = slice("textures/gui/widget/ore_filter/button_match_all.png",
             16, 32, 16, 16, ColorType.DEFAULT);
     UITexture BUTTON_LOCK = fullImage("textures/gui/widget/button_lock.png");
+    UITexture BUTTON_LIST = fullImage("textures/gui/widget/button_list.png");
 
     UITexture OREDICT_ERROR = fullImage("textures/gui/widget/ore_filter/error.png");
     UITexture OREDICT_INFO = fullImage("textures/gui/widget/ore_filter/info.png");

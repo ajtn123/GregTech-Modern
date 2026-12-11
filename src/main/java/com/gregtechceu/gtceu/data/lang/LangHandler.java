@@ -1384,6 +1384,17 @@ public class LangHandler {
         provider.add("gtceu.diagnosis.rotor_blocked", "Rotor holder at %s is blocked");
         provider.add("gtceu.diagnosis.no_rotor", "A rotor holder has no rotor");
         provider.add("gtceu.diagnosis.running", "Running: %s%%");
+        provider.add("gtceu.flow.title", "Flowchart");
+        provider.add("gtceu.flow.inputs", "Inputs");
+        provider.add("gtceu.flow.outputs", "Outputs");
+        provider.add("gtceu.flow.energy_parts", "Energy");
+        provider.add("gtceu.flow.none", "None");
+        provider.add("gtceu.flow.more", "and %s more");
+        provider.add("gtceu.flow.items", "%s items in %s of %s slots");
+        provider.add("gtceu.flow.items.empty", "Empty, %s slots");
+        provider.add("gtceu.flow.fluid", "%s: %s / %s mB");
+        provider.add("gtceu.flow.fluid.empty", "Empty, %s mB");
+        provider.add("gtceu.flow.energy", "%s / %s EU");
         provider.add("gtceu.gui.part_positions.title", "Show Part Positions in World");
         provider.add("gtceu.gui.side_overview.title", "Sides");
         provider.add("gtceu.gui.side_overview.top", "Top");
