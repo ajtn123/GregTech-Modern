@@ -73,6 +73,19 @@ public class EquipmentFoundryRecipes {
                         TagUtil.ingredient(ItemTags.FOOT_ARMOR)),
                 CustomTags.BATTERIES, GTItemModules.BATTERY);
 
+        // GTO: armour features from the GTO edition's graded suits
+        EquipmentFoundryRecipeHelper.addEquipmentFoundryRecipe(provider, GTCEu.id("cleanse"),
+                TagUtil.ingredient(ItemTags.HEAD_ARMOR),
+                GTItems.PARACETAMOL_PILL, GTItemModules.CLEANSE);
+
+        EquipmentFoundryRecipeHelper.addEquipmentFoundryRecipe(provider, GTCEu.id("regeneration"),
+                TagUtil.ingredient(ItemTags.CHEST_ARMOR),
+                GTItems.QUANTUM_STAR, GTItemModules.REGENERATION);
+
+        EquipmentFoundryRecipeHelper.addEquipmentFoundryRecipe(provider, GTCEu.id("mechanical_assist"),
+                TagUtil.ingredient(ItemTags.CHEST_ARMOR),
+                GTItems.FLUID_REGULATORS, GTItemModules.MECHANICAL_ASSIST);
+
         EquipmentFoundryRecipeHelper.addEquipmentFoundryRecipe(provider, GTCEu.id("night_vision"),
                 TagUtil.ingredient(ItemTags.HEAD_ARMOR),
                 GTItems.NIGHTVISION_GOGGLES, GTItemModules.NIGHT_VISION);

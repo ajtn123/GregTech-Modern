@@ -43,6 +43,10 @@ public class GTItemModules {
     public static final RegistryEntry<ItemModule, AdvancedJetpackModule> ADVANCED_JETPACK = register(GTCEu.id("advanced_jetpack"), AdvancedJetpackModule::new);
     public static final RegistryEntry<ItemModule, CreativeFlightModule> CREATIVE_FLIGHT = register(GTCEu.id("creative_flight"), CreativeFlightModule::new);
     public static final RegistryEntry<ItemModule, FluidStorageModule> FLUID_STORAGE = register(GTCEu.id("fluid_storage"), FluidStorageModule::new);
+    // GTO: armour features from the GTO edition's graded suits
+    public static final RegistryEntry<ItemModule, CleanseModule> CLEANSE = register(GTCEu.id("cleanse"), CleanseModule::new);
+    public static final RegistryEntry<ItemModule, RegenerationModule> REGENERATION = register(GTCEu.id("regeneration"), RegenerationModule::new);
+    public static final RegistryEntry<ItemModule, MechanicalAssistModule>[] MECHANICAL_ASSIST = registerTiered(GTCEu.id("mechanical_assist"), MechanicalAssistModule::new);
     // spotless:on
 
     private static <T extends ItemModule> RegistryEntry<ItemModule, T> register(Identifier id,

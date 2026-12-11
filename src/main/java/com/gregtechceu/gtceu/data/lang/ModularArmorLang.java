@@ -140,6 +140,16 @@ public class ModularArmorLang {
         provider.add("module.gtceu.night_vision.description",
                 "Provides night vision for %s EU/t while active.");
 
+        provider.add("module.gtceu.cleanse", "Cleansing Module");
+        provider.add("module.gtceu.cleanse.description",
+                "Removes harmful effects every 2 seconds for %s EU per effect level (requires a battery module)");
+        provider.add("module.gtceu.regeneration", "Regeneration Module");
+        provider.add("module.gtceu.regeneration.description",
+                "Restores 1 HP every 4/3 seconds while hurt for %s EU per HP (requires a battery module)");
+        provider.add("module.gtceu.mechanical_assist", "Mechanical Assist Module (%s)");
+        provider.add("module.gtceu.mechanical_assist.description",
+                "Adds %1$s damage to bare-handed melee hits\nUses %2$s EU per hit.");
+
         provider.add("module.gtceu.ppe", "PPE Module");
         provider.add("module.gtceu.ppe.description",
                 "Provides protection from environmental hazards if applied to all armor pieces");

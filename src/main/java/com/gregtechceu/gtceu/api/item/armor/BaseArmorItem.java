@@ -53,7 +53,8 @@ public class BaseArmorItem extends Item {
         } else {
             properties.component(DataComponents.UNBREAKABLE, Unit.INSTANCE);
         }
-        properties.attributes(material.createAttributes(type));
+        var stats = ArmorStats.get(material);
+        properties.attributes(stats != null ? stats.createAttributes(type) : material.createAttributes(type));
         if (material.enchantmentValue() > 0) {
             properties.enchantable(material.enchantmentValue());
         }

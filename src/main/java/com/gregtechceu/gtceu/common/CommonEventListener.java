@@ -46,6 +46,7 @@ import com.gregtechceu.gtceu.common.module.AttackSpeedItemModule;
 import com.gregtechceu.gtceu.common.module.JetpackModule;
 import com.gregtechceu.gtceu.common.module.JumpBoostItemModule;
 import com.gregtechceu.gtceu.common.module.LiquidFuelJetpackModule;
+import com.gregtechceu.gtceu.common.module.MechanicalAssistModule;
 import com.gregtechceu.gtceu.common.network.packets.SPacketSendWorldID;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.loader.PostRegistryListener;
@@ -458,6 +459,9 @@ public class CommonEventListener {
             event.setCanceled(true);
             return;
         }
+
+        // GTO: the attacker's mechanical assist modules strengthen bare-handed hits
+        event.setAmount(MechanicalAssistModule.applyToHit(entity, source, event.getAmount()));
 
         for (final ItemStack stack : ArmorUtils.getArmorStacks(entity)) {
             float amount = event.getAmount();
