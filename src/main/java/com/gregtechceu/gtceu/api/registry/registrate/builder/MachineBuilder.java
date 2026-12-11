@@ -231,6 +231,8 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
                                                 "Item factory called before block resolved.")
                                         .get(),
                                 properties1))
+                // named by the block's key, as BlockBuilder#item does; 26.1 items otherwise take an item.* key
+                .properties(Item.Properties::useBlockDescriptionPrefix)
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop()) // do not gen any lang keys
                 // copied from BlockBuilder#item
                 .transform(gtItemModel((ctx, prov) -> prov.withExistingParent(ctx.getName(),
