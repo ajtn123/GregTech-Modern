@@ -229,6 +229,12 @@ public class GTMuiWidgets {
                 "gtceu.machine.recipe_handling");
     }
 
+    public static ToggleButton createRecipeLockButton(IRecipeLogicMachine machine) {
+        return createToggleButton(() -> machine.getRecipeLogic().isRecipeLocked(),
+                locked -> machine.getRecipeLogic().setRecipeLocked(locked), GTGuiTextures.BUTTON_RECIPE_LOCK[0],
+                GTGuiTextures.BUTTON_RECIPE_LOCK[1], "gtceu.machine.recipe_lock");
+    }
+
     public static ToggleButton createAntiClogButton(IAntiClogMachine machine) {
         return createToggleButton(machine::isAntiClog, machine::setAntiClog, GTGuiTextures.BUTTON_ANTI_CLOG[0],
                 GTGuiTextures.BUTTON_ANTI_CLOG[1], "gtceu.machine.anti_clog");

@@ -293,6 +293,12 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
 
     public static class CharcoalRecipeLogic extends RecipeLogic {
 
+        /** GTO leaves the recipe lock off here. */
+        @Override
+        public boolean supportsRecipeLock() {
+            return false;
+        }
+
         public CharcoalRecipeLogic() {
             super();
         }

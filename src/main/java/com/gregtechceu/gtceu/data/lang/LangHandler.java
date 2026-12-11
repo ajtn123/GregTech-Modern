@@ -537,6 +537,10 @@ public class LangHandler {
                 "Recipe Handling: Enabled. This hatch takes part in recipes; click to disable it.");
         provider.add("gtceu.machine.recipe_handling.disabled",
                 "Recipe Handling: Disabled. Recipes ignore this hatch: no matching, no consumption and no output. Automation keeps working; click to enable it.");
+        provider.add("gtceu.machine.recipe_lock.enabled",
+                "Recipe Lock: Enabled. The machine runs only the recipe it held when locked, or the next one it finds.");
+        provider.add("gtceu.machine.recipe_lock.disabled",
+                "Recipe Lock: Disabled. The machine runs any recipe its inputs match; click to lock it to one.");
         provider.add("gtceu.machine.anti_clog.enabled",
                 "Anti-Clog: Enabled. Each item occupies at most one input slot, so one ingredient cannot fill them all.");
         provider.add("gtceu.machine.anti_clog.disabled",

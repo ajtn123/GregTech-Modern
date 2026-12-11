@@ -78,4 +78,10 @@ public class CentralMonitorLogic extends RecipeLogic implements IWorkable {
     public boolean isActive() {
         return getMachine().isFormed() && this.isActive;
     }
+
+    /** GTO leaves the recipe lock off here. */
+    @Override
+    public boolean supportsRecipeLock() {
+        return false;
+    }
 }

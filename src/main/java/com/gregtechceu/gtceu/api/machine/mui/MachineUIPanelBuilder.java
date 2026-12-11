@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.api.machine.mui;
 
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.SimpleTieredMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IAntiClogMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IRecipeHandlingPart;
@@ -95,6 +96,8 @@ public class MachineUIPanelBuilder {
                 }
 
                 attachRight.child(GTMuiWidgets.createVoidingButton(workableMultiblockMachine));
+                attachRight.childIf(workableMultiblockMachine.getRecipeLogic().supportsRecipeLock(),
+                        () -> GTMuiWidgets.createRecipeLockButton(workableMultiblockMachine));
 
                 if (machine instanceof WorkableElectricMultiblockMachine electric) {
                     attachRight.child(GTMuiWidgets.createOverclockCountButton(electric, syncManager));
@@ -116,6 +119,10 @@ public class MachineUIPanelBuilder {
                 if (machine instanceof IRecipeHandlingPart part) {
                     attachRight.childIf(part.hasRecipeContentHandlers(),
                             () -> GTMuiWidgets.createRecipeHandlingButton(part));
+                }
+                if (machine instanceof SimpleTieredMachine tiered) {
+                    attachRight.childIf(tiered.getRecipeLogic().supportsRecipeLock(),
+                            () -> GTMuiWidgets.createRecipeLockButton(tiered));
                 }
                 if (machine instanceof IAntiClogMachine antiClog) {
                     attachRight.childIf(antiClog.hasAntiClog(), () -> GTMuiWidgets.createAntiClogButton(antiClog));

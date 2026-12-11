@@ -234,6 +234,9 @@ public interface GTGuiTextures {
     UITexture[] BUTTON_RECIPE_HANDLING = slice("textures/gui/widget/button_recipe_handling.png", 16, 32, 16, 16,
             ColorType.DEFAULT);
 
+    UITexture[] BUTTON_RECIPE_LOCK = slice("textures/gui/widget/button_recipe_lock.png", 16, 32, 16, 16,
+            ColorType.DEFAULT);
+
     UITexture[] BUTTON_ANTI_CLOG = slice("textures/gui/widget/button_anti_clog.png", 16, 32, 16, 16,
             ColorType.DEFAULT);
 

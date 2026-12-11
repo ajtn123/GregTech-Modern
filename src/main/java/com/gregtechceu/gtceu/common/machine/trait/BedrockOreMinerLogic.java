@@ -182,4 +182,10 @@ public class BedrockOreMinerLogic extends RecipeLogic {
     private int getChunkZ() {
         return SectionPos.blockToSectionCoord(getMachine().getBlockPos().getZ());
     }
+
+    /** GTO leaves the recipe lock off here. */
+    @Override
+    public boolean supportsRecipeLock() {
+        return false;
+    }
 }

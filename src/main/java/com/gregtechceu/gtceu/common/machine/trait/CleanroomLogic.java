@@ -139,4 +139,10 @@ public class CleanroomLogic extends RecipeLogic implements IWorkable {
     public void setDuration(int max) {
         this.duration = max;
     }
+
+    /** GTO leaves the recipe lock off here. */
+    @Override
+    public boolean supportsRecipeLock() {
+        return false;
+    }
 }

@@ -3124,6 +3124,8 @@
   "gtceu.machine.quantum_tank.tooltip": "§7Compact place to store all your fluids",
   "gtceu.machine.recipe_handling.disabled": "Recipe Handling: Disabled. Recipes ignore this hatch: no matching, no consumption and no output. Automation keeps working; click to enable it.",
   "gtceu.machine.recipe_handling.enabled": "Recipe Handling: Enabled. This hatch takes part in recipes; click to disable it.",
+  "gtceu.machine.recipe_lock.disabled": "Recipe Lock: Disabled. The machine runs any recipe its inputs match; click to lock it to one.",
+  "gtceu.machine.recipe_lock.enabled": "Recipe Lock: Enabled. The machine runs only the recipe it held when locked, or the next one it finds.",
   "gtceu.machine.research_station.researching": "Researching.",
   "gtceu.machine.research_station.tooltip.0": "More than just a Multiblock Scanner",
   "gtceu.machine.research_station.tooltip.1": "Used to scan onto §fData Orbs§7 and §fData Modules§7.",

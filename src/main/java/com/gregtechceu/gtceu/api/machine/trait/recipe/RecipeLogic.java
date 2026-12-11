@@ -25,6 +25,7 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.sync_system.data_transformers.gtceu.ChanceCacheTransformer;
 import com.gregtechceu.gtceu.common.cover.MachineControllerCover;
+import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.utils.GTMath;
 
 import net.minecraft.network.chat.Component;
@@ -39,6 +40,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
 
 import java.util.*;
+import java.util.List;
 
 public class RecipeLogic extends MachineTrait implements IWorkable {
 
@@ -107,6 +109,18 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
     @Getter
     @SaveField
     protected GTRecipe lastOriginRecipe;
+    /**
+     * GTO's recipe lock: while on, the machine runs only {@link #lockedRecipe}, the first recipe it ran after the
+     * lock was switched on.
+     */
+    @Getter
+    @SaveField
+    protected boolean recipeLocked;
+    /** The origin recipe the lock holds, or {@code null} until the machine finds one. */
+    @Nullable
+    @Getter
+    @SaveField
+    protected GTRecipe lockedRecipe;
 
     @Nullable
     @Getter
@@ -377,6 +391,31 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
         }
     }
 
+    /** Whether the machine offers the recipe lock; machines without real recipes, miners and drills do not. */
+    public boolean supportsRecipeLock() {
+        return getRLMachine().getRecipeType() != GTRecipeTypes.DUMMY_RECIPES.get();
+    }
+
+    /**
+     * Switches the recipe lock. Switched on while a recipe runs, it holds that recipe; otherwise it holds the next
+     * recipe the machine finds. Switched off, it forgets the recipe.
+     */
+    public void setRecipeLocked(boolean locked) {
+        if (locked && !supportsRecipeLock()) return;
+        recipeLocked = locked;
+        lockedRecipe = locked ? lastOriginRecipe : null;
+        markLastRecipeDirty();
+        updateTickSubscription();
+    }
+
+    private boolean isLockedToCurrentType() {
+        if (!recipeLocked || lockedRecipe == null) return false;
+        if (lockedRecipe.recipeType == getRLMachine().getRecipeType()) return true;
+        // the machine was switched to another recipe type: hold the next recipe of that type instead
+        lockedRecipe = null;
+        return false;
+    }
+
     public Iterator<GTRecipe> searchRecipe() {
         return getRLMachine().getRecipeType().searchRecipe(getRLMachine(), r -> true);
     }
@@ -387,6 +426,7 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
 
         // try to execute last recipe if possible
         GTRecipe last = lastUnrolledRecipe;
+        if (recipeLocked && lockedRecipe == null && lastOriginRecipe != null) lockedRecipe = lastOriginRecipe;
         if (!recipeDirty && last != null) {
             var lastCheck = checkRecipe(last);
             if (lastCheck.isSuccess()) {
@@ -404,7 +444,12 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
         lastRecipe = null;
         lastUnrolledRecipe = null;
         lastOriginRecipe = null;
-        handleSearchingRecipes(searchRecipe());
+        if (isLockedToCurrentType()) {
+            handleSearchingRecipes(List.of(lockedRecipe).iterator());
+        } else {
+            handleSearchingRecipes(searchRecipe());
+            if (recipeLocked && lastOriginRecipe != null) lockedRecipe = lastOriginRecipe;
+        }
         syncDataHolder.markClientSyncFieldDirty("lastUnrolledRecipe");
         recipeDirty = false;
     }

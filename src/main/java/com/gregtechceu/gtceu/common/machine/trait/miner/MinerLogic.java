@@ -695,4 +695,10 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
         return Component.translatable("gtceu.machine.miner.progress", blocksToMineOriginalCount - blocksToMine.size(),
                 blocksToMineOriginalCount);
     }
+
+    /** GTO leaves the recipe lock off here. */
+    @Override
+    public boolean supportsRecipeLock() {
+        return false;
+    }
 }

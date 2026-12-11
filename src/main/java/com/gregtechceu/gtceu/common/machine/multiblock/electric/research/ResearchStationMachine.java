@@ -149,6 +149,12 @@ public class ResearchStationMachine extends WorkableElectricMultiblockMachine
 
     public static class ResearchStationRecipeLogic extends RecipeLogic {
 
+        /** GTO leaves the recipe lock off here. */
+        @Override
+        public boolean supportsRecipeLock() {
+            return false;
+        }
+
         public ResearchStationRecipeLogic() {
             super();
         }
