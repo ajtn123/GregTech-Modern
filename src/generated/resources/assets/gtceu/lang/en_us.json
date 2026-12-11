@@ -1903,6 +1903,7 @@
   "config.gtceu.option.steelBoilerMaxTemperature": "steelBoilerMaxTemperature",
   "config.gtceu.option.steelSteamMultiblocks": "steelSteamMultiblocks",
   "config.gtceu.option.strength": "strength",
+  "config.gtceu.option.superStorageInteraction": "superStorageInteraction",
   "config.gtceu.option.surfaceRockProspectRange": "surfaceRockProspectRange",
   "config.gtceu.option.tankItemFluidPreview": "tankItemFluidPreview",
   "config.gtceu.option.temperaturesInCelsius": "temperaturesInCelsius",

@@ -473,6 +473,14 @@ public class ConfigHolder {
         @Configurable.Synchronized
         public boolean shouldWeatherOrTerrainExplosion = true;
         @Configurable
+        @Configurable.Comment({ "How players use Super and Quantum Chests and Tanks.",
+                "GTCEU: original chest interactions; right-click tanks to fill or empty containers.",
+                "DRAWER: right-click the display to insert, left-click to extract; hold to repeat, sneak to extract a stack.",
+                "Right-click twice quickly to insert everything that matches.",
+                "Default: GTCEU" })
+        @Configurable.Synchronized
+        public SuperStorageInteraction superStorageInteraction = SuperStorageInteraction.GTCEU;
+        @Configurable
         @Configurable.Comment({ "Energy use multiplier for electric items.", "Default: 100" })
         @Configurable.Synchronized
         public int energyUsageMultiplier = 100;
@@ -695,6 +703,12 @@ public class ConfigHolder {
             @Configurable
             @Configurable.Comment({ "The heat speed of the Large Tungstensteel Boiler.", "Default: 2" })
             public int tungstensteelBoilerHeatSpeed = 2;
+        }
+
+        /** From the GTO edition (5750bf14). */
+        public enum SuperStorageInteraction {
+            GTCEU,
+            DRAWER
         }
     }
 

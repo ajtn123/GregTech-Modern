@@ -77,6 +77,7 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
     @Getter
     private final long maxAmount;
     protected final ItemCache cache;
+    private final StorageInteraction interaction = new StorageInteraction();
     @SyncToClient
     @SaveField
     private final CustomItemStackHandler lockedItem;
@@ -174,6 +175,13 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
 
     @Override
     public InteractionResult onUseWithItem(ExtendedUseOnContext context) {
+        if (StorageInteraction.isDrawerMode()) {
+            if (context.getToolType().isEmpty()) {
+                var result = onDrawerUse(context);
+                if (result != InteractionResult.PASS) return result;
+            }
+            return super.onUseWithItem(context);
+        }
         if (context.getClickedFace() == getFrontFacing() && !isRemote()) {
             var hit = context.getHitResult();
 
@@ -203,6 +211,42 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
         return super.onUseWithItem(context);
     }
 
+    @Override
+    public InteractionResult onUse(ExtendedUseOnContext context) {
+        if (StorageInteraction.isDrawerMode()) {
+            var result = onDrawerUse(context);
+            if (result != InteractionResult.PASS) return result;
+        }
+        return super.onUse(context);
+    }
+
+    /**
+     * GTO drawer mode: right-clicking the display inserts the held stack, and a quick second click also inserts every
+     * matching stack from the inventory.
+     */
+    private InteractionResult onDrawerUse(ExtendedUseOnContext context) {
+        if (!StorageInteraction.isDisplayHit(getBlockPos(), getFrontFacing(), context.getHitResult())) {
+            return InteractionResult.PASS;
+        }
+        if (isRemote()) return InteractionResult.SUCCESS;
+        var player = context.getPlayer();
+        var hand = context.getHand();
+        boolean repeated = interaction.recordUse(player.getUUID(), hand, getLevel().getGameTime());
+        var held = player.getItemInHand(hand);
+        if (!held.isEmpty() && cache.canInsert(held)) {
+            player.setItemInHand(hand, cache.insertItem(0, held, false));
+        }
+        if (repeated && !stored.isEmpty()) {
+            for (var stack : player.getInventory().getNonEquipmentItems()) {
+                if (ItemStack.isSameItemSameComponents(stack, stored) && cache.canInsert(stack)) {
+                    stack.setCount(cache.insertItem(0, stack, false).getCount());
+                }
+            }
+        }
+        player.getInventory().setChanged();
+        return InteractionResult.SUCCESS;
+    }
+
     private static boolean isDoubleHit(UUID uuid) {
         return (System.currentTimeMillis() - INTERACTION_LOGGER.getLong(uuid)) < 300;
     }
@@ -210,6 +254,9 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
     @Override
     public boolean onLeftClick(Player player, InteractionHand hand,
                                @Nullable Direction direction) {
+        if (StorageInteraction.isDrawerMode()) {
+            return onDrawerLeftClick(player, hand, direction) || super.onLeftClick(player, hand, direction);
+        }
         if (direction == getFrontFacing() && !isRemote()) {
             if (GTToolType.WRENCH.matchTags.stream().anyMatch(player.getItemInHand(hand)::is)) return false;
             if (!stored.isEmpty()) { // pull
@@ -222,6 +269,24 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
             }
         }
         return super.onLeftClick(player, hand, direction);
+    }
+
+    /**
+     * GTO drawer mode: left-clicking the display extracts one item, or a stack while sneaking. Holding the click
+     * repeats it every few ticks. Cancels the click on both sides so the block takes no break progress.
+     */
+    private boolean onDrawerLeftClick(Player player, InteractionHand hand, @Nullable Direction direction) {
+        if (direction != getFrontFacing() || GTToolType.WRENCH.matchTags.stream().anyMatch(player.getItemInHand(hand)::is) ||
+                !StorageInteraction.isLookingAtDisplay(player, getBlockPos(), getFrontFacing())) {
+            return false;
+        }
+        if (!isRemote() && !stored.isEmpty() && interaction.claimExtraction(getLevel().getGameTime())) {
+            var drained = cache.extractItem(0, player.isShiftKeyDown() ? stored.getMaxStackSize() : 1, false);
+            if (!drained.isEmpty() && !player.addItem(drained)) {
+                Block.popResourceFromFace(getLevel(), getBlockPos(), getFrontFacing(), drained);
+            }
+        }
+        return true;
     }
 
     public boolean isLocked() {

@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.item.datacomponents.LargeFluidContent;
+import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.machine.*;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
@@ -25,7 +26,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.FluidUtil;
@@ -65,6 +68,7 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
     @Getter
     private final long maxAmount;
     protected final FluidCache cache;
+    private final StorageInteraction interaction = new StorageInteraction();
     @SyncToClient
     @SaveField
     private final CustomFluidTank lockedFluid;
@@ -158,6 +162,13 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
 
     @Override
     public InteractionResult onUseWithItem(ExtendedUseOnContext context) {
+        if (StorageInteraction.isDrawerMode()) {
+            if (context.getToolType().isEmpty()) {
+                var result = onDrawerUse(context);
+                if (result != InteractionResult.PASS) return result;
+            }
+            return super.onUseWithItem(context);
+        }
         if (context.getClickedFace() == getFrontFacing() &&
                 FluidUtil.getFluidHandler(context.getItemInHand()).isPresent()) {
             if (isRemote()) {
@@ -169,6 +180,70 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
             return InteractionResult.PASS;
         }
         return super.onUseWithItem(context);
+    }
+
+    @Override
+    public InteractionResult onUse(ExtendedUseOnContext context) {
+        if (StorageInteraction.isDrawerMode()) {
+            var result = onDrawerUse(context);
+            if (result != InteractionResult.PASS) return result;
+        }
+        return super.onUse(context);
+    }
+
+    /**
+     * GTO drawer mode: right-clicking the display empties one held fluid container into the tank. A quick second
+     * click empties the whole held stack and every other fluid container in the inventory.
+     */
+    private InteractionResult onDrawerUse(ExtendedUseOnContext context) {
+        if (!StorageInteraction.isDisplayHit(getBlockPos(), getFrontFacing(), context.getHitResult())) {
+            return InteractionResult.PASS;
+        }
+        if (isRemote()) return InteractionResult.SUCCESS;
+        var player = context.getPlayer();
+        var hand = context.getHand();
+        boolean repeated = interaction.recordUse(player.getUUID(), hand, getLevel().getGameTime());
+        var inventory = StorageInteraction.inventory(player);
+        var held = player.getItemInHand(hand);
+        player.setItemInHand(hand, StorageInteraction.transferContainers(held, cache, inventory, player,
+                repeated ? held.getCount() : 1, false));
+        if (repeated && !stored.isEmpty()) {
+            var items = player.getInventory().getNonEquipmentItems();
+            for (int slot = 0; slot < items.size(); slot++) {
+                var stack = items.get(slot);
+                if (!stack.isEmpty()) {
+                    items.set(slot, StorageInteraction.transferContainers(stack, cache, inventory, player,
+                            stack.getCount(), false));
+                }
+            }
+        }
+        player.getInventory().setChanged();
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public boolean onLeftClick(Player player, InteractionHand hand, @Nullable Direction direction) {
+        if (StorageInteraction.isDrawerMode() && onDrawerLeftClick(player, hand, direction)) return true;
+        return super.onLeftClick(player, hand, direction);
+    }
+
+    /**
+     * GTO drawer mode: left-clicking the display with a fluid container fills one container, or the whole held stack
+     * while sneaking. Holding the click repeats it every few ticks.
+     */
+    private boolean onDrawerLeftClick(Player player, InteractionHand hand, @Nullable Direction direction) {
+        var held = player.getItemInHand(hand);
+        if (direction != getFrontFacing() || GTToolType.WRENCH.matchTags.stream().anyMatch(held::is) ||
+                FluidUtil.getFluidHandler(held).isEmpty() ||
+                !StorageInteraction.isLookingAtDisplay(player, getBlockPos(), getFrontFacing())) {
+            return false;
+        }
+        if (!isRemote() && interaction.claimExtraction(getLevel().getGameTime())) {
+            player.setItemInHand(hand, StorageInteraction.transferContainers(held, cache,
+                    StorageInteraction.inventory(player), player, player.isShiftKeyDown() ? held.getCount() : 1, true));
+            player.getInventory().setChanged();
+        }
+        return true;
     }
 
     public boolean isLocked() {
