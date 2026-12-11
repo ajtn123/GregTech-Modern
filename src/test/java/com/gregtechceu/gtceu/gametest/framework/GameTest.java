@@ -25,6 +25,7 @@ public @interface GameTest {
 
     boolean required() default true;
 
+    /** Manual-only tests run only when their batch is asked for with {@code -Dgtceu.gametest.batch}. */
     boolean manualOnly() default false;
 
     /** The structure template; the method's name when empty. */

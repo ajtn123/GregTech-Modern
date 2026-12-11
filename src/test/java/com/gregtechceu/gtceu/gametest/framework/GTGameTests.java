@@ -78,7 +78,8 @@ public final class GTGameTests {
                     GTCEu.id("batch/" + name.toLowerCase(Locale.ROOT)), new BatchEnvironment(name)));
             var data = new TestData<>(environment, test.structure(), annotation.timeoutTicks(),
                     (int) annotation.setupTicks(), annotation.required(),
-                    Rotation.values()[Math.floorMod(annotation.rotationSteps(), 4)], annotation.manualOnly(),
+                    // manual-only tests are registered only when their batch is asked for, which runs them
+                    Rotation.values()[Math.floorMod(annotation.rotationSteps(), 4)], false,
                     annotation.attempts(), annotation.requiredSuccesses(), annotation.skyAccess(), 0);
             event.registerTest(test.id(), new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION, test.id()), data));
@@ -107,6 +108,13 @@ public final class GTGameTests {
                 }
                 addHolder(holder);
             });
+        }
+        // -Dgtceu.gametest.batch=<batch> runs only that batch, including its manual-only tests
+        String only = System.getProperty("gtceu.gametest.batch");
+        if (only != null && !only.isBlank()) {
+            tests.removeIf(test -> !test.annotation().batch().equalsIgnoreCase(only));
+        } else {
+            tests.removeIf(test -> test.annotation().manualOnly());
         }
         GTCEu.LOGGER.info("Found {} GameTests", tests.size());
     }
