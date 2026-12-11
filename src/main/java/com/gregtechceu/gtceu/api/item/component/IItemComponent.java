@@ -11,4 +11,12 @@ import net.minecraft.world.item.Item;
 public interface IItemComponent {
 
     default void onAttached(Item item) {}
+
+    /**
+     * GTO: when true, a held item whose data changes, such as its charge, keeps its place in the hand instead of
+     * playing the re-equip animation. Changing to another item or slot still plays it.
+     */
+    default boolean suppressReequipOnDataChange() {
+        return false;
+    }
 }

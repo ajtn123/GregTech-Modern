@@ -795,6 +795,16 @@ public class LangHandler {
         provider.add("behaviour.lighter.fluid.tooltip", "Can light things on fire with Butane or Propane");
         provider.add("behaviour.lighter.uses", "Remaining uses: %d");
         provider.add("behavior.toggle_energy_consumer.tooltip", "Use to toggle mode");
+        // GTO: Nano Saber I to IV
+        provider.add("behaviour.nano_saber.enabled", "%s: energy blade on");
+        provider.add("behaviour.nano_saber.disabled", "%s: energy blade off");
+        provider.add("behaviour.nano_saber.no_energy", " (no energy; it works once charged)");
+        provider.add("behaviour.nano_saber.state.on", "Energy blade: on");
+        provider.add("behaviour.nano_saber.state.off", "Energy blade: off");
+        provider.add("behaviour.nano_saber.state.no_energy", "Energy blade: on, but out of energy");
+        provider.add("behaviour.nano_saber.blade",
+                "Active blade: %s attack damage, %s-block reach, and %s of the target's max health after armor. Otherwise 30%% of the damage.");
+        provider.add("behaviour.nano_saber.drain", "Draws %s EU/t (%s) only while held in the main hand");
         provider.add("behaviour.hammer", "Turns on and off Muffling for Machines (by hitting them)");
         provider.add("behaviour.wrench", "Rotates Blocks on Rightclick");
         provider.add("behaviour.boor.by", "by %s");

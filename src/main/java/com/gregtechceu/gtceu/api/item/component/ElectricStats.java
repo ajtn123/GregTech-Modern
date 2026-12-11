@@ -37,6 +37,8 @@ public class ElectricStats implements IInteractionItem, ISubItemHandler, IAddInf
 
     public final boolean chargeable;
     public final boolean dischargeable;
+    /** GTO: how many amps of its own voltage the item takes or gives per tick; see {@link #transferAmps(long)} */
+    public long transferAmps = 1;
 
     protected ElectricStats(long maxCharge, int tier, boolean chargeable, boolean dischargeable) {
         this.maxCharge = maxCharge;
@@ -55,7 +57,7 @@ public class ElectricStats implements IInteractionItem, ISubItemHandler, IAddInf
     }
 
     public IElectricItem createItem(ItemStack stack) {
-        return new ElectricItem(stack, maxCharge, tier, chargeable, dischargeable);
+        return new ElectricItem(stack, maxCharge, tier, chargeable, dischargeable, transferAmps);
     }
 
     public static float getStoredPredicate(ItemStack itemStack) {
@@ -97,6 +99,12 @@ public class ElectricStats implements IInteractionItem, ISubItemHandler, IAddInf
             electricItem.charge(electricItem.getMaxCharge(), electricItem.getTier(), true, false);
             items.add(stack);
         }
+    }
+
+    /** GTO: lets the item take or give this many amps of its own voltage per tick instead of one. */
+    public ElectricStats transferAmps(long amps) {
+        this.transferAmps = amps;
+        return this;
     }
 
     public static ElectricStats createElectricItem(long maxCharge, int tier) {

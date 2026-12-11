@@ -375,9 +375,10 @@ public class BatteryBufferMachine extends TieredEnergyMachine
                 for (Object item : batteries) {
                     long charged = 0;
                     if (item instanceof IElectricItem electricItem) {
-                        charged = electricItem.charge(
-                                Math.min(distributed, GTValues.V[electricItem.getTier()] * inputAmpsPerItem), tier,
-                                true, false);
+                        // GTO: items that take more amps, such as the nano sabers, charge at their own limit
+                        long perItem = Math.max(GTValues.V[electricItem.getTier()] * inputAmpsPerItem,
+                                electricItem.getTransferLimit());
+                        charged = electricItem.charge(Math.min(distributed, perItem), tier, true, false);
                     } else if (item instanceof IEnergyStorage energyStorage) {
                         charged = FeCompat.insertEu(energyStorage,
                                 Math.min(distributed, GTValues.V[tier] * inputAmpsPerItem), false);

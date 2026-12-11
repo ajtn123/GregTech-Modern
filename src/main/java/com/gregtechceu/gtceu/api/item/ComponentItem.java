@@ -344,6 +344,16 @@ public class ComponentItem extends Item implements IComponentItem, IItemUIHolder
     }
 
     @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        for (IItemComponent component : getComponents()) {
+            if (component.suppressReequipOnDataChange()) {
+                return slotChanged || !oldStack.is(newStack.getItem());
+            }
+        }
+        return super.shouldCauseReequipAnimation(oldStack, newStack, slotChanged);
+    }
+
+    @Override
     public boolean shouldOpenUI() {
         for (IItemComponent component : getComponents()) {
             if (component instanceof IItemUIHolder holder) return holder.shouldOpenUI();

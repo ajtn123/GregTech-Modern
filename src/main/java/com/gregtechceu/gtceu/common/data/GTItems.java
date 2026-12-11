@@ -1800,23 +1800,38 @@ public class GTItems {
             .onRegister(attach(new AntidoteBehavior(50, GTMedicalConditions.CARCINOGEN)))
             .register();
 
-    public static ItemEntry<ComponentItem> NANO_SABER = REGISTRATE.item("nano_saber", ComponentItem::new)
-            .lang("Nano Saber")
-            .properties(p -> p.stacksTo(1).enchantable(33))
-            .onRegister(attach(new NanoSaberBehavior(), ElectricStats.createElectricItem(4_000_000L, GTValues.HV)))
-            .transform(gtItemModel((ctx, prov) -> {
-                var rootModel = prov.generated(ctx::getEntry, prov.modLoc("item/nano_saber/normal"));
-                prov.getBuilder("item/nano_saber/active")
-                        .parent(new ModelFile.UncheckedModelFile("item/handheld"))
-                        .texture("layer0", prov.modLoc("item/nano_saber/active"));
+    // GTO: Nano Saber I to IV, at MV, EV, LuV and UV; the recipes for II to IV come from GTOCore
+    public static ItemEntry<ComponentItem> NANO_SABER = nanoSaber("nano_saber", "Nano Saber (I)", 1);
+    public static ItemEntry<ComponentItem> NANO_SABER_II = nanoSaber("nano_saber_ii", "Advanced Nano Saber (II)", 2);
+    public static ItemEntry<ComponentItem> NANO_SABER_III = nanoSaber("nano_saber_iii", "Quark-Matter Saber (III)", 3);
+    public static ItemEntry<ComponentItem> NANO_SABER_IV = nanoSaber("nano_saber_iv", "Advanced Quark-Matter Saber (IV)",
+            4);
 
-                rootModel.override().predicate(NanoSaberBehavior.OVERRIDE_KEY_LOCATION, 1.0f)
-                        .model(new ModelFile.UncheckedModelFile(prov.modLoc("item/nano_saber/active")))
-                        .end();
-            }))
-            .onRegister(modelPredicate(NanoSaberBehavior.OVERRIDE_KEY_LOCATION,
-                    stack -> NanoSaberBehavior.isItemActive(stack) ? 1.0f : 0.0f))
-            .register();
+    private static ItemEntry<ComponentItem> nanoSaber(String id, String lang, int grade) {
+        return REGISTRATE.item(id, ComponentItem::new)
+                .lang(lang)
+                .properties(p -> p.stacksTo(1).enchantable(33))
+                .onRegister(attach(new NanoSaberBehavior(grade),
+                        ElectricStats.createElectricItem(NanoSaberBehavior.capacity(grade), NanoSaberBehavior.TIERS[grade])
+                                .transferAmps(NanoSaberBehavior.TRANSFER_AMPS)))
+                .transform(gtItemModel((ctx, prov) -> {
+                    // handheld, so the saber is held like a sword in third person
+                    var rootModel = prov.getBuilder("item/" + id)
+                            .parent(new ModelFile.UncheckedModelFile("item/handheld"))
+                            .texture("layer0", prov.modLoc("item/nano_saber/normal_" + grade));
+                    prov.getBuilder("item/" + id + "/active")
+                            .parent(new ModelFile.UncheckedModelFile("item/handheld"))
+                            .texture("layer0", prov.modLoc("item/nano_saber/active_" + grade));
+
+                    rootModel.override().predicate(NanoSaberBehavior.OVERRIDE_KEY_LOCATION, 1.0f)
+                            .model(new ModelFile.UncheckedModelFile(prov.modLoc("item/" + id + "/active")))
+                            .end();
+                }))
+                .onRegister(modelPredicate(NanoSaberBehavior.OVERRIDE_KEY_LOCATION,
+                        stack -> NanoSaberBehavior.isPoweredStack(stack) ? 1.0f : 0.0f))
+                .register();
+    }
+
     public static ItemEntry<ComponentItem> PROSPECTOR_LV = REGISTRATE.item("prospector.lv", ComponentItem::new)
             .lang("Ore Prospector (LV)")
             .properties(p -> p.stacksTo(1))

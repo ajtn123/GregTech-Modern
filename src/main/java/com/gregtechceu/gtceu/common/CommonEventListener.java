@@ -37,6 +37,7 @@ import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.item.armor.IJetpack;
+import com.gregtechceu.gtceu.common.item.behavior.NanoSaberBehavior;
 import com.gregtechceu.gtceu.common.item.behavior.ToggleEnergyConsumerBehavior;
 import com.gregtechceu.gtceu.common.item.datacomponents.FormatStringList;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
@@ -413,6 +414,11 @@ public class CommonEventListener {
                 }
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void onNanoSaberHit(LivingDamageEvent.Pre event) {
+        NanoSaberBehavior.applyHealthPercentDamage(event);
     }
 
     @SubscribeEvent

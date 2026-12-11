@@ -23,9 +23,16 @@ public class ElectricItem implements IElectricItem {
 
     protected final boolean chargeable;
     protected final boolean canProvideEnergyExternally;
+    /** GTO: how many amps of its own voltage the item takes or gives per tick */
+    protected final long transferAmps;
 
     public ElectricItem(ItemStack container, long maxCharge, int tier, boolean chargeable,
                         boolean canProvideEnergyExternally) {
+        this(container, maxCharge, tier, chargeable, canProvideEnergyExternally, 1);
+    }
+
+    public ElectricItem(ItemStack container, long maxCharge, int tier, boolean chargeable,
+                        boolean canProvideEnergyExternally, long transferAmps) {
         componentType = GTDataComponents.ENERGY_CONTENT;
         this.container = container;
         if (container.has(componentType)) {
@@ -38,6 +45,7 @@ public class ElectricItem implements IElectricItem {
         this.tier = tier;
         this.chargeable = chargeable;
         this.canProvideEnergyExternally = canProvideEnergyExternally;
+        this.transferAmps = transferAmps;
     }
 
     public void setCharge(long change) {
@@ -52,7 +60,7 @@ public class ElectricItem implements IElectricItem {
 
     @Override
     public long getTransferLimit() {
-        return GTValues.V[getTier()];
+        return GTValues.V[getTier()] * transferAmps;
     }
 
     @Override

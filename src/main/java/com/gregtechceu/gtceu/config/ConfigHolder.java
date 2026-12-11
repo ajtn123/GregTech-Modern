@@ -767,25 +767,12 @@ public class ConfigHolder {
 
         public static class NanoSaber {
 
-            @Configurable
-            @Configurable.DecimalRange(min = 0, max = 100)
-            @Configurable.Comment({ "The additional damage added when the NanoSaber is powered.", "Default: 20.0" })
-            @Configurable.UpdateRestriction(UpdateRestrictions.GAME_RESTART)
-            public double nanoSaberDamageBoost = 20;
-            @Configurable
-            @Configurable.DecimalRange(min = 0, max = 100)
-            @Configurable.Comment({ "The base damage of the NanoSaber.", "Default: 5.0" })
-            @Configurable.UpdateRestriction(UpdateRestrictions.GAME_RESTART)
-            public double nanoSaberBaseDamage = 5;
+            // GTO: damage and energy use come from the saber's grade, so they are no longer options
+
             @Configurable
             @Configurable.Comment({ "Should Zombies spawn with charged, active NanoSabers on hard difficulty?",
                     "Default: true" })
             public boolean zombieSpawnWithSabers = true;
-            @Configurable
-            @Configurable.Range(min = 1, max = 512)
-            @Configurable.Comment({ "The EU/t consumption of the NanoSaber.", "Default: 64" })
-            @Configurable.UpdateRestriction(UpdateRestrictions.GAME_RESTART)
-            public int energyConsumption = 64;
         }
     }
 
