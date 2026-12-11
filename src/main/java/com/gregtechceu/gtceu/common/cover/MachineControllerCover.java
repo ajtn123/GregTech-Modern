@@ -37,6 +37,7 @@ import brachy.modularui.widgets.SliderWidget;
 import brachy.modularui.widgets.ToggleButton;
 import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.Accessors;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NullMarked;
@@ -65,6 +66,7 @@ public class MachineControllerCover extends CoverBehavior implements IMuiCover {
     private ControllerMode controllerMode = ControllerMode.MACHINE;
 
     @Getter
+    @Setter
     @Accessors(fluent = true)
     @SaveField
     private boolean preventPowerFail = false;
