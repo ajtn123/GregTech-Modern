@@ -259,15 +259,18 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
         }
     }
 
+    // the subscription is rechecked only on the ticks that output, as the check looks up the neighbour
     protected void autoOutputItems() {
-        if (getMachine().getOffsetTimer() % ticksPerCycle == 0 && getItemOutputDirection() != null) {
+        if (getMachine().getOffsetTimer() % ticksPerCycle != 0) return;
+        if (getItemOutputDirection() != null) {
             itemHandlers.forEach(this::exportItemToNearby);
         }
         updateItemOutputSubscription();
     }
 
     protected void autoOutputFluids() {
-        if (getMachine().getOffsetTimer() % ticksPerCycle == 0 && getFluidOutputDirection() != null) {
+        if (getMachine().getOffsetTimer() % ticksPerCycle != 0) return;
+        if (getFluidOutputDirection() != null) {
             fluidHandlers.forEach(this::exportFluidToNearby);
         }
         updateFluidOutputSubscription();

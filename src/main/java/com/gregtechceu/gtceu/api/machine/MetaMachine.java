@@ -1105,11 +1105,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      */
     @Nullable
     public IItemHandlerModifiable getItemHandlerCap(@Nullable Direction side, boolean useCoverCapability) {
-        var list = getAllTraits().stream()
-                .filter(IItemHandlerModifiable.class::isInstance)
-                .filter(t -> t.hasCapability(side))
-                .map(IItemHandlerModifiable.class::cast)
-                .toList();
+        var list = getTraitHolder().getTraitsWithCapability(IItemHandlerModifiable.class, side);
 
         if (list.isEmpty()) return null;
 
@@ -1139,11 +1135,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      */
     @Nullable
     public IFluidHandlerModifiable getFluidHandlerCap(@Nullable Direction side, boolean useCoverCapability) {
-        var list = getAllTraits().stream()
-                .filter(IFluidHandler.class::isInstance)
-                .filter(t -> t.hasCapability(side))
-                .map(IFluidHandler.class::cast)
-                .toList();
+        var list = getTraitHolder().getTraitsWithCapability(IFluidHandler.class, side);
 
         if (list.isEmpty()) return null;
 

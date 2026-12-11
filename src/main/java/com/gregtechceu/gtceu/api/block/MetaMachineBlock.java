@@ -67,8 +67,6 @@ import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NullMarked;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -418,8 +416,7 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
                 if (machine instanceof IEnergyContainer energyContainer) {
                     return energyContainer;
                 }
-                var list = getCapabilitiesFromTraits(machine.getTraitHolder().getAllTraits(), side,
-                        IEnergyContainer.class);
+                var list = machine.getTraitHolder().getTraitsWithCapability(IEnergyContainer.class, side);
                 if (!list.isEmpty()) {
                     return list.size() == 1 ? list.getFirst() : new EnergyContainerList(list);
                 }
@@ -431,8 +428,7 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
                 if (machine instanceof IEnergyInfoProvider energyInfoProvider) {
                     return energyInfoProvider;
                 }
-                var list = getCapabilitiesFromTraits(machine.getTraitHolder().getAllTraits(), side,
-                        IEnergyInfoProvider.class);
+                var list = machine.getTraitHolder().getTraitsWithCapability(IEnergyInfoProvider.class, side);
                 if (!list.isEmpty()) {
                     return list.size() == 1 ? list.getFirst() : new EnergyInfoProviderList(list);
                 }
@@ -456,8 +452,7 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
                 if (machine instanceof IEnergyStorage energyStorage) {
                     return EnergyStorageEnergyHandler.of(energyStorage);
                 }
-                var list = getCapabilitiesFromTraits(machine.getTraitHolder().getAllTraits(), side,
-                        IEnergyStorage.class);
+                var list = machine.getTraitHolder().getTraitsWithCapability(IEnergyStorage.class, side);
                 if (!list.isEmpty()) {
                     return EnergyStorageEnergyHandler.of(list.size() == 1 ? list.getFirst() :
                             new EnergyStorageList(list));
@@ -481,8 +476,7 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
                 if (machine instanceof ILaserContainer laserContainer) {
                     return laserContainer;
                 }
-                var list = getCapabilitiesFromTraits(machine.getTraitHolder().getAllTraits(), side,
-                        ILaserContainer.class);
+                var list = machine.getTraitHolder().getTraitsWithCapability(ILaserContainer.class, side);
                 if (!list.isEmpty()) {
                     return list.size() == 1 ? list.getFirst() : new LaserContainerList(list);
                 }
@@ -494,8 +488,7 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
                 if (machine instanceof IOpticalComputationProvider computationProvider) {
                     return computationProvider;
                 }
-                var list = getCapabilitiesFromTraits(machine.getTraitHolder().getAllTraits(), side,
-                        IOpticalComputationProvider.class);
+                var list = machine.getTraitHolder().getTraitsWithCapability(IOpticalComputationProvider.class, side);
                 if (!list.isEmpty()) {
                     return list.getFirst();
                 }
@@ -507,8 +500,7 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
                 if (machine instanceof IDataAccessHatch dataAccess) {
                     return dataAccess;
                 }
-                var list = getCapabilitiesFromTraits(machine.getTraitHolder().getAllTraits(), side,
-                        IDataAccessHatch.class);
+                var list = machine.getTraitHolder().getTraitsWithCapability(IDataAccessHatch.class, side);
                 if (!list.isEmpty()) {
                     return list.getFirst();
                 }
@@ -520,8 +512,7 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
                 if (machine instanceof IMonitorComponent monitorComponent) {
                     return monitorComponent;
                 }
-                var list = getCapabilitiesFromTraits(machine.getTraitHolder().getAllTraits(), side,
-                        IMonitorComponent.class);
+                var list = machine.getTraitHolder().getTraitsWithCapability(IMonitorComponent.class, side);
                 if (!list.isEmpty()) {
                     return list.getFirst();
                 }
@@ -534,8 +525,7 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
                     if (machine instanceof IInWorldGridNodeHost nodeHost) {
                         return nodeHost;
                     }
-                    var list = getCapabilitiesFromTraits(machine.getTraitHolder().getAllTraits(), null,
-                            IInWorldGridNodeHost.class);
+                    var list = machine.getTraitHolder().getTraitsWithCapability(IInWorldGridNodeHost.class, null);
                     if (!list.isEmpty()) {
                         // TODO wrap list in the future (or not.)
                         return list.getFirst();
@@ -544,18 +534,6 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
                 return null;
             }, this);
         }
-    }
-
-    static <T> List<T> getCapabilitiesFromTraits(List<MachineTrait> traits, @Nullable Direction accessSide,
-                                                 Class<T> capability) {
-        if (traits.isEmpty()) return Collections.emptyList();
-        List<T> list = new ArrayList<>();
-        for (MachineTrait trait : traits) {
-            if (trait.hasCapability(accessSide) && capability.isInstance(trait)) {
-                list.add(capability.cast(trait));
-            }
-        }
-        return list;
     }
 
     public Direction getFrontFacing(BlockState state) {

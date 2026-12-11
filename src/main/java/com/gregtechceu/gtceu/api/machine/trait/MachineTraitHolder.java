@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.sync_system.data_transformers.ValueTransformer;
 import com.gregtechceu.gtceu.api.sync_system.data_transformers.ValueTransformers;
 
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -50,7 +51,8 @@ public final class MachineTraitHolder {
      */
     @SuppressWarnings("unchecked")
     public <T> @Unmodifiable List<T> getTraitsByInterface(Class<T> clazz) {
-        if (traitsByClass.containsKey(clazz)) return (List<T>) traitsByClass.get(clazz);
+        List<MachineTrait> cached = traitsByClass.get(clazz);
+        if (cached != null) return (List<T>) cached;
 
         List<T> list = new ObjectArrayList<>();
 
@@ -60,6 +62,26 @@ public final class MachineTraitHolder {
 
         if (!allowTraitAttachment) traitsByClass.put(clazz, (List<MachineTrait>) Collections.unmodifiableList(list));
         return list;
+    }
+
+    /**
+     * Gets the traits implementing a specific interface/class that expose their capability on a side, in priority
+     * order. Capability lookups call this often, so when every such trait exposes it, which is usual, the cached list
+     * from {@link #getTraitsByInterface} is returned as it is.
+     */
+    public <T> @Unmodifiable List<T> getTraitsWithCapability(Class<T> clazz, @Nullable Direction side) {
+        List<T> candidates = getTraitsByInterface(clazz);
+        List<T> list = null;
+        for (int i = 0; i < candidates.size(); i++) {
+            T trait = candidates.get(i);
+            boolean exposed = ((MachineTrait) trait).hasCapability(side);
+            if (list == null) {
+                if (!exposed) list = new ArrayList<>(candidates.subList(0, i));
+            } else if (exposed) {
+                list.add(trait);
+            }
+        }
+        return list == null ? candidates : Collections.unmodifiableList(list);
     }
 
     /**
