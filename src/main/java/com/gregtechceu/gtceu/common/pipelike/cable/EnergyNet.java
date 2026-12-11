@@ -31,7 +31,9 @@ public class EnergyNet extends PipeNet<WireProperties> {
                 // walker failed, don't cache so it tries again on next insertion
                 return Collections.emptyList();
             }
-            data.sort(Comparator.comparingInt(EnergyRoutePath::getDistance));
+            // least loss first, then fewest cables (GTO)
+            data.sort(Comparator.comparingLong(EnergyRoutePath::getMaxLoss)
+                    .thenComparingInt(EnergyRoutePath::getDistance));
             NET_DATA.put(pipePos, data);
         }
         return data;
