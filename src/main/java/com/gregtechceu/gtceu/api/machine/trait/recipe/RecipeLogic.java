@@ -16,6 +16,7 @@ import com.gregtechceu.gtceu.api.recipe.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.ConsumedInputsData;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
+import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.sound.AutoReleasedSound;
 import com.gregtechceu.gtceu.api.sync_system.ClassSyncData;
@@ -486,13 +487,42 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
             syncDataHolder.markClientSyncFieldDirty("lastUnrolledRecipe");
             markLastRecipeDirty();
         }
-        GTRecipe runningRecipe = RecipeHelper.doTickPrerolls(recipe, chanceCaches, lastUnrolledRecipe);
+        GTRecipe runningRecipe = rollTickContents(recipe);
 
         result = handleTickRecipeIO(runningRecipe, IO.IN);
         if (!result.isSuccess()) return result;
 
         result = handleTickRecipeIO(runningRecipe, IO.OUT);
         return result;
+    }
+
+    /** The last recipe with its per-tick contents rolled, kept while it cannot roll differently. */
+    private @Nullable GTRecipe rolledTickRecipe, rolledTickSource, rolledTickUnrolled;
+
+    /**
+     * The recipe with its per-tick contents rolled for this tick. Without ranged per-tick contents every roll is the
+     * same, so the copy is made once per running recipe instead of every tick.
+     */
+    private GTRecipe rollTickContents(GTRecipe recipe) {
+        if (rolledTickRecipe != null && rolledTickSource == recipe && rolledTickUnrolled == lastUnrolledRecipe) {
+            return rolledTickRecipe;
+        }
+        GTRecipe rolled = RecipeHelper.doTickPrerolls(recipe, chanceCaches, lastUnrolledRecipe);
+        boolean fixed = !hasRangedContents(lastUnrolledRecipe.tickInputs) &&
+                !hasRangedContents(lastUnrolledRecipe.tickOutputs);
+        rolledTickRecipe = fixed ? rolled : null;
+        rolledTickSource = fixed ? recipe : null;
+        rolledTickUnrolled = fixed ? lastUnrolledRecipe : null;
+        return rolled;
+    }
+
+    private static boolean hasRangedContents(Map<RecipeCapability<?>, List<Content>> contents) {
+        for (List<Content> list : contents.values()) {
+            for (Content content : list) {
+                if (RecipeHelper.isRanged(content).left()) return true;
+            }
+        }
+        return false;
     }
 
     public void setupRecipe(GTRecipe recipe) {

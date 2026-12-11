@@ -82,7 +82,6 @@ public class RecipeRunner {
             if (!cap.doMatchInRecipe()) continue;
             if (simulated && io == IO.OUT && outputVoid.test(cap)) continue;
 
-            ChanceLogic logic = recipe.getChanceLogicForCapability(cap, this.io, this.isTick);
             List<Content> chancedContents = new ArrayList<>();
             // skip if empty
             if (entry.getValue().isEmpty()) continue;
@@ -107,6 +106,7 @@ public class RecipeRunner {
             // add chanced contents to the recipe content map
             if (!chancedContents.isEmpty()) {
                 var cache = this.chanceCaches.get(cap);
+                ChanceLogic logic = recipe.getChanceLogicForCapability(cap, this.io, this.isTick);
                 chancedContents = logic.roll(cap, chancedContents, cache, recipe.getTotalRuns());
 
                 for (Content cont : chancedContents) {
