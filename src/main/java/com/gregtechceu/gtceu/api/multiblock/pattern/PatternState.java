@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.multiblock.pattern;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.error.PatternError;
@@ -49,6 +50,12 @@ public class PatternState {
     protected final PredicateContext context = new PredicateContext(this);
     @Getter
     protected final Long2ObjectMap<BlockInfo> cache = new Long2ObjectOpenHashMap<>();
+    /**
+     * The predicate each position of the last structure check was tested against, except positions that accept
+     * anything. Used to show where parts can go.
+     */
+    @Getter
+    protected final Long2ObjectMap<MultiPredicate> cellPredicates = new Long2ObjectOpenHashMap<>();
 
     public void setController(MultiblockControllerMachine controller, BlockPos controllerPos) {
         this.controller = controller;
@@ -75,6 +82,7 @@ public class PatternState {
     public PredicateContext resetContext(boolean withLayer) {
         this.context.reset();
         this.context.setCheckLayer(withLayer);
+        this.cellPredicates.clear();
         return this.context;
     }
 
@@ -133,9 +141,10 @@ public class PatternState {
         }
     }
 
-    protected void updateCache() {
+    protected void updateCache(MultiPredicate predicate) {
         PredicateContext context = getContext();
         getCache().put(context.pos().asLong(), context.computeBlockInfo());
+        cellPredicates.put(context.pos().asLong(), predicate);
     }
 
     public boolean shouldCheckFlip() {

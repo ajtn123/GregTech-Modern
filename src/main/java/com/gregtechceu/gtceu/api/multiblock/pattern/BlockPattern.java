@@ -211,7 +211,7 @@ public class BlockPattern implements IBlockPattern {
                 context.updatePos(charPos);
                 MultiPredicate multiPredicate = predicates.get(slice.charAt(stringIdx, charIdx));
 
-                if (!multiPredicate.isAny()) patternState.updateCache();
+                if (!multiPredicate.isAny()) patternState.updateCache(multiPredicate);
 
                 // state check
                 PredicateResult result = multiPredicate.getPredicateAtPos(context);

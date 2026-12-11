@@ -187,7 +187,7 @@ public class ExpandablePattern implements IBlockPattern {
             mPos = mPos.offset(translation).mutable();
             context.updatePos(mPos);
 
-            if (!multiPredicate.isAny()) patternState.updateCache();
+            if (!multiPredicate.isAny()) patternState.updateCache(multiPredicate);
 
             // state check
             PredicateResult result = multiPredicate.getPredicateAtPos(context);

@@ -1365,6 +1365,15 @@ public class LangHandler {
         provider.add("config.jade.plugin_gtceu.cable_info", "[GTCEu] Cable Info");
         provider.add("config.jade.plugin_gtceu.exhaust_vent_info", "[GTCEu] Exhaust Vent Info");
         provider.add("config.jade.plugin_gtceu.tick_time_info", "[GTCEu] Tick Time");
+        provider.add("gtceu.gui.part_positions.title", "Show Part Positions in World");
+        provider.add("gtceu.gui.part_positions.hint", "Shows for 30 seconds where hatches, buses and other parts can go");
+        provider.add("gtceu.gui.part_positions.hide", "Click to hide the part positions");
+        provider.add("gtceu.gui.part_positions.legend",
+                "Green boxes: blocks a hatch, bus or other part can replace. Blue boxes: parts already placed.");
+        provider.add("gtceu.gui.part_positions.not_formed",
+                "The structure is not formed, so its part positions are unknown");
+        provider.add("gtceu.gui.part_positions.none", "This structure has no positions that take parts");
+        provider.add("gtceu.gui.part_positions.truncated", "Showing the %s positions nearest to you, of %s");
         provider.add("config.jade.plugin_gtceu.steam_boiler_info", "[GTCEu] Steam Boiler Info");
         provider.add("config.jade.plugin_gtceu.machine_mode", "[GTCEu] Machine Mode");
         provider.add("config.jade.plugin_gtceu.maintenance_info", "[GTCEu] Maintenance Info");

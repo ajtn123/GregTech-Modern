@@ -13,12 +13,16 @@ import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IVoidable;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IRecipeHandlingPart;
+import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
+import com.gregtechceu.gtceu.api.multiblock.util.PartPositions;
+import com.gregtechceu.gtceu.client.renderer.PartPositionsHighlight;
 import com.gregtechceu.gtceu.common.cover.data.BucketMode;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
+import com.gregtechceu.gtceu.common.network.packets.SPacketPartPositions;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTMath;
 
@@ -27,10 +31,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import brachy.modularui.api.IPanelHandler;
 import brachy.modularui.api.drawable.IDrawable;
@@ -42,6 +48,7 @@ import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.RichTooltip;
 import brachy.modularui.screen.UISettings;
+import brachy.modularui.screen.viewport.ModularGuiContext;
 import brachy.modularui.theme.ThemeAPI;
 import brachy.modularui.utils.Alignment;
 import brachy.modularui.utils.Color;
@@ -297,6 +304,40 @@ public class GTMuiWidgets {
                     t.addLine(Text.dynamic(() -> Component.translatable("gtceu.gui.overclock_count.title",
                             value.getIntValue())));
                     t.addLine(Text.lang("gtceu.gui.overclock_count.tooltip"));
+                });
+    }
+
+    /**
+     * Shows where a formed multiblock can take parts, or hides them if shown. From the GTO edition (c3691a08).
+     */
+    public static ButtonWidget<?> createPartPositionsButton(MultiblockControllerMachine controller,
+                                                            PanelSyncManager syncManager) {
+        syncManager.registerSyncedAction("showPartPositions", false, true, buf -> {
+            if (!(syncManager.getPlayer() instanceof ServerPlayer player)) return;
+            var result = PartPositions.find(controller, player.blockPosition());
+            if (result == null) {
+                player.sendOverlayMessage(Component.translatable("gtceu.gui.part_positions.not_formed"));
+                return;
+            }
+            PacketDistributor.sendToPlayer(player, new SPacketPartPositions(result));
+        });
+        return new ButtonWidget<>()
+                .size(18)
+                .overlay(GuiTextures.SEARCH.asIcon().size(12))
+                .onMousePressed((context, button) -> {
+                    if (PartPositionsHighlight.isShowing()) {
+                        PartPositionsHighlight.hide();
+                        return true;
+                    }
+                    syncManager.callSyncedAction("showPartPositions", buf -> {});
+                    ((ModularGuiContext) context).getScreen().getMainPanel().closeIfOpen();
+                    return true;
+                })
+                .tooltipAutoUpdate(true)
+                .tooltipBuilder(r -> {
+                    r.addLine(Text.lang("gtceu.gui.part_positions.title"));
+                    r.addLine(Text.lang(PartPositionsHighlight.isShowing() ? "gtceu.gui.part_positions.hide" :
+                            "gtceu.gui.part_positions.hint").withStyle(ChatFormatting.GRAY));
                 });
     }
 

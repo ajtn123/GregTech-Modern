@@ -107,6 +107,7 @@ public class MachineUIPanelBuilder {
                         machine instanceof WorkableElectricMultiblockMachine workableMachine) {
                     attachRight.child(GTMuiWidgets.createRecipeTypeButton(workableMachine, syncManager));
                 }
+                attachRight.child(GTMuiWidgets.createPartPositionsButton(workableMultiblockMachine, syncManager));
 
             } else {
                 if (machine instanceof IControllable controllable) {

@@ -43,5 +43,7 @@ public class GTNetwork {
 
         registar.playToClient(SPacketAutobuildHighlight.TYPE, SPacketAutobuildHighlight.CODEC,
                 SPacketAutobuildHighlight::execute);
+        registar.playToClient(SPacketPartPositions.TYPE, SPacketPartPositions.CODEC,
+                SPacketPartPositions::execute);
     }
 }
