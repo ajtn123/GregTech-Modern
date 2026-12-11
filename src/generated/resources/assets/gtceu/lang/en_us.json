@@ -3889,6 +3889,7 @@
   "gtceu.scanner.copy_stick_empty": "§oEmpty Stick",
   "gtceu.scanner.copy_stick_from": "§oStick to Copy",
   "gtceu.scanner.copy_stick_to": "§oCopy of Stick",
+  "gtceu.structure_preview.fly": "Hover and use your movement keys to fly: jump and sneak go up and down, sprint goes faster. Drag to turn, scroll to zoom.",
   "gtceu.subtitle.arc": "Arcs buzzing",
   "gtceu.subtitle.assembler": "Assembler constructing",
   "gtceu.subtitle.bath": "Bath fizzing",

@@ -1395,6 +1395,8 @@ public class LangHandler {
         provider.add("gtceu.flow.fluid", "%s: %s / %s mB");
         provider.add("gtceu.flow.fluid.empty", "Empty, %s mB");
         provider.add("gtceu.flow.energy", "%s / %s EU");
+        provider.add("gtceu.structure_preview.fly",
+                "Hover and use your movement keys to fly: jump and sneak go up and down, sprint goes faster. Drag to turn, scroll to zoom.");
         provider.add("gtceu.gui.part_positions.title", "Show Part Positions in World");
         provider.add("gtceu.gui.side_overview.title", "Sides");
         provider.add("gtceu.gui.side_overview.top", "Top");

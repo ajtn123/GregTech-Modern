@@ -208,7 +208,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         schemaRenderer.camera().setPosAndLookAt(0, 0, 0,
                 this.multiblockSchemaInfo.getMapSchema().getCenter());
         PredicateContext context = new PredicateContext(null);
-        SchemaWidget schema = schemaRenderer.asWidget()
+        SchemaWidget schema = new FlyingSchemaWidget(schemaRenderer)
 
                 .listenGuiAction(setBlockOnClick)
                 .tooltipDynamic(text -> {
@@ -229,6 +229,8 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                         if (predicate != null) {
                             predicate.getRecipeViewerTooltips(root).forEach(t -> text.add(t).newLine());
                         }
+                    } else {
+                        text.addLine(Component.translatable("gtceu.structure_preview.fly"));
                     }
                 }).tooltipAutoUpdate(true)
                 .size(width, height);
