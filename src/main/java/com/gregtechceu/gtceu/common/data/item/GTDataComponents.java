@@ -23,6 +23,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -70,6 +71,10 @@ public class GTDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> ACTIVE = DATA_COMPONENTS
             .registerComponentType("active", builder -> builder.persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
+    /** Which tool setting the tool setting key changes, from the GTO edition. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TOOL_SETTING = DATA_COMPONENTS
+            .registerComponentType("tool_setting", builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ToolModeSwitchBehavior.ModeType>> TOOL_MODE = DATA_COMPONENTS
             .registerComponentType("tool_mode", builder -> builder
                     .persistent(ToolModeSwitchBehavior.ModeType.CODEC)

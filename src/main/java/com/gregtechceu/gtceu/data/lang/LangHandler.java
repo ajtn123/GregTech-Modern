@@ -1349,7 +1349,13 @@ public class LangHandler {
         provider.add("gtceu.key.enable_night_vision", "Enable Night Vision");
         provider.add("gtceu.key.armor_hover", "Armor Hover Toggle");
         provider.add("gtceu.key.enable_jetpack", "Enable Jetpack");
-        provider.add("gtceu.key.tool_aoe_change", "Tool AoE Mode Switch");
+        provider.add("gtceu.key.tool_setting", "Tool Setting");
+        provider.add("item.gtceu.tool.setting.value", "%s: %s");
+        provider.add("item.gtceu.tool.setting.adjust", "Press %s to change %s: %s");
+        provider.add("item.gtceu.tool.setting.switch", "Press Shift + %s to choose which setting it changes");
+        provider.add("item.gtceu.tool.setting.aoe", "Mining Area");
+        provider.add("item.gtceu.tool.setting.aoe.value", "%s×%s×%s");
+        provider.add("item.gtceu.tool.setting.wrench_mode", "Output Side Mode");
         provider.add("gtceu.debug.f3_h.enabled",
                 "GregTech has modified the debug info! For Developers: enable the misc:debug config option in the GregTech config file to see more");
         provider.add("gtceu.debug.resource_rebuild.done", "Gradle resource rebuild done in %s");

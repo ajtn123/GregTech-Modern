@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.utils.input;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.item.tool.ToolSettings;
 import com.gregtechceu.gtceu.api.mui.modular_item.ModularArmorUIFactory;
 
 import net.minecraft.client.Minecraft;
@@ -33,8 +34,15 @@ public final class SyncedKeyMappings {
             "gtceu.key.armor_hover", KeyConflictContext.IN_GAME, InputConstants.KEY_H);
     public static final SyncedKeyMapping JETPACK_ENABLE = SyncedKeyMapping.createConfigurable(
             "gtceu.key.enable_jetpack", KeyConflictContext.IN_GAME, InputConstants.KEY_G);
-    public static final SyncedKeyMapping TOOL_AOE_CHANGE = SyncedKeyMapping.createConfigurable(
-            "gtceu.key.tool_aoe_change", KeyConflictContext.IN_GAME, InputConstants.KEY_V);
+    /**
+     * Changes the held tool's selected setting, or with Shift selects the next setting. From the GTO edition, which
+     * replaced the unused tool AoE key with it.
+     */
+    public static final SyncedKeyMapping TOOL_SETTING = SyncedKeyMapping.createConfigurable(
+            "gtceu.key.tool_setting", KeyConflictContext.IN_GAME, InputConstants.KEY_J)
+            .registerGlobalListener((player, key, isDown) -> {
+                if (isDown) ToolSettings.onKey(player, player.isShiftKeyDown());
+            });
     public static final SyncedKeyMapping MODULAR_ITEM_GUI = SyncedKeyMapping.createConfigurable(
             "gtceu.key.modular_item_gui", KeyConflictContext.IN_GAME,
             InputConstants.KEY_V).registerGlobalListener((player, key, isDown) -> {

@@ -17,6 +17,7 @@ import com.gregtechceu.gtceu.api.item.datacomponents.GTTool;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.item.tool.IGTToolDefinition;
 import com.gregtechceu.gtceu.api.item.tool.MaterialToolTier;
+import com.gregtechceu.gtceu.api.item.tool.ToolSettings;
 import com.gregtechceu.gtceu.api.item.tool.TreeFellingHelper;
 import com.gregtechceu.gtceu.api.item.tool.behavior.IToolBehavior;
 import com.gregtechceu.gtceu.api.item.tool.behavior.IToolUIBehavior;
@@ -614,6 +615,7 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
             }
             toolStats.getBehaviors().forEach(behavior -> behavior.addInformation(stack, context, tooltip, flag));
         }
+        ToolSettings.addTooltip(stack, tooltip);
 
         // unique tooltip
         String uniqueTooltip = this.getToolType().getUnlocalizedName() + ".tooltip";
