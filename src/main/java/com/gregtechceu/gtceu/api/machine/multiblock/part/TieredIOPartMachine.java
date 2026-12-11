@@ -11,6 +11,7 @@ import lombok.Getter;
 
 public class TieredIOPartMachine extends TieredPartMachine implements IControllable {
 
+    @Getter
     protected final IO io;
 
     /**

@@ -55,6 +55,12 @@ public class ItemFilterCover extends CoverBehavior implements IMuiCover {
         super(definition, coverHolder, attachedSide);
     }
 
+    @Override
+    public void onAttached(ItemStack itemStack, @Nullable ServerPlayer player) {
+        super.onAttached(itemStack, player);
+        setFilterMode(FilterMode.defaultFor(coverHolder));
+    }
+
     public Filter<ItemStack> getItemFilter() {
         if (itemFilter == null) {
             itemFilter = Filters.loadItemFilter(attachItem);

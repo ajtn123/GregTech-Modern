@@ -17,6 +17,7 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import brachy.modularui.factory.SidedPosGuiData;
@@ -48,6 +49,12 @@ public class FluidFilterCover extends CoverBehavior implements IMuiCover {
 
     public FluidFilterCover(CoverDefinition definition, ICoverable coverHolder, Direction attachedSide) {
         super(definition, coverHolder, attachedSide);
+    }
+
+    @Override
+    public void onAttached(ItemStack itemStack, @Nullable ServerPlayer player) {
+        super.onAttached(itemStack, player);
+        setFilterMode(FilterMode.defaultFor(coverHolder));
     }
 
     @Override
