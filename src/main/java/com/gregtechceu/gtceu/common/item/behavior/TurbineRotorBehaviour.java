@@ -64,7 +64,12 @@ public class TurbineRotorBehaviour implements IMaterialPartItem, ISubItemHandler
         return 100 - 100 * getPartDamage(itemStack) / getPartMaxDurability(itemStack);
     }
 
-    public void applyRotorDamage(ItemStack itemStack, int damageApplied) {
+    /**
+     * Wears the rotor, breaking it when its durability runs out.
+     *
+     * @return the rotor to put back in the holder, which may be another item or empty
+     */
+    public ItemStack applyRotorDamage(ItemStack itemStack, int damageApplied) {
         int rotorDurability = getPartMaxDurability(itemStack);
         int resultDamage = getPartDamage(itemStack) + damageApplied;
         if (resultDamage >= rotorDurability) {
@@ -72,6 +77,7 @@ public class TurbineRotorBehaviour implements IMaterialPartItem, ISubItemHandler
         } else {
             setPartDamage(itemStack, resultDamage);
         }
+        return itemStack;
     }
 
     @Override

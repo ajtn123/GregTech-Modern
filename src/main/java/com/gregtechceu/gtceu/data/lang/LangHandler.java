@@ -321,6 +321,34 @@ public class LangHandler {
         provider.add("metaitem.tool.tooltip.durability", "§fDurability: §a%d / %d");
         provider.add("metaitem.tool.tooltip.rotor.efficiency", "Turbine Efficiency: §9%d%%");
         provider.add("metaitem.tool.tooltip.rotor.power", "Turbine Power: §9%d%%");
+        // GTO: coated turbine rotors, English from GTOCore
+        provider.add("metaitem.tool.tooltip.rotor.coating_durability", "§aCoating Durability: %s / %s");
+        provider.add("metaitem.tool.tooltip.rotor.coating", "Coating Material: %s");
+        provider.add("metaitem.tool.tooltip.rotor.efficiency_formula", "§7Efficiency: %s");
+        provider.add("metaitem.tool.tooltip.rotor.power_formula", "§7Power: %s");
+        provider.add("metaitem.tool.tooltip.rotor.coating.ench.unbreaking",
+                "Durability Enchantment Reduction: %s%%");
+        provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.0", "§6Coating Mechanism:");
+        provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.1",
+                "§bThe coating provides a barrier that absorbs rotor wear. When rotor A has coating B, the durability of coating B is §d4 * max(B/10, min(B-A, B/2))");
+        provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.2",
+                "§bThere is a 95% chance of consuming the coating durability first when the rotor is damaged. After the coating durability is exhausted, the body durability is consumed");
+        provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.0.magic",
+                "§dMagical§6 Coating Mechanism:");
+        provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.1.magic",
+                "§dMagical§b Coating will no longer provide a durability barrier, but will provide rotor efficiency and turbine power generation of magical material bonus properties ×30%");
+        provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.2.magic",
+                "When the body consumes durability, the §dmagical§b coating will also consume durability. After the coating durability is exhausted, the rotor efficiency and turbine power generation will fall back to the original value.");
+        provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.3.magic",
+                "When rotor A has coating B, the durability of coating B is §d4 * max(B/10, min(B-A, B/2))");
+        provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.4.magic",
+                "Magical coatings also give the rotor enchantable properties, but the enchantment properties will become invalid after the coating durability is exhausted");
+        provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.5.magic",
+                "Durability enchantment gives the rotor a chance to no longer consume coating durability, up to level 3, with the same formula as the original enchantment");
+        provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.6.magic",
+                "Efficiency enchantment increases rotor efficiency by an additional 10% per level (Independent Multiplication Area), up to level 5");
+        provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.8.magic",
+                "Power enchantment increases rotor power generation by an additional 5% per level (Independent Multiplication Area), up to level 5");
         provider.add("item.gtceu.ulv_voltage_coil.tooltip", "Primitive Coil");
         provider.add("item.gtceu.lv_voltage_coil.tooltip", "Basic Coil");
         provider.add("item.gtceu.mv_voltage_coil.tooltip", "Good Coil");

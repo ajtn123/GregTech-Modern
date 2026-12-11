@@ -363,8 +363,7 @@ public class RotorHolderPartMachine extends TieredPartMachine implements IMuiMac
         var stack = getRotorStack();
         var behavior = TurbineRotorBehaviour.getBehaviour(stack);
         if (behavior != null) {
-            behavior.applyRotorDamage(stack, damageAmount);
-            setRotorStack(stack);
+            setRotorStack(behavior.applyRotorDamage(stack, damageAmount));
         }
     }
 

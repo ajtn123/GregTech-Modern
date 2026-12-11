@@ -214,6 +214,11 @@ public class GTDataComponents {
                     builder -> builder.persistent(SmartItemFilter.CODEC));
 
     // machine info
+    // GTO: the coating of a coated turbine rotor
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<RotorCoating>> ROTOR_COATING = DATA_COMPONENTS
+            .registerComponentType("rotor_coating", builder -> builder
+                    .persistent(RotorCoating.CODEC)
+                    .networkSynchronized(RotorCoating.STREAM_CODEC));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<LargeItemContent>> LARGE_ITEM_CONTENT = DATA_COMPONENTS
             .registerComponentType("large_item_content", builder -> builder
                     .persistent(LargeItemContent.CODEC)

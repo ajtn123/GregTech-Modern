@@ -321,4 +321,15 @@ public class MaterialFlags {
     public static final MaterialFlag HIGH_SIFTER_OUTPUT = new MaterialFlag.Builder("high_sifter_output")
             .requireProps(PropertyKey.GEM, PropertyKey.ORE)
             .build();
+
+    /////////////////
+    // SPECIAL //
+    /////////////////
+
+    /**
+     * A magical material. As a turbine rotor coating it raises efficiency and power instead of protecting the rotor.
+     * From the GTO edition (d4e313050); its magical materials come from GTOCore.
+     */
+    public static final MaterialFlag MAGICAL = new MaterialFlag.Builder("magical")
+            .build();
 }

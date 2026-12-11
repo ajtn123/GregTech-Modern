@@ -110,6 +110,7 @@ public class GTJEIPlugin implements IModPlugin {
         registration.registerSubtypeInterpreter(GTItems.PROGRAMMED_CIRCUIT.asItem(),
                 CircuitSubtypeInterpreter.INSTANCE);
         registration.registerSubtypeInterpreter(GTItems.TURBINE_ROTOR.asItem(), MaterialSubtypeInterpreter.INSTANCE);
+        registration.registerSubtypeInterpreter(GTItems.COATED_TURBINE_ROTOR.asItem(), MaterialSubtypeInterpreter.INSTANCE);
     }
 
     @Override
