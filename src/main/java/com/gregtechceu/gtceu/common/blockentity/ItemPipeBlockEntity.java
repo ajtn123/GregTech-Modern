@@ -144,7 +144,11 @@ public class ItemPipeBlockEntity extends PipeBlockEntity<ItemPipeType, ItemPipeP
     }
 
     public int getTransferredItemCount() {
-        return this.getTransferredItems().values().intStream().sum();
+        int count = 0;
+        for (var it = this.getTransferredItems().values().iterator(); it.hasNext();) {
+            count += it.nextInt();
+        }
+        return count;
     }
 
     @Override

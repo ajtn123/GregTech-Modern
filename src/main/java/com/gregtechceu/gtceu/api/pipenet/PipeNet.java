@@ -73,6 +73,17 @@ public abstract class PipeNet<NodeDataType> implements INBTSerializable<Compound
 
     public void onNeighbourUpdate(BlockPos fromPos) {}
 
+    /**
+     * Is called when the block entity next to a pipe of the net changes, which is often only a change in its contents.
+     *
+     * @param pipePos the pipe
+     * @param side    the pipe's side facing the block entity
+     * @param fromPos the block entity
+     */
+    public void onNeighbourUpdate(BlockPos pipePos, Direction side, BlockPos fromPos) {
+        onNeighbourUpdate(fromPos);
+    }
+
     public Map<BlockPos, Node<NodeDataType>> getAllNodes() {
         return unmodifiableNodeByBlockPos;
     }

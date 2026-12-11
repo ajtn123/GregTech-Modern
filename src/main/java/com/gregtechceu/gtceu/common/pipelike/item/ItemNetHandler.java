@@ -432,6 +432,8 @@ public class ItemNetHandler implements IItemHandlerModifiable, IVirtualItemHandl
             }
         }
         IItemHandler neighbourHandler = routePath.getHandler(network.getLevel());
+        // the route outlives what was at its end
+        if (neighbourHandler == null) return stack;
         if (pipeCover instanceof RobotArmCover robotArm && robotArm.getIo() == IO.OUT) {
             return insertOverRobotArm(routePath, neighbourHandler, robotArm, stack, simulate, allowed, ignoreLimit);
         }
@@ -533,7 +535,11 @@ public class ItemNetHandler implements IItemHandlerModifiable, IVirtualItemHandl
     }
 
     private int getTotalSimulatedTransfers() {
-        return this.simulatedTransfers.values().intStream().sum();
+        int count = 0;
+        for (var it = this.simulatedTransfers.values().iterator(); it.hasNext();) {
+            count += it.nextInt();
+        }
+        return count;
     }
 
     private boolean checkAnyTransferable(ItemRoutePath routePath, boolean simulate) {

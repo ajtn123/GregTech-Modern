@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.ItemPipePrope
 import com.gregtechceu.gtceu.api.pipenet.LevelPipeNet;
 import com.gregtechceu.gtceu.api.pipenet.Node;
 import com.gregtechceu.gtceu.api.pipenet.PipeNet;
+import com.gregtechceu.gtceu.utils.FacingPos;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,6 +20,11 @@ public class ItemPipeNet extends PipeNet<ItemPipeProperties> {
     private final Map<BlockPos, List<ItemRoutePath>> NET_DATA = new HashMap<>();
     private final Map<BlockPos, List<ItemRoutePath>> NET_DATA_NO_RESTRICTIVE = new HashMap<>();
     private final Map<BlockPos, List<ItemRoutePath>> NET_DATA_ONLY_RESTRICTIVE = new HashMap<>();
+    /**
+     * The pipe sides the cached routes end at. Routes look up the inventory at their end on each transfer, so a change
+     * in an inventory already at the end of a route keeps them.
+     */
+    private final Set<FacingPos> endpoints = new HashSet<>();
 
     // Guard against recursive transfer made possible by some item handlers that wrap other item handlers
     @Getter
@@ -57,6 +63,9 @@ public class ItemPipeNet extends PipeNet<ItemPipeProperties> {
             }
 
             NET_DATA.put(pipePos, data);
+            for (ItemRoutePath route : data) {
+                endpoints.add(route.toFacingPos());
+            }
             NET_DATA_NO_RESTRICTIVE.put(pipePos, nonRestricted);
             NET_DATA_ONLY_RESTRICTIVE.put(pipePos, restricted);
 
@@ -74,10 +83,16 @@ public class ItemPipeNet extends PipeNet<ItemPipeProperties> {
         clearNetData();
     }
 
+    @Override
+    public void onNeighbourUpdate(BlockPos pipePos, Direction side, BlockPos fromPos) {
+        if (!endpoints.contains(new FacingPos(pipePos, side))) clearNetData();
+    }
+
     private void clearNetData() {
         NET_DATA.clear();
         NET_DATA_ONLY_RESTRICTIVE.clear();
         NET_DATA_NO_RESTRICTIVE.clear();
+        endpoints.clear();
     }
 
     @Override

@@ -188,7 +188,7 @@ public abstract class PipeBlock<PipeType extends Enum<PipeType> & IPipeType<Node
             }
             PipeNet<NodeDataType> net = pipeTile.getPipeNet();
             if (net != null) {
-                pipeTile.getPipeNet().onNeighbourUpdate(neighbor);
+                pipeTile.getPipeNet().onNeighbourUpdate(pos, facing, neighbor);
             }
             if (cover != null) cover.onNeighborChanged(state.getBlock(), pos, false);
         }
