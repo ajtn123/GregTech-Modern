@@ -69,6 +69,15 @@ public interface ICoverable extends ITickSubscription, ISyncManaged, ICopyable {
         return getHolder().self().isRemoved();
     }
 
+    /**
+     * Tells capability caches at this block to look it up again. Call it whenever what a side exposes changes, such
+     * as a cover that hides or replaces the side's handler.
+     */
+    default void invalidateCapabilities() {
+        var level = getLevel();
+        if (level != null) level.invalidateCapabilities(getBlockPos());
+    }
+
     default void notifyBlockUpdate() {
         getHolder().notifyBlockUpdate();
     }

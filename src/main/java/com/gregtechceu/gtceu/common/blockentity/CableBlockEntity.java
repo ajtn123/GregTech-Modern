@@ -80,7 +80,7 @@ public class CableBlockEntity extends PipeBlockEntity<Insulation, WireProperties
     }
 
     @Nullable
-    private EnergyNet getEnergyNet() {
+    public EnergyNet getEnergyNet() {
         if (!(level instanceof ServerLevel serverLevel))
             return null;
         EnergyNet currentEnergyNet = this.currentEnergyNet.get();
@@ -123,11 +123,9 @@ public class CableBlockEntity extends PipeBlockEntity<Insulation, WireProperties
         return false;
     }
 
+    // the handlers follow the cable's net themselves, so they exist before the net forms and outlive net changes
     private void initHandlers() {
         EnergyNet net = getEnergyNet();
-        if (net == null) {
-            return;
-        }
         for (Direction facing : GTUtil.DIRECTIONS) {
             handlers.put(facing, new EnergyNetHandler(net, this, facing));
         }

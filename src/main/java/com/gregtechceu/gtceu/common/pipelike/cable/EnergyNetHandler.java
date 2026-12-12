@@ -11,22 +11,25 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.Objects;
 
 public class EnergyNetHandler implements IEnergyContainer {
 
-    private EnergyNet net;
+    /** The cable's net as of the last transfer. Looked up again on each transfer, as nets merge and split. */
+    private @Nullable EnergyNet net;
     private boolean transfer;
     private final CableBlockEntity cable;
     private final Direction facing;
 
-    public EnergyNetHandler(EnergyNet net, CableBlockEntity cable, Direction facing) {
-        this.net = Objects.requireNonNull(net);
+    public EnergyNetHandler(@Nullable EnergyNet net, CableBlockEntity cable, Direction facing) {
+        this.net = net;
         this.cable = Objects.requireNonNull(cable);
         this.facing = facing;
     }
 
-    public EnergyNet getNet() {
+    public @Nullable EnergyNet getNet() {
         return net;
     }
 
@@ -42,6 +45,9 @@ public class EnergyNetHandler implements IEnergyContainer {
     @Override
     public long acceptEnergyFromNetwork(Direction side, long voltage, long amperage) {
         if (transfer) return 0;
+        // capability caches keep this handler while the cable's net changes, so it follows the cable's current net
+        if (!cable.isRemoved()) net = cable.getEnergyNet();
+        if (net == null) return 0;
         if (side == null) {
             if (facing == null) return 0;
             side = facing;

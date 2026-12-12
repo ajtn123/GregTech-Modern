@@ -132,11 +132,14 @@ public abstract class PipeBlockEntity<PipeType extends Enum<PipeType> & IPipeTyp
     public void setConnections(int connections) {
         this.connections = connections;
         syncDataHolder.markClientSyncFieldDirty("connections");
+        // pipes expose handlers only on connected sides
+        invalidateCapabilities();
     }
 
     public void setBlockedConnections(int blocked) {
         this.blockedConnections = blocked;
         syncDataHolder.markClientSyncFieldDirty("blockedConnections");
+        invalidateCapabilities();
     }
 
     public void setPaintingColor(int col) {
@@ -220,6 +223,7 @@ public abstract class PipeBlockEntity<PipeType extends Enum<PipeType> & IPipeTyp
         if (level instanceof ServerLevel serverLevel && canHaveBlockedFaces()) {
             blockedConnections = withSideConnection(blockedConnections, side, isBlocked);
             syncDataHolder.markClientSyncFieldDirty("blockedConnections");
+            invalidateCapabilities();
             setChanged();
             LevelPipeNet<?, ?> worldPipeNet = getPipeBlock().getWorldPipeNet(serverLevel);
             PipeNet<?> net = worldPipeNet.getNetFromPos(getBlockPos());

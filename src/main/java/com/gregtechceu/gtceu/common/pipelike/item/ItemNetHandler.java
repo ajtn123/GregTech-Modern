@@ -31,25 +31,32 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.ToIntFunction;
 
 public class ItemNetHandler implements IItemHandlerModifiable, IVirtualItemHandler {
 
+    /** The pipe's net as of the last transfer. Looked up again on each transfer, as nets merge and split. */
     @Getter
     @Setter
-    private ItemPipeNet network;
+    private @Nullable ItemPipeNet network;
     private final ItemPipeBlockEntity pipe;
     @Getter
     private final Direction facing;
     private final Object2IntOpenHashMap<FacingPos> simulatedTransfersGlobalRoundRobin = new Object2IntOpenHashMap<>();
     private final Object2IntOpenHashMap<ItemRoutePath> simulatedTransfers = new Object2IntOpenHashMap<>();
 
-    public ItemNetHandler(ItemPipeNet net, ItemPipeBlockEntity pipe, Direction facing) {
+    public ItemNetHandler(@Nullable ItemPipeNet net, ItemPipeBlockEntity pipe, Direction facing) {
         this.network = net;
         this.pipe = pipe;
         this.facing = facing;
+    }
+
+    // capability caches keep this handler while the pipe's net changes, so it follows the pipe's current net
+    private void refreshNetwork() {
+        if (pipe != null && !pipe.isRemoved()) network = pipe.getItemPipeNet();
     }
 
     /// Attempt to insert an item stack onto the pipe network.
@@ -68,6 +75,7 @@ public class ItemNetHandler implements IItemHandlerModifiable, IVirtualItemHandl
     @Override
     public void stockInventoryItems(IItemHandler sourceInventory, ITransferAmountLimiter transferAmountLimiter,
                                     ToIntFunction<ItemStack> itemKeepAmountProvider) {
+        refreshNetwork();
         if (network == null || pipe == null || pipe.isRemoved() || pipe.isBlocked(facing) ||
                 network.isTransferringItem()) {
             return;
@@ -162,6 +170,7 @@ public class ItemNetHandler implements IItemHandlerModifiable, IVirtualItemHandl
 
     private ItemStack handleInsert(ItemStack stack, boolean simulate, InsertionMode mode) {
         if (stack.isEmpty()) return stack;
+        refreshNetwork();
 
         if (network == null || pipe == null || pipe.isRemoved() || pipe.isBlocked(facing) ||
                 network.isTransferringItem()) {

@@ -15,19 +15,25 @@ import net.minecraft.world.InteractionResult;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 import lombok.Getter;
-import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
 public class ShutterCover extends CoverBehavior implements IControllable {
 
     @SaveField
     @Getter
-    @Setter
     private boolean workingEnabled = true;
 
     public ShutterCover(CoverDefinition definition, ICoverable coverableView,
                         Direction attachedSide) {
         super(definition, coverableView, attachedSide);
+    }
+
+    @Override
+    public void setWorkingEnabled(boolean workingEnabled) {
+        if (this.workingEnabled == workingEnabled) return;
+        this.workingEnabled = workingEnabled;
+        // a closed shutter hides the side's item and fluid handlers
+        coverHolder.invalidateCapabilities();
     }
 
     @Override
@@ -45,7 +51,7 @@ public class ShutterCover extends CoverBehavior implements IControllable {
         if (!context.getItemInHand().canPerformAction(GTItemAbilities.MALLET_PAUSE)) {
             return InteractionResult.PASS;
         }
-        this.workingEnabled = !this.workingEnabled;
+        setWorkingEnabled(!this.workingEnabled);
         if (!coverHolder.isRemote()) {
             context.getPlayer().sendSystemMessage(Component.translatable(isWorkingEnabled() ?
                     "cover.shutter.message.enabled" : "cover.shutter.message.disabled"));

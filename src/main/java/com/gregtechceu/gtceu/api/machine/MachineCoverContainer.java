@@ -157,6 +157,7 @@ public class MachineCoverContainer extends MachineTrait
             case NORTH -> north = coverBehavior;
         }
         getSyncDataHolder().resyncAllFields();
+        invalidateCapabilities();
     }
 
     @Override

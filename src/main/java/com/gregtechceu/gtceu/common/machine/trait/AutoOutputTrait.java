@@ -74,10 +74,8 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
     @SyncToClient
     @RerenderOnChanged
     protected boolean autoOutputFluids = false;
-    @Setter
     @SaveField
     protected boolean allowItemInputFromOutputSide = false;
-    @Setter
     @SaveField
     protected boolean allowFluidInputFromOutputSide = false;
 
@@ -210,6 +208,19 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
         }
     }
 
+    // the output side's handlers refuse input unless input from the output side is allowed
+    public void setAllowItemInputFromOutputSide(boolean allow) {
+        if (allowItemInputFromOutputSide == allow) return;
+        allowItemInputFromOutputSide = allow;
+        getMachine().invalidateCapabilities();
+    }
+
+    public void setAllowFluidInputFromOutputSide(boolean allow) {
+        if (allowFluidInputFromOutputSide == allow) return;
+        allowFluidInputFromOutputSide = allow;
+        getMachine().invalidateCapabilities();
+    }
+
     public void setFluidOutputDirection(@Nullable Direction outputFacing) {
         if (supportsAutoOutputFluids()) {
             if (!fluidOutputDirectionValidator.test(outputFacing) ||
@@ -217,6 +228,7 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
                 return;
             this.fluidOutputDirection = outputFacing;
             syncDataHolder.markClientSyncFieldDirty("fluidOutputDirection");
+            getMachine().invalidateCapabilities();
             updateFluidOutputSubscription();
         }
     }
@@ -228,6 +240,7 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
                 return;
             this.itemOutputDirection = outputFacing;
             syncDataHolder.markClientSyncFieldDirty("itemOutputDirection");
+            getMachine().invalidateCapabilities();
             updateItemOutputSubscription();
         }
     }

@@ -821,6 +821,8 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
         var blockState = getBlockState();
         if (isFacingValid(facing)) {
             getLevel().setBlockAndUpdate(getBlockPos(), blockState.setValue(getRotationState().property, facing));
+            // some parts expose their handlers only on the front
+            invalidateCapabilities();
         }
 
         if (getLevel() != null && !getLevel().isClientSide()) {
@@ -853,6 +855,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
                 blockState.getValue(GTBlockStateProperties.UPWARDS_FACING) != upwardsFacing) {
             getLevel().setBlockAndUpdate(getBlockPos(),
                     blockState.setValue(GTBlockStateProperties.UPWARDS_FACING, upwardsFacing));
+            invalidateCapabilities();
             if (getLevel() != null && !getLevel().isClientSide()) {
                 notifyBlockUpdate();
             }
@@ -1063,19 +1066,15 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      * @return A {@code Predicate<ItemStack>} representing this filter
      */
     public Predicate<ItemStack> getItemCapFilter(@Nullable Direction side, IO io) {
-        if (side != null) {
-            var cover = getCoverContainer().getCoverAtSide(side);
-            if (cover instanceof ItemFilterCover filterCover) {
+        if (side != null && getCoverContainer().getCoverAtSide(side) instanceof ItemFilterCover filterCover) {
+            // read the cover's settings on each test, so handlers kept by capability caches follow them
+            return item -> {
                 if (!filterCover.getFilterMode().filters(io)) {
-                    if (filterCover.getAllowFlow() == ManualIOMode.DISABLED) {
-                        return item -> false;
-                    }
-                    if (filterCover.getAllowFlow() == ManualIOMode.UNFILTERED) {
-                        return item -> true;
-                    }
+                    if (filterCover.getAllowFlow() == ManualIOMode.DISABLED) return false;
+                    if (filterCover.getAllowFlow() == ManualIOMode.UNFILTERED) return true;
                 }
-                return filterCover.getItemFilter();
-            }
+                return filterCover.getItemFilter().test(item);
+            };
         }
         return item -> true;
     }
@@ -1088,19 +1087,15 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      * @return A {@code Predicate<FluidStack>} representing this filter
      */
     public Predicate<FluidStack> getFluidCapFilter(@Nullable Direction side, IO io) {
-        if (side != null) {
-            var cover = getCoverContainer().getCoverAtSide(side);
-            if (cover instanceof FluidFilterCover filterCover) {
+        if (side != null && getCoverContainer().getCoverAtSide(side) instanceof FluidFilterCover filterCover) {
+            // read the cover's settings on each test, so handlers kept by capability caches follow them
+            return fluid -> {
                 if (!filterCover.getFilterMode().filters(io)) {
-                    if (filterCover.getAllowFlow() == ManualIOMode.DISABLED) {
-                        return fluid -> false;
-                    }
-                    if (filterCover.getAllowFlow() == ManualIOMode.UNFILTERED) {
-                        return fluid -> true;
-                    }
+                    if (filterCover.getAllowFlow() == ManualIOMode.DISABLED) return false;
+                    if (filterCover.getAllowFlow() == ManualIOMode.UNFILTERED) return true;
                 }
-                return filterCover.getFluidFilter();
-            }
+                return filterCover.getFluidFilter().test(fluid);
+            };
         }
         return fluid -> true;
     }

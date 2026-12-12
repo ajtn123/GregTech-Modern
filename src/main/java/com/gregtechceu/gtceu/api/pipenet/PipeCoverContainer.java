@@ -118,5 +118,6 @@ public class PipeCoverContainer implements ICoverable, ISyncManaged {
             pipeTile.setConnection(side, false, false);
         }
         getSyncDataHolder().resyncAllFields();
+        invalidateCapabilities();
     }
 }

@@ -59,11 +59,10 @@ public class ItemPipeBlockEntity extends PipeBlockEntity<ItemPipeType, ItemPipeP
             initHandlers();
     }
 
+    // the handlers follow the pipe's net themselves, so they exist before the net forms and outlive net changes
     public void initHandlers() {
+        if (!(level instanceof ServerLevel)) return;
         ItemPipeNet net = getItemPipeNet();
-        if (net == null) {
-            return;
-        }
         for (Direction facing : GTUtil.DIRECTIONS) {
             handlers.put(facing, new ItemNetHandler(net, this, facing));
         }
@@ -160,7 +159,7 @@ public class ItemPipeBlockEntity extends PipeBlockEntity<ItemPipeType, ItemPipeP
     public IItemHandlerModifiable getHandler(@Nullable Direction side, boolean useCoverCapability) {
         ensureHandlersInitialized();
         checkNetwork();
-        if (this.currentItemPipeNet.get() == null) return null;
+        if (getHandlers().isEmpty()) return null;
 
         ItemNetHandler handler = getHandlers().getOrDefault(side, getDefaultHandler());
         if (!useCoverCapability || side == null) return handler;
