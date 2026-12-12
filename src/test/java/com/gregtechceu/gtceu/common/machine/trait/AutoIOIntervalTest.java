@@ -35,6 +35,8 @@ import net.neoforged.testframework.gametest.EmptyTemplate;
 public class AutoIOIntervalTest {
 
     private static final int WINDOW = 60;
+    // ticks before counting starts, so the machines are ticking when the window opens
+    private static final int WARMUP = 20;
 
     @BeforeBatch(batch = "AutoIOInterval")
     public static void slowAutoIO(ServerLevel level) {
@@ -48,21 +50,21 @@ public class AutoIOIntervalTest {
 
     @TestHolder()
     @EmptyTemplate("5")
-    @GameTest(template = "empty_5x5", batch = "AutoIOInterval", timeoutTicks = WINDOW + 20)
+    @GameTest(template = "empty_5x5", batch = "AutoIOInterval", timeoutTicks = WARMUP + WINDOW + 20)
     public static void autoIOIntervalOf20Test(GameTestHelper helper) {
         checkTransfers(helper, 20);
     }
 
     @TestHolder()
     @EmptyTemplate("5")
-    @GameTest(template = "empty_5x5", batch = "AutoIOIntervalDefault", timeoutTicks = WINDOW + 20)
+    @GameTest(template = "empty_5x5", batch = "AutoIOIntervalDefault", timeoutTicks = WARMUP + WINDOW + 20)
     public static void autoIOIntervalDefaultTest(GameTestHelper helper) {
         checkTransfers(helper, 5);
     }
 
     /**
      * An output bus and a buffer with item auto-output, each in front of a chest and topped up every tick. Over
-     * {@link #WINDOW} ticks each chest must fill exactly once per interval.
+     * {@link #WINDOW} ticks after a warm-up, each chest must fill exactly once per interval.
      */
     private static void checkTransfers(GameTestHelper helper, int interval) {
         helper.assertValueEqual(ConfigHolder.INSTANCE.machines.autoIOInterval, interval, "autoIOInterval");
@@ -87,17 +89,17 @@ public class AutoIOIntervalTest {
         int[] ticks = { 0 };
 
         helper.onEachTick(() -> {
-            if (ticks[0] > WINDOW) return;
+            if (ticks[0] > WARMUP + WINDOW) return;
             for (int i = 0; i < 2; i++) {
                 int inChest = count(helper, chests[i]);
-                if (ticks[0] > 0 && inChest > last[i]) transfers[i]++;
+                if (ticks[0] > WARMUP && inChest > last[i]) transfers[i]++;
                 last[i] = inChest;
                 var stack = inventories[i].getStackInSlot(0);
                 inventories[i].setStackInSlot(0, new ItemStack(Items.FLINT, stack.getCount() + 1));
             }
             ticks[0]++;
         });
-        helper.runAtTickTime(WINDOW + 5, () -> {
+        helper.runAtTickTime(WARMUP + WINDOW + 5, () -> {
             for (int i = 0; i < 2; i++) {
                 helper.assertValueEqual(transfers[i], WINDOW / interval,
                         sources[i].getDefinition().getName() + " transfers in " + WINDOW + " ticks");
