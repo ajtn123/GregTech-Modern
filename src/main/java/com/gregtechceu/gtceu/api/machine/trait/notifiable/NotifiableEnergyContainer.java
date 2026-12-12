@@ -1,6 +1,8 @@
 package com.gregtechceu.gtceu.api.machine.trait.notifiable;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.capability.CachedCapability;
+import com.gregtechceu.gtceu.api.capability.GTCapability;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
 import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
@@ -152,6 +154,21 @@ public class NotifiableEnergyContainer extends NotifiableRecipeHandlerTrait<Ener
         }
     }
 
+    // the neighbours this container outputs to, by side, kept between ticks
+    private final @Nullable CachedCapability<?, IEnergyContainer>[] neighbours = new CachedCapability[6];
+
+    private @Nullable IEnergyContainer adjacent(Direction side) {
+        var level = getLevel();
+        var pos = getBlockPos();
+        var cached = neighbours[side.ordinal()];
+        if (cached == null || !cached.matches(level, pos.relative(side), side.getOpposite())) {
+            cached = CachedCapability.adjacent(GTCapability.CAPABILITY_ENERGY_CONTAINER, level, pos, side,
+                    () -> !getMachine().isRemoved());
+            neighbours[side.ordinal()] = cached;
+        }
+        return cached.get();
+    }
+
     public void serverTick() {
         if (getMachine().getLevel().isClientSide())
             return;
@@ -163,8 +180,7 @@ public class NotifiableEnergyContainer extends NotifiableRecipeHandlerTrait<Ener
             for (Direction side : GTUtil.DIRECTIONS) {
                 if (!outputsEnergy(side)) continue;
                 var oppositeSide = side.getOpposite();
-                var energyContainer = GTCapabilityHelper.getEnergyContainer(getLevel(),
-                        getBlockPos().relative(side), oppositeSide);
+                var energyContainer = adjacent(side);
                 if (energyContainer != null && energyContainer.inputsEnergy(oppositeSide)) {
                     amperesUsed += energyContainer.acceptEnergyFromNetwork(oppositeSide, outputVoltage,
                             outputAmperes - amperesUsed);

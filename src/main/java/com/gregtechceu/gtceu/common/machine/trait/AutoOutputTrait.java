@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.machine.trait;
 
+import com.gregtechceu.gtceu.api.capability.CachedCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
@@ -249,13 +250,13 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
         if (!supportsAutoOutputItems()) return false;
 
         return isAutoOutputItems() && getItemOutputDirection() != null &&
-                GTTransferUtils.hasAdjacentItemHandler(getLevel(), getBlockPos(), getItemOutputDirection());
+                adjacentItems(getItemOutputDirection()) != null;
     }
 
     private boolean shouldKeepFluidSubscription() {
         if (!supportsAutoOutputFluids()) return false;
         return isAutoOutputFluids() && getFluidOutputDirection() != null &&
-                GTTransferUtils.hasAdjacentFluidHandler(getLevel(), getBlockPos(), getFluidOutputDirection());
+                adjacentFluids(getFluidOutputDirection()) != null;
     }
 
     protected void updateItemOutputSubscription() {
@@ -298,16 +299,42 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
         updateFluidOutputSubscription();
     }
 
+    // the neighbours on the output sides, kept between output cycles
+    private @Nullable CachedCapability<?, IItemHandler> itemTarget;
+    private @Nullable CachedCapability<?, IFluidHandler> fluidTarget;
+
+    private @Nullable IItemHandler adjacentItems(Direction facing) {
+        var level = getLevel();
+        var pos = getBlockPos();
+        if (itemTarget == null || !itemTarget.matches(level, pos.relative(facing), facing.getOpposite())) {
+            itemTarget = CachedCapability.adjacentItems(level, pos, facing, this::isCacheValid);
+        }
+        return itemTarget.get();
+    }
+
+    private @Nullable IFluidHandler adjacentFluids(Direction facing) {
+        var level = getLevel();
+        var pos = getBlockPos();
+        if (fluidTarget == null || !fluidTarget.matches(level, pos.relative(facing), facing.getOpposite())) {
+            fluidTarget = CachedCapability.adjacentFluids(level, pos, facing, this::isCacheValid);
+        }
+        return fluidTarget.get();
+    }
+
+    private boolean isCacheValid() {
+        return !getMachine().isRemoved();
+    }
+
     private void exportFluidToNearby(IFluidHandler handler) {
         var filter = getMachine().getFluidCapFilter(getFluidOutputDirection(), IO.OUT);
-        GTTransferUtils.getAdjacentFluidHandler(getLevel(), getBlockPos(), getFluidOutputDirection())
-                .ifPresent(adj -> GTTransferUtils.transferFluidsFiltered(handler, adj, filter));
+        var adj = adjacentFluids(getFluidOutputDirection());
+        if (adj != null) GTTransferUtils.transferFluidsFiltered(handler, adj, filter);
     }
 
     private void exportItemToNearby(IItemHandler handler) {
         var filter = getMachine().getItemCapFilter(getItemOutputDirection(), IO.OUT);
-        GTTransferUtils.getAdjacentItemHandler(getLevel(), getBlockPos(), getItemOutputDirection())
-                .ifPresent(adj -> GTTransferUtils.transferItemsFiltered(handler, adj, filter));
+        var adj = adjacentItems(getItemOutputDirection());
+        if (adj != null) GTTransferUtils.transferItemsFiltered(handler, adj, filter);
     }
 
     @Override

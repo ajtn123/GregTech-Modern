@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.machine.trait.notifiable;
 
+import com.gregtechceu.gtceu.api.capability.CachedCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.*;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
@@ -14,8 +15,11 @@ import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import lombok.Getter;
@@ -285,14 +289,26 @@ public class NotifiableFluidTank extends NotifiableRecipeHandlerTrait<SizedFluid
         return isEmpty;
     }
 
+    // the neighbours this handler moves contents to or from, by side, kept between transfers
+    private final @Nullable CachedCapability<?, IFluidHandler>[] neighbours = new CachedCapability[6];
+
+    private @Nullable IFluidHandler adjacent(Level level, BlockPos pos, Direction facing) {
+        var cached = neighbours[facing.ordinal()];
+        if (cached == null || !cached.matches(level, pos.relative(facing), facing.getOpposite())) {
+            cached = CachedCapability.adjacentFluids(level, pos, facing, () -> !getMachine().isRemoved());
+            neighbours[facing.ordinal()] = cached;
+        }
+        return cached.get();
+    }
+
     public void exportToNearby(Direction... facings) {
         if (isEmpty()) return;
         var level = getMachine().getLevel();
         var pos = getMachine().getBlockPos();
         for (Direction facing : facings) {
             var filter = getMachine().getFluidCapFilter(facing, IO.OUT);
-            GTTransferUtils.getAdjacentFluidHandler(level, pos, facing)
-                    .ifPresent(adj -> GTTransferUtils.transferFluidsFiltered(this, adj, filter));
+            var adj = adjacent(level, pos, facing);
+            if (adj != null) GTTransferUtils.transferFluidsFiltered(this, adj, filter);
         }
     }
 
@@ -301,8 +317,8 @@ public class NotifiableFluidTank extends NotifiableRecipeHandlerTrait<SizedFluid
         var pos = getMachine().getBlockPos();
         for (Direction facing : facings) {
             var filter = getMachine().getFluidCapFilter(facing, IO.IN);
-            GTTransferUtils.getAdjacentFluidHandler(level, pos, facing)
-                    .ifPresent(adj -> GTTransferUtils.transferFluidsFiltered(adj, this, filter));
+            var adj = adjacent(level, pos, facing);
+            if (adj != null) GTTransferUtils.transferFluidsFiltered(adj, this, filter);
         }
     }
 

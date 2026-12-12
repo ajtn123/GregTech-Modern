@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.pipelike.cable;
 
-import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
+import com.gregtechceu.gtceu.api.capability.CachedCapability;
+import com.gregtechceu.gtceu.api.capability.GTCapability;
 import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
 import com.gregtechceu.gtceu.api.pipenet.IRoutePath;
 import com.gregtechceu.gtceu.common.blockentity.CableBlockEntity;
@@ -36,9 +37,15 @@ public class EnergyRoutePath implements IRoutePath<IEnergyContainer> {
         this.maxLoss = maxLoss;
     }
 
+    // routes live until their net changes, so they keep their target's handler between transfers
+    private @Nullable CachedCapability<?, IEnergyContainer> handlerCache;
+
     @Nullable
     public IEnergyContainer getHandler(Level world) {
-        return GTCapabilityHelper.getEnergyContainer(world, getTargetPipePos().relative(targetFacing),
-                targetFacing.getOpposite());
+        if (handlerCache == null) {
+            handlerCache = CachedCapability.adjacent(GTCapability.CAPABILITY_ENERGY_CONTAINER, world,
+                    targetPipePos, targetFacing, () -> !targetPipe.isRemoved());
+        }
+        return handlerCache.get();
     }
 }

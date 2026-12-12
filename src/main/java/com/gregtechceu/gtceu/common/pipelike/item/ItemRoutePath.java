@@ -1,10 +1,13 @@
 package com.gregtechceu.gtceu.common.pipelike.item;
 
+import com.gregtechceu.gtceu.api.capability.CachedCapability;
+import com.gregtechceu.gtceu.api.capability.GTCapability;
+import com.gregtechceu.gtceu.api.capability.ICoverable;
+import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.ItemPipeProperties;
 import com.gregtechceu.gtceu.api.pipenet.IRoutePath;
 import com.gregtechceu.gtceu.common.blockentity.ItemPipeBlockEntity;
 import com.gregtechceu.gtceu.utils.FacingPos;
-import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -54,9 +57,27 @@ public class ItemRoutePath implements IRoutePath<IItemHandler> {
         return targetPipe.getBlockPos();
     }
 
+    // routes live until their net changes, so they keep their target's handler and covers between transfers
+    private @Nullable CachedCapability<?, IItemHandler> handlerCache;
+    private @Nullable CachedCapability<?, ICoverable> coverableCache;
+
     @Override
     public @Nullable IItemHandler getHandler(Level world) {
-        return GTTransferUtils.getAdjacentItemHandler(world, getTargetPipePos(), targetFacing).orElse(null);
+        if (handlerCache == null) {
+            handlerCache = CachedCapability.adjacentItems(world, getTargetPipePos(), targetFacing,
+                    () -> !targetPipe.isRemoved());
+        }
+        return handlerCache.get();
+    }
+
+    /** The cover on the side of the target block that faces the pipe, if any. */
+    public @Nullable CoverBehavior getTargetCover(Level world) {
+        if (coverableCache == null) {
+            coverableCache = CachedCapability.adjacent(GTCapability.CAPABILITY_COVERABLE, world, getTargetPipePos(),
+                    targetFacing, () -> !targetPipe.isRemoved());
+        }
+        var coverable = coverableCache.get();
+        return coverable == null ? null : coverable.getCoverAtSide(targetFacing.getOpposite());
     }
 
     public boolean matchesFilters(ItemStack stack) {

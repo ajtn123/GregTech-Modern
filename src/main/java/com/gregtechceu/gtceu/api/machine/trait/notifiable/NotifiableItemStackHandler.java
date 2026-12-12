@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.machine.trait.notifiable;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.capability.CachedCapability;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
@@ -22,11 +23,14 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 import dev.latvian.mods.kubejs.recipe.ingredientaction.IngredientActionHolder;
@@ -287,14 +291,26 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
         return isEmpty;
     }
 
+    // the neighbours this handler moves contents to or from, by side, kept between transfers
+    private final @Nullable CachedCapability<?, IItemHandler>[] neighbours = new CachedCapability[6];
+
+    private @Nullable IItemHandler adjacent(Level level, BlockPos pos, Direction facing) {
+        var cached = neighbours[facing.ordinal()];
+        if (cached == null || !cached.matches(level, pos.relative(facing), facing.getOpposite())) {
+            cached = CachedCapability.adjacentItems(level, pos, facing, () -> !getMachine().isRemoved());
+            neighbours[facing.ordinal()] = cached;
+        }
+        return cached.get();
+    }
+
     public void exportToNearby(Direction... facings) {
         if (isEmpty()) return;
         var level = getMachine().getLevel();
         var pos = getMachine().getBlockPos();
         for (Direction facing : facings) {
             var filter = getMachine().getItemCapFilter(facing, IO.OUT);
-            GTTransferUtils.getAdjacentItemHandler(level, pos, facing)
-                    .ifPresent(adj -> GTTransferUtils.transferItemsFiltered(this, adj, filter));
+            var adj = adjacent(level, pos, facing);
+            if (adj != null) GTTransferUtils.transferItemsFiltered(this, adj, filter);
         }
     }
 
@@ -303,8 +319,8 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
         var pos = getMachine().getBlockPos();
         for (Direction facing : facings) {
             var filter = getMachine().getItemCapFilter(facing, IO.IN);
-            GTTransferUtils.getAdjacentItemHandler(level, pos, facing)
-                    .ifPresent(adj -> GTTransferUtils.transferItemsFiltered(adj, this, filter));
+            var adj = adjacent(level, pos, facing);
+            if (adj != null) GTTransferUtils.transferItemsFiltered(adj, this, filter);
         }
     }
 

@@ -424,8 +424,7 @@ public class ItemNetHandler implements IItemHandlerModifiable, IVirtualItemHandl
 
         CoverBehavior pipeCover = routePath.getTargetPipe().getCoverContainer()
                 .getCoverAtSide(routePath.getTargetFacing());
-        CoverBehavior tileCover = getCoverOnNeighbour(routePath.getTargetPipe().getBlockPos(),
-                routePath.getTargetFacing());
+        CoverBehavior tileCover = routePath.getTargetCover(network.getLevel());
 
         if (pipeCover != null) {
             var defaultHandler = new ItemStackHandler(1);
