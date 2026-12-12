@@ -309,9 +309,12 @@ public class MaterialFlags {
             .requireProps(PropertyKey.GEM)
             .build();
 
+    /**
+     * Generates a lens. The lathe recipes need a {@link PropertyKey#GEM}; without one, the lens comes from other
+     * recipes, as the GTO edition's glass lenses do.
+     */
     public static final MaterialFlag GENERATE_LENS = new MaterialFlag.Builder("generate_lens")
             .requireFlags(GENERATE_PLATE)
-            .requireProps(PropertyKey.GEM)
             .build();
 
     /////////////////
