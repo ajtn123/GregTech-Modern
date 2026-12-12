@@ -63,6 +63,8 @@ public class GTRecipeViewerWidget extends ParentWidget<GTRecipeViewerWidget> {
     private int tier;
 
     public GTRecipeViewerWidget(GTRecipe recipe) {
+        // show the time machines will take with the configured duration multiplier
+        recipe = RecipeHelper.applyDurationMultiplier(recipe);
         this.baseRecipe = recipe;
         this.recipeType = recipe.getType();
         this.modifiedRecipe = recipe;

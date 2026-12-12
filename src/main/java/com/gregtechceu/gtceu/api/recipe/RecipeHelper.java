@@ -14,6 +14,7 @@ import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 import com.gregtechceu.gtceu.api.recipe.ingredient.ExDataComponentFluidIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.IRangedIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
+import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import com.gregtechceu.gtceu.utils.GTUtil;
@@ -40,6 +41,36 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class RecipeHelper {
+
+    /**
+     * Whether the recipe is fuel for a generator or boiler: it outputs energy or runs in a boiler.
+     */
+    public static boolean isFuelRecipe(GTRecipe recipe) {
+        return !recipe.getOutputEUt().isEmpty() ||
+                recipe.recipeType == GTRecipeTypes.STEAM_BOILER_RECIPES.value() ||
+                recipe.recipeType == GTRecipeTypes.LARGE_BOILER_RECIPES.value();
+    }
+
+    /**
+     * The configured duration multiplier for this recipe: {@code generatorDurationMultiplier} for fuel,
+     * {@code recipeDurationMultiplier} otherwise.
+     */
+    public static double getDurationMultiplier(GTRecipe recipe) {
+        var machines = ConfigHolder.INSTANCE.machines;
+        return isFuelRecipe(recipe) ? machines.generatorDurationMultiplier : machines.recipeDurationMultiplier;
+    }
+
+    /**
+     * Applies the configured duration multiplier. Returns the recipe itself when the multiplier is 1, otherwise a
+     * copy, so recipes from the recipe manager are never changed.
+     */
+    public static GTRecipe applyDurationMultiplier(GTRecipe recipe) {
+        double multiplier = getDurationMultiplier(recipe);
+        if (multiplier == 1 || recipe.duration <= 0) return recipe;
+        var copy = recipe.copy();
+        copy.duration = (int) Math.max(1, Math.min(Integer.MAX_VALUE, Math.round(recipe.duration * multiplier)));
+        return copy;
+    }
 
     public static EnergyStack getRealEUt(@NotNull GTRecipe recipe) {
         EnergyStack stack = recipe.getInputEUt();

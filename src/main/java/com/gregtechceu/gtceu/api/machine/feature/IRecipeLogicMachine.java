@@ -46,6 +46,7 @@ public interface IRecipeLogicMachine extends IRecipeCapabilityHolder, IMachineFe
     RecipeLogic getRecipeLogic();
 
     default @Nullable GTRecipe fullModifyRecipe(GTRecipe recipe) {
+        recipe = RecipeHelper.applyDurationMultiplier(recipe);
         return doModifyRecipe(RecipeHelper.trimRecipeOutputs(recipe, this.getOutputLimits()));
     }
 

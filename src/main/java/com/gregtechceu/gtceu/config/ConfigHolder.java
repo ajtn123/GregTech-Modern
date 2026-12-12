@@ -562,6 +562,21 @@ public class ConfigHolder {
                 "Default: 5" })
         @Configurable.Range(min = 1, max = 100)
         public int autoIOInterval = 5;
+        @Configurable
+        @Configurable.Comment({ "Multiplies how long every recipe takes in GregTech machines, before overclocking.",
+                "Covers electric, steam, primitive and multiblock machines; generator and boiler fuel use",
+                "generatorDurationMultiplier instead. Recipe viewers show the multiplied time.",
+                "Default: 1.0" })
+        @Configurable.DecimalRange(min = 0.01, max = 100)
+        @Configurable.Synchronized
+        public double recipeDurationMultiplier = 1.0;
+        @Configurable
+        @Configurable.Comment({ "Multiplies how long generator and boiler fuel recipes run. As the output per tick",
+                "stays the same, this also multiplies the energy or steam each unit of fuel gives.",
+                "Default: 1.0" })
+        @Configurable.DecimalRange(min = 0.01, max = 100)
+        @Configurable.Synchronized
+        public double generatorDurationMultiplier = 1.0;
 
         @Configurable
         @Configurable.Comment({
