@@ -12,8 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -40,10 +39,16 @@ public abstract class RecipeManagerLateMixin {
     @Shadow
     private RecipeMap recipes;
 
-    @Inject(method = "apply(Lnet/minecraft/world/item/crafting/RecipeMap;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
-            at = @At(value = "TAIL"))
-    private void gtceu$cloneVanillaRecipes(RecipeMap map, ResourceManager resourceManager, ProfilerFiller profiler,
-                                           CallbackInfo ci) {
+    /**
+     * Regenerates GT's child recipes, such as the distillery recipes made from distillation tower ones, and fills the
+     * GT recipe types' lookups.
+     * <p>
+     * Both read tag contents. In 26.1 a reload binds the tags it loads only after the recipe manager has applied its
+     * recipes, and tags first created by a reload stay unbound until then, so this runs when the server finalizes the
+     * recipes, after it has bound the tags, on the first load and on every reload.
+     */
+    @Inject(method = "finalizeRecipeLoading", at = @At(value = "HEAD"))
+    private void gtceu$cloneVanillaRecipes(FeatureFlagSet enabledFlags, CallbackInfo ci) {
         // use a linked hash map to keep the recipes' order
         Map<ResourceKey<Recipe<?>>, RecipeHolder<?>> recipesByName = new LinkedHashMap<>();
         for (RecipeHolder<?> holder : this.recipes.values()) {
