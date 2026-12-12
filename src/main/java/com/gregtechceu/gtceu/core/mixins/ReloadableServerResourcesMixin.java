@@ -46,6 +46,8 @@ public abstract class ReloadableServerResourcesMixin {
      * only once it is done. GT's recipes are made of item stacks and tag ingredients, which need them; on the first load
      * nothing is bound yet, so the tags and components of this reload, which vanilla binds again afterwards, are bound
      * now. A later reload generates against the ones already bound, as before 26.1.
+     * <p>
+     * Each load starts from an empty pack, so a reload replaces the previous load's files instead of adding to them.
      */
     @Inject(method = "<init>", at = @At("TAIL"))
     private void gtceu$init(LayeredRegistryAccess<RegistryLayer> fullLayers, HolderLookup.Provider loadingContext,
@@ -59,6 +61,7 @@ public abstract class ReloadableServerResourcesMixin {
         }
 
         RegistryAccess.Frozen frozen = fullLayers.compositeAccess();
+        GTDynamicDataPack.clearServer();
 
         // Register recipes & unification data again
         long startTime = System.currentTimeMillis();
