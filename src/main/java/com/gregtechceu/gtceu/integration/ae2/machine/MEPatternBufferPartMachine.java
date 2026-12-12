@@ -175,6 +175,10 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
     private final List<RecipeHandlerList> bufferHandlers;
 
     public MEPatternBufferPartMachine(BlockEntityCreationInfo info) {
+        this(info, new NotifiableItemStackHandler(9, IO.IN, IO.NONE));
+    }
+
+    protected MEPatternBufferPartMachine(BlockEntityCreationInfo info, NotifiableItemStackHandler sharedItems) {
         super(info, IO.IN, new NotifiableItemStackHandler(9, IO.IN, IO.NONE));
         patternInventory.setOnContentsChanged(() -> getSyncDataHolder().markClientSyncFieldDirty("patternInventory"));
         this.patternInventory.setFilter(stack -> stack.getItem() instanceof EncodedPatternItem<?>);
@@ -184,7 +188,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
         getMainNode().addService(ICraftingProvider.class, this);
 
-        this.shareInventory = attachTrait(new NotifiableItemStackHandler(9, IO.IN, IO.NONE));
+        this.shareInventory = attachTrait(sharedItems);
         this.shareTank = attachTrait(new NotifiableFluidTank(9, 8 * FluidType.BUCKET_VOLUME, IO.IN, IO.NONE));
         this.aggregateItemHandler = attachTrait(new AggregateItemHandler());
         this.aggregateFluidHandler = attachTrait(new AggregateFluidHandler());
@@ -620,10 +624,9 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         patternSlotDetails[index] = newPatternDetails;
         if (oldPattern != null && !oldPattern.equals(newPatternDetails)) {
             for (Worker worker : workers) {
-                if (oldPattern.equals(worker.pattern)) {
+                if (worker.pattern != null && matchesPattern(oldPattern, worker.pattern)) {
                     worker.slot.refund();
                     worker.pattern = null;
-                    break;
                 }
             }
         }
@@ -790,6 +793,11 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         return result;
     }
 
+    /** A template-aware hatch may advertise several concrete patterns for one installed pattern. */
+    protected boolean matchesPattern(IPatternDetails installed, IPatternDetails requested) {
+        return installed.equals(requested);
+    }
+
     @Override
     public boolean pushPattern(IPatternDetails patternDetails, KeyCounter[] inputHolder) {
         if (!isFormed() || !getMainNode().isActive() || !checkInput(inputHolder)) {
@@ -797,7 +805,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         }
         boolean knownPattern = false;
         for (IPatternDetails p : patternSlotDetails) {
-            if (patternDetails.equals(p)) {
+            if (p != null && matchesPattern(p, patternDetails)) {
                 knownPattern = true;
                 break;
             }
