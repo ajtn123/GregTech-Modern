@@ -121,7 +121,7 @@ public class CokeOvenHatch extends MultiblockPartMachine {
     }
 
     protected void autoIO() {
-        if (getOffsetTimer() % 5 == 0) {
+        if (isAutoIOTick()) {
             outputInventory.exportToNearby(getFrontFacing());
             tank.exportToNearby(getFrontFacing());
             updateAutoIOSubscription();

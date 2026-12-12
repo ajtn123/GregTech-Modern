@@ -134,7 +134,7 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
     }
 
     protected void autoOutput() {
-        if (getOffsetTimer() % 5 == 0) {
+        if (isAutoIOTick()) {
             steamTank.exportToNearby(Direction.stream()
                     .filter(direction -> direction != getFrontFacing() && direction != Direction.DOWN)
                     .filter(direction -> GTTransferUtils.hasAdjacentFluidHandler(getLevel(), getBlockPos(), direction))

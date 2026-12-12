@@ -18,6 +18,7 @@ import com.gregtechceu.gtceu.common.item.tool.behavior.ToolModeSwitchBehavior;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.common.mui.SideOverview;
+import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
@@ -80,9 +81,12 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
     @SaveField
     protected boolean allowFluidInputFromOutputSide = false;
 
+    /**
+     * Ticks between transfers. 0, the default, follows {@link ConfigHolder.MachineConfigs#autoIOInterval}.
+     */
     @Setter
     @Getter
-    protected int ticksPerCycle = 5;
+    protected int ticksPerCycle = 0;
     @Setter
     protected Predicate<@Nullable Direction> itemOutputDirectionValidator = $ -> true;
     @Setter
@@ -259,9 +263,14 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
         }
     }
 
+    private boolean isOutputTick() {
+        if (ticksPerCycle <= 0) return getMachine().isAutoIOTick();
+        return getMachine().getOffsetTimer() % ticksPerCycle == 0;
+    }
+
     // the subscription is rechecked only on the ticks that output, as the check looks up the neighbour
     protected void autoOutputItems() {
-        if (getMachine().getOffsetTimer() % ticksPerCycle != 0) return;
+        if (!isOutputTick()) return;
         if (getItemOutputDirection() != null) {
             itemHandlers.forEach(this::exportItemToNearby);
         }
@@ -269,7 +278,7 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
     }
 
     protected void autoOutputFluids() {
-        if (getMachine().getOffsetTimer() % ticksPerCycle != 0) return;
+        if (!isOutputTick()) return;
         if (getFluidOutputDirection() != null) {
             fluidHandlers.forEach(this::exportFluidToNearby);
         }

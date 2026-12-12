@@ -47,6 +47,7 @@ import com.gregtechceu.gtceu.common.machine.owner.PlayerOwner;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTStringUtils;
 import com.gregtechceu.gtceu.utils.GTUtil;
@@ -942,6 +943,14 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
         var server = getLevel().getServer();
         if (server == null) return getOffset();
         return server.getTickCount() + getOffset();
+    }
+
+    /**
+     * Whether this tick is one on which the machine moves contents to or from its neighbours on its own, set by
+     * {@link ConfigHolder.MachineConfigs#autoIOInterval}.
+     */
+    public final boolean isAutoIOTick() {
+        return getOffsetTimer() % ConfigHolder.INSTANCE.machines.autoIOInterval == 0;
     }
 
     ////////////////////////////////

@@ -86,7 +86,7 @@ public class TankValvePartMachine extends MultiblockPartMachine {
     }
 
     private void autoIO() {
-        if (getOffsetTimer() % 5 == 0) {
+        if (isAutoIOTick()) {
             tankProxy.exportToNearby(getFrontFacing());
         }
 

@@ -554,6 +554,14 @@ public class ConfigHolder {
                 "In default settings, this equates to a 5% chance every hour of a machine running.",
                 "Default: 1000 (ticks)" })
         public int maintenanceCheckRate = 1000;
+        @Configurable
+        @Configurable.Comment({
+                "How often, in ticks, machines, buses and hatches push to or pull from neighbouring blocks on their own.",
+                "Each cycle moves as much as fits, so a higher value saves server time and adds latency;",
+                "throughput drops only if an output fills between cycles. The GTO edition uses 20.",
+                "Default: 5" })
+        @Configurable.Range(min = 1, max = 100)
+        public int autoIOInterval = 5;
 
         @Configurable
         @Configurable.Comment({

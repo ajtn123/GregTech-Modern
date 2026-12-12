@@ -137,7 +137,7 @@ public class SteamMinerMachine extends SteamWorkableMachine implements IControll
     }
 
     protected void autoOutput() {
-        if (getOffsetTimer() % 5 == 0) {
+        if (isAutoIOTick()) {
             exportItems.exportToNearby(getFrontFacing());
         }
         updateAutoOutputSubscription();

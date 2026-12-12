@@ -191,7 +191,7 @@ public class ItemBusPartMachine extends TieredIOPartMachine
     }
 
     protected void autoIO() {
-        if (getOffsetTimer() % 5 == 0) {
+        if (isAutoIOTick()) {
             if (isWorkingEnabled()) {
                 if (io == IO.OUT) {
                     getInventory().exportToNearby(getFrontFacing());
