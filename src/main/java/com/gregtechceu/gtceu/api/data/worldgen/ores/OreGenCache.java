@@ -56,6 +56,12 @@ public class OreGenCache {
             .softValues()
             .build();
 
+    public void invalidateAll() {
+        veinMetadataByOrigin.invalidateAll();
+        generatedVeinsByOrigin.invalidateAll();
+        indicatorsByOrigin.invalidateAll();
+    }
+
     private List<GeneratedVeinMetadata> getOrCreateVeinMetadata(WorldGenLevel level, ChunkGenerator generator,
                                                                 ChunkPos chunkPos) {
         try {

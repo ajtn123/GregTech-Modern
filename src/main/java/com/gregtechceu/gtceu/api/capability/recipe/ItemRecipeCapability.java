@@ -86,7 +86,9 @@ public class ItemRecipeCapability extends RecipeCapability<SizedIngredient> {
                 }
                 if (isEqual) continue;
                 // spotless:off
-                if (ingredient.getContainedCustom() instanceof IntCircuitIngredient) {
+                if (ingredient.getContainedCustom() instanceof IntCircuitIngredient ||
+                        ingredient.getContainedCustom() instanceof IntProviderIngredient provider &&
+                                provider.getInner().getCustomIngredient() instanceof IntCircuitIngredient) {
                     list.addFirst(ingredient);
                 } else {
                     list.add(ingredient);

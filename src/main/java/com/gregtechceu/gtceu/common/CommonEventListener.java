@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common;
 
+import com.gregtechceu.gtceu.api.data.worldgen.ores.OrePlacer;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.cosmetics.CapeRegistry;
@@ -260,6 +261,9 @@ public class CommonEventListener {
         if (event.getLevel() instanceof ServerLevel serverLevel) {
             TaskHandler.onWorldUnLoad(serverLevel);
             ServerCache.instance.invalidateWorld(serverLevel);
+            if (serverLevel.getChunkSource().getGenerator() instanceof OrePlacer.Holder holder) {
+                holder.gtceu$clearOreGenCache();
+            }
         } else if (event.getLevel().isClientSide()) {
             ClientCacheManager.saveCaches(event.getLevel().registryAccess());
         }

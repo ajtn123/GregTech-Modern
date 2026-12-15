@@ -1,3 +1,7 @@
 {
-  "parent": "gtceu:block/casings/voltage/iv"
+  "parent": "gtceu:block/casings/voltage/iv",
+  "textures": {
+    "overlay_front": "gtceu:block/machines/spooler/overlay_front_paused",
+    "overlay_front_emissive": "gtceu:block/machines/spooler/overlay_front_paused_emissive"
+  }
 }

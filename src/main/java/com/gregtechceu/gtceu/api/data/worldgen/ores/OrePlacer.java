@@ -31,6 +31,10 @@ import javax.annotation.Nullable;
  */
 public class OrePlacer {
 
+    public interface Holder {
+        void gtceu$clearOreGenCache();
+    }
+
     @Getter
     private final OreGenCache oreGenCache = new OreGenCache();
 

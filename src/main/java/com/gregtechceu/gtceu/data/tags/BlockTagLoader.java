@@ -99,6 +99,12 @@ public class BlockTagLoader {
                 .addTag(Tags.Blocks.SANDS).addTag(BlockTags.SAND) // any sand blocks
                 .addTag(BlockTags.TERRACOTTA); // any terracotta
 
-        provider.tag(CustomTags.CLEANROOM_DOORS).add(Blocks.IRON_DOOR).addTag(BlockTags.WOODEN_DOORS);
+        provider.tag(CustomTags.MINEABLE_WITH_SAW).addTag(BlockTags.ICE);
+        provider.tag(CustomTags.MINEABLE_WITH_HAMMER);
+        provider.tag(CustomTags.MINEABLE_WITH_CROWBAR);
+        provider.tag(CustomTags.MINEABLE_WITH_KNIFE);
+        provider.tag(CustomTags.CLEANROOM_DOORS).add(Blocks.IRON_DOOR).addTag(BlockTags.WOODEN_DOORS)
+                .add(Blocks.WAXED_COPPER_DOOR, Blocks.WAXED_EXPOSED_COPPER_DOOR,
+                        Blocks.WAXED_WEATHERED_COPPER_DOOR, Blocks.WAXED_OXIDIZED_COPPER_DOOR);
     }
 }
