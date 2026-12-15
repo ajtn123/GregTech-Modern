@@ -262,17 +262,24 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
 
             // if there are blocks to mine and the correct amount of time has passed, do the mining
             if (getMachine().getOffsetTimer() % getActiveSpeed() == 0 && !blocksToMine.isEmpty()) {
-                NonNullList<ItemStack> blockDrops = NonNullList.create();
-                BlockState blockState = serverLevel.getBlockState(blocksToMine.getFirst());
-
-                // check to make sure the ore is still there,
-                while (!blockState.is(Tags.Blocks.ORES)) {
-                    blocksToMine.removeFirst();
-                    if (blocksToMine.isEmpty()) break;
-                    blockState = serverLevel.getBlockState(blocksToMine.getFirst());
-                }
-                // When we are here we have an ore to mine! I'm glad we aren't threaded
-                if (!blocksToMine.isEmpty() & blockState.is(Tags.Blocks.ORES)) {
+                var miner = getRLMachine();
+                int remaining = Math.max(1, miner.batchSize());
+                int layer = blocksToMine.getFirst().getY();
+                while (!blocksToMine.isEmpty() && remaining > 0) {
+                    var pos = blocksToMine.getFirst();
+                    BlockState blockState = serverLevel.getBlockState(pos);
+                    if (!miner.isMiningTarget(blockState)) {
+                        blocksToMine.removeFirst();
+                        continue;
+                    }
+                    if (pos.getY() != layer) break;
+                    remaining--;
+                    if (!blockState.is(Tags.Blocks.ORES)) {
+                        if (!miner.mineSpecialTarget(serverLevel, pos, blockState)) break;
+                        finishMining(pos);
+                        continue;
+                    }
+                    NonNullList<ItemStack> blockDrops = NonNullList.create();
                     LootParams.Builder builder = new LootParams.Builder(serverLevel)
                             .withParameter(LootContextParams.BLOCK_STATE, blockState)
                             .withParameter(LootContextParams.ORIGIN, Vec3.atLowerCornerOf(blocksToMine.getFirst()))
@@ -292,6 +299,7 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
                     }
                     // try to insert them
                     mineAndInsertItems(blockDrops, serverLevel);
+                    if (isInventoryFull) break;
                 }
             }
 
@@ -538,21 +546,23 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
             GTTransferUtils.addItemsToItemHandler(handler, false, blockDrops);
             var pos = blocksToMine.getFirst();
             world.setBlock(pos, findMiningReplacementBlock(world, pos), 3);
-            mineX = pos.getX();
-            mineZ = pos.getZ();
-            mineY = pos.getY();
-            syncDataHolder.markClientSyncFieldDirty("mineX");
-            syncDataHolder.markClientSyncFieldDirty("mineY");
-            syncDataHolder.markClientSyncFieldDirty("mineZ");
-            blocksToMine.removeFirst();
-            onMineOperation();
-
-            // if the inventory was previously considered full, mark it as not since an item was able to fit
-            isInventoryFull = false;
+            finishMining(pos);
         } else {
             // the ore block was not able to fit, so the inventory is considered full
             isInventoryFull = true;
         }
+    }
+
+    private void finishMining(BlockPos pos) {
+        mineX = pos.getX();
+        mineZ = pos.getZ();
+        mineY = pos.getY();
+        syncDataHolder.markClientSyncFieldDirty("mineX");
+        syncDataHolder.markClientSyncFieldDirty("mineY");
+        syncDataHolder.markClientSyncFieldDirty("mineZ");
+        blocksToMine.removeFirst();
+        onMineOperation();
+        isInventoryFull = false;
     }
 
     /**
@@ -658,7 +668,7 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
                         BlockPos blockPos = new BlockPos(x, y, z);
                         BlockState state = level.getBlockState(blockPos);
                         if (state.getDestroySpeed(level, blockPos) >= 0 &&
-                                state.is(Tags.Blocks.ORES)) {
+                                getRLMachine().isMiningTarget(state)) {
                             blocks.addLast(blockPos);
                         }
                         // move to the next x position
