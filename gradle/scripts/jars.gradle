@@ -9,6 +9,19 @@ java {
     withSourcesJar()
 }
 
+// Delombok scans entire directories. Give it the same integration exclusions as compileJava.
+def delombokSources = tasks.register('prepareDelombokSources', Sync) {
+    from sourceSets.main.java
+    into layout.buildDirectory.dir('delombok-input')
+}
+// FreeFair sets its source directories after project evaluation.
+afterEvaluate {
+    tasks.named('delombok') {
+        dependsOn delombokSources
+        input.setFrom(layout.buildDirectory.dir('delombok-input'))
+    }
+}
+
 // Use delombok'd files for sources
 sourcesJar {
     exclude {
