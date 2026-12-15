@@ -150,9 +150,6 @@ public class NetworkSwitchMachine extends DataBankMachine implements IOpticalCom
         @Getter(value = AccessLevel.PRIVATE)
         private int EUt;
 
-        private boolean tickSaturated;
-        private long timerCWUt = -1;
-
         public MultipleComputationHandler() {
             super(IO.IN, false);
         }
@@ -179,18 +176,8 @@ public class NetworkSwitchMachine extends DataBankMachine implements IOpticalCom
 
             if (cwut == 0) return 0;
 
-            // Exit early if this Network Switch has already provided all available CWUt on its subnetwork for this tick
-            long timer = NetworkSwitchMachine.this.getOffsetTimer();
-            if (timerCWUt == timer) {
-                if (tickSaturated) {
-                    return 0;
-                }
-            } else {
-                // First call this tick, reset saturation
-                timerCWUt = timer;
-                tickSaturated = false;
-            }
-
+            // Each HPCA resets allocation on its own block tick. A later consumer in this
+            // server tick can see fresh capacity even if an earlier request returned zero.
             Collection<IOpticalComputationProvider> bridgeSeen = new ArrayList<>(seen);
             int allocatedCWUt = 0;
             for (var provider : providers) {
@@ -199,11 +186,6 @@ public class NetworkSwitchMachine extends DataBankMachine implements IOpticalCom
                 allocatedCWUt += allocated;
                 cwut -= allocated;
                 if (cwut == 0) break;
-            }
-
-            if (!simulate && allocatedCWUt == 0) {
-                // No computation left to give, remember this for subsequent calls this tick
-                tickSaturated = true;
             }
 
             return allocatedCWUt;
