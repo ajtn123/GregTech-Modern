@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.addon.events.KJSRecipeKeyEvent;
 import com.gregtechceu.gtceu.api.addon.events.MaterialCasingCollectionEvent;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 
@@ -18,6 +19,11 @@ public interface IGTAddon {
     GTRegistrate getRegistrate();
 
     default void addRecipes(RecipeOutput provider) {}
+
+    /** The current reload's worldgen registries are available before a server level exists. */
+    default void addRecipes(RecipeOutput provider, RegistryAccess.Frozen registries) {
+        addRecipes(provider);
+    }
 
     default void removeRecipes(Consumer<Identifier> consumer) {}
 

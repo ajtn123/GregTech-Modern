@@ -15,6 +15,7 @@ import com.gregtechceu.gtceu.data.recipe.serialized.chemistry.ChemistryRecipes;
 
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -43,6 +44,10 @@ public class GTRecipes {
      * to respond to a config option in ConfigHolder.
      */
     public static void recipeAddition(RecipeOutput originalConsumer) {
+        recipeAddition(originalConsumer, null);
+    }
+
+    public static void recipeAddition(RecipeOutput originalConsumer, RegistryAccess.@Nullable Frozen registries) {
         RecipeOutput consumer = new RecipeOutput() {
 
             @Override
@@ -114,7 +119,10 @@ public class GTRecipes {
         EquipmentFoundryRecipes.init(consumer);
         RecipeAddition.init(consumer);
 
-        AddonFinder.getAddonList().forEach(addon -> addon.addRecipes(consumer));
+        AddonFinder.getAddonList().forEach(addon -> {
+            if (registries == null) addon.addRecipes(consumer);
+            else addon.addRecipes(consumer, registries);
+        });
 
         // Must run recycling recipes very last
         if (!(GTCEu.Mods.isKubeJSLoaded() && KJSCallWrapper.recipeEventHasListeners())) {

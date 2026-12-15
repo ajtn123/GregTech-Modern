@@ -83,7 +83,7 @@ public abstract class ReloadableServerResourcesMixin {
                                @Nullable AdvancementHolder advancement, ICondition @NotNull... conditions) {
                 GTDynamicDataPack.addRecipe(id.identifier(), recipe, advancement, frozen);
             }
-        });
+        }, frozen);
         MixinHelpers.generateGTDynamicLoot(GTDynamicDataPack::addLootTable, frozen);
 
         GTCEu.LOGGER.info("GregTech Data loading took {}ms", System.currentTimeMillis() - startTime);
