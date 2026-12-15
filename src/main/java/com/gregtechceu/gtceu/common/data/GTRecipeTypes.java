@@ -233,7 +233,8 @@ public class GTRecipeTypes {
             .register();
 
     public static final GTRecipeTypeEntry CHEMICAL_BATH_RECIPES = REGISTRATE.recipeType("chemical_bath", ELECTRIC)
-            .setMaxIOSize(1, 6, 1, 1).setEUIO(IO.IN)
+            // GTO's platinum resin bath consumes chloroplatinic acid and hydrogen together.
+            .setMaxIOSize(1, 6, 2, 1).setEUIO(IO.IN)
             .prepareBuilder(recipeBuilder -> recipeBuilder.EUt(GTValues.VA[GTValues.LV]))
             .UI(builder -> builder
                     .setProgressBarSupplier((l, v, m) -> new CircularProgressDrawable()
