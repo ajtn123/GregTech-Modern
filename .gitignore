@@ -1,27 +1,10 @@
-/build/
-*.ipr
-/run*/
-*.iws
-/out/
-*.iml
-/.gradle/
-/output/
-/bin/
+local/
 
-.classpath
-*/.factorypath
-.project
-/.idea/
-/.run/
-/classes/
-.metadata
-.vscode
-.settings
-*.launch
-/src/generated/resources/.cache/
+**/.gradle/
+**/build/
+**/run/
 
-*.patch
-*.cap
-*.DS_Store
-
-qodana.yaml
+**/__pycache__/
+**/.cache/
+**/node_modules/
+**/.kotlin/
