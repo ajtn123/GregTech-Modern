@@ -7,11 +7,9 @@ import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.IGTTool;
-import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.common.data.GTItems;
-import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.item.behavior.TurbineRotorBehaviour;
 
@@ -99,7 +97,6 @@ public enum MaceratorLogic implements GTRecipeType.ICustomRecipeLogic {
         ItemStack stack = GTItems.TURBINE_ROTOR.asStack();
         stack.set(DataComponents.CUSTOM_NAME, Component.translatable("gtceu.auto_decomp.rotor"));
         GTRecipe rotorRecipe;
-        GTRecipe pickaxeRecipe;
         float durability = 0.75f;
         var turbineBehaviour = TurbineRotorBehaviour.getBehaviour(stack);
         assert turbineBehaviour != null : "Default Turbine Stack doesn't have Turbine Behaviour";
@@ -111,17 +108,14 @@ public enum MaceratorLogic implements GTRecipeType.ICustomRecipeLogic {
         assert rotorRecipe != null : "Default Turbine Decomp recipe couldn't be generated";
         rotorRecipe.setId(rotorRecipe.getId().withPrefix("/"));
 
-        // noinspection DataFlowIssue
-        stack = GTMaterialItems.TOOL_ITEMS.get(GTMaterials.Iron.value(), GTToolType.PICKAXE).asStack();
-        stack.set(DataComponents.CUSTOM_NAME, Component.translatable("gtceu.auto_decomp.tool"));
-        stack.setDamageValue(79);
-        pickaxeRecipe = applyDurabilityRecipe("tool_decomp", stack, GTMaterials.Iron.value(),
-                (float) (GTToolType.PICKAXE.materialAmount / GTValues.M), durability,
-                GTValues.VH[GTValues.LV], 2);
-
-        assert pickaxeRecipe != null : "Default Tool Decomp recipe couldn't be generated";
-        pickaxeRecipe.setId(pickaxeRecipe.getId().withPrefix("/"));
-        MACERATOR_RECYCLING.value().addRecipe(pickaxeRecipe);
+        var pickaxe = RecyclingExamples.damagedPickaxe();
+        if (!pickaxe.isEmpty()) {
+            var pickaxeRecipe = search(pickaxe);
+            if (pickaxeRecipe != null) {
+                pickaxeRecipe.setId(pickaxeRecipe.getId().withPrefix("/"));
+                MACERATOR_RECYCLING.value().addRecipe(pickaxeRecipe);
+            }
+        }
         MACERATOR_RECYCLING.value().addRecipe(rotorRecipe);
     }
 }

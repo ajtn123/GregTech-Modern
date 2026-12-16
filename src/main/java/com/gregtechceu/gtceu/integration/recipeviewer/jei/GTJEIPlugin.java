@@ -90,7 +90,6 @@ public class GTJEIPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registration) {
-        GTCEu.LOGGER.info("JEI register");
         MultiblockInfoJeiCategory.registerRecipes(registration);
         GTRecipeJEICategory.registerRecipes(registration);
         if (!ConfigHolder.INSTANCE.compat.hideOreProcessingDiagrams)
@@ -101,6 +100,7 @@ public class GTJEIPlugin implements IModPlugin {
             GTBedrockOreInfoCategory.registerRecipes(registration);
         registration.addRecipes(ProgrammedCircuitJeiCategory.RECIPE_TYPE,
                 List.of(new Object()));
+        GTCEu.LOGGER.info("GregTech JEI recipe registration complete");
     }
 
     @Override
