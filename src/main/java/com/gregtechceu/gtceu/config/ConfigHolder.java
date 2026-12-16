@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.config;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.client.bloom.BloomType;
 
+import brachy.modularui.animation.Animator;
 import brachy.modularui.screen.RichTooltip;
 
 public class ConfigHolder {
@@ -385,7 +386,7 @@ public class ConfigHolder {
         public static class UIConfigs {
 
             public boolean smoothProgressBar = true;
-            public int animationTime = 100;
+            public int animationTime = Animator.DEFAULT_DURATION_MS;
             public RichTooltip.Pos tooltipPos = RichTooltip.Pos.NEXT_TO_MOUSE;
 
             public String defaultUIColor = "#FFFFFF";

@@ -1,7 +1,9 @@
 package com.gregtechceu.gtceu.api.mui;
 
 import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
+import com.gregtechceu.gtceu.config.ConfigHolder;
 
+import brachy.modularui.animation.Animator;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.ModularScreen;
 import org.jetbrains.annotations.NotNull;
@@ -31,6 +33,11 @@ public class GTGuiScreen extends ModularScreen {
      */
     public static ModularScreen of(String owner, ModularPanel<?> mainPanel, String themeId) {
         return new GTGuiScreen(owner, mainPanel, themeId);
+    }
+
+    @Override
+    protected void configurePanelAnimation(Animator animator) {
+        animator.duration(ConfigHolder.INSTANCE.client.ui.animationTime);
     }
 
     public GTGuiScreen(@NotNull ModularPanel<?> mainPanel) {

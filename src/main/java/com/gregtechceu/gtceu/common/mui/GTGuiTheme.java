@@ -121,7 +121,6 @@ public class GTGuiTheme {
 
     public static Builder templateBuilder(String themeId) {
         Builder builder = new Builder(themeId);
-        builder.openCloseAnimation(0);
         builder.tooltipPos(RichTooltip.Pos.NEXT_TO_MOUSE);
         builder.smoothProgressBar(true);
         return builder;

@@ -921,8 +921,8 @@ public final class GTConfig {
                 .define("client.ui.smoothProgressBar", config.client.ui.smoothProgressBar),
                 value -> config.client.ui.smoothProgressBar = value);
         bind(builder
-                .comment("Duration of UI animations in ms.",
-                        "Default: 100")
+                .comment("Duration of GregTech panel animations in ms.",
+                        "Default: 250")
                 .translation("config.gtceu.option.animationTime")
                 .defineInRange("client.ui.animationTime", config.client.ui.animationTime, 1, 500),
                 value -> config.client.ui.animationTime = value);
