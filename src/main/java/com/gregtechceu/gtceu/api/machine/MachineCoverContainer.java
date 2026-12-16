@@ -5,9 +5,13 @@ import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
+import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.machine.trait.feature.IFrontFacingTrait;
+import com.gregtechceu.gtceu.api.machine.trait.feature.IRecipeLogicModifierTrait;
 import com.gregtechceu.gtceu.api.machine.trait.feature.IRenderingTrait;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.sync_system.SyncDataHolder;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
@@ -33,7 +37,7 @@ import java.util.ArrayList;
 import java.util.Set;
 
 public class MachineCoverContainer extends MachineTrait
-                                   implements IFrontFacingTrait, IRenderingTrait, ICoverable, ISyncManaged {
+                                   implements IFrontFacingTrait, IRenderingTrait, ICoverable, ISyncManaged, IRecipeLogicModifierTrait {
 
     @Getter
     private final SyncDataHolder syncDataHolder = new SyncDataHolder(this);
@@ -147,7 +151,19 @@ public class MachineCoverContainer extends MachineTrait
     }
 
     @Override
+    public @Nullable GTRecipe modifyRecipe(GTRecipe recipe) {
+        for (Direction side : GTUtil.DIRECTIONS) {
+            if (getCoverAtSide(side) instanceof RecipeModifier modifier) {
+                recipe = modifier.applyModifier(machine, recipe);
+                if (recipe == null) return null;
+            }
+        }
+        return recipe;
+    }
+
+    @Override
     public void setCoverAtSide(@Nullable CoverBehavior coverBehavior, Direction side) {
+        boolean modifiesRecipe = coverBehavior instanceof RecipeModifier || getCoverAtSide(side) instanceof RecipeModifier;
         switch (side) {
             case UP -> up = coverBehavior;
             case SOUTH -> south = coverBehavior;
@@ -158,6 +174,10 @@ public class MachineCoverContainer extends MachineTrait
         }
         getSyncDataHolder().resyncAllFields();
         invalidateCapabilities();
+        if (modifiesRecipe && machine instanceof IRecipeLogicMachine host && !machine.isRemote()) {
+            host.getRecipeLogic().markLastRecipeDirty();
+            host.getRecipeLogic().updateTickSubscription();
+        }
     }
 
     @Override

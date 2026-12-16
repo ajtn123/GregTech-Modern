@@ -3,7 +3,9 @@ package com.gregtechceu.gtceu.api.machine;
 import com.gregtechceu.gtceu.api.machine.multiblock.AdditionalDisplayWidgetProvider;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAppearanceProvider;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartSorter;
+import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
@@ -23,6 +25,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 import java.util.*;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -57,6 +60,8 @@ public class MultiblockMachineDefinition extends MachineDefinition {
     @Getter
     private final Supplier<ItemStack[]> recoveryItems;
     @Getter
+    private final BiFunction<WorkableMultiblockMachine, GTRecipe, ItemStack> recipeRecovery;
+    @Getter
     private final PartSorter partSorter;
     @Getter
     private final PartAppearanceProvider partAppearanceProvider;
@@ -81,6 +86,7 @@ public class MultiblockMachineDefinition extends MachineDefinition {
         this.renderWorldPreview = properties.renderMultiblockWorldPreview;
         this.recoveryItems = () -> properties.recoveryItems.stream().map(Supplier::get).flatMap(Arrays::stream)
                 .toArray(ItemStack[]::new);
+        this.recipeRecovery = properties.recipeRecovery;
         this.partSorter = properties.partSorter();
         this.partAppearanceProvider = properties.partAppearanceProvider();
         this.additionalDisplay = properties.additionalDisplay();
@@ -95,6 +101,7 @@ public class MultiblockMachineDefinition extends MachineDefinition {
         private final Map<String, Function<MultiblockMachineDefinition, IBlockPattern>> patterns = new Object2ReferenceOpenHashMap<>();
         private boolean allowFlip = true;
         private final List<Supplier<ItemStack[]>> recoveryItems = new ArrayList<>();
+        private BiFunction<WorkableMultiblockMachine, GTRecipe, ItemStack> recipeRecovery;
         private PartSorter partSorter = PartSorter.DEFAULT;
         private PartAppearanceProvider partAppearanceProvider = PartAppearanceProvider.DEFAULT;
         private boolean renderMultiblockWorldPreview = true;

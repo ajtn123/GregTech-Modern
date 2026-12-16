@@ -91,6 +91,16 @@ public class MufflerPartMachine extends TieredPartMachine implements IMuiMachine
 
     @Override
     public void afterWorking(WorkableMultiblockMachine controller) {
+        var recovery = controller.getDefinition().getRecipeRecovery();
+        if (recovery != null) {
+            var logic = controller.getRecipeLogic();
+            var recipe = logic.getLastRecipe();
+            // afterWorking also runs for aborted recipes. Only a completed job earns a roll.
+            if (recipe != null && logic.getMaxProgress() > 0 && logic.getProgress() >= logic.getMaxProgress()) {
+                ItemStack result = recovery.apply(controller, recipe);
+                if (!result.isEmpty()) recoverItemsTable(result);
+            }
+        }
         var supplier = controller.getDefinition().getRecoveryItems();
         if (supplier != null) {
             recoverItemsTable(supplier.get());

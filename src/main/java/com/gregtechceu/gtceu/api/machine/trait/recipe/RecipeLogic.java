@@ -66,6 +66,35 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
 
     @Getter
     @SaveField
+    private double upgradeDuration = 1;
+    @Getter
+    @SaveField
+    private double upgradeEnergy = 1;
+
+    /** Requote the next job only. Never change a job whose inputs have already been consumed. */
+    public void setUpgrades(double duration, double energy) {
+        if (!(duration > 0 && duration <= 1 && energy > 0 && energy <= 1))
+            throw new IllegalArgumentException("Invalid machine upgrade");
+        upgradeDuration = duration;
+        upgradeEnergy = energy;
+        markLastRecipeDirty();
+        updateTickSubscription();
+        getMachine().setChanged();
+    }
+
+    public GTRecipe applyUpgrades(GTRecipe recipe) {
+        if (upgradeDuration == 1 && upgradeEnergy == 1) return recipe;
+        var input = recipe.getInputEUt();
+        if (input.isEmpty()) return recipe;
+        var result = recipe.copy();
+        result.duration = Math.max(1, (int) Math.ceil(recipe.duration * upgradeDuration));
+        long voltage = Math.max(1, (long) Math.ceil(input.voltage() * upgradeEnergy));
+        EURecipeCapability.putEUContent(result.tickInputs, input.withVoltage(voltage));
+        return result;
+    }
+
+    @Getter
+    @SaveField
     @SyncToClient
     private Status status = Status.IDLE;
 

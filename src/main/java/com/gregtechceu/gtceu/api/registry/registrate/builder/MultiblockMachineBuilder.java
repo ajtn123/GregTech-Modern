@@ -7,9 +7,11 @@ import com.gregtechceu.gtceu.api.machine.multiblock.AdditionalDisplayWidgetProvi
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAppearanceProvider;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartSorter;
+import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 
 import net.minecraft.world.item.Item;
@@ -78,6 +80,13 @@ public class MultiblockMachineBuilder<MACHINE extends MultiblockControllerMachin
         getProperties().recoveryItems()
                 .add(() -> Arrays.stream(items.get()).map(ItemLike::asItem).map(Item::getDefaultInstance)
                         .toArray(ItemStack[]::new));
+        return getThis();
+    }
+
+    /** A recipe-dependent muffler roll, in addition to the static recovery table. */
+    public MultiblockMachineBuilder<MACHINE> recipeRecovery(
+            BiFunction<WorkableMultiblockMachine, GTRecipe, ItemStack> result) {
+        getProperties().recipeRecovery(result);
         return getThis();
     }
 
