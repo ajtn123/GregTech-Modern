@@ -1,9 +1,11 @@
 package com.gregtechceu.gtceu.core.mixins;
 
+import com.gregtechceu.gtceu.api.addon.AddonFinder;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.lookup.MapIngredientPool;
 import com.gregtechceu.gtceu.api.recipe.lookup.RecipeManagerHandler;
+import com.gregtechceu.gtceu.common.data.GTRecipes;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 
 import net.minecraft.advancements.Advancement;
@@ -31,6 +33,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @Mixin(value = RecipeManager.class, priority = 1500)
@@ -81,6 +84,12 @@ public abstract class RecipeManagerLateMixin {
                         });
             }
         });
+        // Addons may expand item and fluid tags, which are only bound here on a live reload.
+        var active = List.copyOf(recipesByName.values());
+        AddonFinder.getAddonList().forEach(addon -> addon.addDerivedRecipes(active, holder -> {
+            if (!GTRecipes.RECIPE_FILTERS.contains(holder.id().identifier()))
+                recipesByName.putIfAbsent(holder.id(), holder);
+        }));
         this.recipes = RecipeMap.create(recipesByName.values());
 
         for (RecipeType<?> recipeType : BuiltInRegistries.RECIPE_TYPE) {

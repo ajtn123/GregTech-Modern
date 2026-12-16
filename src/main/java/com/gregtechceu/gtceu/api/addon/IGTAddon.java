@@ -7,7 +7,9 @@ import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 @SuppressWarnings("unused")
@@ -26,6 +28,9 @@ public interface IGTAddon {
     }
 
     default void removeRecipes(Consumer<Identifier> consumer) {}
+
+    /** Generate from the current reload's parsed recipes after removals. Additions are not fed back as inputs. */
+    default void addDerivedRecipes(List<RecipeHolder<?>> recipes, Consumer<RecipeHolder<?>> output) {}
 
     /**
      * Register Material -> Casing block mappings here
