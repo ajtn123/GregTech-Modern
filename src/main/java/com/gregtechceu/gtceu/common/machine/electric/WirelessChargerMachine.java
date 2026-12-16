@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
+import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
 import com.gregtechceu.gtceu.api.capability.compat.FeCompat;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.TieredEnergyMachine;
@@ -84,7 +85,7 @@ public class WirelessChargerMachine extends TieredEnergyMachine {
             if (!previousPlayers.contains(member)) {
                 player.sendOverlayMessage(Component.translatable("gtceu.machine.wireless_charger.enter_range"));
             }
-            chargeInventory(player, chargeAmount);
+            chargeInventory(player, chargeAmount, getTier(), energyContainer);
         }
         for (var id : previousPlayers) {
             if (players.contains(id)) continue;
@@ -96,14 +97,15 @@ public class WirelessChargerMachine extends TieredEnergyMachine {
         previousPlayers = players;
     }
 
-    private void chargeInventory(Player player, long chargeAmount) {
+    /** Both charger controllers pay from their own connected EU inputs. */
+    public static void chargeInventory(Player player, long chargeAmount, int tier, IEnergyContainer energyContainer) {
         if (energyContainer.getEnergyStored() <= 0) return;
         if (GTCEu.Mods.isCuriosLoaded()) {
             var inventory = CuriosApi.getCuriosInventory(player).orElse(null);
             if (inventory != null) {
                 var curios = inventory.getEquippedCurios();
                 for (int slot = 0; slot < curios.getSlots(); slot++) {
-                    chargeItem(curios.getStackInSlot(slot), chargeAmount);
+                    chargeItem(curios.getStackInSlot(slot), chargeAmount, tier, energyContainer);
                 }
             }
         }
@@ -111,25 +113,25 @@ public class WirelessChargerMachine extends TieredEnergyMachine {
         IItemHandler inventory = GTCapabilityHelper.getItemHandler(player);
         if (inventory != null) {
             for (int slot = 0; slot < inventory.getSlots(); slot++) {
-                chargeItem(inventory.getStackInSlot(slot), chargeAmount);
+                chargeItem(inventory.getStackInSlot(slot), chargeAmount, tier, energyContainer);
             }
         }
     }
 
-    private void chargeItem(ItemStack stack, long chargeAmount) {
+    public static void chargeItem(ItemStack stack, long chargeAmount, int tier, IEnergyContainer energyContainer) {
         long available = Math.min(chargeAmount, energyContainer.getEnergyStored());
         if (stack.isEmpty() || available <= 0) return;
         var electricItem = GTCapabilityHelper.getElectricItem(stack);
         if (electricItem != null) {
             if (electricItem.chargeable()) {
-                energyContainer.changeEnergy(-electricItem.charge(available, getTier(), true, false));
+                energyContainer.changeEnergy(-electricItem.charge(available, tier, true, false));
             }
             return;
         }
         if (!ConfigHolder.INSTANCE.compat.energy.nativeEUToFE) return;
         var forgeEnergyItem = GTCapabilityHelper.getForgeEnergyItem(stack);
         if (forgeEnergyItem != null && forgeEnergyItem.canReceive()) {
-            energyContainer.changeEnergy(-FeCompat.insertEu(forgeEnergyItem, available, false));
+            energyContainer.changeEnergy(-FeCompat.insertEu(forgeEnergyItem, Math.min(available, Integer.MAX_VALUE / FeCompat.ratio(false)), false));
         }
     }
 
