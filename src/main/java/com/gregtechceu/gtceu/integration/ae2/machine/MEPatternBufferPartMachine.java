@@ -204,8 +204,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         super.onLoad();
         if (!isRemote()) {
             for (int i = 0; i < patternInventory.getSlots(); i++) {
-                patternSlotDetails[i] = PatternDetailsHelper.decodePattern(patternInventory.getStackInSlot(i),
-                        getLevel());
+                patternSlotDetails[i] = decodeSlot(i);
             }
             needPatternSync = true;
             syncWorkerCount();
@@ -615,12 +614,19 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
     }
 
     @VisibleForTesting
+    /** Apply grid preferences only to the transient copy decoded for autocrafting. */
+    public static java.util.function.BiFunction<IGrid, ItemStack, ItemStack> patternResolver = (grid, stack) -> stack;
+
+    private IPatternDetails decodeSlot(int index) {
+        var stack = patternInventory.getStackInSlot(index);
+        return stack.isEmpty() ? null : PatternDetailsHelper.decodePattern(patternResolver.apply(getGrid(), stack), getLevel());
+    }
+
     public void onPatternChange(int index) {
         if (isRemote()) return;
 
         IPatternDetails oldPattern = patternSlotDetails[index];
-        IPatternDetails newPatternDetails = PatternDetailsHelper.decodePattern(patternInventory.getStackInSlot(index),
-                getLevel());
+        IPatternDetails newPatternDetails = decodeSlot(index);
         patternSlotDetails[index] = newPatternDetails;
         if (oldPattern != null && !oldPattern.equals(newPatternDetails)) {
             for (Worker worker : workers) {
