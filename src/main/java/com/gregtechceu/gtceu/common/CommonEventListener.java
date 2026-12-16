@@ -66,6 +66,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -84,6 +85,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -589,39 +591,61 @@ public class CommonEventListener {
         }
     }
 
+    private static final Identifier SOUL_SPEED = Identifier.withDefaultNamespace("enchantment.soul_speed");
+
     @SubscribeEvent
     public static void playerTickEvent(PlayerTickEvent.Pre event) {
         Player player = event.getEntity();
-        if (!player.level().isClientSide()) {
-            var speedAttrib = player.getAttribute(Attributes.MOVEMENT_SPEED);
-            if (speedAttrib == null) return;
-            var speedMod = speedAttrib.getModifier(GTAttributeModifierIds.BLOCK_SPEED_BOOST);
+        if (player.level().isClientSide()) return;
+        var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) return;
 
-            float speedBoost = 0.0f;
-            if (player.onGround() && !player.isInWater() && !player.isCrouching()) {
-                BlockState state = player.level().getBlockState(player.getOnPos());
-                if (state.is(CustomTags.VERY_FAST_WALKABLE_BLOCKS)) {
-                    speedBoost = 0.6f; // value that is added to the base MC speed
-                } else if (state.is(CustomTags.FAST_WALKABLE_BLOCKS)) {
-                    speedBoost = 0.25f; // slower to walk on studs
-                } else if (state.is(CustomTags.SLOW_WALKABLE_BLOCKS)) {
-                    speedBoost = -0.20f; // slower on frames
-                }
-            }
-            if (speedMod != null) {
-                if (speedBoost == speedMod.amount()) {
-                    return;
+        double boost = 0;
+        boolean compensateSoulSand = false;
+        if (player.onGround() && !player.isInWater() && !player.isCrouching() && !player.isPassenger() &&
+                !player.getAbilities().flying && !player.isFallFlying()) {
+            BlockState state = player.level().getBlockState(player.getOnPos());
+            boost = surfaceSpeedBonus(state);
+            if (state.is(Blocks.SOUL_SAND) && boost != 0) {
+                // Soul Speed already cancels vanilla drag and supplies its own speed bonus.
+                if (player.getAttributes().hasModifier(Attributes.MOVEMENT_EFFICIENCY, SOUL_SPEED)) {
+                    boost = 0;
                 } else {
-                    speedAttrib.removeModifier(speedMod);
+                    compensateSoulSand = true;
                 }
             }
-            if (speedBoost == 0.0f) {
-                return;
-            }
-            speedAttrib.addOrUpdateTransientModifier(
-                    new AttributeModifier(GTAttributeModifierIds.BLOCK_SPEED_BOOST,
-                            speedBoost, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
+
+        // Neutralize vanilla soul sand drag only while our surface modifier controls movement.
+        var efficiency = player.getAttribute(Attributes.MOVEMENT_EFFICIENCY);
+        var id = GTAttributeModifierIds.BLOCK_SPEED_BOOST;
+        if (efficiency != null && efficiency.hasModifier(id) != compensateSoulSand) {
+            if (compensateSoulSand) {
+                efficiency.addTransientModifier(new AttributeModifier(id, 1, AttributeModifier.Operation.ADD_VALUE));
+            } else {
+                efficiency.removeModifier(id);
+            }
+        }
+
+        var previous = speed.getModifier(id);
+        if (previous != null && previous.amount() == boost) return;
+        if (boost != 0) {
+            speed.addOrUpdateTransientModifier(
+                    new AttributeModifier(id, boost, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        } else if (previous != null) {
+            speed.removeModifier(id);
+        }
+    }
+
+    private static double surfaceSpeedBonus(BlockState state) {
+        if (state.is(CustomTags.INDUSTRIAL_ROADS)) return 1.0;
+        if (state.is(CustomTags.VERY_FAST_WALKABLE_BLOCKS)) return 0.6;
+        if (state.is(CustomTags.CONCRETE_ROADS)) return 0.4;
+        if (state.is(CustomTags.FAST_WALKABLE_BLOCKS)) return 0.25;
+        if (state.is(CustomTags.PAVED_PATHS)) return 0.2;
+        if (state.is(CustomTags.SLOW_WALKABLE_BLOCKS)) return -0.2;
+        if (state.is(CustomTags.VERY_SLOW_WALKABLE_BLOCKS)) return -0.4;
+        return 0;
     }
 
     @SubscribeEvent

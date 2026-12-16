@@ -216,6 +216,10 @@ public class CustomTags {
 
     public static final TagKey<Block> ENDSTONE_ORE_REPLACEABLES = TagUtil.createBlockTag("end_stone_ore_replaceables");
 
+    public static final TagKey<Block> INDUSTRIAL_ROADS = TagUtil.createModBlockTag("industrial_roads");
+    public static final TagKey<Block> CONCRETE_ROADS = TagUtil.createModBlockTag("concrete_roads");
+    public static final TagKey<Block> PAVED_PATHS = TagUtil.createModBlockTag("paved_paths");
+    public static final TagKey<Block> VERY_SLOW_WALKABLE_BLOCKS = TagUtil.createModBlockTag("very_slow_walkable_blocks");
     public static final TagKey<Block> VERY_FAST_WALKABLE_BLOCKS = TagUtil.createBlockTag("very_fast_walkable_blocks");
     public static final TagKey<Block> FAST_WALKABLE_BLOCKS = TagUtil.createBlockTag("fast_walkable_blocks");
     public static final TagKey<Block> SLOW_WALKABLE_BLOCKS = TagUtil.createBlockTag("slow_walkable_blocks");
