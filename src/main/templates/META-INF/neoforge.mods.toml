@@ -48,17 +48,6 @@ credits = "GregoriusT, Mr_Touchyou, Zerrens for making GregTech and textures, th
     side = "BOTH"
 
 [[dependencies.${mod_id}]]
-    modId = "configuration"
-    type = "required"
-    versionRange = "[${configuration_version},)"
-    ordering = "AFTER"
-    side = "BOTH"
-    [dependencies.${mod_id}.mc-publish]
-        ignore = false
-        modrinth = "configuration"
-        curseforge = "configuration"
-
-[[dependencies.${mod_id}]]
     modId = "kubejs"
     type = "optional"
     versionRange = "[${kjs_version},)"

@@ -32,9 +32,6 @@ dependencies {
     // Registrate
     jarJar(api(forge.registrate.get()))
 
-    // Configuration. The pack ships the mod itself, so it is not embedded.
-    api(forge.configuration.get())
-
     // Math Parser
     compileOnly(libs.evalEx.get())
 

@@ -1,6 +1,6 @@
 package com.gregtechceu.gtceu.common.loot.condition;
 
-import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.config.GTConfig;
 
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -8,11 +8,9 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import dev.toma.configuration.config.value.IConfigValue;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
 @Accessors(fluent = true)
@@ -31,10 +29,7 @@ public class GTConfigValueCondition implements LootItemCondition {
     protected GTConfigValueCondition(String configField) {
         this.configField = configField;
 
-        // the field is written with dots, as in loot tables made before Configuration 4, which separates paths with '/'
-        Optional<IConfigValue<Boolean>> configEntry = ConfigHolder.INTERNAL_INSTANCE
-                .getConfigValue(configField.replace('.', '/'), Boolean.class);
-        this.configValueGetter = () -> configEntry.map(IConfigValue::get).orElse(false);
+        this.configValueGetter = () -> GTConfig.enabled(configField);
     }
 
     @Override

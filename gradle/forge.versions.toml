@@ -2,7 +2,6 @@
 # Minecraft 26.1.2 builds. ModularUI is built from source (ModularUI-Modern 26.1.2) and published to
 # mavenLocal until a matching release exists.
 registrate = "MC26.1-1.5.7"
-configuration = "4.1.2+26.1.2"
 
 jei = "29.54.0.123"
 ae2 = "26.1.14-beta"
@@ -27,7 +26,6 @@ sodium = "mc26.1.2-0.9.2-neoforge"
 
 [libraries]
 registrate          = { module = "com.tterrag.registrate:Registrate", version.ref = "registrate" }
-configuration       = { module = "maven.modrinth:configuration", version.ref = "configuration" }
 
 mui = { module = "brachy.modularui:modularui-mc26.1.2", version.ref = "mui" }
 jei-common-api      = { module = "mezz.jei:jei-26.1.2-common-api", version.ref = "jei" }

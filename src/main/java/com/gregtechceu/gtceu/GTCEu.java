@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.common.CommonProxy;
 import com.gregtechceu.gtceu.common.network.GTNetwork;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.config.GTConfig;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.client.Minecraft;
@@ -45,7 +46,7 @@ public class GTCEu {
     public GTCEu(IEventBus modBus, FMLModContainer container) {
         GTCEuAPI.instance = this;
         GTCEu.gtModBus = modBus;
-        ConfigHolder.init();
+        GTConfig.register(modBus, container);
 
         // must be set here because of KubeJS compat
         // trying to read this before the pre-init stage
