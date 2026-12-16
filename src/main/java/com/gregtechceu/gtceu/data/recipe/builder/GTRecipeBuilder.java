@@ -113,6 +113,7 @@ public class GTRecipeBuilder {
     @Getter
     private final Collection<ResearchRecipeEntry> researchRecipeEntries = new ArrayList<>();
     private boolean generatingRecipes = true;
+    private boolean raw;
 
     // material stacks that are from already resolved inputs
     private List<ItemStack> tempItemStacks = new ArrayList<>();
@@ -149,7 +150,9 @@ public class GTRecipeBuilder {
     }
 
     public static GTRecipeBuilder ofRaw() {
-        return new GTRecipeBuilder(GTCEu.id("raw"), GTRecipeTypes.DUMMY_RECIPES.value());
+        var result = new GTRecipeBuilder(GTCEu.id("raw"), GTRecipeTypes.DUMMY_RECIPES.value());
+        result.raw = true;
+        return result;
     }
 
     public GTRecipeBuilder copy(String id) {
@@ -1702,6 +1705,8 @@ public class GTRecipeBuilder {
                                           boolean isInput,
                                           Map<RecipeCapability<?>, List<Content>> table,
                                           int addedEntries) {
+        // Transient recipes have no fixed GUI. They still run the normal I/O checks against their host.
+        if (raw) return;
         var recipeCapabilityMax = isInput ? recipeType.maxInputs : recipeType.maxOutputs;
         if (!recipeCapabilityMax.containsKey(capability)) return;
 
