@@ -35,6 +35,7 @@ public class PartAbility {
     public static final PartAbility ROTOR_HOLDER = new PartAbility("rotor_holder");
     public static final PartAbility PUMP_FLUID_HATCH = new PartAbility("pump_fluid_hatch");
     public static final PartAbility STEAM = new PartAbility("steam");
+    public static final PartAbility PRIMITIVE_BLAST_FURNACE_HATCH = new PartAbility("primitive_blast_furnace_hatch");
     public static final PartAbility STEAM_IMPORT_ITEMS = new PartAbility("steam_import_items");
     public static final PartAbility STEAM_EXPORT_ITEMS = new PartAbility("steam_export_items");
     public static final PartAbility MAINTENANCE = new PartAbility("maintenance");
