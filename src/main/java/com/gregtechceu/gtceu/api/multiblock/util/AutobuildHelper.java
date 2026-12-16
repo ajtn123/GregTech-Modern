@@ -34,36 +34,58 @@ import appeng.api.implementations.blockentities.IWirelessAccessPoint;
 import appeng.api.networking.IGrid;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
-import appeng.api.storage.MEStorage;
+import appeng.api.storage.StorageHelper;
+import appeng.blockentity.networking.WirelessAccessPointBlockEntity;
 import appeng.util.Platform;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.Map;
+import java.util.function.BiPredicate;
 
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
 public class AutobuildHelper {
 
-    /*
-     * iterate over every position in the structure
-     * for each block
-     * - if that block is part of the structure and valid in that predicate, add to alreadyPlaced
-     * - if that block can be replaced(air, tall grass, etc? block property replaceable) add to replaceableBlocks
-     * - if that block CANT be replaced and not valid, add to canNotPlace,
-     * maybe add what already exists there to another list for reporting(invalidBlocks)?
-     * 
-     * 
-     * for each replaceableBlock
-     * - if that candidate from the predicate exists in the inventory, add to some blocksToRemove list
-     * (small size for chunked building)
-     * figure out the auto placement action
-     * - if the candidate does not exist, add to blocksMissing(for later reporting)
-     */
+    @FunctionalInterface
+    public interface CarriedStorage {
+
+        /** Return the number of plain items available (simulate) or actually removed, up to limit. */
+        int extract(ServerPlayer player, Item item, int limit, boolean simulate);
+    }
+
+    private static CarriedStorage carried = (player, item, limit, simulate) -> 0;
+
+    public static void setCarriedStorage(CarriedStorage storage) {
+        carried = storage;
+    }
+
+    /** Limit the preview to the current bill of materials. Never reserve items across placement events. */
+    public static int available(ServerPlayer player, ItemStack terminal, Item item, int limit) {
+        return supply(player, terminal, item, limit, true);
+    }
+
+    private static int supply(ServerPlayer player, ItemStack terminal, Item item, int limit, boolean simulate) {
+        if (limit <= 0) return 0;
+        var inventory = player.getInventory();
+        var template = new ItemStack(item);
+        int count = 0;
+        for (int slot = 0; slot < inventory.getNonEquipmentItems().size() && count < limit; slot++) {
+            var stack = inventory.getItem(slot);
+            if (!ItemStack.isSameItemSameComponents(template, stack)) continue;
+            int taken = Math.min(limit - count, stack.getCount());
+            if (!simulate) inventory.removeItem(slot, taken);
+            count += taken;
+        }
+        if (count < limit) count += carried.extract(player, item, limit - count, simulate);
+        if (count < limit && GTCEu.Mods.isAE2Loaded()) {
+            count += AEWrapper.extract(player, terminal, item, limit - count, simulate);
+        }
+        return count;
+    }
 
     public static void autobuild(ServerPlayer player, ItemStack item, MultiblockMachineDefinition definition,
                                  MultiblockControllerMachine controller, Map<BlockPos, BlockInfo> blocksToPlace,
@@ -108,7 +130,7 @@ public class AutobuildHelper {
                     canNotPlaceBlocks.put(pos.asLong(), blockState);
                 }
             }
-            if (checkedBlocks > 32) {
+            if (checkedBlocks >= 32) {
                 break;
             }
         }
@@ -120,41 +142,16 @@ public class AutobuildHelper {
             whatWeWant.merge(entry.getValue().getBlock().asItem(), 1, Integer::sum);
         }
 
-        // Step 2. Try to fetch from inventory
-        Map<Item, Integer> whatWeHave = new Object2IntArrayMap<>();
-        for (var entry : whatWeWant.entrySet()) {
-            Item desiredItem = entry.getKey();
-            int desiredAmount = entry.getValue();
-            var slotIndex = player.getInventory().findSlotMatchingItem(new ItemStack(desiredItem));
-            if (slotIndex == -1) continue;
-            var playerSlotStack = player.getInventory().getItem(slotIndex);
-            int toDeduct = Math.min(playerSlotStack.getCount(), desiredAmount);
-            playerSlotStack.shrink(toDeduct);
-            whatWeHave.put(desiredItem, toDeduct);
-        }
-
-        // Step 2a. Calculate remaining items
-        Map<Item, Integer> whatWeDontHave = new Object2IntArrayMap<>();
-        for (var entry : whatWeWant.entrySet()) {
-            Item item1 = entry.getKey();
-            int count = whatWeHave.getOrDefault(item1, 0);
-            if (count < entry.getValue()) {
-                whatWeDontHave.put(item1, entry.getValue() - count);
-            }
-        }
-
-        // Step 2b. Try to fetch from AE
-        Map<Item, Integer> whatWeHaveAE = new Object2IntArrayMap<>();
-        if (GTCEu.Mods.isAE2Loaded()) {
-            whatWeHaveAE = AEWrapper.tryGrid(whatWeDontHave, level, item, player);
-        }
-
-        printBlockList(Component.translatable("gtceu.autobuild.ae_blocks").withStyle(ChatFormatting.AQUA), whatWeHaveAE,
-                player);
+        Map<Item, Integer> available = new Object2IntArrayMap<>();
+        whatWeWant.forEach((block, needed) -> {
+            int count = available(player, item, block, needed);
+            if (count > 0) available.put(block, count);
+        });
+        printBlockList(Component.translatable("gtceu.autobuild.available_blocks").withStyle(ChatFormatting.AQUA),
+                available, player);
 
         Map<Item, Integer> whatWePlaced = new Object2IntArrayMap<>();
         BlockState lastPlaced = null;
-        // Step 3. Place what was fetched
         for (var entry : replaceableBlocks.long2ObjectEntrySet()
                 .stream()
                 .sorted(Comparator.comparingLong(Long2ObjectMap.Entry::getLongKey))
@@ -165,16 +162,7 @@ public class AutobuildHelper {
                 level.setBlockAndUpdate(pos, blockState);
                 continue;
             }
-            var blocksLeft = whatWeHave.merge(blockState.getBlock().asItem(), -1, Integer::sum);
-            if (blocksLeft < 0) {
-                blocksLeft = whatWeHaveAE.merge(blockState.getBlock().asItem(), -1, Integer::sum);
-                if (blocksLeft < 0) continue;
-            }
-            ItemStack placedStack = new ItemStack(blockState.getBlock().asItem());
-            if (!placeAsPlayer(player, pos, blockState, placedStack)) {
-                player.getInventory().placeItemBackInInventory(placedStack);
-                continue;
-            }
+            if (!placeFromSupply(player, item, pos, blockState)) continue;
             whatWeWant.merge(blockState.getBlock().asItem(), -1, Integer::sum);
             whatWePlaced.merge(blockState.getBlock().asItem(), 1, Integer::sum);
             lastPlaced = blockState;
@@ -197,13 +185,20 @@ public class AutobuildHelper {
                     new SPacketAutobuildHighlight(canNotPlaceBlocks.keySet().toLongArray()));
     }
 
-    private static boolean placeAsPlayer(ServerPlayer player, BlockPos pos, BlockState state, ItemStack stack) {
+    public static boolean placeFromSupply(ServerPlayer player, ItemStack terminal, BlockPos pos, BlockState state) {
+        var item = state.getBlock().asItem();
+        var stack = new ItemStack(item);
+        if (stack.isEmpty() || !player.level().getBlockState(pos).canBeReplaced() ||
+                available(player, terminal, item, 1) == 0) return false;
         ServerLevel level = player.level();
         if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, Direction.UP, stack)) return false;
 
         BlockSnapshot snapshot = BlockSnapshot.create(level.dimension(), level, pos);
         if (!level.setBlock(pos, state, Block.UPDATE_ALL_IMMEDIATE)) return false;
-        if (EventHooks.onBlockPlace(player, snapshot, Direction.UP)) {
+        // A protection listener can deny the placement, remove a cell or revoke wireless access.
+        // Recheck the live source after the event. A rejected placement never needs a refund slot.
+        if (EventHooks.onBlockPlace(player, snapshot, Direction.UP) ||
+                !level.getBlockState(pos).is(state.getBlock()) || supply(player, terminal, item, 1, false) != 1) {
             snapshot.restore();
             return false;
         }
@@ -231,54 +226,40 @@ public class AutobuildHelper {
 
     public static class AEWrapper {
 
-        @Nullable
-        public static IGrid getLinkedGrid(ItemStack stack, Level level, Player player) {
-            if (!(level instanceof ServerLevel serverLevel)) {
-                return null;
-            }
+        private static BiPredicate<ServerPlayer, IGrid> permission = (player, grid) -> true;
 
-            var linkedPos = stack.get(AEComponents.WIRELESS_LINK_TARGET);
-            if (linkedPos == null) {
-                player.sendOverlayMessage(Component.translatable("gtceu.terminal.not_linked"));
-                return null;
-            }
-
-            var linkedLevel = serverLevel.getServer().getLevel(linkedPos.dimension());
-            if (linkedLevel == null) {
-                player.sendOverlayMessage(Component.translatable("gtceu.terminal.network_missing"));
-                return null;
-            }
-
-            var be = Platform.getTickingBlockEntity(linkedLevel, linkedPos.pos());
-            if (!(be instanceof IWirelessAccessPoint accessPoint)) {
-                player.sendOverlayMessage(Component.translatable("gtceu.terminal.network_missing"));
-                return null;
-            }
-
-            var grid = accessPoint.getGrid();
-            if (grid == null) {
-                player.sendOverlayMessage(Component.translatable("gtceu.terminal.network_missing"));
-                return null;
-            }
-            return grid;
+        public static void setPermissionCheck(BiPredicate<ServerPlayer, IGrid> check) {
+            permission = check;
         }
 
-        public static Map<Item, Integer> tryGrid(Map<Item, Integer> itemMap, Level level, ItemStack stack,
-                                                 Player player) {
-            Map<Item, Integer> ret = new Object2IntOpenHashMap<>();
-
-            var grid = getLinkedGrid(stack, level, player);
-            if (grid == null) return ret;
-
-            MEStorage storage = grid.getStorageService().getInventory();
-            for (var entry : itemMap.entrySet()) {
-                int value = (int) storage.extract(AEItemKey.of(entry.getKey()), entry.getValue(),
-                        Actionable.MODULATE, IActionSource.ofPlayer(player));
-                if (value > 0) {
-                    ret.put(entry.getKey(), value);
+        @Nullable
+        public static IGrid getLinkedGrid(ItemStack stack, ServerPlayer player) {
+            var linkedPos = stack.get(AEComponents.WIRELESS_LINK_TARGET);
+            if (linkedPos == null) return null;
+            var level = player.level().getServer().getLevel(linkedPos.dimension());
+            if (level == null || !level.hasChunkAt(linkedPos.pos())) return null;
+            var be = Platform.getTickingBlockEntity(level, linkedPos.pos());
+            if (!(be instanceof IWirelessAccessPoint accessPoint)) return null;
+            var grid = accessPoint.getGrid();
+            if (grid == null || !grid.getEnergyService().isNetworkPowered() ||
+                    !permission.test(player, grid)) return null;
+            for (var wap : grid.getMachines(WirelessAccessPointBlockEntity.class)) {
+                var location = wap.getLocation();
+                double range = wap.getRange();
+                if (wap.isActive() && location.getLevel() == player.level() &&
+                        location.getPos().distToLowCornerSqr(player.getX(), player.getY(), player.getZ()) < range * range) {
+                    return grid;
                 }
             }
-            return ret;
+            return null;
+        }
+
+        private static int extract(ServerPlayer player, ItemStack terminal, Item item, int limit, boolean simulate) {
+            var grid = getLinkedGrid(terminal, player);
+            if (grid == null) return 0;
+            return (int) StorageHelper.poweredExtraction(grid.getEnergyService(), grid.getStorageService().getInventory(),
+                    AEItemKey.of(item), limit, IActionSource.ofPlayer(player),
+                    simulate ? Actionable.SIMULATE : Actionable.MODULATE);
         }
     }
 }

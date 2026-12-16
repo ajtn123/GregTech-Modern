@@ -2308,6 +2308,7 @@
     "fluid_cell.empty": "空",
     "gtceu.auto_decomp.rotor": "涡轮转子",
     "gtceu.auto_decomp.tool": "非电动工具",
+    "gtceu.autobuild.available_blocks": "本次建造可用方块（背包、便携元件和 ME 网络）：",
     "gtceu.autobuild.ae_blocks": "AE 中存在如下方块：",
     "gtceu.autobuild.missing_blocks": "缺失如下方块：",
     "gtceu.autobuild.placed_blocks": "已放置如下方块：",
