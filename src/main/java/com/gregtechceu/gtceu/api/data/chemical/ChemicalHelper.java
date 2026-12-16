@@ -134,18 +134,18 @@ public class ChemicalHelper {
         return getPrefix(itemStack.getItem());
     }
 
+    private static @Nullable TagPrefix dustPrefix(Material material, long materialAmount) {
+        if (!material.hasProperty(PropertyKey.DUST) || materialAmount <= 0) return null;
+        if (materialAmount % M == 0 || materialAmount >= M * 16) return TagPrefix.dust.value();
+        if ((materialAmount * 4) % M == 0 || materialAmount >= M * 8) return TagPrefix.dustSmall.value();
+        return materialAmount * 9 >= M ? TagPrefix.dustTiny.value() : null;
+    }
+
     public static ItemStack getDust(Material material, long materialAmount) {
-        if (!material.hasProperty(PropertyKey.DUST) || materialAmount <= 0) {
-            return ItemStack.EMPTY;
-        }
-        if (materialAmount % M == 0 || materialAmount >= M * 16) {
-            return get(TagPrefix.dust, material, (int) (materialAmount / M));
-        } else if ((materialAmount * 4) % M == 0 || materialAmount >= M * 8) {
-            return get(TagPrefix.dustSmall, material, (int) ((materialAmount * 4) / M));
-        } else if ((materialAmount * 9) >= M) {
-            return get(TagPrefix.dustTiny, material, (int) ((materialAmount * 9) / M));
-        }
-        return ItemStack.EMPTY;
+        var prefix = dustPrefix(material, materialAmount);
+        if (prefix == null) return ItemStack.EMPTY;
+        int parts = prefix == TagPrefix.dust.value() ? 1 : prefix == TagPrefix.dustSmall.value() ? 4 : 9;
+        return get(prefix, material, (int) (materialAmount * parts / M));
     }
 
     public static ItemStack getDust(MaterialStack materialStack) {
@@ -178,10 +178,19 @@ public class ChemicalHelper {
         return getIngotOrDust(materialStack.material(), materialStack.amount());
     }
 
+    private static boolean wholeGem(MaterialStack stack) {
+        return stack.material().hasProperty(PropertyKey.GEM) && !TagPrefix.gem.isIgnored(stack.material()) &&
+                stack.amount() == TagPrefix.gem.getMaterialAmount(stack.material());
+    }
+
+    /** Loot registries are built before the first set of default item components. Avoid constructing a stack. */
+    public static @Nullable Item getGemItem(MaterialStack stack) {
+        var prefix = wholeGem(stack) ? TagPrefix.gem.value() : dustPrefix(stack.material(), stack.amount());
+        return prefix == null ? null : getItem(prefix, stack.material());
+    }
+
     public static ItemStack getGem(MaterialStack materialStack) {
-        if (materialStack.material().hasProperty(PropertyKey.GEM) &&
-                !TagPrefix.gem.isIgnored(materialStack.material()) &&
-                materialStack.amount() == TagPrefix.gem.getMaterialAmount(materialStack.material())) {
+        if (wholeGem(materialStack)) {
             return get(TagPrefix.gem, materialStack.material(), (int) (materialStack.amount() / M));
         }
         return getDust(materialStack);

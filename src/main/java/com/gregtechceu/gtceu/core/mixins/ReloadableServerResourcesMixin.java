@@ -21,6 +21,7 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.ReloadableServerResources;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.Items;
@@ -33,22 +34,35 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 @Mixin(value = ReloadableServerResources.class, priority = 2000)
 public abstract class ReloadableServerResourcesMixin {
 
     /**
-     * Generates GT's recipes and loot into its dynamic pack, before the reload listeners read the pack.
-     * <p>
-     * In 26.1 the tags of built-in registries and the default item components are loaded for each reload and bound
-     * only once it is done. GT's recipes are made of item stacks and tag ingredients, which need them; on the first load
-     * nothing is bound yet, so the tags and components of this reload, which vanilla binds again afterwards, are bound
-     * now. A later reload generates against the ones already bound, as before 26.1.
-     * <p>
-     * Each load starts from an empty pack, so a reload replaces the previous load's files instead of adding to them.
+     * Loot registries load before the ReloadableServerResources constructor. Publish the tables before
+     * that load begins so ore and machine drops work on first startup as well as after /reload.
      */
+    @Inject(method = "loadResources", at = @At("HEAD"))
+    private static void gtceu$loot(ResourceManager manager, LayeredRegistryAccess<RegistryLayer> layers,
+                                  List<Registry.PendingTags<?>> postponedTags, FeatureFlagSet features,
+                                  Commands.CommandSelection selection, PermissionSet permissions,
+                                  Executor background, Executor game,
+                                  CallbackInfoReturnable<CompletableFuture<ReloadableServerResources>> cir) {
+        if (!BuiltInRegistries.ITEM.wrapAsHolder(Items.AIR).areComponentsBound()) {
+            // Unification looks up the preferred item for each material in the pending tags.
+            postponedTags.forEach(Registry.PendingTags::apply);
+        }
+        GTDynamicDataPack.clearServer();
+        MixinHelpers.generateGTDynamicLoot(GTDynamicDataPack::addLootTable,
+                layers.getAccessForLoading(RegistryLayer.RELOADABLE));
+    }
+
+    // Recipe generation needs the default item components prepared after the loot registries load.
     @Inject(method = "<init>", at = @At("TAIL"))
     private void gtceu$init(LayeredRegistryAccess<RegistryLayer> fullLayers, HolderLookup.Provider loadingContext,
                             FeatureFlagSet enabledFeatures, Commands.CommandSelection commandSelection,
@@ -56,12 +70,10 @@ public abstract class ReloadableServerResourcesMixin {
                             PermissionSet functionCompilationPermissions,
                             List<DataComponentInitializers.PendingComponents<?>> newComponents, CallbackInfo ci) {
         if (!BuiltInRegistries.ITEM.wrapAsHolder(Items.AIR).areComponentsBound()) {
-            postponedTags.forEach(Registry.PendingTags::apply);
             newComponents.forEach(DataComponentInitializers.PendingComponents::apply);
         }
 
         RegistryAccess.Frozen frozen = fullLayers.compositeAccess();
-        GTDynamicDataPack.clearServer();
 
         // Register recipes & unification data again
         long startTime = System.currentTimeMillis();
@@ -84,7 +96,6 @@ public abstract class ReloadableServerResourcesMixin {
                 GTDynamicDataPack.addRecipe(id.identifier(), recipe, advancement, frozen);
             }
         }, frozen);
-        MixinHelpers.generateGTDynamicLoot(GTDynamicDataPack::addLootTable, frozen);
 
         GTCEu.LOGGER.info("GregTech Data loading took {}ms", System.currentTimeMillis() - startTime);
     }

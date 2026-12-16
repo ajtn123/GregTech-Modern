@@ -301,14 +301,14 @@ public class MixinHelpers {
                     Identifier lootTableId = blockEntry.getId().withPrefix("blocks/");
                     Block block = blockEntry.get();
 
-                    ItemStack dropItem = ChemicalHelper.get(TagPrefix.rawOre, material);
-                    if (dropItem.isEmpty()) dropItem = ChemicalHelper.get(TagPrefix.gem, material);
-                    if (dropItem.isEmpty()) dropItem = ChemicalHelper.get(TagPrefix.dust, material);
+                    Item dropItem = ChemicalHelper.getItem(TagPrefix.rawOre, material);
+                    if (dropItem == null) dropItem = ChemicalHelper.getItem(TagPrefix.gem, material);
+                    if (dropItem == null) dropItem = ChemicalHelper.getItemOrThrow(TagPrefix.dust, material);
                     int oreMultiplier = type.isDoubleDrops() ? 2 : 1;
 
                     LootTable.Builder builder = blockLoot.createSilkTouchDispatchTable(block,
                             blockLoot.applyExplosionDecay(block,
-                                    LootItem.lootTableItem(dropItem.getItem())
+                                    LootItem.lootTableItem(dropItem)
                                             .apply(SetItemCountFunction
                                                     .setCount(ConstantValue.exactly(oreMultiplier)))));
                     // Optional Fortune is applied by the harvest handler after hammer conversion.
@@ -317,8 +317,9 @@ public class MixinHelpers {
                     boolean isEmpty = true;
                     for (MaterialStack secondaryMaterial : prefix.secondaryMaterials()) {
                         if (secondaryMaterial.material().hasProperty(PropertyKey.DUST)) {
-                            ItemStack dustStack = ChemicalHelper.getGem(secondaryMaterial);
-                            pool.add(LootItem.lootTableItem(dustStack.getItem())
+                            Item dust = ChemicalHelper.getGemItem(secondaryMaterial);
+                            if (dust == null) continue;
+                            pool.add(LootItem.lootTableItem(dust)
                                     .when(blockLoot.doesNotHaveSilkTouch())
                                     .apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 1)))
                                     // .apply(ApplyBonusCount.addUniformBonusCount(fortune))
@@ -351,7 +352,7 @@ public class MixinHelpers {
             Identifier lootTableId = Identifier.fromNamespaceAndPath(blockEntry.getId().getNamespace(),
                     "blocks/" + blockEntry.getId().getPath());
             LootTable.Builder builder = blockLoot
-                    .createSingleItemTable(ChemicalHelper.get(TagPrefix.dustTiny, material).getItem(),
+                    .createSingleItemTable(ChemicalHelper.getItemOrThrow(TagPrefix.dustTiny, material),
                             UniformGenerator.between(3, 5))
                     .apply(ApplyBonusCount.addUniformBonusCount(fortune));
             lootTables.accept(lootTableId, builder.setParamSet(LootContextParamSets.BLOCK).build(), access);
