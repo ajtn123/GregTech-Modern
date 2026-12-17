@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableEnergyContai
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableManaContainer;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
+import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.gametest.framework.GameTest;
@@ -61,11 +62,11 @@ public class ManaRecipeTest {
 
         var machine = (WorkableTieredMachine) TestUtils.setMachine(helper, new BlockPos(1, 1, 1),
                 GTMachines.CHEMICAL_REACTOR[GTValues.LV]);
-        helper.runAfterDelay(2, () -> checkMachine(helper, machine, type, rate));
+        helper.runAfterDelay(2, () -> checkMachine(helper, machine, type, recipe, rate));
     }
 
     private static void checkMachine(GameTestHelper helper, WorkableTieredMachine machine, GTRecipeType type,
-                                     long rate) {
+                                     GTRecipe recipe, long rate) {
         machine.setRecipeType(type);
         var energyInputs = machine.getCapabilitiesFlat(IO.IN, EURecipeCapability.CAP);
         helper.assertFalse(energyInputs.isEmpty(), "Expected a loaded energy input handler");
@@ -77,7 +78,14 @@ public class ManaRecipeTest {
         var logic = machine.getRecipeLogic();
         machine.importItems.insertItem(0, new ItemStack(Items.COBBLESTONE), false);
 
+        var overclocked = OverclockingLogic.NON_PERFECT_OVERCLOCK_SUBTICK
+                .getModifier(machine, recipe, GTValues.V[GTValues.HV]).apply(recipe);
+        helper.assertValueEqual(overclocked.duration, recipe.duration, "Voltage overclocking cannot shorten a mana recipe");
+        helper.assertValueEqual(overclocked.getTickInputContents(ManaRecipeCapability.CAP),
+                recipe.getTickInputContents(ManaRecipeCapability.CAP), "Voltage overclocking preserves the mana rate");
         input.insert(rate - 1, false);
+        helper.assertValueEqual(ManaRecipeCapability.CAP.getMaxParallelByInput(machine, recipe, 8, true), 0,
+                "no parallels fit before an entire tick's mana is available");
         logic.findAndHandleRecipe();
         helper.assertFalse(logic.isActive(), "A recipe must not start with less than one tick's mana");
         helper.assertValueEqual(input.getStored(), rate - 1, "failed match does not drain its input");
@@ -88,6 +96,14 @@ public class ManaRecipeTest {
         helper.assertFalse(logic.isActive(), "A full output must block the recipe");
         helper.assertValueEqual(input.getStored(), rate * 2, "full output does not drain the input");
         output.extract(34, false);
+        helper.assertValueEqual(ManaRecipeCapability.CAP.getMaxParallelByInput(machine, recipe, 8, true), 2,
+                "mana availability caps input parallel count");
+        helper.assertValueEqual(ManaRecipeCapability.CAP.limitMaxParallelByOutput(machine, recipe, 8, true), 2,
+                "mana storage caps output parallel count");
+        machine.importItems.insertItem(0, new ItemStack(Items.COBBLESTONE, 7), false);
+        helper.assertValueEqual(ParallelLogic.getParallelAmountWithoutEU(machine, recipe, 8), 2,
+                "parallel recipe matching falls back to the largest mana budget that fits");
+        machine.importItems.extractItem(0, 7, false);
 
         logic.findAndHandleRecipe();
         helper.assertTrue(logic.isActive(), "Mana recipe should start now");

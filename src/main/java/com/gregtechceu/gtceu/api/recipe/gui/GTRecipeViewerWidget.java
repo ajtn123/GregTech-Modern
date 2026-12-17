@@ -231,7 +231,8 @@ public class GTRecipeViewerWidget extends ParentWidget<GTRecipeViewerWidget> {
 
                     updateOverclock(mouse);
                     return true;
-                }).setEnabledIf(w -> RecipeHelper.getRealEUtWithIO(baseRecipe).isInput()));
+                }).setEnabledIf(w -> !ManaRecipeCapability.hasTickMana(baseRecipe) &&
+                        RecipeHelper.getRealEUtWithIO(baseRecipe).isInput()));
     }
 
     private void updateOverclock(MouseData data) {

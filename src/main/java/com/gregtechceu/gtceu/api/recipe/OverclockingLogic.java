@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.recipe;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.capability.recipe.ManaRecipeCapability;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IOverclockMachine;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
@@ -67,6 +68,9 @@ public interface OverclockingLogic {
      */
     default @NotNull ModifierFunction getModifier(MetaMachine machine, GTRecipe recipe, long maxVoltage,
                                                   boolean shouldParallel) {
+        // Voltage overclocks only rescale EU/t. Leave mana recipes at their authored duration until
+        // an explicit mana overclock can preserve the integral mana budget for the entire operation.
+        if (ManaRecipeCapability.hasTickMana(recipe)) return ModifierFunction.IDENTITY;
         long EUt = RecipeHelper.getRealEUt(recipe).getTotalEU();
         if (EUt == 0) return ModifierFunction.IDENTITY;
 
