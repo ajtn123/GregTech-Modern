@@ -1064,6 +1064,10 @@ public class LangHandler {
         provider.add("gtceu.recipe.research", "Requires Research");
         provider.add("gtceu.recipe.scan_for_research", "Scan for Assembly Line");
         provider.add("gtceu.recipe.computation_per_tick", "Min. Computation: %s CWU/t");
+        provider.add("gtceu.recipe.mana_input", "Mana input: %s");
+        provider.add("gtceu.recipe.mana_input_per_tick", "Mana input: %s/t");
+        provider.add("gtceu.recipe.mana_output", "Mana output: %s");
+        provider.add("gtceu.recipe.mana_output_per_tick", "Mana output: %s/t");
         provider.add("gtceu.recipe.total_computation", "Computation: %s CWU");
         provider.add("gtceu.recipe.byproduct_tier", "Byproducts from %s§r+");
         provider.add("gtceu.fluid.click_to_fill",

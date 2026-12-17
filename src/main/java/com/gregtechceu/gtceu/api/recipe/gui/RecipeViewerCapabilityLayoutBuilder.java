@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 
+import brachy.modularui.api.drawable.Text;
 import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
 import brachy.modularui.integration.recipeviewer.entry.fluid.FluidStackList;
@@ -101,6 +102,13 @@ public interface RecipeViewerCapabilityLayoutBuilder {
                 .name(GTRecipeViewerWidget.capabilityWidgetName(CWURecipeCapability.CAP, io, 0));
 
         widget.textComponents.child(computationInfo);
+    };
+
+    RecipeViewerCapabilityLayoutBuilder MANA = (layout, widget, io) -> {
+        for (int i = 0; i < layout.getRecipeType().getMaxSlots(ManaRecipeCapability.CAP, io); i++) {
+            widget.textComponents.child(Text.str("").asWidget()
+                    .name(GTRecipeViewerWidget.capabilityWidgetName(ManaRecipeCapability.CAP, io, i)));
+        }
     };
 
     RecipeViewerCapabilityLayoutBuilder EU = (layout, widget, io) -> {

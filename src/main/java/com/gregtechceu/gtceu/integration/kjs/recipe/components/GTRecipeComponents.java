@@ -32,6 +32,8 @@ public class GTRecipeComponents {
     public static final ContentJS<EnergyStack.WithIO> EU = ContentJS.create(EnergyStackComponent.ENERGY_STACK, EURecipeCapability.CAP);
     public static final ContentJS<Integer> CWU = ContentJS.create(NumberComponent.NON_NEGATIVE_INT, CWURecipeCapability.CAP);
 
+    public static final ContentJS<Long> MANA = ContentJS.create(NumberComponent.NON_NEGATIVE_LONG, ManaRecipeCapability.CAP);
+
     public static final RecipeComponent<Map<RecipeCapability<?>, ChanceLogic>> CHANCE_LOGIC_MAP = new JavaMapRecipeComponent<>(RECIPE_CAPABILITY, CHANCE_LOGIC);
     // spotless:on
 
@@ -45,6 +47,7 @@ public class GTRecipeComponents {
         VALID_CAPS.put(FluidRecipeCapability.CAP, FLUID);
         VALID_CAPS.put(EURecipeCapability.CAP, EU);
         VALID_CAPS.put(CWURecipeCapability.CAP, CWU);
+        VALID_CAPS.put(ManaRecipeCapability.CAP, MANA);
 
         KJSRecipeKeyEvent event = new KJSRecipeKeyEvent();
         ModLoader.postEvent(event);

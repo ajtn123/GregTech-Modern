@@ -15,6 +15,7 @@ public class GTRecipeCapabilities {
     public final static RegistryEntry<RecipeCapability<?>, BlockStateRecipeCapability> BLOCK_STATE = register(BlockStateRecipeCapability.CAP, "Block State");
     public final static RegistryEntry<RecipeCapability<?>, EURecipeCapability> EU = register(EURecipeCapability.CAP, "GTCEu Energy");
     public final static RegistryEntry<RecipeCapability<?>, CWURecipeCapability> CWU = register(CWURecipeCapability.CAP, "Computation Work Units");
+    public final static RegistryEntry<RecipeCapability<?>, ManaRecipeCapability> MANA = register(ManaRecipeCapability.CAP, "Mana");
     //spotless:on
 
     public static void init() {}

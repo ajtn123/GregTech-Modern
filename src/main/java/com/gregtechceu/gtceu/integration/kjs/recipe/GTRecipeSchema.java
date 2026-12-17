@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.CWURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.ManaRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
@@ -217,6 +218,23 @@ public interface GTRecipeSchema {
                 inputCWU(cwu);
             } else {
                 outputCWU(-cwu);
+            }
+            perTick = lastPerTick;
+            return this;
+        }
+
+        public GTKubeRecipe MANAt(long mana) {
+            if (mana == 0 || mana == Long.MIN_VALUE) {
+                throw new KubeRuntimeException("Invalid MANAt amount " + mana + " for " + id);
+            }
+            var lastPerTick = perTick;
+            perTick = true;
+            var previous = getValue(mana > 0 ? ALL_TICK_INPUTS : ALL_TICK_OUTPUTS);
+            if (previous != null) previous.remove(ManaRecipeCapability.CAP);
+            if (mana > 0) {
+                input(ManaRecipeCapability.CAP, mana);
+            } else {
+                output(ManaRecipeCapability.CAP, -mana);
             }
             perTick = lastPerTick;
             return this;

@@ -150,11 +150,13 @@ public class GTRecipeTypeUILayout {
             getCapInfo(
                     CWURecipeCapability.CAP).recipeViewerLayoutBuilder = RecipeViewerCapabilityLayoutBuilder.COMPUTATION;
             getCapInfo(EURecipeCapability.CAP).recipeViewerLayoutBuilder = RecipeViewerCapabilityLayoutBuilder.EU;
+            getCapInfo(ManaRecipeCapability.CAP).recipeViewerLayoutBuilder = RecipeViewerCapabilityLayoutBuilder.MANA;
 
             getCapInfo(ItemRecipeCapability.CAP).capabilityWidgetBuilder = CapabilityContentBuilder.ITEM;
             getCapInfo(FluidRecipeCapability.CAP).capabilityWidgetBuilder = CapabilityContentBuilder.FLUID;
             getCapInfo(CWURecipeCapability.CAP).capabilityWidgetBuilder = CapabilityContentBuilder.COMPUTATION;
             getCapInfo(EURecipeCapability.CAP).capabilityWidgetBuilder = CapabilityContentBuilder.EU;
+            getCapInfo(ManaRecipeCapability.CAP).capabilityWidgetBuilder = CapabilityContentBuilder.MANA;
         }
 
         private CapabilityUIInfo getCapInfo(RecipeCapability<?> cap) {

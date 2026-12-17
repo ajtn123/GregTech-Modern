@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.CWURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.ManaRecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
@@ -150,6 +151,13 @@ public interface CapabilityContentBuilder {
                 else flow.child(text.asWidget().name("comp_total"));
             }
         }
+    };
+
+    CapabilityContentBuilder MANA = (widget, content, io, perTick, recipeType, recipe, chanceTier, recipeTier) -> {
+        if (!(widget instanceof TextWidget<?> text)) return;
+        String key = io == IO.IN ? "gtceu.recipe.mana_input" : "gtceu.recipe.mana_output";
+        if (perTick) key += "_per_tick";
+        text.value(Text.lang(key, FormattingUtil.formatNumbers(ManaRecipeCapability.CAP.of(content.content()))));
     };
 
     CapabilityContentBuilder EU = (widget, content, io, perTick, recipeType, recipe, chanceTier, recipeTier) -> {

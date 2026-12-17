@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.api.recipe.gui;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.capability.recipe.ManaRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
@@ -90,6 +91,14 @@ public class GTRecipeViewerWidget extends ParentWidget<GTRecipeViewerWidget> {
         recipeContentRow = uiLayout.getCustomUIBuilder() == null ? buildDefaultLayout() :
                 uiLayout.getCustomUIBuilder().buildMainRow(this, uiLayout, recipe);
 
+        if (uiLayout.getCustomUIBuilder() != null) {
+            // Custom main rows still use the recipe type's standard mana text.
+            var manaLayout = uiLayout.capabilityInfo(ManaRecipeCapability.CAP).recipeViewerLayoutBuilder;
+            if (manaLayout != null) {
+                manaLayout.createCapabilityUILayout(uiLayout, this, IO.IN);
+                manaLayout.createCapabilityUILayout(uiLayout, this, IO.OUT);
+            }
+        }
         mainColumn.child(recipeContentRow.marginTop(2).marginBottom(3));
         mainColumn.child(additionalRecipeContent.child(textComponents));
 

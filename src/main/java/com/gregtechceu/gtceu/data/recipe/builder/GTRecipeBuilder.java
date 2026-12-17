@@ -292,6 +292,24 @@ public class GTRecipeBuilder {
         return this;
     }
 
+    /** Positive mana is consumed each tick; negative mana is produced each tick. */
+    public GTRecipeBuilder MANAt(long mana) {
+        if (mana == 0 || mana == Long.MIN_VALUE) {
+            throw new IllegalArgumentException("Invalid MANAt amount " + mana + " for " + id);
+        }
+        boolean lastPerTick = perTick;
+        perTick = true;
+        if (mana > 0) {
+            tickInput.remove(ManaRecipeCapability.CAP);
+            input(ManaRecipeCapability.CAP, mana);
+        } else {
+            tickOutput.remove(ManaRecipeCapability.CAP);
+            output(ManaRecipeCapability.CAP, -mana);
+        }
+        perTick = lastPerTick;
+        return this;
+    }
+
     public GTRecipeBuilder totalCWU(int cwu) {
         this.durationIsTotalCWU(true);
         this.hideDuration(true);
