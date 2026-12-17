@@ -19,6 +19,7 @@ public class WaypointWithDimension extends Waypoint {
 
     @Override
     public boolean isDisabled() {
-        return super.isDisabled() || !dim.equals(Minecraft.getInstance().level.dimension());
+        var level = Minecraft.getInstance().level;
+        return level == null || super.isDisabled() || !dim.equals(level.dimension());
     }
 }

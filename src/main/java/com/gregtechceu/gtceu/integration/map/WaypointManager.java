@@ -59,9 +59,20 @@ public class WaypointManager {
         waypoints.remove(key);
     }
 
+    public static void onDisconnect() {
+        for (String key : Set.copyOf(waypoints.keySet())) {
+            removeWaypoint(key);
+        }
+        currentDimension = null;
+    }
+
+    public static boolean isWaypointAt(String key, ResourceKey<Level> dim, BlockPos pos) {
+        return new WaypointKey(dim, pos).equals(waypoints.get(key));
+    }
+
     public static boolean toggleWaypoint(String key, String name, int color, ResourceKey<Level> dim, BlockPos pos) {
         if (dim == null) dim = currentDimension;
-        if ((new WaypointKey(dim, pos)).equals(waypoints.get(key))) {
+        if (isWaypointAt(key, dim, pos)) {
             removeWaypoint(key);
             return false;
         }
