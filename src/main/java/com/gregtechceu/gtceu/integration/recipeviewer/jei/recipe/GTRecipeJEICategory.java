@@ -134,6 +134,7 @@ public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
             for (GTRecipeType type : machine.getRecipeTypes()) {
                 for (GTRecipeCategory category : type.getCategories()) {
                     if (!category.isXEIVisible() && !GTCEu.isDev()) continue;
+                    if (!category.acceptsCatalyst(machine)) continue;
                     registration.addRecipeCatalyst(machine.asStack(), machineType(category));
                 }
             }

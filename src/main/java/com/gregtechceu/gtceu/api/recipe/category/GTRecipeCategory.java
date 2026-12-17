@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.recipe.category;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -25,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 @Accessors(chain = true)
@@ -43,6 +45,13 @@ public class GTRecipeCategory {
     private boolean isXEIVisible = true;
     @Getter
     private final boolean isDefault;
+    @Setter
+    private Predicate<MachineDefinition> catalystFilter = machine -> true;
+
+    /** Machines can share the same recipe lookup while processing mutually exclusive subcategories. */
+    public boolean acceptsCatalyst(MachineDefinition machine) {
+        return catalystFilter.test(machine);
+    }
 
     private GTRecipeCategory(@NotNull Identifier id, @NotNull Supplier<GTRecipeType> recipeType,
                              boolean isDefault) {
