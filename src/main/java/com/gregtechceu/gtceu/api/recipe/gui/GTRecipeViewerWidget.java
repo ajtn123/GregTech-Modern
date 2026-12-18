@@ -91,13 +91,11 @@ public class GTRecipeViewerWidget extends ParentWidget<GTRecipeViewerWidget> {
         recipeContentRow = uiLayout.getCustomUIBuilder() == null ? buildDefaultLayout() :
                 uiLayout.getCustomUIBuilder().buildMainRow(this, uiLayout, recipe);
 
-        if (uiLayout.getCustomUIBuilder() != null) {
-            // Custom main rows still use the recipe type's standard mana text.
-            var manaLayout = uiLayout.capabilityInfo(ManaRecipeCapability.CAP).recipeViewerLayoutBuilder;
-            if (manaLayout != null) {
-                manaLayout.createCapabilityUILayout(uiLayout, this, IO.IN);
-                manaLayout.createCapabilityUILayout(uiLayout, this, IO.OUT);
-            }
+        // Mana text follows the loaded recipe, even for scripts and stock GT recipe types.
+        var manaLayout = uiLayout.capabilityInfo(ManaRecipeCapability.CAP).recipeViewerLayoutBuilder;
+        if (manaLayout != null) {
+            manaLayout.createCapabilityUILayout(uiLayout, this, IO.IN);
+            manaLayout.createCapabilityUILayout(uiLayout, this, IO.OUT);
         }
         mainColumn.child(recipeContentRow.marginTop(2).marginBottom(3));
         mainColumn.child(additionalRecipeContent.child(textComponents));
@@ -122,17 +120,25 @@ public class GTRecipeViewerWidget extends ParentWidget<GTRecipeViewerWidget> {
                         .get(uiLayout, DoubleValue.simulateProgress(2000), null))
                 .child(outputColumn);
         for (var entry : recipeType.maxInputs.object2IntEntrySet()) {
+            if (entry.getKey() == ManaRecipeCapability.CAP) continue; // Added from the recipe above.
             var layoutFunc = uiLayout.capabilityInfo(entry.getKey()).recipeViewerLayoutBuilder;
             if (layoutFunc == null || entry.getIntValue() == 0) continue;
             layoutFunc.createCapabilityUILayout(uiLayout, this, IO.IN);
         }
 
         for (var entry : recipeType.maxOutputs.object2IntEntrySet()) {
+            if (entry.getKey() == ManaRecipeCapability.CAP) continue; // Added from the recipe above.
             var layoutFunc = uiLayout.capabilityInfo(entry.getKey()).recipeViewerLayoutBuilder;
             if (layoutFunc == null || entry.getIntValue() == 0) continue;
             layoutFunc.createCapabilityUILayout(uiLayout, this, IO.OUT);
         }
         return row;
+    }
+
+    int manaRows(IO io) {
+        var cap = ManaRecipeCapability.CAP;
+        return io == IO.IN ? baseRecipe.getInputContents(cap).size() + baseRecipe.getTickInputContents(cap).size() :
+                baseRecipe.getOutputContents(cap).size() + baseRecipe.getTickOutputContents(cap).size();
     }
 
     public static String capabilityWidgetName(RecipeCapability<?> cap, IO io, int index) {

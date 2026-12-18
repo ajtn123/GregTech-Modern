@@ -105,7 +105,7 @@ public interface RecipeViewerCapabilityLayoutBuilder {
     };
 
     RecipeViewerCapabilityLayoutBuilder MANA = (layout, widget, io) -> {
-        for (int i = 0; i < layout.getRecipeType().getMaxSlots(ManaRecipeCapability.CAP, io); i++) {
+        for (int i = 0; i < widget.manaRows(io); i++) {
             widget.textComponents.child(Text.str("").asWidget()
                     .name(GTRecipeViewerWidget.capabilityWidgetName(ManaRecipeCapability.CAP, io, i)));
         }
