@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
+import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.steam.SteamEnergyRecipeHandler;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
@@ -79,8 +80,9 @@ public class SteamParallelMultiblockMachine extends WorkableMultiblockMachine im
                 if (!hl.isValid(IO.IN)) continue;
                 for (var fluidHandler : hl.getCapability(FluidRecipeCapability.CAP)) {
                     if (!(fluidHandler instanceof NotifiableFluidTank nft)) continue;
-                    if (nft.isFluidValid(0, GTMaterials.Steam.getFluid(1))) {
-                        steamEnergy = new SteamEnergyRecipeHandler(nft, getConversionRate());
+                    var handler = createSteamEnergy(part, nft);
+                    if (handler != null) {
+                        steamEnergy = handler;
                         addHandlerList(RecipeHandlerList.of(IO.IN, steamEnergy));
                         return;
                     }
@@ -92,6 +94,17 @@ public class SteamParallelMultiblockMachine extends WorkableMultiblockMachine im
                     new PatternStringError(Component.translatable("gtceu.predicate_error.steam.missing_steam_hatch")));
             invalidateStructure(substructureName);
         }
+    }
+
+    /**
+     * @param part a part with the steam ability
+     * @param tank one of its tanks
+     * @return what pays for recipes out of the tank, or null if this machine cannot run on what the tank holds
+     */
+    @Nullable
+    protected SteamEnergyRecipeHandler createSteamEnergy(MultiblockPartMachine part, NotifiableFluidTank tank) {
+        if (!tank.isFluidValid(0, GTMaterials.Steam.getFluid(1))) return null;
+        return new SteamEnergyRecipeHandler(tank, getConversionRate());
     }
 
     public double getConversionRate() {
