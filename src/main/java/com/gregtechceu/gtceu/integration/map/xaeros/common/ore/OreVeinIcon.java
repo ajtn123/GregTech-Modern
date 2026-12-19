@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.integration.map.xaeros.common.ore;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconType;
+import com.gregtechceu.gtceu.client.util.RenderUtil;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.integration.map.layer.builtin.OreRenderLayer;
 
@@ -24,6 +25,9 @@ import org.joml.Matrix4f;
  */
 public final class OreVeinIcon {
 
+    private static final int DEPLETED_COLOR = 0xFF222222;
+    private static final float DEPLETED_BLEND = 0.875f;
+
     private OreVeinIcon() {}
 
     /**
@@ -36,15 +40,16 @@ public final class OreVeinIcon {
         int size = ConfigHolder.INSTANCE.compat.minimap.oreIconSize;
         float half = size / 2f;
         Material material = OreRenderLayer.getMaterial(element.getVein());
+        boolean depleted = element.getVein().depleted();
         MaterialIconSet iconSet = material == null ? MaterialIconSet.DULL.value() : material.getMaterialIconSet();
-        int primaryColor = material == null ? 0xFFFFFFFF : material.getMaterialARGB() | 0xFF000000;
+        int primaryColor = tint(material == null ? 0xFFFFFFFF : material.getMaterialARGB(), depleted);
         Matrix4f pose = poseStack.last().pose();
 
         sprite(pose, buffers, MaterialIconType.rawOre.getItemTexturePath(iconSet, true), -half, -half, half, half,
                 primaryColor);
         if (secondaryLayer && material != null) {
             sprite(pose, buffers, MaterialIconType.rawOre.getItemTexturePath(iconSet, "secondary", true),
-                    -half, -half, half, half, material.getMaterialSecondaryARGB() | 0xFF000000);
+                    -half, -half, half, half, tint(material.getMaterialSecondaryARGB(), depleted));
         }
 
         int borderColor = ConfigHolder.INSTANCE.compat.minimap.getBorderColor(primaryColor);
@@ -56,6 +61,12 @@ public final class OreVeinIcon {
             rect(pose, consumer, -half, -half, -half + thickness, half, borderColor);
             rect(pose, consumer, half - thickness, -half, half, half, borderColor);
         }
+    }
+
+    /** @return the opaque color, darkened for a vein the player marked as depleted */
+    private static int tint(int color, boolean depleted) {
+        color |= 0xFF000000;
+        return depleted ? RenderUtil.interpolateColor(color, DEPLETED_COLOR, DEPLETED_BLEND) | 0xFF000000 : color;
     }
 
     private static void sprite(Matrix4f pose, MultiBufferSource buffers, Identifier texture,
