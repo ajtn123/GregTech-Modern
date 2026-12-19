@@ -149,6 +149,7 @@ public class DualHatchPartMachine extends ItemBusPartMachine {
         if (getLevel().getBlockEntity(blockPos) instanceof DualHatchPartMachine newMachine) {
             newMachine.setFrontFacing(this.getFrontFacing());
             newMachine.setUpwardsFacing(this.getUpwardsFacing());
+            newMachine.setPaintingColor(this.getPaintingColor());
             for (int i = 0; i < this.tank.getTanks(); i++) {
                 newMachine.tank.setFluidInTank(i, this.tank.getFluidInTank(i));
             }

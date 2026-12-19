@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.blockentity.IPaintable;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.item.component.IDurabilityBar;
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
+import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.pipenet.IPipeNode;
 import com.gregtechceu.gtceu.common.data.GTSoundEntries;
 import com.gregtechceu.gtceu.config.ConfigHolder;
@@ -464,6 +465,11 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
     private static final TriPredicate<IPaintable, IPaintable, Direction> paintablePredicate = (parent, child, dir) -> {
         if (parent == null) return true;
         if (!parent.getClass().equals(child.getClass())) {
+            return false;
+        }
+        // Many machines share a class. A chain only follows the same machine.
+        if (parent instanceof MetaMachine first && child instanceof MetaMachine second &&
+                first.getDefinition() != second.getDefinition()) {
             return false;
         }
         return parent.getPaintingColor() == child.getPaintingColor();
