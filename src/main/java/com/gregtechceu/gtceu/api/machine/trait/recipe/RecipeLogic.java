@@ -16,6 +16,7 @@ import com.gregtechceu.gtceu.api.recipe.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.ConsumedInputsData;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
+import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.sound.AutoReleasedSound;
@@ -70,6 +71,15 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
     @Getter
     @SaveField
     private double upgradeEnergy = 1;
+
+    /**
+     * GTO: the EU per tick that displays show for the running recipe. A logic that runs several recipes at once adds
+     * them up.
+     */
+    public EnergyStack.WithIO getDisplayEUt() {
+        return lastUnrolledRecipe == null ? EnergyStack.WithIO.EMPTY :
+                RecipeHelper.getRealEUtWithIO(lastUnrolledRecipe);
+    }
 
     /** Requote the next job only. Never change a job whose inputs have already been consumed. */
     public void setUpgrades(double duration, double energy) {

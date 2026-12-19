@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.machine.steam.SimpleSteamMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
-import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.client.util.TooltipHelper;
 import com.gregtechceu.gtceu.common.machine.multiblock.steam.SteamParallelMultiblockMachine;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
@@ -44,10 +43,8 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
             }
         }
         var recipeInfo = new CompoundTag();
-        var recipe = capability.getLastUnrolledRecipe();
-        if (recipe != null) {
-            var EUt = RecipeHelper.getRealEUtWithIO(recipe);
-
+        var EUt = capability.getDisplayEUt();
+        if (!EUt.isEmpty()) {
             recipeInfo.putLong("EUt", EUt.getTotalEU());
             recipeInfo.putLong("voltage", getVoltage(capability));
             recipeInfo.putBoolean("isInput", EUt.isInput());
