@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
@@ -74,6 +75,15 @@ public abstract class VeinGenerator {
     @HideFromJS
     public abstract Map<BlockPos, OreBlockPlacer> generate(WorldGenLevel level, RandomSource random,
                                                            GTOreDefinition entry, BlockPos origin);
+
+    /**
+     * The horizontal size that chunks use to decide how far away to look for this vein.
+     * Every chunk in every dimension searches as far as the largest vein, so a size beyond the real extent slows all terrain.
+     */
+    @HideFromJS
+    public int getSearchSize(IntProvider clusterSize) {
+        return (clusterSize.minInclusive() + clusterSize.maxInclusive()) / 2;
+    }
 
     @HideFromJS
     public abstract VeinGenerator build();

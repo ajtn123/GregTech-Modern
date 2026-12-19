@@ -16,6 +16,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -82,6 +83,7 @@ public class DikeVeinGenerator extends VeinGenerator {
         int size = entry.clusterSize().sample(random);
 
         int radius = Mth.ceil(size / 2f);
+        int reach = Math.min(radius, getReach(radius));
 
         int xPos = chunkPos.getMinBlockX() + level.getRandom().nextInt(16);
         int zPos = chunkPos.getMinBlockZ() + level.getRandom().nextInt(16);
@@ -92,8 +94,8 @@ public class DikeVeinGenerator extends VeinGenerator {
         BlockPos basePos = new BlockPos(xPos, yBottom, zPos);
 
         for (int dY = yBottom; dY <= yTop; dY++) {
-            for (int dX = -radius; dX <= radius; dX++) {
-                for (int dZ = -radius; dZ <= radius; dZ++) {
+            for (int dX = -reach; dX <= reach; dX++) {
+                for (int dZ = -reach; dZ <= reach; dZ++) {
                     float dist = (dX * dX) + (dZ * dZ);
                     if (dist > radius * 2) {
                         continue;
@@ -110,6 +112,16 @@ public class DikeVeinGenerator extends VeinGenerator {
         }
 
         return generatedBlocks;
+    }
+
+    /** A dike's radius bounds the squared distance from its center, so it is much narrower than its cluster size. */
+    private static int getReach(int radius) {
+        return Mth.ceil(Math.sqrt(radius * 2.0));
+    }
+
+    @Override
+    public int getSearchSize(IntProvider clusterSize) {
+        return 2 * getReach(Mth.ceil(clusterSize.maxInclusive() / 2f));
     }
 
     private void placeBlock(

@@ -108,11 +108,9 @@ public class GTOreVeins {
     public static final ResourceKey<GTOreDefinition> SAPPHIRE_VEIN = create(GTCEu.id("sapphire"));
 
     public static void updateLargestVeinSize(HolderLookup.RegistryLookup<GTOreDefinition> lookup) {
-        // map to average of min & max values.
         GTOreVeins.largestVeinSize = lookup.listElements()
                 .map(Holder::value)
-                .map(GTOreDefinition::clusterSize)
-                .mapToInt(intProvider -> (intProvider.minInclusive() + intProvider.maxInclusive()) / 2)
+                .mapToInt(definition -> definition.veinGenerator().getSearchSize(definition.clusterSize()))
                 .max()
                 .orElse(0);
 
