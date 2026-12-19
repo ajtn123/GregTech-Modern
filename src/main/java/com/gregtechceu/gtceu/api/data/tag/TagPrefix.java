@@ -1107,6 +1107,7 @@ public class TagPrefix {
     @Setter
     private BiConsumer<Material, List<Component>> tooltip;
 
+    // Insertion order: the suppliers hash by identity, so a HashSet would reorder the items of material tags
     private final Map<Material, Collection<Supplier<? extends ItemLike>>> ignoredMaterials = new HashMap<>();
     private final Object2FloatMap<Material> materialAmounts = new Object2FloatOpenHashMap<>();
 
@@ -1272,7 +1273,7 @@ public class TagPrefix {
     }
 
     public void setIgnored(Material material, Collection<Supplier<? extends ItemLike>> items) {
-        ignoredMaterials.computeIfAbsent(material, m -> new HashSet<>()).addAll(items);
+        ignoredMaterials.computeIfAbsent(material, m -> new LinkedHashSet<>()).addAll(items);
         if (!items.isEmpty()) {
             ItemMaterialData.registerMaterialEntries(items, this, material);
         }
@@ -1318,7 +1319,7 @@ public class TagPrefix {
     }
 
     public void setIgnored(Material material) {
-        ignoredMaterials.computeIfAbsent(material, m -> new HashSet<>());
+        ignoredMaterials.computeIfAbsent(material, m -> new LinkedHashSet<>());
     }
 
     public void setIgnored(Holder<Material> material) {
