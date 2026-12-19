@@ -285,6 +285,7 @@ public class CommonProxy {
 
     @SubscribeEvent
     public static void addSpoilTransferModifier(ModifyMachineEvent event) {
+        if (!SpoilUtils.spoilageEnabled()) return;
         event.getBuilder().addRecipeModifier(GTRecipeModifiers.SPOILAGE_TRANSFER);
     }
 

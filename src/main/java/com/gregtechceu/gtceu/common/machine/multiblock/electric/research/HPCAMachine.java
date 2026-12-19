@@ -655,7 +655,8 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
         }
 
         public RichTooltip getComponentTooltip(int index) {
-            if (components.size() <= index) {
+            // Tooltip lines of a stack can only be built on the client
+            if (controller == null || !controller.isRemote() || components.size() <= index) {
                 return new RichTooltip();
             }
             if (components.get(index).getMachine() instanceof HPCAComponentPartMachine componentPartMachine) {
