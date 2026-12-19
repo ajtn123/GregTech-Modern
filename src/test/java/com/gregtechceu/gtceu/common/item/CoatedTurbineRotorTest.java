@@ -139,6 +139,19 @@ public class CoatedTurbineRotorTest {
             stack = behaviour.applyRotorDamage(stack, 8);
             helper.assertValueEqual(behaviour.getPartDamage(stack), 6, "Rotor damage with Unbreaking III");
             helper.assertValueEqual(behaviour.getCoatDamage(stack), 6, "Coating damage with Unbreaking III");
+
+            // Mending restores up to 10 per level, to both
+            helper.assertValueEqual(behaviour.getMendingRepair(stack), 0, "Repair without Mending");
+            var mending = enchantments.getOrThrow(Enchantments.MENDING);
+            helper.assertTrue(stack.supportsEnchantment(mending) &&
+                    !stack.supportsEnchantment(enchantments.getOrThrow(Enchantments.SHARPNESS)),
+                    "A magical coating takes Mending but not Sharpness");
+            stack.enchant(mending, 1);
+            behaviour.setCoatDamage(stack, 25);
+            helper.assertValueEqual(behaviour.getMendingRepair(stack), 10, "Repair with Mending I");
+            behaviour.repair(stack, 10);
+            helper.assertValueEqual(behaviour.getPartDamage(stack), 0, "Repaired rotor damage");
+            helper.assertValueEqual(behaviour.getCoatDamage(stack), 15, "Repaired coating damage");
         } finally {
             flags.remove(MaterialFlags.MAGICAL);
         }

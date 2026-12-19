@@ -5948,6 +5948,7 @@
   "metaitem.tool.tooltip.rotor.coating.tooltip.4.magic": "Magical coatings also give the rotor enchantable properties, but the enchantment properties will become invalid after the coating durability is exhausted",
   "metaitem.tool.tooltip.rotor.coating.tooltip.5.magic": "Durability enchantment gives the rotor a chance to no longer consume coating durability, up to level 3, with the same formula as the original enchantment",
   "metaitem.tool.tooltip.rotor.coating.tooltip.6.magic": "Efficiency enchantment increases rotor efficiency by an additional 10% per level (Independent Multiplication Area), up to level 5",
+  "metaitem.tool.tooltip.rotor.coating.tooltip.7.magic": "Mending lets a running large turbine repair the rotor and its coating with experience fluid, up to 10 durability per level each second. Each point of durability takes 100 mB, ten times the usual cost",
   "metaitem.tool.tooltip.rotor.coating.tooltip.8.magic": "Power enchantment increases rotor power generation by an additional 5% per level (Independent Multiplication Area), up to level 5",
   "metaitem.tool.tooltip.rotor.coating_durability": "§aCoating Durability: %s / %s",
   "metaitem.tool.tooltip.rotor.efficiency": "Turbine Efficiency: §9%d%%",

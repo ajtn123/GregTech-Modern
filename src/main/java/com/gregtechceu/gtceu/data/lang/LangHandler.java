@@ -360,6 +360,8 @@ public class LangHandler {
                 "Durability enchantment gives the rotor a chance to no longer consume coating durability, up to level 3, with the same formula as the original enchantment");
         provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.6.magic",
                 "Efficiency enchantment increases rotor efficiency by an additional 10% per level (Independent Multiplication Area), up to level 5");
+        provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.7.magic",
+                "Mending lets a running large turbine repair the rotor and its coating with experience fluid, up to 10 durability per level each second. Each point of durability takes 100 mB, ten times the usual cost");
         provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.8.magic",
                 "Power enchantment increases rotor power generation by an additional 5% per level (Independent Multiplication Area), up to level 5");
         provider.add("item.gtceu.ulv_voltage_coil.tooltip", "Primitive Coil");

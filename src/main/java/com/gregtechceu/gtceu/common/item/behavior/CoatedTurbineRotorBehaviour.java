@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.item.behavior;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
+import com.gregtechceu.gtceu.api.item.component.IEnchantableItem;
 import com.gregtechceu.gtceu.api.item.datacomponents.RotorCoating;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTItems;
@@ -12,6 +13,7 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -40,11 +42,17 @@ import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.turbineBlade;
  * <li>An ordinary coating takes each bit of wear instead of the rotor with a 95% chance, until it is worn out.</li>
  * <li>A {@linkplain MaterialFlags#MAGICAL magical} coating does not protect the rotor. It adds 30% of the coating's
  * own rotor efficiency and power above 100%, and wears along with the rotor. Unbreaking (up to III) reduces that wear,
- * Efficiency adds 10% efficiency per level and Power 5% power per level (up to V each), as separate multipliers.</li>
+ * Efficiency adds 10% efficiency per level and Power 5% power per level (up to V each), as separate multipliers.
+ * Mending lets a large turbine repair the rotor with experience fluid, as GTOCore's turbines do.</li>
  * </ul>
  * A worn-out coating comes off, leaving a plain rotor with the same damage.
  */
-public class CoatedTurbineRotorBehaviour extends TurbineRotorBehaviour {
+public class CoatedTurbineRotorBehaviour extends TurbineRotorBehaviour implements IEnchantableItem {
+
+    /** The durability each level of Mending restores at once. */
+    public static final int MENDING_PER_LEVEL = 10;
+    /** The experience fluid, in mB, that restores one durability: ten times what Mending costs a tool. */
+    public static final int MENDING_FLUID = 100;
 
     /** The coating a rotor without coating data is treated as having. */
     private static Material defaultCoating() {
@@ -142,6 +150,27 @@ public class CoatedTurbineRotorBehaviour extends TurbineRotorBehaviour {
         return (int) ((super.getRotorPower(stack) + getRotorBonusPower(stack)) * (1.0 + getEnchBonusPower(stack)));
     }
 
+    /** Only a magical coating makes use of enchantments, and only of these. */
+    @Override
+    public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
+        return isCoatingMagical(stack) && (enchantment.is(Enchantments.EFFICIENCY) ||
+                enchantment.is(Enchantments.POWER) || enchantment.is(Enchantments.UNBREAKING) ||
+                enchantment.is(Enchantments.MENDING));
+    }
+
+    /** The durability Mending would restore now; 0 without Mending, without wear or with an ordinary coating. */
+    public int getMendingRepair(ItemStack stack) {
+        if (!isCoatingMagical(stack)) return 0;
+        return Math.min(enchantmentLevel(stack, Enchantments.MENDING) * MENDING_PER_LEVEL,
+                Math.max(getPartDamage(stack), getCoatDamage(stack)));
+    }
+
+    /** Restores durability to both the rotor and its coating. */
+    public void repair(ItemStack stack, int amount) {
+        super.setPartDamage(stack, Math.max(0, getPartDamage(stack) - amount));
+        setCoatDamage(stack, Math.max(0, getCoatDamage(stack) - amount));
+    }
+
     // Wear
 
     /**
@@ -237,8 +266,7 @@ public class CoatedTurbineRotorBehaviour extends TurbineRotorBehaviour {
             tooltip.add(Component.translatable("metaitem.tool.tooltip.rotor.coating.tooltip." + line + suffix));
         }
         if (magical) {
-            // GTO's line 7 describes GTOCore's Mending repair, which GT does not have
-            for (int line : new int[] { 3, 4, 5, 6, 8 }) {
+            for (int line = 3; line < 9; line++) {
                 tooltip.add(Component.translatable("metaitem.tool.tooltip.rotor.coating.tooltip." + line + suffix));
             }
         }

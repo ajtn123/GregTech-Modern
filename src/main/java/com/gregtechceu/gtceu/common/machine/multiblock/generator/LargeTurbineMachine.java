@@ -2,23 +2,31 @@ package com.gregtechceu.gtceu.common.machine.multiblock.generator;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.ITieredMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
+import com.gregtechceu.gtceu.common.item.behavior.CoatedTurbineRotorBehaviour;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.RotorHolderPartMachine;
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
+import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
@@ -211,6 +219,37 @@ public class LargeTurbineMachine extends WorkableElectricMultiblockMachine imple
     //////////////////////////////////////
     // ****** Recipe Logic *******//
     //////////////////////////////////////
+
+    @Override
+    public boolean onWorking() {
+        if (!super.onWorking()) return false;
+        if (getOffsetTimer() % 20 == 0) mendRotors();
+        return true;
+    }
+
+    /** GTO: rotors with a magical coating and Mending are repaired with experience fluid from the input hatches. */
+    public void mendRotors() {
+        for (MultiblockPartMachine part : getParts()) {
+            if (!(part instanceof RotorHolderPartMachine holder)) continue;
+            var rotor = holder.getRotorStack();
+            var coated = CoatedTurbineRotorBehaviour.getCoatedBehaviour(rotor);
+            int repair = coated == null ? 0 : coated.getMendingRepair(rotor);
+            if (repair > 0 && takeExperience(repair * CoatedTurbineRotorBehaviour.MENDING_FLUID)) {
+                var repaired = rotor.copy();
+                coated.repair(repaired, repair);
+                holder.setRotorStack(repaired);
+            }
+        }
+    }
+
+    private boolean takeExperience(int amount) {
+        var fluids = BuiltInRegistries.FLUID.get(Tags.Fluids.EXPERIENCE).orElse(null);
+        if (fluids == null || fluids.size() == 0) return false;
+        var cost = GTRecipeBuilder.ofRaw()
+                .inputFluids(new SizedFluidIngredient(FluidIngredient.of(fluids), amount)).build();
+        return RecipeHelper.matchContents(this, cost).isSuccess() &&
+                RecipeHelper.handleRecipeIO(this, cost, IO.IN, recipeLogic.getChanceCaches()).isSuccess();
+    }
 
     /**
      * Recipe Modifier for <b>Large Turbine Multiblocks</b> - can be used as a valid {@link RecipeModifier}
