@@ -68,7 +68,7 @@ public class PotionFluid extends BaseFlowingFluid {
         @Override
         public @NotNull Component getDescription(FluidStack stack) {
             return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY)
-                    .getName(this.getDescriptionId() + ".effect.");
+                    .getName(Items.POTION.getDescriptionId() + ".effect.");
         }
     }
 }

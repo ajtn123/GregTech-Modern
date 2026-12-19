@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.fluid.potion;
 
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.common.data.GTFluids;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
@@ -24,23 +25,23 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.util.AttributeUtil;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.crafting.DataComponentFluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.CompoundFluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
 import lombok.experimental.ExtensionMethod;
+import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 
 @ExtensionMethod(SizedIngredientExtensions.class)
@@ -65,30 +66,19 @@ public class PotionFluidHelper {
         return FluidIngredient.of(stack);
     }
 
-    /** @return the potion contents a component ingredient matches */
-    private static PotionContents potionContents(DataComponentIngredient component) {
-        Optional<? extends PotionContents> contents = component.components()
-                .getPatch(DataComponents.POTION_CONTENTS);
-        return contents != null && contents.isPresent() ? contents.get() : PotionContents.EMPTY;
-    }
-
-    public static SizedFluidIngredient getPotionFluidIngredientFrom(Ingredient potion, int amount) {
-        if (potion.getCustomIngredient() instanceof DataComponentIngredient component &&
-                component.componentsExhaustive()) {
-            return new SizedFluidIngredient(DataComponentFluidIngredient.of(false,
-                    DataComponents.POTION_CONTENTS,
-                    potionContents(component),
-                    GTFluids.POTION.get()), amount);
-        }
-
-        List<FluidStack> fluids = new ArrayList<>();
+    /**
+     * @return an ingredient for the fluids of every potion the item ingredient accepts, or null if it accepts none
+     */
+    public static @Nullable SizedFluidIngredient getPotionFluidIngredientFrom(Ingredient potion, int amount) {
+        Set<FluidIngredient> fluids = new LinkedHashSet<>();
         for (ItemStack stack : SizedIngredientExtensions.getItems(potion)) {
             FluidStack fluidStack = getFluidFromPotionItem(stack, amount);
             if (!fluidStack.isEmpty()) {
-                fluids.add(fluidStack);
+                fluids.add(RecipeHelper.makeFluidIngredient(fluidStack));
             }
         }
-        return new SizedFluidIngredient(FluidIngredient.of(fluids.toArray(FluidStack[]::new)), amount);
+        if (fluids.isEmpty()) return null;
+        return new SizedFluidIngredient(CompoundFluidIngredient.of(List.copyOf(fluids)), amount);
     }
 
     public static FluidStack getFluidFromPotionItem(ItemStack stack, int amount) {

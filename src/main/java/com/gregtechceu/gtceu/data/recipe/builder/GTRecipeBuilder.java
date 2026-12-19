@@ -871,7 +871,7 @@ public class GTRecipeBuilder {
     }
 
     public GTRecipeBuilder chancedOutput(FluidStack stack, int chance) {
-        return chancedOutput(SizedIngredientExtensions.sizedOf(stack), chance);
+        return chancedOutput(RecipeHelper.makeOutputSizedFluidIngredient(stack), chance);
     }
 
     public GTRecipeBuilder chancedOutput(TagPrefix tag, Material mat, int chance) {
@@ -1135,12 +1135,13 @@ public class GTRecipeBuilder {
     }
 
     public GTRecipeBuilder outputFluids(FluidStack output) {
-        return output(FluidRecipeCapability.CAP, SizedIngredientExtensions.sizedOf(output));
+        return output(FluidRecipeCapability.CAP, RecipeHelper.makeOutputSizedFluidIngredient(output));
     }
 
     public GTRecipeBuilder outputFluids(FluidStack... outputs) {
         return output(FluidRecipeCapability.CAP,
-                Arrays.stream(outputs).map(SizedIngredientExtensions::sizedOf).toArray(SizedFluidIngredient[]::new));
+                Arrays.stream(outputs).map(RecipeHelper::makeOutputSizedFluidIngredient)
+                        .toArray(SizedFluidIngredient[]::new));
     }
 
     public GTRecipeBuilder outputFluids(SizedFluidIngredient... outputs) {
@@ -1163,7 +1164,7 @@ public class GTRecipeBuilder {
     }
 
     public GTRecipeBuilder outputFluidsRanged(FluidStack output, IntProvider intProvider) {
-        return outputFluidsRanged(FluidIngredient.of(output), intProvider);
+        return outputFluidsRanged(RecipeHelper.makeOutputFluidIngredient(output), intProvider);
     }
 
     //////////////////////////////////////

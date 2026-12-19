@@ -28,6 +28,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.crafting.DataComponentFluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
@@ -454,6 +455,21 @@ public class RecipeHelper {
             return TagUtil.fluidIngredient(tagKey);
         } else {
             return ExDataComponentFluidIngredient.of(true, stack.getComponents(), tagKey);
+        }
+    }
+
+    public static SizedFluidIngredient makeOutputSizedFluidIngredient(FluidStack stack) {
+        return new SizedFluidIngredient(makeOutputFluidIngredient(stack), stack.getAmount());
+    }
+
+    /**
+     * Output ingredients name the fluid itself rather than its tag, and keep its data components.
+     */
+    public static FluidIngredient makeOutputFluidIngredient(FluidStack stack) {
+        if (stack.isComponentsPatchEmpty()) {
+            return FluidIngredient.of(stack.getFluid());
+        } else {
+            return DataComponentFluidIngredient.of(false, stack);
         }
     }
 

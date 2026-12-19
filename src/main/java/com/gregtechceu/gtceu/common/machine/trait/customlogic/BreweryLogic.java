@@ -9,6 +9,8 @@ import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.fluid.potion.PotionFluidHelper;
 import com.gregtechceu.gtceu.core.mixins.PotionBrewingAccessor;
@@ -24,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.brewing.BrewingRecipe;
 import net.neoforged.neoforge.common.brewing.IBrewingRecipe;
@@ -53,8 +56,12 @@ public enum BreweryLogic implements GTRecipeType.ICustomRecipeLogic {
             .memoize(fluid -> TagUtil.createFluidTag(BuiltInRegistries.FLUID.getKey(fluid).getPath()));
     private static final Function<PotionBrewing.Mix<Potion>, FluidStack> MIX_INPUTS = Util
             .memoize(mix -> PotionFluidHelper.getFluidFromPotion(mix.from(), PotionFluidHelper.MB_PER_RECIPE));
-    private static final Function<BrewingRecipe, SizedFluidIngredient> BREW_INGREDIENTS = Util.memoize(
-            brew -> PotionFluidHelper.getPotionFluidIngredientFrom(brew.getInput(), PotionFluidHelper.MB_PER_RECIPE));
+    /** Null for brewing recipes that do not turn a potion into another potion. */
+    private static final Function<BrewingRecipe, @Nullable SizedFluidIngredient> BREW_INGREDIENTS = Util.memoize(
+            brew -> PotionFluidHelper.getFluidFromPotionItem(brew.getOutput(), PotionFluidHelper.MB_PER_RECIPE)
+                    .isEmpty() ? null :
+                            PotionFluidHelper.getPotionFluidIngredientFrom(brew.getInput(),
+                                    PotionFluidHelper.MB_PER_RECIPE));
 
     @Override
     public @Nullable GTRecipe createCustomRecipe(IRecipeCapabilityHolder holder) {
@@ -105,7 +112,7 @@ public enum BreweryLogic implements GTRecipeType.ICustomRecipeLogic {
                     SizedFluidIngredient fromFluid = BREW_INGREDIENTS.apply(brew);
 
                     for (var fluidStack : fluidStacks) {
-                        if (fromFluid.test(fluidStack)) {
+                        if (fromFluid != null && fromFluid.test(fluidStack)) {
                             return forgePotionRecipe(brew, fromFluid);
                         }
                     }
@@ -157,7 +164,7 @@ public enum BreweryLogic implements GTRecipeType.ICustomRecipeLogic {
 
             for (var fluidStack : fluidStacks) {
                 SizedFluidIngredient fromFluid = BREW_INGREDIENTS.apply(brew);
-                if (fromFluid.test(fluidStack)) {
+                if (fromFluid != null && fromFluid.test(fluidStack)) {
                     if (brewsWithIngredient.contains(brew)) {
                         return forgePotionRecipe(brew, fromFluid);
                     } else {
@@ -206,7 +213,7 @@ public enum BreweryLogic implements GTRecipeType.ICustomRecipeLogic {
 
                     for (var brew : brewsWithIngredient) {
                         SizedFluidIngredient fromFluid = BREW_INGREDIENTS.apply(brew);
-                        if (fromFluid.test(fluidStack)) {
+                        if (fromFluid != null && fromFluid.test(fluidStack)) {
                             return forgePotionRecipe(brew, fromFluid);
                         }
                     }
@@ -284,57 +291,59 @@ public enum BreweryLogic implements GTRecipeType.ICustomRecipeLogic {
 
     @Override
     public void buildRepresentativeRecipes() {
-        int index = 0;
         for (PotionBrewing.Mix<Potion> mix : ((PotionBrewingAccessor) getPotionBrewing()).getPotionMixes()) {
+            if (SizedIngredientExtensions.hasNoItems(mix.ingredient())) continue;
             FluidStack fromFluid = PotionFluidHelper.getFluidFromPotion(mix.from(),
                     PotionFluidHelper.MB_PER_RECIPE);
-            FluidStack toFluid = PotionFluidHelper.getFluidFromPotion(mix.to(), PotionFluidHelper.MB_PER_RECIPE);
 
-            GTRecipe recipe = GTRecipeTypes.BREWING_RECIPES
-                    .recipeBuilder("potion_vanilla_" + potionName(Optional.of(mix.to())) + "_" + index++)
-                    .inputItems(mix.ingredient())
-                    .inputFluids(fromFluid)
-                    .outputFluids(toFluid)
-                    .duration(400)
-                    // is this a good voltage?
-                    .EUt(VHA[MV])
-                    .build();
-            // for EMI to detect it's a synthetic recipe (not ever in JSON)
-            recipe.setId(recipe.getId().withPrefix("/"));
-            GTRecipeTypes.BREWING_RECIPES.addToMainCategory(recipe);
+            addRepresentative("vanilla", mix.from().getRegisteredName(), mix.to().getRegisteredName(),
+                    mix.ingredient(), RecipeHelper.makeSizedFluidIngredient(fromFluid),
+                    PotionFluidHelper.getFluidFromPotion(mix.to(), PotionFluidHelper.MB_PER_RECIPE));
         }
 
         for (IBrewingRecipe brewingRecipe : getPotionBrewing().getRecipes()) {
             if (!(brewingRecipe instanceof BrewingRecipe impl) ||
-                    !impl.getOutput().has(DataComponents.POTION_CONTENTS)) {
+                    SizedIngredientExtensions.hasNoItems(impl.getIngredient())) {
                 continue;
             }
 
-            SizedFluidIngredient fromFluid = PotionFluidHelper.getPotionFluidIngredientFrom(impl.getInput(),
-                    PotionFluidHelper.MB_PER_RECIPE);
+            SizedFluidIngredient fromFluid = BREW_INGREDIENTS.apply(impl);
             FluidStack toFluid = PotionFluidHelper.getFluidFromPotionItem(impl.getOutput(),
                     PotionFluidHelper.MB_PER_RECIPE);
+            if (fromFluid == null || toFluid.isEmpty()) continue;
 
-            String name = toFluid.getFluid().builtInRegistryHolder().key().identifier().getPath();
-
-            Optional<Holder<Potion>> output = impl.getOutput()
-                    .getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY)
-                    .potion();
-            if (output.isPresent()) {
-                name = potionName(output);
-            }
-
-            GTRecipe recipe = GTRecipeTypes.BREWING_RECIPES.recipeBuilder("potion_forge_" + name + "_" + index++)
-                    .inputItems(impl.getIngredient())
-                    .inputFluids(fromFluid)
-                    .outputFluids(toFluid)
-                    .duration(400)
-                    .EUt(VHA[MV])
-                    .build();
-            // for EMI to detect it's a synthetic recipe (not ever in JSON)
-            recipe.setId(recipe.getId().withPrefix("/"));
-            GTRecipeTypes.BREWING_RECIPES.addToMainCategory(recipe);
+            addRepresentative("neoforge", fluidName(SizedIngredientExtensions.getFluids(fromFluid)[0]),
+                    fluidName(toFluid), impl.getIngredient(), fromFluid, toFluid);
         }
+    }
+
+    private static void addRepresentative(String kind, String from, String to, Ingredient ingredient,
+                                          SizedFluidIngredient fromFluid, FluidStack toFluid) {
+        String with = ingredient.items().findFirst().orElseThrow().getRegisteredName();
+        GTRecipe recipe = GTRecipeTypes.BREWING_RECIPES
+                .recipeBuilder("potion/" + kind + "/" + sanitize(to) + "_from_" + sanitize(from) + "_with_" +
+                        sanitize(with))
+                .inputItems(ingredient)
+                .inputFluids(fromFluid)
+                .outputFluids(toFluid)
+                .duration(400)
+                // is this a good voltage?
+                .EUt(VHA[MV])
+                .build();
+        // for EMI to detect it's a synthetic recipe (not ever in JSON)
+        recipe.setId(recipe.getId().withPrefix("/"));
+        GTRecipeTypes.BREWING_RECIPES.addToMainCategory(recipe);
+    }
+
+    /** @return the registered name of the potion in the fluid, or of the fluid if it holds none */
+    private static String fluidName(FluidStack stack) {
+        return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion()
+                .map(Holder::getRegisteredName)
+                .orElseGet(() -> stack.typeHolder().getRegisteredName());
+    }
+
+    private static String sanitize(String name) {
+        return name.replaceAll("[^0-9a-z_/.-]", "_");
     }
 
     private static PotionBrewing getPotionBrewing() {

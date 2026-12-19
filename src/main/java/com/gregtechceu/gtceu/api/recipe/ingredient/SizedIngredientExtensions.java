@@ -10,10 +10,14 @@ import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.crafting.CompoundFluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.DataComponentFluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Arrays;
 
 public class SizedIngredientExtensions {
 
@@ -58,11 +62,21 @@ public class SizedIngredientExtensions {
     }
 
     /**
-     * @return one bucket of each fluid this ingredient matches
+     * @return one bucket of each fluid this ingredient matches, with data components applied
      */
     public static FluidStack[] getStacks(FluidIngredient self) {
         if (self instanceof ExDataComponentFluidIngredient components) {
             return components.generateStacks().toArray(FluidStack[]::new);
+        }
+        if (self instanceof DataComponentFluidIngredient components) {
+            return components.fluidSet().stream()
+                    .map(fluid -> new FluidStack(fluid, FluidType.BUCKET_VOLUME, components.components().asPatch()))
+                    .toArray(FluidStack[]::new);
+        }
+        if (self instanceof CompoundFluidIngredient compound) {
+            return compound.children().stream()
+                    .flatMap(child -> Arrays.stream(getStacks(child)))
+                    .toArray(FluidStack[]::new);
         }
         return self.fluids().stream()
                 .map(fluid -> new FluidStack(fluid, FluidType.BUCKET_VOLUME))
