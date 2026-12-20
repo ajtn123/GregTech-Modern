@@ -75,7 +75,7 @@ public class MaterialInfoLoader {
 
         ItemMaterialData.registerMaterialInfo(Items.SNOWBALL,
                 new ItemMaterialInfo(new MaterialStack(GTMaterials.Water, M / 4)));
-        ItemMaterialData.registerMaterialInfo(Blocks.SNOW,
+        ItemMaterialData.registerMaterialInfo(Blocks.SNOW_BLOCK,
                 new ItemMaterialInfo(new MaterialStack(GTMaterials.Water, M)));
 
         ItemMaterialData.registerMaterialInfo(Blocks.ICE,

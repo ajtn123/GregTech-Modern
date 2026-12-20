@@ -542,7 +542,7 @@ public class SeparationRecipes {
                 .save(provider);
 
         EXTRACTOR_RECIPES.recipeBuilder("snow_block_extraction").duration(128).EUt(4)
-                .inputItems(Blocks.SNOW.asItem())
+                .inputItems(Blocks.SNOW_BLOCK.asItem())
                 .outputFluids(Water.getFluid(1000))
                 .save(provider);
 

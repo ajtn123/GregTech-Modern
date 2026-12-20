@@ -73,7 +73,7 @@ public class VanillaStandardRecipes {
                 .save(provider);
 
         COMPRESSOR_RECIPES.recipeBuilder("ice_from_snow").duration(300).EUt(2)
-                .inputItems(new ItemStack(Blocks.SNOW))
+                .inputItems(new ItemStack(Blocks.SNOW_BLOCK))
                 .outputItems(new ItemStack(Blocks.ICE))
                 .save(provider);
 
