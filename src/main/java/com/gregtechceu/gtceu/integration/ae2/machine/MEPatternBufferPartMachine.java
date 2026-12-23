@@ -77,6 +77,7 @@ import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.value.sync.SyncHandlers;
 import brachy.modularui.widget.ParentWidget;
+import brachy.modularui.widget.scroll.VerticalScrollData;
 import brachy.modularui.widgets.ButtonWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.layout.Grid;
@@ -111,11 +112,12 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                                         implements ICraftingProvider, PatternContainer, IDataStickInteractable {
 
     protected static final int MAX_PATTERN_COUNT = 27;
+    private static final int VISIBLE_PATTERN_ROWS = 6;
     private final InternalInventory internalPatternInventory = new BaseInternalInventory() {
 
         @Override
         public int size() {
-            return MAX_PATTERN_COUNT;
+            return patternInventory.getSlots();
         }
 
         @Override
@@ -136,7 +138,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
     @SyncToClient
     // Maybe an Expansion Option in the future? a bit redundant for rn. Maybe Packdevs want to add their own
     // version.
-    private final CustomItemStackHandler patternInventory = new CustomItemStackHandler(MAX_PATTERN_COUNT);
+    private final CustomItemStackHandler patternInventory;
 
     @Getter
     @SaveField
@@ -147,10 +149,11 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
     protected final NotifiableFluidTank shareTank;
 
     @SaveField
-    protected final InternalSlot[] internalInventory = new InternalSlot[MAX_PATTERN_COUNT];
+    protected final InternalSlot[] internalInventory;
 
-    private final @Nullable IPatternDetails[] patternSlotDetails = new IPatternDetails[MAX_PATTERN_COUNT];
+    private final @Nullable IPatternDetails[] patternSlotDetails;
 
+    @Getter
     @SyncToClient
     @SaveField
     private String customName = "";
@@ -179,7 +182,16 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
     }
 
     protected MEPatternBufferPartMachine(BlockEntityCreationInfo info, NotifiableItemStackHandler sharedItems) {
+        this(info, sharedItems, MAX_PATTERN_COUNT);
+    }
+
+    /** @param patterns installed pattern slots, and the most jobs that proxies can keep apart */
+    protected MEPatternBufferPartMachine(BlockEntityCreationInfo info, NotifiableItemStackHandler sharedItems,
+                                         int patterns) {
         super(info, IO.IN, new NotifiableItemStackHandler(9, IO.IN, IO.NONE));
+        this.patternInventory = new CustomItemStackHandler(patterns);
+        this.internalInventory = new InternalSlot[patterns];
+        this.patternSlotDetails = new IPatternDetails[patterns];
         patternInventory.setOnContentsChanged(() -> getSyncDataHolder().markClientSyncFieldDirty("patternInventory"));
         this.patternInventory.setFilter(stack -> stack.getItem() instanceof EncodedPatternItem<?>);
         for (int i = 0; i < this.internalInventory.length; i++) {
@@ -212,7 +224,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
     }
 
     private void syncWorkerCount() {
-        int target = Mth.clamp(proxies.size() + 1, 1, MAX_PATTERN_COUNT);
+        int target = Mth.clamp(proxies.size() + 1, 1, internalInventory.length);
         while (workers.size() < target) {
             addWorker();
         }
@@ -223,7 +235,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
     private void addWorker() {
         int idx = workers.size();
-        if (idx >= MAX_PATTERN_COUNT) {
+        if (idx >= internalInventory.length) {
             return;
         }
         InternalSlot slot = internalInventory[idx];
@@ -607,7 +619,8 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         return Collections.unmodifiableSet(proxyMachines);
     }
 
-    private void refundAll() {
+    /** Returns the ingredients of pushed jobs to the network. Those the network rejects stay here. */
+    public void refundAll() {
         for (InternalSlot slot : internalInventory) {
             slot.refund();
         }
@@ -770,12 +783,16 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                 Component.translatable("gtceu.gui.me_network.offline"))
                 .asWidget().marginTop(2).marginBottom(4));
 
-        flow.child(new Grid()
-                .height(18 * (MAX_PATTERN_COUNT / 9))
+        int patterns = patternInventory.getSlots();
+        int rows = Mth.positiveCeilDiv(patterns, 9);
+        var grid = new Grid().height(18 * Math.min(rows, VISIBLE_PATTERN_ROWS));
+        // Leave room for the scroll bar beside the last column.
+        if (rows > VISIBLE_PATTERN_ROWS) grid.width(9 * 18 + 4).scrollable(new VerticalScrollData());
+        flow.child(grid
                 .minElementMargin(0, 0)
                 .minColWidth(18).minRowHeight(18)
                 .leftRel(0.5f)
-                .gridOfSizeWidth(MAX_PATTERN_COUNT, 9, (x, y, index) -> new ItemSlot()
+                .gridOfSizeWidth(patterns, 9, (x, y, index) -> new ItemSlot()
                         .slot(SyncHandlers.itemSlot(patternInventory, index)
                                 .slotGroup(patternSlotGroup)
                                 .accessibility(true, true)
@@ -792,7 +809,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
     @Override
     public List<IPatternDetails> getAvailablePatterns() {
-        ArrayList<IPatternDetails> result = new ArrayList<>(MAX_PATTERN_COUNT);
+        ArrayList<IPatternDetails> result = new ArrayList<>();
         for (IPatternDetails p : patternSlotDetails) {
             if (p != null) result.add(p);
         }
