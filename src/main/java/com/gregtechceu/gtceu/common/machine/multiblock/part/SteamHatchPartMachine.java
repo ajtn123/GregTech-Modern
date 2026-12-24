@@ -15,7 +15,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @NullMarked
 public class SteamHatchPartMachine extends FluidHatchPartMachine {
 
-    public static final int INITIAL_TANK_CAPACITY = 64 * FluidType.BUCKET_VOLUME;
+    // GTO: twice GregTech's 64 buckets, so a large steam machine at 64 parallels does not run dry
+    public static final int INITIAL_TANK_CAPACITY = 128 * FluidType.BUCKET_VOLUME;
 
     public SteamHatchPartMachine(BlockEntityCreationInfo info) {
         super(info, 0, IO.IN, new NotifiableFluidTank(1, INITIAL_TANK_CAPACITY, IO.IN));
