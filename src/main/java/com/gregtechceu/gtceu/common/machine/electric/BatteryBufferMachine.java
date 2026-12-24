@@ -40,6 +40,7 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.ProgressWidget;
 import brachy.modularui.widgets.layout.Flow;
+import com.google.common.math.LongMath;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -430,9 +431,10 @@ public class BatteryBufferMachine extends TieredEnergyMachine
             long energyCapacity = 0L;
             for (Object battery : getMachine().getAllBatteries()) {
                 if (battery instanceof IElectricItem electricItem) {
-                    energyCapacity += electricItem.getMaxCharge();
+                    energyCapacity = LongMath.saturatedAdd(energyCapacity, electricItem.getMaxCharge());
                 } else if (battery instanceof IEnergyStorage energyStorage) {
-                    energyCapacity += FeCompat.toEu(energyStorage.getMaxEnergyStored(), FeCompat.ratio(false));
+                    energyCapacity = LongMath.saturatedAdd(energyCapacity,
+                            FeCompat.toEu(energyStorage.getMaxEnergyStored(), FeCompat.ratio(false)));
                 }
             }
 
@@ -448,19 +450,44 @@ public class BatteryBufferMachine extends TieredEnergyMachine
             long energyStored = 0L;
             for (Object battery : getMachine().getAllBatteries()) {
                 if (battery instanceof IElectricItem electricItem) {
-                    energyStored += electricItem.getCharge();
+                    energyStored = LongMath.saturatedAdd(energyStored, electricItem.getCharge());
                 } else if (battery instanceof IEnergyStorage energyStorage) {
-                    energyStored += FeCompat.toEu(energyStorage.getEnergyStored(), FeCompat.ratio(false));
+                    energyStored = LongMath.saturatedAdd(energyStored,
+                            FeCompat.toEu(energyStorage.getEnergyStored(), FeCompat.ratio(false)));
                 }
             }
 
             var capacity = getEnergyCapacity();
 
-            if (capacity != 0 && capacity == energyStored) {
+            if (capacity != 0 && capacity == energyStored && getFreeSpace() == 0) {
                 getMachine().changeState(BatteryBufferMachine.State.FINISHED);
             }
 
             return energyStored;
+        }
+
+        @Override
+        public long getEnergyCanBeInserted() {
+            long space = super.getEnergyCanBeInserted();
+            return space > 0 ? space : getFreeSpace();
+        }
+
+        /**
+         * The free space of all batteries. Large ones together exceed a long, where capacity and charge both stop at
+         * {@link Long#MAX_VALUE} before the batteries are full.
+         */
+        private long getFreeSpace() {
+            long space = 0L;
+            for (Object battery : getMachine().getAllBatteries()) {
+                if (battery instanceof IElectricItem electricItem) {
+                    space = LongMath.saturatedAdd(space, electricItem.getMaxCharge() - electricItem.getCharge());
+                } else if (battery instanceof IEnergyStorage energyStorage) {
+                    space = LongMath.saturatedAdd(space,
+                            FeCompat.toEu(energyStorage.getMaxEnergyStored() - energyStorage.getEnergyStored(),
+                                    FeCompat.ratio(false)));
+                }
+            }
+            return space;
         }
 
         private long getInternalStorage() {

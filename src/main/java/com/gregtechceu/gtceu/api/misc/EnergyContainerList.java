@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 
 import net.minecraft.core.Direction;
 
+import com.google.common.math.LongMath;
 import lombok.Getter;
 
 import java.util.List;
@@ -57,8 +58,10 @@ public class EnergyContainerList implements IEnergyContainer {
                     lowestInputVoltage = container.getInputVoltage();
                 }
             }
-            totalInputVoltage += container.getInputVoltage() * container.getInputAmperage();
-            totalOutputVoltage += container.getOutputVoltage() * container.getOutputAmperage();
+            totalInputVoltage = LongMath.saturatedAdd(totalInputVoltage,
+                    LongMath.saturatedMultiply(container.getInputVoltage(), container.getInputAmperage()));
+            totalOutputVoltage = LongMath.saturatedAdd(totalOutputVoltage,
+                    LongMath.saturatedMultiply(container.getOutputVoltage(), container.getOutputAmperage()));
             inputAmperage += container.getInputAmperage();
             outputAmperage += container.getOutputAmperage();
             if (container.getInputVoltage() > highestInputVoltage) {
@@ -123,17 +126,7 @@ public class EnergyContainerList implements IEnergyContainer {
     }
 
     private static boolean hasPrimeFactorGreaterThanTwo(long l) {
-        int i = 2;
-        final long max = l / 2;
-        while (i <= max) {
-            if (l % i == 0) {
-                if (i > 2) return true;
-                l /= i;
-            } else {
-                i++;
-            }
-        }
-        return false;
+        return l > 1 && Long.bitCount(l) > 1;
     }
 
     /**
@@ -142,7 +135,7 @@ public class EnergyContainerList implements IEnergyContainer {
     private static boolean isPowerOfFour(long l) {
         if (l == 0) return false;
         if ((l & (l - 1)) != 0) return false;
-        return (l & 0x55555555) != 0;
+        return (l & 0x55555555_55555555L) != 0;
     }
 
     @Override
@@ -173,7 +166,7 @@ public class EnergyContainerList implements IEnergyContainer {
     public long getEnergyStored() {
         long energyStored = 0L;
         for (IEnergyContainer container : energyContainerList) {
-            energyStored += container.getEnergyStored();
+            energyStored = LongMath.saturatedAdd(energyStored, container.getEnergyStored());
         }
         return energyStored;
     }
@@ -182,7 +175,7 @@ public class EnergyContainerList implements IEnergyContainer {
     public long getEnergyCapacity() {
         long energyCapacity = 0L;
         for (IEnergyContainer container : energyContainerList) {
-            energyCapacity += container.getEnergyCapacity();
+            energyCapacity = LongMath.saturatedAdd(energyCapacity, container.getEnergyCapacity());
         }
         return energyCapacity;
     }
