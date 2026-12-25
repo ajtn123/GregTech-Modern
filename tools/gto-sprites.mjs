@@ -452,5 +452,8 @@ for (const [index, [ramp, blade, hilt]] of sabers.entries()) {
     save(name + '.png.mcmeta', JSON.stringify({ animation: { frametime: 5, frames: [0, 1] } }, null, 2) + '\n')
 }
 
-assert.equal(written.size, 25)
-console.log(`${check ? 'Verified' : 'Drew'} 21 textures and four animation descriptors.`)
+// Machine effects supply their colors per vertex. The shader samples this neutral surface.
+sprite('misc/machine_light', canvas().map(row => row.fill(0xffffffff)))
+
+assert.equal(written.size, 26)
+console.log(`${check ? 'Verified' : 'Drew'} 22 textures and four animation descriptors.`)

@@ -2,7 +2,7 @@ package com.gregtechceu.gtceu.client.renderer.machine.impl;
 
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.client.renderer.GTRenderTypes;
+import com.gregtechceu.gtceu.client.renderer.MachineLight;
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRender;
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRenderType;
 import com.gregtechceu.gtceu.client.util.RenderBufferHelper;
@@ -41,7 +41,7 @@ public class AssemblyLineRender extends DynamicRender<AssemblyLineMachine, Assem
     @Override
     public void render(AssemblyLineMachine machine, float partialTick, PoseStack poseStack, MultiBufferSource buffer,
                        int packedLight, int packedOverlay) {
-        renderLines(machine, partialTick, poseStack, buffer.getBuffer(GTRenderTypes.assemblyLine()));
+        renderLines(machine, partialTick, poseStack, MachineLight.glow(buffer));
     }
 
     private void renderLines(AssemblyLineMachine machine, float partialTick, PoseStack stack, VertexConsumer buffer) {

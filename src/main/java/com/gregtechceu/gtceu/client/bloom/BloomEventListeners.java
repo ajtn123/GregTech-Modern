@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.client.bloom;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.GTValues;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.ChunkPos;
@@ -30,10 +29,8 @@ public class BloomEventListeners {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Pre event) {
-        // only update bloom availability once a second so every frame isn't bogged down with mod loaded checks
-        if (GTValues.CLIENT_TIME % 20 == 0) {
-            BloomShaderManager.updateAvailability();
-        }
+        // Resolve shader toggles once for the whole tick, before any machine picks a render layer.
+        BloomShaderManager.updateAvailability();
 
         boolean active = BloomShaderManager.isBloomActive();
         if (active != wasActive) {

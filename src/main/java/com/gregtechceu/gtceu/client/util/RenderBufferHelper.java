@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.client.util;
 
+import com.gregtechceu.gtceu.client.renderer.MachineLight;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.GTMatrixUtils;
 
@@ -7,6 +8,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
@@ -44,10 +46,19 @@ public class RenderBufferHelper {
                                   float r, float tubeRadius,
                                   int sides, int segments, float red, float green, float blue, float alpha,
                                   Direction.Axis axis) {
+        renderRing(poseStack, new MachineLight.Strip(buffer), x, y, z, r, tubeRadius, sides, segments,
+                red, green, blue, alpha, axis);
+    }
+
+    public static void renderRing(PoseStack poseStack, MachineLight.Strip buffer, float x, float y, float z,
+                                  float r, float tubeRadius,
+                                  int sides, int segments, float red, float green, float blue, float alpha,
+                                  Direction.Axis axis) {
+        int color = ARGB.colorFromFloat(alpha, red, green, blue);
         Matrix4f mat = poseStack.last().pose();
-        float sideDelta = (float) (2.0 * Math.PI / sides); // Subdivision angle of the "pipe"
+        // The X orientation swaps two coordinates. Reverse the winding to keep its normals pointing out.
+        float sideDelta = Mth.TWO_PI / sides * (axis == Direction.Axis.X ? -1 : 1);
         float ringDelta = (float) (2.0 * Math.PI / segments); // Subdivision angle of the ring
-        float theta = 0; // θ, sin(θ), cos(θ) Main angle
         float cosTheta = 1.0F;
         float sinTheta = 0.0F;
 
@@ -56,41 +67,39 @@ public class RenderBufferHelper {
 
         // Iterate through each subdivision of the ring
         for (int i = 0; i < segments; i++) {
-            float theta1 = theta + ringDelta;
+            float theta1 = i + 1 == segments ? 0 : (i + 1) * ringDelta;
             float cosTheta1 = Mth.cos(theta1);
             float sinTheta1 = Mth.sin(theta1);
 
             // Iterate through each subdivision of the "pipe"
-            phi = 0;
             for (int j = 0; j <= sides; j++) {
-                phi = phi + sideDelta;
+                phi = j == sides ? 0 : j * sideDelta;
                 cosPhi = Mth.cos(phi);
                 sinPhi = Mth.sin(phi);
                 dist = r + (tubeRadius * cosPhi);
 
                 switch (axis) {
                     case Y:
-                        buffer.addVertex(mat, x + sinTheta * dist, y + tubeRadius * sinPhi, z + cosTheta * dist)
-                                .setColor(red, green, blue, alpha);
-                        buffer.addVertex(mat, x + sinTheta1 * dist, y + tubeRadius * sinPhi, z + cosTheta1 * dist)
-                                .setColor(red, green, blue, alpha);
+                        buffer.point(mat, x + sinTheta * dist, y + tubeRadius * sinPhi, z + cosTheta * dist,
+                                color, j == 0, false);
+                        buffer.point(mat, x + sinTheta1 * dist, y + tubeRadius * sinPhi, z + cosTheta1 * dist,
+                                color, false, j == sides);
                         break;
                     case X:
-                        buffer.addVertex(mat, x + tubeRadius * sinPhi, y + sinTheta * dist, z + cosTheta * dist)
-                                .setColor(red, green, blue, alpha);
-                        buffer.addVertex(mat, x + tubeRadius * sinPhi, y + sinTheta1 * dist, z + cosTheta1 * dist)
-                                .setColor(red, green, blue, alpha);
+                        buffer.point(mat, x + tubeRadius * sinPhi, y + sinTheta * dist, z + cosTheta * dist,
+                                color, j == 0, false);
+                        buffer.point(mat, x + tubeRadius * sinPhi, y + sinTheta1 * dist, z + cosTheta1 * dist,
+                                color, false, j == sides);
                         break;
                     case Z:
-                        buffer.addVertex(mat, x + cosTheta * dist, y + sinTheta * dist, z + tubeRadius * sinPhi)
-                                .setColor(red, green, blue, alpha);
-                        buffer.addVertex(mat, x + cosTheta1 * dist, y + sinTheta1 * dist, z + tubeRadius * sinPhi)
-                                .setColor(red, green, blue, alpha);
+                        buffer.point(mat, x + cosTheta * dist, y + sinTheta * dist, z + tubeRadius * sinPhi,
+                                color, j == 0, false);
+                        buffer.point(mat, x + cosTheta1 * dist, y + sinTheta1 * dist, z + tubeRadius * sinPhi,
+                                color, false, j == sides);
                         break;
                 }
 
             }
-            theta = theta1;
             cosTheta = cosTheta1;
             sinTheta = sinTheta1;
 

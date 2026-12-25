@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.client.renderer.machine.impl;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.client.bloom.*;
 import com.gregtechceu.gtceu.client.renderer.GTRenderTypes;
+import com.gregtechceu.gtceu.client.renderer.MachineLight;
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRender;
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRenderType;
 import com.gregtechceu.gtceu.client.util.RenderBufferHelper;
@@ -61,23 +62,22 @@ public class FusionRingRender extends DynamicRender<FusionReactorMachine, Fusion
             machine.setRegisteredBloomTicket(ticket);
         }
 
-        renderLightRing(machine, partialTick, poseStack, buffer.getBuffer(GTRenderTypes.lightRing()));
-    }
-
-    private void renderLightRing(FusionReactorMachine machine, float partialTicks,
-                                 PoseStack stack, VertexConsumer buffer) {
-        float alpha = 1f;
+        // Only the main pass advances the fade. Bloom draws the same ring a second time.
         if (machine.recipeLogic.isWorking()) {
             machine.lastColor = machine.getColor();
             machine.delta = FADEOUT;
-        } else {
-            alpha = machine.delta / FADEOUT;
-            machine.lastColor = color(Mth.floor(alpha * 255), red(machine.lastColor), green(machine.lastColor),
-                    blue(machine.lastColor));
-            machine.delta -= Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        } else if (!Minecraft.getInstance().isPaused()) {
+            machine.delta = Math.max(0, machine.delta - Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks());
         }
+        renderLightRing(machine, partialTick, poseStack, MachineLight.solid(buffer));
+    }
 
-        final var lerpFactor = Math.abs((Math.abs(machine.getOffsetTimer() % 50) + partialTicks) - 25) / 25;
+    private void renderLightRing(FusionReactorMachine machine, float partialTicks,
+                                 PoseStack stack, MachineLight.Strip buffer) {
+        if (machine.delta <= 0) return;
+        float alpha = machine.delta / FADEOUT;
+        // Pulse toward a lighter version of the recipe color without losing its hue.
+        float lerpFactor = 0.35F * Math.abs((Math.abs(machine.getOffsetTimer() % 50) + partialTicks) - 25) / 25;
         var front = machine.getFrontFacing();
         var upwards = machine.getUpwardsFacing();
         var flipped = machine.isFlipped();
@@ -90,7 +90,7 @@ public class FusionRingRender extends DynamicRender<FusionReactorMachine, Fusion
                 back.getStepX() * 7 + 0.5F,
                 back.getStepY() * 7 + 0.5F,
                 back.getStepZ() * 7 + 0.5F,
-                6, 0.2F, 10, 20,
+                6, 0.2F * alpha, 10, 64,
                 r, g, b, alpha, axis);
     }
 
@@ -117,7 +117,8 @@ public class FusionRingRender extends DynamicRender<FusionReactorMachine, Fusion
 
             poseStack.pushPose();
             poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
-            FusionRingRender.this.renderLightRing(machine, context.partialTicks(), poseStack, buffer);
+            FusionRingRender.this.renderLightRing(machine, context.partialTicks(), poseStack,
+                    new MachineLight.Strip(buffer));
             poseStack.popPose();
         }
 

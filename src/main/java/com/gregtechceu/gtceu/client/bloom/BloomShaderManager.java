@@ -25,17 +25,22 @@ import java.util.List;
 public class BloomShaderManager {
 
     // checked from the first client tick on, once the mods (and Iris's API) are set up
-    private static volatile boolean bloomAvailable = !GTEarlyConfig.OPTIFINE_PRESENT;
+    private static volatile boolean shaderPackActive = GTEarlyConfig.OPTIFINE_PRESENT;
     private static volatile boolean loadFailed = false;
     private static @Nullable BloomPostChain chain;
 
     public static boolean isBloomAvailable() {
-        return bloomAvailable;
+        return !shaderPackActive;
+    }
+
+    /** Whether a shader pack owns the effect passes, independent of the user's bloom setting. */
+    public static boolean isShaderPackActive() {
+        return shaderPackActive;
     }
 
     /** @return whether bloom is drawn. Safe to call from chunk compile threads. */
     public static boolean isBloomActive() {
-        return bloomAvailable && !loadFailed && ConfigHolder.INSTANCE.client.bloom.type != BloomType.DISABLED;
+        return isBloomAvailable() && !loadFailed && ConfigHolder.INSTANCE.client.bloom.type != BloomType.DISABLED;
     }
 
     /** Registers the pipelines of the bloom post passes. */
@@ -50,7 +55,8 @@ public class BloomShaderManager {
 
     /** Checks again whether a shader pack has been turned on or off. */
     static void updateAvailability() {
-        bloomAvailable = updateBloomShaderAvailability();
+        shaderPackActive = GTEarlyConfig.OPTIFINE_PRESENT ||
+                (GTCEu.Mods.isIrisOculusLoaded() && IrisCallWrapper.isShaderActive());
     }
 
     /**
@@ -91,10 +97,6 @@ public class BloomShaderManager {
             chain.close();
             chain = null;
         }
-    }
-
-    private static boolean updateBloomShaderAvailability() {
-        return !GTEarlyConfig.OPTIFINE_PRESENT && !(GTCEu.Mods.isIrisOculusLoaded() && IrisCallWrapper.isShaderActive());
     }
 
     /** Asks Iris through its API, by reflection: GT does not compile against Iris. */
