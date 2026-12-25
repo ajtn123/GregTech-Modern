@@ -1,97 +1,85 @@
 configurations {
-    xaeroMap { transitive = false }
-    sodiumMod { transitive = false }
+    // Mods that ship a library we compile against only inside their own JAR
+    embeddingMods { transitive = false }
 }
 
-dependencies {
-    xaeroMap(forge.xaerosworldmap)
-    sodiumMod(forge.sodium)
-}
-
-// Xaero's maps need XaeroLib, which is not published on its own: the map jars embed it under META-INF/jarjar.
-def extractXaeroLib = tasks.register("extractXaeroLib", Sync) {
-    from({ zipTree(configurations.xaeroMap.singleFile).matching { include "META-INF/jarjar/xaerolib-*.jar" } })
-    into(layout.buildDirectory.dir("xaerolib"))
-    eachFile { path = name }
-    includeEmptyDirs = false
-}
-
-// Sodium's published jar nests the mod jar under META-INF/jarjar; GT compiles its bloom mixins against that one.
-def extractSodium = tasks.register("extractSodium", Sync) {
-    from({ zipTree(configurations.sodiumMod.singleFile).matching { include "META-INF/jarjar/*sodium*-mod.jar" } })
-    into(layout.buildDirectory.dir("sodium"))
+def extractNestedLibraries = tasks.register('extractNestedLibraries', Sync) {
+    from({ configurations.embeddingMods.collect { zipTree(it) } }) {
+        // Xaero's maps need XaeroLib, which is not published on its own.
+        include 'META-INF/jarjar/xaerolib-*.jar'
+        // Sodium nests the mod JAR; GT compiles its bloom mixins against that one.
+        include 'META-INF/jarjar/*sodium*-mod.jar'
+    }
+    into layout.buildDirectory.dir('nested-libraries')
     eachFile { path = name }
     includeEmptyDirs = false
 }
 
 dependencies {
-    compileOnly(libs.jetbrains.annotations)
+    embeddingMods forge.xaerosworldmap
+    embeddingMods forge.sodium
+    compileOnly files(extractNestedLibraries).asFileTree
 
-    testImplementation(libs.testframework.get())
+    compileOnly libs.jetbrains.annotations
+
+    testImplementation libs.testframework
 
     // Registrate
     jarJar(api(forge.registrate.get()))
 
     // Math Parser
-    compileOnly(libs.evalEx.get())
+    compileOnly libs.evalEx
 
     // MUI
     jarJar(implementation(forge.mui.get()))
 
     // Recipe Viewers
-    compileOnly(forge.bundles.jei)
+    compileOnly forge.bundles.jei
 
     // WAILA-likes
-    compileOnly(forge.jade)
+    compileOnly forge.jade
 
     // ModernFix
-    compileOnly(forge.modernfix)
+    compileOnly forge.modernfix
 
     // Curios
-    compileOnly(variantOf(forge.curios) { classifier("api") })
+    compileOnly forge.curios
 
     // AE2
-    compileOnly(forge.ae2)
+    compileOnly forge.ae2
 
     // KJS
-    compileOnly(forge.bundles.kjs)
+    compileOnly forge.bundles.kjs
 
     // Teams
-    compileOnly(forge.ftblibrary)
-    compileOnly(forge.ftbteams)
-    compileOnly(forge.ftbquests)
+    compileOnly forge.ftblibrary
+    compileOnly forge.ftbteams
+    compileOnly forge.ftbquests
 
     // Maps
-    compileOnly(forge.ftbchunks)
-    compileOnly(forge.xaerosminimap)
-    compileOnly(forge.xaerosworldmap)
-    clientLocalRuntime(forge.xaerosminimap)
-    clientLocalRuntime(forge.xaerosworldmap)
-    // XaeroLib is only shipped nested in the Xaero map jars (jarJar); see extractXaeroLib below
-    compileOnly(files(layout.buildDirectory.dir("xaerolib").map { it.asFileTree.matching { include "*.jar" } })
-            .builtBy(extractXaeroLib))
-
-    compileOnly(forge.curios)
-    localRuntime(forge.curios)
-
-    // Sodium: GT copies the faces with bloom from Sodium's chunk meshing (core/mixins/client/bloom/sodium)
-    compileOnly(files(layout.buildDirectory.dir("sodium").map { it.asFileTree.matching { include "*.jar" } })
-            .builtBy(extractSodium))
-    if (providers.gradleProperty("withSodium").isPresent()) {
-        clientLocalRuntime(forge.sodium)
-    }
+    compileOnly forge.xaerosminimap
+    compileOnly forge.xaerosworldmap
 
     // CC: Tweaked
-    compileOnly(forge.cc.tweaked.core.api)
-    compileOnly(forge.cc.tweaked.forge.api)
+    compileOnly forge.cc.tweaked.core.api
+    compileOnly forge.cc.tweaked.forge.api
 
     // Standard runtime mods //
-    localRuntime(libs.testframework)
+    localRuntime libs.testframework
+    localRuntime forge.curios
+    localRuntime forge.jade
+    localRuntime forge.ae2
+    localRuntime forge.guideme // required by AE2
+    localRuntime forge.jei.neoforge.impl
 
-    localRuntime(forge.jade)
-    localRuntime(forge.ae2)
-    localRuntime(forge.guideme) // required by AE2
-    localRuntime(forge.jei.neoforge.impl)
+    // Client-only runtime mods //
+    clientLocalRuntime forge.xaerosminimap
+    clientLocalRuntime forge.xaerosworldmap
+    // Sodium: GT copies the faces with bloom from Sodium's chunk meshing (core/mixins/client/bloom/sodium)
+    if (providers.gradleProperty('withSodium').isPresent()) {
+        clientLocalRuntime forge.sodium
+    }
+    renderNurseCfg libs.renderNurse
 
     // Minecraft 26.1.2 port: these integrations have no 26.1.2 release yet and are excluded from compilation in
     // build.gradle. REI, Create (Ponder, Flywheel), Sable and Create Aeronautics, JourneyMap,

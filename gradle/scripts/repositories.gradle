@@ -1,125 +1,38 @@
 repositories {
-    mavenLocal()
     mavenCentral()
-    // force gradle to download FastUtil and LWJGL from the central maven so we can get source artifacts
-    exclusiveContent { // Force
+
+    // ModularUI: built from source and published locally, or a release once there is one for this Minecraft version
+    mavenLocal {
+        content { includeGroup 'brachy.modularui' }
+    }
+    maven {
+        url = 'https://maven.gtceu.com'
+        content { includeGroup 'brachy.modularui' }
+    }
+
+    // Force gradle to download FastUtil and LWJGL from the central maven so we can get source artifacts
+    exclusiveContent {
         forRepository { mavenCentral() }
         filter {
-            includeGroup("it.unimi.dsi")
-            includeGroup("org.lwjgl")
-            includeGroupAndSubgroups("io.netty")
-            includeGroup("com.google.guava")
-            includeGroup("io.netty")
+            includeGroup 'it.unimi.dsi'
+            includeGroup 'org.lwjgl'
+            includeGroupAndSubgroups 'io.netty'
+            includeGroup 'com.google.guava'
         }
     }
 
-    exclusiveContent { // JEI, ModernFix
-        forRepository { maven { url = "https://maven.blamejared.com" } }
-        filter {
-            includeGroup("mezz.jei")
-            includeGroup("org.embeddedt")
-        }
-    }
-
-    maven {
-        name = 'GTCEu Maven'
-        url = 'https://maven.gtceu.com'
-    }
-
-    maven { // JEI
-        name = "Jared's Maven"
-        url = "https://maven.blamejared.com/"
-    }
-
-    maven { // JEI mirror, AE2
-        name = "ModMaven"
-        url = "https://modmaven.dev/"
-    }
-
-    exclusiveContent { // Create, Ponder, Flywheel
-        forRepository {
-            maven { url = "https://maven.createmod.net" }
-        }
-        filter {
-            includeGroup("net.createmod.ponder")
-            includeGroup("com.simibubi.create")
-            includeGroupAndSubgroups("dev.engine-room")
-        }
-    }
-    exclusiveContent { // KubeJS and Rhino
-        forRepository { maven { url = "https://maven.latvian.dev/releases" } }
-        filter {
-            includeGroup("dev.latvian.mods")
-            includeGroup("dev.latvian.apps")
-        }
-    }
-    exclusiveContent { // FTB mods
-        forRepository { maven { url = "https://maven.ftb.dev/releases/" } }
-        filter { includeGroup("dev.ftb.mods") }
-    }
-    exclusiveContent { // JourneyMap API
-        forRepository { maven { url = "https://jm.gserv.me/repository/maven-public/" } }
-        filter { includeGroup("info.journeymap") }
-    }
-    exclusiveContent { // Modrinth Maven
-        forRepository { maven { url = "https://api.modrinth.com/maven/" } }
-        filter { includeGroup("maven.modrinth") }
-    }
-    exclusiveContent { // Curseforge Maven
-        forRepository { maven { url = "https://cursemaven.com/" } }
-        filter { includeGroup("curse.maven") }
-    }
-    exclusiveContent { // architectury
-        forRepository { maven { url = "https://maven.shedaniel.me/" } }
-        filter {
-            includeGroup("dev.architectury")
-        }
-    }
-    exclusiveContent { // Registrate
-        forRepository { maven { url = "https://maven.gegy.dev/releases" } }
-        filter { includeGroup("com.tterrag.registrate") }
-    }
-    exclusiveContent { // Curios
-        forRepository { maven { url = "https://maven.theillusivec4.top/" } }
-        filter { includeGroup('top.theillusivec4.curios')}
-    }
-    exclusiveContent { // KotlinForForge
-        forRepository { maven { url = "https://thedarkcolour.github.io/KotlinForForge/" } }
-        filter { includeGroup("thedarkcolour") }
-    }
-    exclusiveContent { // Argonauts, Heracles
-        forRepository { maven { url = "https://maven.teamresourceful.com/repository/maven-public/" } }
-        filter {
-            includeGroupAndSubgroups("com.teamresourceful")
-            includeGroupAndSubgroups("earth.terrarium")
-        }
-    }
-    exclusiveContent { // CC: Tweaked
-        forRepository { maven { url = "https://maven.squiddev.cc" } }
-        filter { includeGroup("cc.tweaked") }
-    }
-    exclusiveContent { // This one lib that KJS 1.21 uses for whatever reason?
-        forRepository { maven { url = "https://jitpack.io/" } }
-        filter { includeGroup("com.github.rtyley") }
-    }
-    exclusiveContent { // Xaero's
-        forRepository { maven { url = "https://chocolateminecraft.com/maven/" } }
-        filter { includeGroupAndSubgroups("xaero") }
-    }
-    exclusiveContent { // sodium
-        forRepository { maven { url = "https://maven.caffeinemc.net/releases" } }
-        filter { includeGroup("net.caffeinemc") }
-    }
-    exclusiveContent { // forgigied fabric api (dependency of sodium)
-        forRepository { maven { url = "https://maven.su5ed.dev/releases" } }
-        filter { includeGroup("org.sinytra.forgified-fabric-api") }
-    }
-    exclusiveContent { // Sable + Create Aeronautics (physics sub-levels)
-        forRepository { maven { url = "https://maven.ryanhcode.dev/releases" } }
-        filter {
-            includeGroupAndSubgroups("dev.ryanhcode")
-            includeGroupAndSubgroups("dev.eriksonn")
-            includeGroupAndSubgroups("dev.simulated_team")
+    [
+            'https://maven.blamejared.com'       : ['mezz.jei', 'net.mezzdev.config'], // JEI
+            'https://maven.latvian.dev/releases' : ['dev.latvian.mods'], // KubeJS and Rhino
+            'https://maven.ftb.dev/releases/'    : ['dev.ftb.mods'],
+            'https://api.modrinth.com/maven/'    : ['maven.modrinth'],
+            'https://maven.gegy.dev/releases'    : ['com.tterrag.registrate'],
+            'https://maven.theillusivec4.top/'   : ['top.theillusivec4.curios'],
+            'https://maven.squiddev.cc'          : ['cc.tweaked'],
+    ].each { address, groups ->
+        exclusiveContent {
+            forRepository { maven { url = address } }
+            filter { groups.each { includeGroup it } }
         }
     }
 }

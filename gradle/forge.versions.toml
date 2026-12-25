@@ -10,11 +10,9 @@ mui = "3.3.1"
 kubejs = "26.1.2-8.0.8"
 rhino = "2101.2.8-build.91"
 curios = "15.0.0+26.1.2"
-kotlinforforge = "6.5.0"
 ftblibrary = "26.1.2.12"
 ftbteams = "26.1.2.5"
 ftbquests = "26.1.2.10"
-ftbchunks = "26.1.2.11"
 ccTweaked = "1.120.0"
 xaerosWorldMap = "neoforge-26.1.2-1.47.2"
 xaerosMinimap = "neoforge-26.1.2-26.6.2"
@@ -37,11 +35,9 @@ guideme             = { module = "maven.modrinth:guideme", version.ref = "guidem
 kubejs              = { module = "dev.latvian.mods:kubejs-neoforge", version.ref = "kubejs" }
 rhino               = { module = "dev.latvian.mods:rhino", version.ref = "rhino" }
 curios              = { module = "top.theillusivec4.curios:curios-neoforge", version.ref = "curios" }
-kotlinforforge      = { module = "thedarkcolour:kotlinforforge-neoforge", version.ref = "kotlinforforge" }
 ftblibrary          = { module = "dev.ftb.mods:ftb-library-neoforge", version.ref = "ftblibrary" }
 ftbteams            = { module = "dev.ftb.mods:ftb-teams-neoforge", version.ref = "ftbteams" }
 ftbquests           = { module = "dev.ftb.mods:ftb-quests-neoforge", version.ref = "ftbquests" }
-ftbchunks           = { module = "dev.ftb.mods:ftb-chunks-neoforge", version.ref = "ftbchunks" }
 xaerosworldmap      = { module = "maven.modrinth:xaeros-world-map", version.ref = "xaerosWorldMap" }
 xaerosminimap       = { module = "maven.modrinth:xaeros-minimap", version.ref = "xaerosMinimap" }
 
