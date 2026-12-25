@@ -17,12 +17,13 @@ tasks.named('sourcesJar', Jar) {
     from tasks.named('delombok')
 }
 
-// GTO edition port: ship the license and the GTO notice in the jar
-tasks.named('jar', Jar) {
-    from 'LICENSE', 'NOTICE-GTO.md'
-}
-
 tasks.withType(Jar).configureEach {
+    from('NOTICE.md') { into 'META-INF' }
+    into('META-INF/LICENSES') {
+        from('LICENSES')
+        from('LICENSE') { rename { 'LGPL-3.0.txt' } }
+    }
+
     manifest.attributes(
             'MixinConfigs': 'gtceu.mixins.json',
             'Specification-Title': project.name,
