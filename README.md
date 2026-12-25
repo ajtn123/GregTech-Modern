@@ -9,9 +9,9 @@ A Minecraft technology mod that takes you from steam-powered machines to automat
 ## Licensing & Credits
 
 * [GregTech CEu: Modern](https://github.com/GregTechCEu/GregTech-Modern) by the GregTech CEu team and contributors
-  - [![License](https://img.shields.io/badge/License-LGPLv3-blue.svg?style=flat-square)](LICENSE)
+  - [![License](https://img.shields.io/badge/License-LGPLv3-blue.svg)](LICENSE)
 * [GTO Edition](https://github.com/GregTech-Odyssey/GregTech-Modern) gameplay changes by GregTech Odyssey
-  - [![License](https://img.shields.io/badge/License-LGPLv3-blue.svg?style=flat-square)](LICENSE)
+  - [![License](https://img.shields.io/badge/License-LGPLv3-blue.svg)](LICENSE)
 * Textures
   - [GregTech: Refreshed](https://modrinth.com/resourcepack/gregtech-refreshed) by @ULSTICK, with edits and additions by @Ghostipedia
   - [ZedTech GTCEu Resourcepack](https://github.com/brachy84/zedtech-ceu) by brachy84, with community edits
