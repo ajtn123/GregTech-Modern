@@ -13,7 +13,7 @@ import com.gregtechceu.gtceu.client.model.GTBakedModel;
 import com.gregtechceu.gtceu.client.model.GTModelProperties;
 import com.gregtechceu.gtceu.client.model.IBlockEntityRendererBakedModel;
 import com.gregtechceu.gtceu.client.model.TextureOverrideModel;
-import com.gregtechceu.gtceu.client.model.ctm.CTMMeshBuilder;
+import com.gregtechceu.gtceu.client.model.ctm.ConnectedTextures;
 import com.gregtechceu.gtceu.client.model.machine.multipart.MultiPartBakedModel;
 import com.gregtechceu.gtceu.client.model.quad.StaticFaceBakery;
 import com.gregtechceu.gtceu.client.renderer.cover.ICoverableRenderer;
@@ -256,7 +256,7 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
 
         // we have to recalculate CTM ourselves
         if (level != null && pos != null && blockState != null && side != null) {
-            return CTMMeshBuilder.buildCTMQuads(level, pos, blockState, quads, side);
+            return ConnectedTextures.connect(level, pos, blockState, side, quads);
         }
         return quads;
     }

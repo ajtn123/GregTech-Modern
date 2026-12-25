@@ -46,14 +46,12 @@ public class CTMBlockStateModel extends DelegateBlockStateModel {
         List<BlockStateModelPart> parentParts = new ArrayList<>();
         super.collectParts(level, pos, state, random, parentParts);
 
-        TextureConnections connections = TextureConnections.getInstance();
         for (BlockStateModelPart part : parentParts) {
             Map<Direction, List<BakedQuad>> culled = new EnumMap<>(Direction.class);
             for (Direction side : Direction.values()) {
                 var quads = part.getQuads(side);
                 if (quads.isEmpty()) continue;
-                connections.fillSubmapCache(level, pos, state, side);
-                culled.put(side, CTMMeshBuilder.buildCTMQuads(connections, quads, side));
+                culled.put(side, ConnectedTextures.connect(level, pos, state, side, quads));
             }
             parts.add(new QuadListPart(culled, part.getQuads(null), part.useAmbientOcclusion(),
                     part.particleMaterial()));
