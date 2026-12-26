@@ -77,7 +77,6 @@ public class DikeVeinGenerator extends VeinGenerator {
 
         WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(level.getSeed()));
         NormalNoise normalNoise = NormalNoise.create(worldgenRandom, -2, 4.0D);
-        ChunkPos chunkPos = ChunkPos.containing(origin);
 
         float density = entry.density();
         int size = entry.clusterSize().sample(random);
@@ -85,13 +84,10 @@ public class DikeVeinGenerator extends VeinGenerator {
         int radius = Mth.ceil(size / 2f);
         int reach = Math.min(radius, getReach(radius));
 
-        int xPos = chunkPos.getMinBlockX() + level.getRandom().nextInt(16);
-        int zPos = chunkPos.getMinBlockZ() + level.getRandom().nextInt(16);
-
         int yTop = maxYLevel;
         int yBottom = minYLevel;
 
-        BlockPos basePos = new BlockPos(xPos, yBottom, zPos);
+        BlockPos basePos = horizontalCenter(level, origin);
 
         for (int dY = yBottom; dY <= yTop; dY++) {
             for (int dX = -reach; dX <= reach; dX++) {
@@ -112,6 +108,13 @@ public class DikeVeinGenerator extends VeinGenerator {
         }
 
         return generatedBlocks;
+    }
+
+    /** Override to use the prospecting center itself instead of a random column in its chunk. */
+    protected BlockPos horizontalCenter(WorldGenLevel level, BlockPos origin) {
+        ChunkPos chunk = ChunkPos.containing(origin);
+        return new BlockPos(chunk.getMinBlockX() + level.getRandom().nextInt(16), origin.getY(),
+                chunk.getMinBlockZ() + level.getRandom().nextInt(16));
     }
 
     /** A dike's radius bounds the squared distance from its center, so it is much narrower than its cluster size. */

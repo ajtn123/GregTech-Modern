@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.core.mixins;
 
+import com.gregtechceu.gtceu.api.data.worldgen.ores.OreGenerationProvider;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.world.level.block.Block;
@@ -31,7 +32,8 @@ public class OreConfigurationMixin {
 
     @ModifyVariable(method = "<init>(Ljava/util/List;IF)V", at = @At("HEAD"), index = 1, argsOnly = true)
     private static List<TargetBlockState> gtceu$init(List<TargetBlockState> targetStates) {
-        if (ConfigHolder.INSTANCE == null || !ConfigHolder.INSTANCE.worldgen.oreVeins.removeVanillaOreGen)
+        if (ConfigHolder.INSTANCE == null || !ConfigHolder.INSTANCE.worldgen.oreVeins.removeVanillaOreGen ||
+                OreGenerationProvider.get().managesVanillaFeatures())
             return targetStates;
 
         return targetStates.stream()

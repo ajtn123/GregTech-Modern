@@ -2,12 +2,10 @@ package com.gregtechceu.gtceu.api.data.worldgen.ores;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
-import com.gregtechceu.gtceu.api.data.worldgen.IWorldGenLayer;
 import com.gregtechceu.gtceu.api.data.worldgen.WorldGeneratorUtils;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.integration.map.cache.server.ServerCache;
-import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -15,17 +13,14 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -116,8 +111,6 @@ public class OreGenerator {
 
         return OreVeinUtil.getVeinCenter(chunkPos, random).stream()
                 .flatMap(veinCenter -> getEntries(level, veinCenter, random).map(entry -> {
-                    if (entry == null) return null;
-
                     BlockPos origin = computeVeinOrigin(level, generator, chunkPos, random, veinCenter, entry.value())
                             .orElseThrow(() -> new IllegalStateException(
                                     "Cannot determine y coordinate for the vein at " + veinCenter));
@@ -128,25 +121,13 @@ public class OreGenerator {
 
     private Stream<Holder<GTOreDefinition>> getEntries(WorldGenLevel level, BlockPos veinCenter,
                                                        XoroshiroRandomSource random) {
-        return level.registryAccess().lookupOrThrow(GTRegistries.Keys.WORLD_GEN_LAYER).stream()
-                .filter(layer -> layer.isApplicableForLevel(level.getLevel().dimension()))
-                .map(layer -> {
-                    int quartX = QuartPos.fromBlock(veinCenter.getX());
-                    int quartY = QuartPos.fromBlock(veinCenter.getY());
-                    int quartZ = QuartPos.fromBlock(veinCenter.getZ());
-                    return getEntry(level, level.getUncachedNoiseBiome(quartX, quartY, quartZ), random, layer);
-                })
-                .filter(Objects::nonNull);
-    }
-
-    @Nullable
-    private Holder<GTOreDefinition> getEntry(WorldGenLevel level, Holder<Biome> biome, RandomSource random,
-                                             IWorldGenLayer layer) {
-        var veins = WorldGeneratorUtils.getCachedBiomeVeins(level.getLevel(), biome).stream()
-                .filter(vein -> vein.vein().value().layer().equals(layer))
-                .toList();
-        var randomVein = GTUtil.getRandomItem(random, veins);
-        return randomVein == null ? null : randomVein.vein();
+        var layers = level.registryAccess().lookupOrThrow(GTRegistries.Keys.WORLD_GEN_LAYER).stream()
+                .filter(layer -> layer.isApplicableForLevel(level.getLevel().dimension())).toList();
+        if (layers.isEmpty()) return Stream.empty();
+        var biome = level.getUncachedNoiseBiome(QuartPos.fromBlock(veinCenter.getX()),
+                QuartPos.fromBlock(veinCenter.getY()), QuartPos.fromBlock(veinCenter.getZ()));
+        var candidates = WorldGeneratorUtils.getCachedBiomeVeins(level.getLevel(), biome);
+        return OreGenerationProvider.get().selectVeins(layers, candidates, random);
     }
 
     @NotNull

@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.data.worldgen.ores.OreGenerationProvider;
 import com.gregtechceu.gtceu.api.item.MaterialBlockItem;
 import com.gregtechceu.gtceu.api.item.MaterialPipeBlockItem;
 import com.gregtechceu.gtceu.api.item.SurfaceRockBlockItem;
@@ -111,15 +112,16 @@ public class GTMaterialBlocks {
 
     private static void registerOreBlock(Material material, GTRegistrate registrate) {
         for (var ore : TagPrefix.ORES.entrySet()) {
-            if (ore.getKey().isIgnored(material)) continue;
             var oreTag = ore.getKey();
+            var factories = OreGenerationProvider.get().ore(oreTag, material);
+            if (factories == null) continue;
             final TagPrefix.OreType oreType = ore.getValue();
             String typePrefix = "";
             if (oreTag != TagPrefix.ore.value()) {
                 typePrefix = oreTag.name + "_";
             }
             var entry = registrate.block("%s%s_ore".formatted(typePrefix, material.getName()),
-                    properties -> oreTag.blockConstructor().create(properties, oreTag, material))
+                    properties -> factories.block().create(properties, oreTag, material))
                     .initialProperties(() -> {
                         if (oreType.stoneType().get().isAir()) {
                             // if the block is not registered (yet), fallback to stone
@@ -133,7 +135,7 @@ public class GTMaterialBlocks {
                     .transform(GTBlocks.unificationBlock(oreTag, material))
                     .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                     .setData(ProviderType.LOOT, NonNullBiConsumer.noop())
-                    .item((b, p) -> oreTag.blockItemConstructor().create(b, p, oreTag, material))
+                    .item((b, p) -> factories.item().create(b, p, oreTag, material))
                     .model(() -> NonNullBiConsumer.noop())
                     .transform(itemTint(() -> () -> MaterialBlockItem.tintColor(material)))
                     .build()
@@ -165,8 +167,10 @@ public class GTMaterialBlocks {
     }
 
     private static void registerOreIndicator(Material material, GTRegistrate registrate) {
+        var factory = OreGenerationProvider.get().indicator(material);
+        if (factory == null) return;
         var entry = registrate
-                .block("%s_indicator".formatted(material.getName()), p -> new SurfaceRockBlock(p, material))
+                .block("%s_indicator".formatted(material.getName()), factory::apply)
                 .initialProperties(() -> Blocks.GRAVEL)
                 .properties(p -> p.noLootTable().strength(0.25f))
                 .tint(() -> SurfaceRockBlock::tintedBlockColor)
