@@ -21,45 +21,57 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class WorldGeneratorUtils {
 
     public static final RuleTest END_ORE_REPLACEABLES = new TagMatchTest(CustomTags.ENDSTONE_ORE_REPLACEABLES);
 
-    private static final Map<ServerLevel, WorldOreVeinCache> oreVeinCache = new WeakHashMap<>();
+    private static final Map<ServerLevel, WorldOreVeinCache> oreVeinCache = Collections.synchronizedMap(new WeakHashMap<>());
 
     public record WeightedVein(Holder<GTOreDefinition> vein, int weight) implements WeightedEntry {}
 
     private static class WorldOreVeinCache {
 
         private final List<Holder<GTOreDefinition>> worldVeins;
-        private final Map<Holder<Biome>, List<WeightedVein>> biomeVeins = new Object2ObjectOpenHashMap<>();
+        private final Optional<List<WeightedVein>> fixedWeights;
+        private final Map<Holder<Biome>, List<WeightedVein>> biomeVeins = new ConcurrentHashMap<>();
 
         public WorldOreVeinCache(ServerLevel level) {
             this.worldVeins = level.registryAccess().lookupOrThrow(GTRegistries.Keys.ORE_VEIN).listElements()
                     .filter(vein -> !(vein.value().veinGenerator() instanceof NoopVeinGenerator))
                     .filter(entry -> entry.value().dimensionFilter().stream()
                             .anyMatch(dim -> WorldGeneratorUtils.isSameDimension(dim, level.dimension())))
-                    .collect(Collectors.toList());
+                    .collect(Collectors.toUnmodifiableList());
+            var fixed = worldVeins.stream().map(Holder::value)
+                    .allMatch(vein -> (vein.biomes() == null || vein.biomes().size() == 0) &&
+                            vein.biomeWeightModifier().isEmpty());
+            fixedWeights = fixed ? Optional.of(worldVeins.stream()
+                    .filter(vein -> vein.value().weight() > 0)
+                    .map(vein -> new WeightedVein(vein, vein.value().weight())).toList()) : Optional.empty();
         }
 
         private List<WeightedVein> getEntry(Holder<Biome> biome) {
-            if (biomeVeins.containsKey(biome)) return biomeVeins.get(biome);
-            var biomeVeins = worldVeins.stream()
-                    .filter(vein -> vein.value().isForBiome(biome))
-                    .map(vein -> new WeightedVein(vein, vein.value().weightForBiome(biome)))
+            return biomeVeins.computeIfAbsent(biome, key -> worldVeins.stream()
+                    .filter(vein -> vein.value().isForBiome(key))
+                    .map(vein -> new WeightedVein(vein, vein.value().weightForBiome(key)))
                     .filter(vein -> vein.weight > 0)
-                    .toList();
-            this.biomeVeins.put(biome, biomeVeins);
-            return biomeVeins;
+                    .toList());
         }
     }
 
     public static List<WeightedVein> getCachedBiomeVeins(ServerLevel level, Holder<Biome> biome) {
-        return oreVeinCache.computeIfAbsent(level, WorldOreVeinCache::new).getEntry(biome);
+        return getCachedBiomeVeins(level, () -> biome);
+    }
+
+    /** Dimensions whose definitions have no biome filters or modifiers need no noise lookup. */
+    public static List<WeightedVein> getCachedBiomeVeins(ServerLevel level, Supplier<Holder<Biome>> biome) {
+        var cache = oreVeinCache.computeIfAbsent(level, WorldOreVeinCache::new);
+        return cache.fixedWeights.orElseGet(() -> cache.getEntry(biome.get()));
     }
 
     public static boolean isSameDimension(ResourceKey<Level> first, ResourceKey<Level> second) {

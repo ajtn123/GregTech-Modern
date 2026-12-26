@@ -61,9 +61,11 @@ public class OrePlacer {
 
     public void placeVein(ChunkPos chunk, RandomSource random, BulkSectionAccess access,
                           GeneratedVein generatedVein, @Nullable RuleTest targetOverride) {
+        var ores = generatedVein.consumeOres(chunk);
+        if (ores.isEmpty()) return;
         RuleTest layerTarget = targetOverride != null ? targetOverride : generatedVein.getLayer().getTarget();
 
-        resolvePlacerLists(chunk, generatedVein).forEach(((sectionPos, placers) -> {
+        resolvePlacerLists(ores).forEach(((sectionPos, placers) -> {
             LevelChunkSection section = access.getSection(sectionPos.origin());
 
             if (section == null)
@@ -81,8 +83,8 @@ public class OrePlacer {
         }));
     }
 
-    private Map<SectionPos, Map<BlockPos, OreBlockPlacer>> resolvePlacerLists(ChunkPos chunk, GeneratedVein vein) {
-        return vein.consumeOres(chunk).entrySet().stream()
+    private Map<SectionPos, Map<BlockPos, OreBlockPlacer>> resolvePlacerLists(Map<BlockPos, OreBlockPlacer> ores) {
+        return ores.entrySet().stream()
                 .collect(Collectors.groupingBy(
                         entry -> SectionPos.of(entry.getKey()),
                         Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));

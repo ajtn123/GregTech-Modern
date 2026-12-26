@@ -2316,10 +2316,11 @@ public class GTItems {
                         if (level == 0)
                             return InteractionResult.TRY_WITH_EMPTY_HAND;
 
-                        player.setItemInHand(hand,
-                                ChemicalHelper.get(
-                                        GTMaterialItems.purifyMap.get(prefixItem.tagPrefix.getRegistryHolder()),
-                                        prefixItem.material, stack.getCount()));
+                        ItemStack washed = ChemicalHelper.get(
+                                GTMaterialItems.purifyMap.get(prefixItem.tagPrefix.getRegistryHolder()),
+                                prefixItem.material, stack.getCount());
+                        if (washed.isEmpty()) return InteractionResult.TRY_WITH_EMPTY_HAND;
+                        player.setItemInHand(hand, washed);
                         player.awardStat(Stats.USE_CAULDRON);
                         player.awardStat(Stats.ITEM_USED.get(stackItem));
                         LayeredCauldronBlock.lowerFillLevel(state, world, pos);

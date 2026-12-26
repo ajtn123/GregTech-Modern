@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.common.mui.widgets.prospector;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.item.component.prospector.ProspectingUpdatePacket;
 import com.gregtechceu.gtceu.api.item.component.prospector.ProspectorMode;
 import com.gregtechceu.gtceu.common.mui.drawable.BorderDrawable;
@@ -333,9 +332,7 @@ public class ProspectorMapHandler<T> extends Widget<ProspectorMapHandler<T>> imp
             });
             String uniqueId = OreRenderLayer.getId(veins.get(0));
             Component name = OreRenderLayer.getName(veins.get(0));
-            List<Material> materials = veins.get(0).definition().value().veinGenerator().getAllMaterials();
-            Material mostCommonItem = materials.get(materials.size() - 1);
-            int color = mostCommonItem.getMaterialARGB();
+            int color = OreRenderLayer.getColor(veins.get(0));
             return new WaypointItem(pos, uniqueId, name, color);
         }
 

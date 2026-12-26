@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.integration.map.xaeros.common.ore;
 
 import com.gregtechceu.gtceu.api.data.worldgen.ores.GeneratedVeinMetadata;
 import com.gregtechceu.gtceu.integration.map.WaypointManager;
+import com.gregtechceu.gtceu.integration.map.layer.builtin.OreRenderLayer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -36,8 +37,6 @@ public class OreVeinElement {
     }
 
     public int getColor() {
-        // A vein made entirely of explicit block states may have no unification material.
-        var materials = vein.definition().value().veinGenerator().getAllMaterials();
-        return materials.isEmpty() ? 0xFFFFFF : materials.getFirst().getMaterialRGB();
+        return OreRenderLayer.getColor(vein) & 0xFFFFFF;
     }
 }

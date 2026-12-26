@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -48,7 +49,9 @@ public class CuboidVeinGenerator extends VeinGenerator {
             ClassicVeinGenerator.Layer.CODEC.fieldOf("bottom").forGetter(val -> val.bottom),
             ClassicVeinGenerator.Layer.CODEC.fieldOf("spread").forGetter(val -> val.spread),
             Codec.INT.fieldOf("min_y").forGetter(val -> val.minY),
-            Codec.INT.fieldOf("max_y").forGetter(val -> val.maxY)).apply(instance, CuboidVeinGenerator::new));
+            Codec.INT.fieldOf("max_y").forGetter(val -> val.maxY),
+            Codec.BOOL.optionalFieldOf("centered", false).forGetter(val -> val.centered))
+            .apply(instance, CuboidVeinGenerator::new));
 
     private ClassicVeinGenerator.Layer top;
     private ClassicVeinGenerator.Layer middle;
@@ -58,6 +61,7 @@ public class CuboidVeinGenerator extends VeinGenerator {
     @Setter
     private int minY, maxY;
 
+    private boolean centered;
     private int spreadDivisor;
     private int totalLayers;
     private int bottomLayer;
@@ -68,12 +72,24 @@ public class CuboidVeinGenerator extends VeinGenerator {
     public CuboidVeinGenerator(ClassicVeinGenerator.Layer top, ClassicVeinGenerator.Layer middle,
                                ClassicVeinGenerator.Layer bottom, ClassicVeinGenerator.Layer spread,
                                int minY, int maxY) {
+        this(top, middle, bottom, spread, minY, maxY, false);
+    }
+
+    private CuboidVeinGenerator(ClassicVeinGenerator.Layer top, ClassicVeinGenerator.Layer middle,
+                                ClassicVeinGenerator.Layer bottom, ClassicVeinGenerator.Layer spread,
+                                int minY, int maxY, boolean centered) {
+        this.centered = centered;
         this.top = top;
         this.middle = middle;
         this.bottom = bottom;
         this.spread = spread;
         this.minY = minY;
         this.maxY = maxY;
+    }
+
+    @Override
+    public int getSearchSize(IntProvider clusterSize) {
+        return centered ? clusterSize.maxInclusive() : super.getSearchSize(clusterSize);
     }
 
     @Override
@@ -91,16 +107,16 @@ public class CuboidVeinGenerator extends VeinGenerator {
                                                   BlockPos origin) {
         Map<BlockPos, OreBlockPlacer> generatedBlocks = new Object2ObjectOpenHashMap<>();
 
-        int size = entry.clusterSize().sample(random) / 2;
+        int span = entry.clusterSize().sample(random);
+        int size = span / 2;
+        int westBound = origin.getX() - (centered ? size : random.nextInt(size));
+        int eastBound = centered ? westBound + span : origin.getX() + 16 + random.nextInt(size);
+        int northBound = origin.getZ() - (centered ? size : random.nextInt(size));
+        int southBound = centered ? northBound + span : origin.getZ() + 16 + random.nextInt(size);
+        int startY = centered ? origin.getY() - totalLayers / 2 : minY + random.nextInt(this.maxY - minY - 5) - 1;
 
-        int westBound = origin.getX() - random.nextInt(size);
-        int eastBound = origin.getX() + 16 + random.nextInt(size);
-        int northBound = origin.getZ() - random.nextInt(size);
-        int southBound = origin.getZ() + 16 + random.nextInt(size);
-
-        int startY = minY + random.nextInt(this.maxY - minY - 5) - 1;
-
-        for (int layerOffset = 0; layerOffset <= totalLayers; layerOffset++) {
+        int layerCount = centered ? totalLayers : totalLayers + 1;
+        for (int layerOffset = 0; layerOffset < layerCount; layerOffset++) {
             int layer = startY + layerOffset;
             if (level.isOutsideBuildHeight(layer))
                 continue;
@@ -275,17 +291,24 @@ public class CuboidVeinGenerator extends VeinGenerator {
                 "Error: cannot have more \"middle\" layers than top and bottom layers combined!");
 
         totalLayers = top.layers + middle.layers + bottom.layers;
-        bottomLayer = (int) (totalLayers / 7.0f * 2.0f);
-        middleLayer1 = (int) (totalLayers / 7.0f * 3.0f);
-        middleLayer2 = (int) (totalLayers / 7.0f * 4.0f);
-        topLayer = (int) (totalLayers / 7.0f * 6.0f);
+        if (centered) {
+            // The declared thicknesses are exact. Empty overlap intervals keep the original spread rule.
+            bottomLayer = middleLayer1 = bottom.layers - 1;
+            middleLayer2 = topLayer = bottomLayer + middle.layers;
+        } else {
+            bottomLayer = (int) (totalLayers / 7.0f * 2.0f);
+            middleLayer1 = (int) (totalLayers / 7.0f * 3.0f);
+            middleLayer2 = (int) (totalLayers / 7.0f * 4.0f);
+            topLayer = (int) (totalLayers / 7.0f * 6.0f);
+        }
         spreadDivisor = (top.layers + middle.layers - 1) / 2;
         return this;
     }
 
     @Override
     public VeinGenerator copy() {
-        return new CuboidVeinGenerator(top.copy(), middle.copy(), bottom.copy(), spread.copy(), minY, maxY);
+        var copy = new CuboidVeinGenerator(top.copy(), middle.copy(), bottom.copy(), spread.copy(), minY, maxY, centered);
+        return totalLayers == 0 ? copy : copy.build();
     }
 
     @Override

@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.api.data.worldgen.generator.veins;
 
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.generator.VeinGenerator;
 import com.gregtechceu.gtceu.api.data.worldgen.ores.OreBlockPlacer;
@@ -40,6 +41,7 @@ import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -127,6 +129,11 @@ public class DikeVeinGenerator extends VeinGenerator {
         return 2 * getReach(Mth.ceil(clusterSize.maxInclusive() / 2f));
     }
 
+    /** Dikes can restrict a broad layer to the rocks declared for their own material bands. */
+    protected @Nullable TagPrefix oreHost(BlockState state) {
+        return ChemicalHelper.getOrePrefix(state).orElse(null);
+    }
+
     private void placeBlock(
                             BulkSectionAccess level, LevelChunkSection section, long randomSeed, BlockPos pos,
                             GTOreDefinition entry) {
@@ -152,10 +159,9 @@ public class DikeVeinGenerator extends VeinGenerator {
             }).ifRight(material -> {
                 if (!OreVeinUtil.canPlaceOre(current, level::getBlockState, rand, entry, pos.mutable()))
                     return;
-                BlockState currentState = level.getBlockState(pos);
-                var prefix = ChemicalHelper.getOrePrefix(currentState);
-                if (prefix.isEmpty()) return;
-                Block toPlace = ChemicalHelper.getBlock(prefix.get(), material);
+                var prefix = oreHost(current);
+                if (prefix == null) return;
+                Block toPlace = ChemicalHelper.getBlock(prefix, material);
                 if (toPlace == null || toPlace.defaultBlockState().isAir())
                     return;
                 section.setBlockState(x, y, z, toPlace.defaultBlockState(), false);

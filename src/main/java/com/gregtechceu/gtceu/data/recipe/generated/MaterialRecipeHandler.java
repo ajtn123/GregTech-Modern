@@ -692,7 +692,7 @@ public final class MaterialRecipeHandler {
 
     private static void generateSurfaceRockRecipe(@NotNull RecipeOutput provider,
                                                   @NotNull Material material) {
-        if (material.hasProperty(PropertyKey.ORE)) {
+        if (material.getProcessingMaterial() == material && GTMaterialBlocks.SURFACE_ROCK_BLOCKS.containsKey(material)) {
             VanillaRecipeHelper.addShapedRecipe(provider, "%s_surface_indicator".formatted(material.getName()),
                     GTMaterialBlocks.SURFACE_ROCK_BLOCKS.get(material).asStack(2),
                     "DDD", "DGD", "DDD",

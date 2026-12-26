@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
+import com.gregtechceu.gtceu.api.data.worldgen.ores.OreGenerationProvider;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
@@ -68,20 +69,26 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
         this(WIDTH, 160, getOreName(oreDefinition), oreDefinition.weight(), range(oreDefinition),
                 oreDefinition.dimensionFilter(), null, null);
 
-        NonNullList<ItemStack> containedOresAsItemStacks = NonNullList.create();
-        List<Integer> chances = oreDefinition.veinGenerator().getAllChances();
-        containedOresAsItemStacks.addAll(getRawMaterialList(oreDefinition));
-
-        var slots = Flow.row().coverChildren();
-        for (int i = 0; i < containedOresAsItemStacks.size(); i++) {
-            RecipeViewerSlotWidget<ItemStack, ?> oreSlot = RecipeViewerSlotWidget.create(ItemStack.class)
-                    .value(containedOresAsItemStacks.get(i))
-                    .recipeSlotRole(RecipeSlotRole.OUTPUT);
-            int finalI = i;
-            oreSlot.tooltipBuilder(r -> r.add(Text.lang("gtceu.jei.ore_vein_diagram.chance", chances.get(finalI))));
-            slots.child(oreSlot);
+        var items = getRawMaterialList(oreDefinition);
+        var chances = oreDefinition.veinGenerator().getAllChances();
+        var hints = OreGenerationProvider.get().veinHints(oreDefinition);
+        var grid = Flow.col().coverChildren();
+        int columns = WIDTH / 18;
+        for (int start = 0; start < items.size(); start += columns) {
+            var row = Flow.row().coverChildren();
+            for (int i = start; i < Math.min(start + columns, items.size()); i++) {
+                int chance = chances.getInt(i);
+                var slot = RecipeViewerSlotWidget.create(ItemStack.class).value(items.get(i))
+                        .recipeSlotRole(RecipeSlotRole.OUTPUT);
+                slot.tooltipBuilder(r -> {
+                    r.add(Text.lang("gtceu.jei.ore_vein_diagram.chance", chance));
+                    for (var line : hints) r.add(Text.str(line.getString()));
+                });
+                row.child(slot);
+            }
+            grid.child(row);
         }
-        drawUI(slots);
+        drawUI(grid);
     }
 
     public OreVeinRecipeWidget(BedrockOreDefinition bedrockOre) {
@@ -154,14 +161,10 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
     public static List<ItemStack> getContainedOresAndBlocks(GTOreDefinition oreDefinition) {
         return oreDefinition.veinGenerator().getAllEntries().stream()
                 .flatMap(entry -> entry.map(state -> Stream.of(state.getBlock().asItem().getDefaultInstance()),
-                        material -> {
-                            Set<ItemStack> ores = new HashSet<>();
-                            ores.add(ChemicalHelper.get(TagPrefix.rawOre, material));
-                            for (TagPrefix prefix : TagPrefix.ORES.keySet()) {
-                                ores.add(ChemicalHelper.get(prefix, material));
-                            }
-                            return ores.stream();
-                        }))
+                        material -> Stream.concat(Stream.of(ChemicalHelper.get(TagPrefix.rawOre, material)),
+                                OreGenerationProvider.get().oreBlocks(oreDefinition, material)
+                                        .map(block -> block.asItem().getDefaultInstance()))))
+                .filter(stack -> !stack.isEmpty())
                 .toList();
     }
 

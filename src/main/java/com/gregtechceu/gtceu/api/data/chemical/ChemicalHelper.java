@@ -257,7 +257,12 @@ public class ChemicalHelper {
     }
 
     public static List<ItemLike> getItems(MaterialEntry materialEntry) {
+        if (omittedOre(materialEntry)) return List.of();
         return MATERIAL_ENTRY_ITEM_MAP.computeIfAbsent(materialEntry, entry -> {
+            if (TagPrefix.ORES.containsKey(entry.tagPrefix())) {
+                var ore = GTMaterialBlocks.MATERIAL_BLOCKS.get(entry.tagPrefix(), entry.material());
+                if (ore != null) return Collections.singletonList(ore::asItem);
+            }
             TagPrefix prefix = entry.tagPrefix();
             var items = new ArrayList<Supplier<? extends Item>>();
             for (TagKey<Item> tag : prefix.getItemTags(entry.material())) {
@@ -283,8 +288,14 @@ public class ChemicalHelper {
         }).stream().map(Supplier::get).collect(Collectors.toList());
     }
 
+    // Resolve a single output only. Ingredient lists and exact tags still describe the requested form.
+    private static MaterialEntry output(MaterialEntry entry) {
+        var material = entry.material().outputMaterial(entry.tagPrefix());
+        return material == entry.material() ? entry : new MaterialEntry(entry.tagPrefix(), material);
+    }
+
     public static @Nullable Item getItem(MaterialEntry materialEntry) {
-        List<ItemLike> items = getItems(materialEntry);
+        List<ItemLike> items = getItems(output(materialEntry));
         if (items.isEmpty()) return null;
         return items.getFirst().asItem();
     }
@@ -321,7 +332,7 @@ public class ChemicalHelper {
     }
 
     public static ItemStack get(MaterialEntry materialEntry, int size) {
-        var list = getItems(materialEntry);
+        var list = getItems(output(materialEntry));
         if (list.isEmpty()) return ItemStack.EMPTY;
         var stack = list.getFirst().asItem().getDefaultInstance();
         stack.setCount(size);
@@ -356,8 +367,31 @@ public class ChemicalHelper {
         return get(tagPrefix, material, 1);
     }
 
+    // c:ores/<material> includes every host. Never use another host for an explicitly absent pair.
+    private static boolean omittedOre(MaterialEntry entry) {
+        var prefix = entry.tagPrefix();
+        return prefix.isIgnored(entry.material()) && TagPrefix.ORES.containsKey(prefix) &&
+                prefix.getIgnored().get(entry.material()).isEmpty();
+    }
+
+    /** Representative block for map and recipe displays. Placement always requires an exact host. */
+    public static @Nullable Block getRepresentativeOre(Material material) {
+        var stone = getBlock(TagPrefix.ore, material);
+        if (stone != null) return stone;
+        for (var host : TagPrefix.ORES.keySet()) {
+            var block = GTMaterialBlocks.MATERIAL_BLOCKS.get(host, material);
+            if (block != null) return block.get();
+        }
+        return null;
+    }
+
     public static List<Block> getBlocks(MaterialEntry materialEntry) {
+        if (omittedOre(materialEntry)) return List.of();
         return MATERIAL_ENTRY_BLOCK_MAP.computeIfAbsent(materialEntry, entry -> {
+            if (TagPrefix.ORES.containsKey(entry.tagPrefix())) {
+                var ore = GTMaterialBlocks.MATERIAL_BLOCKS.get(entry.tagPrefix(), entry.material());
+                if (ore != null) return Collections.singletonList(ore);
+            }
             TagPrefix prefix = entry.tagPrefix();
             var blocks = new ArrayList<Supplier<? extends Block>>();
             for (TagKey<Block> tag : prefix.getBlockTags(entry.material())) {

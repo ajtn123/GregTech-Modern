@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.api.data.worldgen.generator;
 
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
-import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.ores.OreBlockPlacer;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -11,7 +10,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 
 import com.mojang.datafixers.util.Either;
@@ -39,6 +40,11 @@ public abstract class VeinGenerator {
      * @return List of [block|material, chance]
      */
     public abstract List<VeinEntry> getAllEntries();
+
+    /** A composite profile may choose one subrange deterministically from the world seed and center X/Z. */
+    public HeightRangePlacement heightRange(GTOreDefinition entry, long seed, BlockPos center) {
+        return entry.heightRange();
+    }
 
     public List<BlockState> getAllBlocks() {
         return getAllEntries().stream()
@@ -107,8 +113,9 @@ public abstract class VeinGenerator {
         }
 
         public BlockState mapToBlockState() {
-            return vein.map(Function.identity(),
-                    material -> ChemicalHelper.getBlock(TagPrefix.ore, material).defaultBlockState());
+            return vein.map(Function.identity(), material ->
+                    Objects.requireNonNullElse(ChemicalHelper.getRepresentativeOre(material), Blocks.AIR)
+                            .defaultBlockState());
         }
 
         public @Nullable Material mapToMaterial() {

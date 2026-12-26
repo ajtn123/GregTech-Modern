@@ -2,22 +2,17 @@ package com.gregtechceu.gtceu.api.data.worldgen.ores;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
-import com.gregtechceu.gtceu.api.data.worldgen.WorldGeneratorUtils;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.integration.map.cache.server.ServerCache;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Map;
@@ -109,40 +104,22 @@ public class OreGenerator {
     private List<VeinConfiguration> createConfigs(WorldGenLevel level, ChunkGenerator generator, ChunkPos chunkPos) {
         var random = new XoroshiroRandomSource(level.getSeed() ^ chunkPos.pack());
 
-        return OreVeinUtil.getVeinCenter(chunkPos, random).stream()
-                .flatMap(veinCenter -> getEntries(level, veinCenter, random).map(entry -> {
-                    BlockPos origin = computeVeinOrigin(level, generator, chunkPos, random, veinCenter, entry.value())
-                            .orElseThrow(() -> new IllegalStateException(
-                                    "Cannot determine y coordinate for the vein at " + veinCenter));
-
-                    return new VeinConfiguration(new GeneratedVeinMetadata(chunkPos, origin, entry), random);
-                })).toList();
-    }
-
-    private Stream<Holder<GTOreDefinition>> getEntries(WorldGenLevel level, BlockPos veinCenter,
-                                                       XoroshiroRandomSource random) {
+        var center = OreVeinUtil.getVeinCenter(chunkPos, random);
+        if (center.isEmpty()) return List.of();
         var layers = level.registryAccess().lookupOrThrow(GTRegistries.Keys.WORLD_GEN_LAYER).stream()
                 .filter(layer -> layer.isApplicableForLevel(level.getLevel().dimension())).toList();
-        if (layers.isEmpty()) return Stream.empty();
-        var biome = level.getUncachedNoiseBiome(QuartPos.fromBlock(veinCenter.getX()),
-                QuartPos.fromBlock(veinCenter.getY()), QuartPos.fromBlock(veinCenter.getZ()));
-        var candidates = WorldGeneratorUtils.getCachedBiomeVeins(level.getLevel(), biome);
-        return OreGenerationProvider.get().selectVeins(layers, candidates, random);
-    }
-
-    @NotNull
-    private static Optional<BlockPos> computeVeinOrigin(WorldGenLevel level, ChunkGenerator generator, ChunkPos pos,
-                                                        RandomSource random, BlockPos veinCenter,
-                                                        GTOreDefinition entry) {
-        int layerSeed = level.getLevel().registryAccess().lookupOrThrow(GTRegistries.Keys.WORLD_GEN_LAYER)
-                .getKey(entry.layer()).hashCode();
-
-        var layeredRandom = new XoroshiroRandomSource(random.nextLong() ^ ((long) layerSeed));
-
-        veinCenter = OreVeinUtil.getVeinCenter(pos, layeredRandom).orElse(veinCenter);
-        return entry.heightRange().getPositions(
-                new PlacementContext(level, generator, Optional.empty()),
-                layeredRandom, veinCenter).findFirst();
+        if (layers.isEmpty()) return List.of();
+        var context = new PlacementContext(level, generator, Optional.empty());
+        return OreGenerationProvider.get().selectPlacements(level, chunkPos, center.get(), layers, random)
+                .map(selection -> {
+                    var definition = selection.vein().value();
+                    var height = definition.veinGenerator().heightRange(definition, level.getSeed(), selection.center());
+                    var origin = height.getPositions(context, selection.heightRandom(), selection.center())
+                            .findFirst().orElseThrow(() -> new IllegalStateException(
+                                    "Cannot determine y coordinate for the vein at " + selection.center()));
+                    var data = new GeneratedVeinMetadata(chunkPos, origin, selection.vein());
+                    return new VeinConfiguration(data, random);
+                }).toList();
     }
 
     /////////////////////////////////////

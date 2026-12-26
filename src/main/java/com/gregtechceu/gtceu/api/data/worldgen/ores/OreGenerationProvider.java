@@ -3,18 +3,27 @@ package com.gregtechceu.gtceu.api.data.worldgen.ores;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.addon.AddonFinder;
+import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.IWorldGenLayer;
+import com.gregtechceu.gtceu.api.data.worldgen.WorldGeneratorUtils;
 import com.gregtechceu.gtceu.api.data.worldgen.WorldGeneratorUtils.WeightedVein;
+import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.block.SurfaceRockBlock;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
@@ -93,6 +102,33 @@ public class OreGenerationProvider {
                 .filter(vein -> vein.vein().value().layer().equals(layer)).toList()))
                 .filter(Objects::nonNull)
                 .map(WeightedVein::vein);
+    }
+
+    public record Selection(Holder<GTOreDefinition> vein, BlockPos center, RandomSource heightRandom) {}
+
+    /** A provider may sample biomes at each pool's final X/Z before drawing. The default retains GT's layer offsets. */
+    public Stream<Selection> selectPlacements(WorldGenLevel level, ChunkPos chunk, BlockPos center,
+                                               List<IWorldGenLayer> layers, RandomSource random) {
+        var candidates = WorldGeneratorUtils.getCachedBiomeVeins(level.getLevel(),
+                () -> level.getUncachedNoiseBiome(QuartPos.fromBlock(center.getX()), QuartPos.fromBlock(center.getY()),
+                        QuartPos.fromBlock(center.getZ())));
+        var registry = level.registryAccess().lookupOrThrow(GTRegistries.Keys.WORLD_GEN_LAYER);
+        return selectVeins(layers, candidates, random).map(vein -> {
+            var seed = registry.getKey(vein.value().layer()).hashCode();
+            var layerRandom = new XoroshiroRandomSource(random.nextLong() ^ (long) seed);
+            var origin = OreVeinUtil.getVeinCenter(chunk, layerRandom).orElse(center);
+            return new Selection(vein, origin, layerRandom);
+        });
+    }
+
+    /** Concrete hosts used by this deposit, for recipe lookup and supply reports. */
+    public Stream<Block> oreBlocks(GTOreDefinition vein, Material material) {
+        return TagPrefix.ORES.keySet().stream().map(prefix -> ChemicalHelper.getBlock(prefix, material))
+                .filter(Objects::nonNull);
+    }
+
+    public List<Component> veinHints(GTOreDefinition vein) {
+        return List.of();
     }
 
     /** Providers supplying a complete catalog can opt out of the standalone ore vein pack. */

@@ -52,10 +52,15 @@ public class OreRenderLayer extends MapRenderLayer {
                     },
                     Function.identity());
         }
-        if (firstMaterial == null && !definition.veinGenerator().getAllMaterials().isEmpty()) {
-            firstMaterial = definition.veinGenerator().getAllMaterials().getFirst();
-        }
-        return firstMaterial;
+        if (firstMaterial != null) return firstMaterial;
+        var materials = definition.veinGenerator().getAllMaterials();
+        return materials.isEmpty() ? null : materials.getFirst();
+    }
+
+    /** Native block-only seams may have no GT material or indicator. */
+    public static int getColor(GeneratedVeinMetadata vein) {
+        var material = getMaterial(vein);
+        return material == null ? 0xFFFFFFFF : material.getMaterialARGB();
     }
 
     public static List<Component> getTooltip(Component name, GeneratedVeinMetadata vein) {

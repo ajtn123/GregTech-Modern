@@ -152,16 +152,14 @@ public class JourneymapRenderer extends GenericMapRenderer {
                                     return String.join("\n", s1, s2);
                                 }))
                 .setOverlayListener(new MarkerListener(() -> {
-                    Material firstMaterial = oreVein.definition().value().veinGenerator().getAllMaterials().get(0);
-                    int color = firstMaterial.getMaterialARGB();
+                    int color = OreRenderLayer.getColor(oreVein);
 
                     WaypointManager.toggleWaypoint(OreRenderLayer.getId(oreVein), name.getString(), color,
                             null, center);
                 }, () -> {
                     oreVein.depleted(!oreVein.depleted());
                 }, () -> {
-                    Material firstMaterial = oreVein.definition().value().veinGenerator().getAllMaterials().get(0);
-                    int color = firstMaterial.getMaterialARGB();
+                    int color = OreRenderLayer.getColor(oreVein);
                     WaypointManager.toggleWaypoint(OreRenderLayer.getId(oreVein), id, color,
                             null, center);
                 }));
