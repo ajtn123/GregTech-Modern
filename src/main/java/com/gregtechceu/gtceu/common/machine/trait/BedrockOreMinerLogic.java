@@ -14,6 +14,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.BedrockOreMinerMachine;
+import com.gregtechceu.gtceu.common.machine.trait.miner.MiningDriver;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import com.gregtechceu.gtceu.utils.GTUtil;
@@ -51,7 +52,13 @@ public class BedrockOreMinerLogic extends RecipeLogic {
     }
 
     @Override
+    public void serverTick() {
+        if (!MiningDriver.tick(this)) super.serverTick();
+    }
+
+    @Override
     public void findAndHandleRecipe() {
+        if (MiningDriver.installed()) return;
         if (getMachine().getLevel() instanceof ServerLevel serverLevel) {
             lastRecipe = null;
             var data = BedrockOreVeinSavedData.getOrCreate(serverLevel);
@@ -137,6 +144,7 @@ public class BedrockOreMinerLogic extends RecipeLogic {
 
     @Override
     public void onRecipeFinish() {
+        if (MiningDriver.installed()) return;
         getMachine().afterWorking();
         if (lastRecipe != null) {
             RecipeHelper.handleRecipeIO(getMachine(), lastRecipe, IO.OUT, this.chanceCaches);

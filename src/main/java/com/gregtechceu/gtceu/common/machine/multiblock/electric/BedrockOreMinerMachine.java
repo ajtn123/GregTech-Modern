@@ -13,6 +13,7 @@ import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.machine.trait.BedrockOreMinerLogic;
+import com.gregtechceu.gtceu.common.machine.trait.miner.MiningDriver;
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
@@ -65,6 +66,11 @@ public class BedrockOreMinerMachine extends WorkableElectricMultiblockMachine im
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
         List<IWidget> widgets = new ArrayList<>();
+        if (MiningDriver.installed()) {
+            widgets.add(GTMultiblockTextUtil.addEnergyTierLine(this, syncManager));
+            widgets.add(Text.lang(MiningDriver.prompt()).asWidget());
+            return widgets;
+        }
 
         var veinMaterialList = new GenericListSyncHandler.Builder<RegistryFriendlyByteBuf, Component>()
                 .adapter(ByteBufAdapters.COMPONENT)

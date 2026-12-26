@@ -20,6 +20,7 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.item.behavior.PortableScannerBehavior;
 import com.gregtechceu.gtceu.common.machine.trait.EnchantmentSlotTrait;
 import com.gregtechceu.gtceu.common.machine.trait.miner.LargeMinerLogic;
+import com.gregtechceu.gtceu.common.machine.trait.miner.MiningDriver;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
@@ -222,6 +223,7 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
                                         "cover.voiding.label." + (silk.getBoolValue() ? "enabled" : "disabled")))))
                         .tooltipAutoUpdate(true))
                 .child(new ToggleButton()
+                        .setEnabledIf(w -> !MiningDriver.installed())
                         .value(chunk)
                         .overlay(false, GTGuiTextures.BUTTON_CHUNK_ALIGN[0])
                         .overlay(true, GTGuiTextures.BUTTON_CHUNK_ALIGN[1])
@@ -293,6 +295,7 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
                 .setEnabledIf(w -> isFormed.getBoolValue()));
 
         widgets.add(Text.dynamic(() -> {
+            if (MiningDriver.installed()) return Component.translatable(MiningDriver.prompt());
             if (chunk.getBoolValue()) {
                 return Component.translatable("gtceu.universal.tooltip.working_area_chunks",
                         workingArea.getIntValue() * 2 / CHUNK_LENGTH, workingArea.getIntValue() * 2 / CHUNK_LENGTH);

@@ -21,8 +21,8 @@ public class SteamMinerLogic extends MinerLogic {
     }
 
     @Override
-    protected boolean checkCanMine() {
-        return super.checkCanMine() && getMachine().getExhaustVentTrait().checkVenting();
+    public boolean canPowerMining() {
+        return super.canPowerMining() && getMachine().getExhaustVentTrait().checkVenting();
     }
 
     @Override

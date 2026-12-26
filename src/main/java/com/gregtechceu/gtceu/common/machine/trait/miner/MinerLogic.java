@@ -127,6 +127,10 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
     @Getter
     @SyncToClient
     private boolean isInventoryFull;
+    @SyncToClient
+    private int planProgress;
+    @SyncToClient
+    private int planTotal;
     @Getter
     private final Map<IO, List<RecipeHandlerList>> capabilitiesProxy;
     @Getter
@@ -183,6 +187,10 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
 
         addHandlerList(inHandlers);
         addHandlerList(outHandlers);
+        if (MiningDriver.installed() && !getMachine().isRemote()) {
+            if (checkCoordinatesInvalid()) initPos(getMiningPos(), currentRadius);
+            updateTickSubscription();
+        }
     }
 
     @Override
@@ -223,6 +231,7 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
      * Call this method every tick in update
      */
     public void serverTick() {
+        if (MiningDriver.tick(this)) return;
         if (!isSuspend() && getMachine().getLevel() instanceof ServerLevel serverLevel && checkCanMine()) {
             // if the inventory is not full, drain energy etc. from the miner
             // the storages have already been checked earlier
@@ -279,45 +288,15 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
                         finishMining(pos);
                         continue;
                     }
-                    NonNullList<ItemStack> blockDrops = NonNullList.create();
-                    LootParams.Builder builder = new LootParams.Builder(serverLevel)
-                            .withParameter(LootContextParams.BLOCK_STATE, blockState)
-                            .withParameter(LootContextParams.ORIGIN, Vec3.atLowerCornerOf(blocksToMine.getFirst()))
-                            .withParameter(LootContextParams.TOOL, getPickaxeTool());
-
-                    // get the small ore drops, if a small ore
-                    getSmallOreBlockDrops(blockDrops, blockState, builder);
-                    // get the block's drops.
-                    if (isSilkTouchActive()) {
-                        getSilkTouchDrops(blockDrops, blockState, builder);
-                    } else {
-                        getRegularBlockDrops(blockDrops, blockState, builder);
-                    }
-                    // handle recipe type
-                    if (hasPostProcessing()) {
-                        doPostProcessing(blockDrops, blockState, builder);
-                    }
-                    // try to insert them
-                    mineAndInsertItems(blockDrops, serverLevel);
+                    mineAndInsertItems(collectDrops(serverLevel, pos, blockState), serverLevel);
                     if (isInventoryFull) break;
                 }
             }
 
-            if (blocksToMine.isEmpty()) {
-                // there were no blocks to mine, so the current position is the previous position
-                x = mineX;
-                y = mineY;
-                z = mineZ;
-                syncDataHolder.markClientSyncFieldDirty("x");
-                syncDataHolder.markClientSyncFieldDirty("y");
-                syncDataHolder.markClientSyncFieldDirty("z");
-
-                // attempt to get more blocks to mine, if there are none, the miner is done mining
-                blocksToMine.addAll(getBlocksToMine());
-                if (blocksToMine.isEmpty()) {
-                    this.isDone = true;
-                    this.setStatus(Status.IDLE);
-                }
+            // Empty slices are normal. Never rewind to the last hit or scan to bedrock in one tick.
+            if (blocksToMine.isEmpty() && (y <= minBuildHeight || y >= maxBuildHeight)) {
+                this.isDone = true;
+                this.setStatus(Status.IDLE);
             }
         } else {
             // machine isn't working enabled
@@ -343,7 +322,53 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
         if (!isDone && checkCoordinatesInvalid()) {
             initPos(getMiningPos(), currentRadius);
         }
-        return !isDone && getRLMachine().drainInput(true);
+        return !isDone && canPowerMining();
+    }
+
+    /** Includes steam venting and any machine-specific simulated energy and fluid costs. */
+    public boolean canPowerMining() {
+        return getRLMachine().drainInput(true);
+    }
+
+    /** Evaluate normal loot, enchantments and any on-board ore processing without changing the world. */
+    public NonNullList<ItemStack> collectDrops(ServerLevel level, BlockPos pos, BlockState state) {
+        NonNullList<ItemStack> drops = NonNullList.create();
+        LootParams.Builder builder = new LootParams.Builder(level)
+                .withParameter(LootContextParams.BLOCK_STATE, state)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
+                .withParameter(LootContextParams.TOOL, getPickaxeTool());
+        boolean ore = state.is(Tags.Blocks.ORES);
+        if (ore) getSmallOreBlockDrops(drops, state, builder);
+        if (ore && isSilkTouchActive()) {
+            getSilkTouchDrops(drops, state, builder);
+        } else {
+            getRegularBlockDrops(drops, state, builder);
+        }
+        if (ore && hasPostProcessing()) doPostProcessing(drops, state, builder);
+        return drops;
+    }
+
+    /** Only called after the caller has committed a world edit. */
+    public void miningStepCompleted() {
+        onMineOperation();
+    }
+
+    /** Keep the original machine panels useful without sending a packet for each block. */
+    public void reportMining(BlockPos start, BlockPos head, int completed, int total, boolean full, boolean done) {
+        startX = start.getX();
+        startY = start.getY();
+        startZ = start.getZ();
+        x = mineX = head.getX();
+        y = mineY = head.getY();
+        z = mineZ = head.getZ();
+        progress = planProgress = completed;
+        duration = planTotal = total;
+        isInventoryFull = full;
+        isDone = done;
+        for (String key : List.of("x", "y", "z", "mineX", "mineY", "mineZ", "isInventoryFull", "isDone",
+                "planProgress", "planTotal")) {
+            syncDataHolder.markClientSyncFieldDirty(key);
+        }
     }
 
     /**
@@ -519,7 +544,7 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
         blockDrops.add(new ItemStack(blockState.getBlock()));
     }
 
-    protected NotifiableAccountedInvWrapper getCachedItemHandler() {
+    public NotifiableAccountedInvWrapper getCachedItemHandler() {
         if (cachedItemHandler == null) {
             cachedItemHandler = new NotifiableAccountedInvWrapper(getRLMachine()
                     .getCapabilitiesFlat(IO.OUT, ItemRecipeCapability.CAP).stream()
@@ -627,6 +652,7 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
      * Recalculates the mining area, refills the block list and restarts the miner, if it was done
      */
     public void resetArea(boolean checkToMine) {
+        if (MiningDriver.installed()) return;
         initPos(getMiningPos(), currentRadius);
         if (this.isDone) this.setWorkingEnabled(false);
         this.isDone = false;
@@ -687,16 +713,14 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
                         --y;
                     }
                 }
-                syncDataHolder.markClientSyncFieldDirty("x");
-                syncDataHolder.markClientSyncFieldDirty("y");
-                syncDataHolder.markClientSyncFieldDirty("z");
-            } else
-                return blocks;
-
-            // only count iterations where blocks were found
-            if (!blocks.isEmpty())
-                calculated++;
+            } else {
+                break;
+            }
+            calculated++;
         }
+        syncDataHolder.markClientSyncFieldDirty("x");
+        syncDataHolder.markClientSyncFieldDirty("y");
+        syncDataHolder.markClientSyncFieldDirty("z");
         return blocks;
     }
 
@@ -757,6 +781,7 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
 
     public void removePipes() {
         pipeLength = 0;
+        if (MiningDriver.installed()) return;
         if (getMachine().getLevel() instanceof ServerLevel serverLevel) {
             var pos = getMiningPos().relative(dir);
             while (serverLevel.getBlockState(pos).is(GTBlocks.MINER_PIPE.get())) {
@@ -774,6 +799,10 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
     @Nullable
     @Override
     public Component getCustomProgressLine() {
+        if (MiningDriver.installed()) {
+            return planTotal == 0 ? Component.translatable(MiningDriver.prompt()) :
+                    Component.translatable("gtceu.machine.miner.progress", planProgress, planTotal);
+        }
         return Component.translatable("gtceu.machine.miner.progress", blocksToMineOriginalCount - blocksToMine.size(),
                 blocksToMineOriginalCount);
     }

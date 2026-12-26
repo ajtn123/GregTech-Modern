@@ -23,6 +23,9 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.BulkSectionAccess;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 
 import org.jetbrains.annotations.ApiStatus;
@@ -41,6 +44,18 @@ import java.util.stream.Stream;
 public class OreGenerationProvider {
 
     private static volatile OreGenerationProvider active = new OreGenerationProvider();
+
+    /** Observe successful worldgen placements and add chunk-local deposits outside the normal vein grid. */
+    public interface ChunkOres {
+
+        void placed(BlockPos pos, BlockState state);
+
+        void finish(BulkSectionAccess access);
+    }
+
+    public @Nullable ChunkOres beginChunk(WorldGenLevel level, ChunkGenerator generator, ChunkAccess chunk) {
+        return null;
+    }
 
     public static OreGenerationProvider get() {
         return active;

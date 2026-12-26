@@ -53,7 +53,9 @@ public class OrePlacer {
         var generatedIndicators = oreGenCache.consumeChunkIndicators(level, chunkGenerator, chunk);
 
         try (BulkSectionAccess access = new BulkSectionAccess(level)) {
-            generatedVeins.forEach(generatedVein -> placeVein(chunk.getPos(), random, access, generatedVein, null));
+            var ores = OreGenerationProvider.get().beginChunk(level, chunkGenerator, chunk);
+            generatedVeins.forEach(vein -> placeVein(chunk.getPos(), random, access, vein, null, ores));
+            if (ores != null) ores.finish(access);
             generatedIndicators
                     .forEach(generatedIndicator -> placeIndicators(level, chunk, access, generatedIndicator));
         }
@@ -61,6 +63,11 @@ public class OrePlacer {
 
     public void placeVein(ChunkPos chunk, RandomSource random, BulkSectionAccess access,
                           GeneratedVein generatedVein, @Nullable RuleTest targetOverride) {
+        placeVein(chunk, random, access, generatedVein, targetOverride, null);
+    }
+
+    private void placeVein(ChunkPos chunk, RandomSource random, BulkSectionAccess access, GeneratedVein generatedVein,
+                           @Nullable RuleTest targetOverride, @Nullable OreGenerationProvider.ChunkOres index) {
         var ores = generatedVein.consumeOres(chunk);
         if (ores.isEmpty()) return;
         RuleTest layerTarget = targetOverride != null ? targetOverride : generatedVein.getLayer().getTarget();
@@ -77,8 +84,13 @@ public class OrePlacer {
                         SectionPos.sectionRelative(pos.getY()),
                         SectionPos.sectionRelative(pos.getZ()));
 
-                if (layerTarget.test(blockState, random))
+                if (layerTarget.test(blockState, random)) {
                     placer.placeBlock(access, section);
+                    if (index != null) {
+                        var placed = section.getBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
+                        if (placed != blockState) index.placed(pos, placed);
+                    }
+                }
             });
         }));
     }

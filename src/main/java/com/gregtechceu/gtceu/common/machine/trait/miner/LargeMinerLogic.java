@@ -55,6 +55,7 @@ public class LargeMinerLogic extends MinerLogic {
 
     @Override
     public void initPos(BlockPos pos, int currentRadius) {
+        if (MiningDriver.installed()) return;
         if (!isChunkMode) {
             super.initPos(pos, currentRadius);
         } else {
