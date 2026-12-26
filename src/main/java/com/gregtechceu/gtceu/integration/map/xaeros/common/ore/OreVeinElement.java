@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.integration.map.xaeros.common.ore;
 
-import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.worldgen.ores.GeneratedVeinMetadata;
 import com.gregtechceu.gtceu.integration.map.WaypointManager;
 
@@ -26,7 +25,7 @@ public class OreVeinElement {
     }
 
     public void onMouseSelect() {
-        int color = getFirstMaterial().getMaterialARGB();
+        int color = 0xFF000000 | getColor();
         // TODO generalize to all possible layer types
         BlockPos center = this.vein.center();
         WaypointManager.toggleWaypoint("ore_veins", this.name.getString(), color, null, center);
@@ -36,7 +35,9 @@ public class OreVeinElement {
         this.vein.depleted(!this.vein.depleted());
     }
 
-    public Material getFirstMaterial() {
-        return vein.definition().value().veinGenerator().getAllMaterials().getFirst();
+    public int getColor() {
+        // A vein made entirely of explicit block states may have no unification material.
+        var materials = vein.definition().value().veinGenerator().getAllMaterials();
+        return materials.isEmpty() ? 0xFFFFFF : materials.getFirst().getMaterialRGB();
     }
 }

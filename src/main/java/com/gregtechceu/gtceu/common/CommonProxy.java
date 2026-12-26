@@ -81,8 +81,10 @@ import com.gregtechceu.gtceu.utils.input.SyncedKeyMappings;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -496,6 +498,11 @@ public class CommonProxy {
                     Pack.Position.BOTTOM,
                     GTDynamicResourcePack::new));
         } else if (event.getPackType() == PackType.SERVER_DATA) {
+            if (!OreGenerationProvider.get().suppliesDefaultVeins()) {
+                event.addPackFinders(GTCEu.id("default_ore_veins"), PackType.SERVER_DATA,
+                        Component.literal("GregTech default ore veins"), PackSource.BUILT_IN, true, Pack.Position.BOTTOM);
+            }
+
             // Clear old data
             GTDynamicDataPack.clearServer();
 

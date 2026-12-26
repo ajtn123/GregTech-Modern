@@ -18,6 +18,7 @@ import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.heightproviders.UniformHeight;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -137,15 +138,17 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
         child(col);
     }
 
-    @SuppressWarnings("all")
     private static String range(GTOreDefinition oreDefinition) {
         HeightProvider height = oreDefinition.heightRange().height;
-        int minHeight = 0, maxHeight = 0;
         if (height instanceof UniformHeight uniform) {
-            minHeight = uniform.minInclusive.resolveY(null);
-            maxHeight = uniform.maxInclusive.resolveY(null);
+            return anchorLabel(uniform.minInclusive) + " - " + anchorLabel(uniform.maxInclusive);
         }
-        return String.format("%d - %d", minHeight, maxHeight);
+        return height.toString();
+    }
+
+    private static String anchorLabel(VerticalAnchor anchor) {
+        // JEI can be open in another dimension. Relative anchors need their own generation context.
+        return anchor instanceof VerticalAnchor.Absolute absolute ? Integer.toString(absolute.y()) : anchor.toString();
     }
 
     public static List<ItemStack> getContainedOresAndBlocks(GTOreDefinition oreDefinition) {

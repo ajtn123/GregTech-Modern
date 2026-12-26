@@ -95,6 +95,11 @@ public class OreGenerationProvider {
                 .map(WeightedVein::vein);
     }
 
+    /** Providers supplying a complete catalog can opt out of the standalone ore vein pack. */
+    public boolean suppliesDefaultVeins() {
+        return false;
+    }
+
     /** True only when the provider implements the removeVanillaOreGen setting at feature level. */
     public boolean managesVanillaFeatures() {
         return false;
