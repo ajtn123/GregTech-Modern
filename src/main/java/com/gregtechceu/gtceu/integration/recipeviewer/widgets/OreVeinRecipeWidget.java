@@ -191,7 +191,7 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
     public static String getOreName(GTOreDefinition oreDefinition) {
         Identifier id = Minecraft.getInstance().level.registryAccess()
                 .lookupOrThrow(GTRegistries.Keys.ORE_VEIN).getKey(oreDefinition);
-        return "gtceu.jei.ore_vein." + id.getPath();
+        return id.toLanguageKey("ore_vein");
     }
 
     public static String getFluidName(BedrockFluidDefinition fluid) {

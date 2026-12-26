@@ -72,7 +72,7 @@ public class BedrockOreMinerMachine extends WorkableElectricMultiblockMachine im
                     var materials = getRecipeLogic().getVeinMaterials();
                     if (materials == null) return List.of();
                     return materials.stream()
-                            .map(m -> (Component) m.material().getLocalizedName().withStyle(ChatFormatting.GREEN))
+                            .map(m -> (Component) m.material().getLocalizedOreName().withStyle(ChatFormatting.GREEN))
                             .toList();
                 })
                 .build();

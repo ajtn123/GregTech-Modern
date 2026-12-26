@@ -19,6 +19,7 @@ import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.TagUtil;
 
 import net.minecraft.core.Holder;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -502,6 +503,12 @@ public final class Material {
 
     public MutableComponent getLocalizedName() {
         return Component.translatable(getUnlocalizedName());
+    }
+
+    /** A mineral can have a different name from its refined product, e.g. halite and salt. */
+    public MutableComponent getLocalizedOreName() {
+        String key = getUnlocalizedName() + ".ore";
+        return Language.getInstance().has(key) ? Component.translatable(key) : getLocalizedName();
     }
 
     @Override

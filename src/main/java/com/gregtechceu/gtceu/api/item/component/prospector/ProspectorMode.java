@@ -125,7 +125,7 @@ public abstract class ProspectorMode<T> {
 
         @Override
         public Component getDescription(Either<Material, BlockState> item) {
-            return item.map(Material::getLocalizedName, state -> state.getBlock().getName());
+            return item.map(Material::getLocalizedOreName, state -> state.getBlock().getName());
         }
 
         @Override
@@ -346,7 +346,7 @@ public abstract class ProspectorMode<T> {
 
         @Override
         public Component getDescription(BedrockOreInfo item) {
-            return item.material.getLocalizedName();
+            return item.material.getLocalizedOreName();
         }
 
         @Override

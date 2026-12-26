@@ -1238,7 +1238,11 @@ public class TagPrefix {
     }
 
     public MutableComponent getLocalizedName(Material material) {
-        return Component.translatable(getUnlocalizedName(material), material.getLocalizedName());
+        boolean oreForm = materialIconType == MaterialIconType.ore || materialIconType == MaterialIconType.rawOre ||
+                materialIconType == MaterialIconType.rawOreBlock || materialIconType == MaterialIconType.crushed ||
+                materialIconType == MaterialIconType.crushedPurified || materialIconType == MaterialIconType.crushedRefined;
+        return Component.translatable(getUnlocalizedName(material),
+                oreForm ? material.getLocalizedOreName() : material.getLocalizedName());
     }
 
     public String getUnlocalizedName(Material material) {

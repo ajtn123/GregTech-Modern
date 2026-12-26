@@ -56,7 +56,7 @@ public class GTOreVeins {
     public static final ResourceKey<GTOreDefinition> NAQUADAH_VEIN = create(GTCEu.id("naquadah"));
     public static final ResourceKey<GTOreDefinition> PITCHBLENDE_VEIN = create(GTCEu.id("pitchblende"));
     public static final ResourceKey<GTOreDefinition> SCHEELITE_VEIN = create(GTCEu.id("scheelite"));
-    public static final ResourceKey<GTOreDefinition> SHELDONITE_VEIN = create(GTCEu.id("sheldonite"));
+    public static final ResourceKey<GTOreDefinition> COOPERITE_VEIN = create(GTCEu.id("cooperite"));
 
     //////////////////////////////////////
     // ****** Nether Vein *******//
@@ -217,7 +217,7 @@ public class GTOreVeins {
                 .surfaceIndicatorGenerator(indicator -> indicator
                         .surfaceRock(Scheelite)
                         .placement(SurfaceIndicatorGenerator.IndicatorPlacement.ABOVE)));
-        register(context, SHELDONITE_VEIN, vein -> vein
+        register(context, COOPERITE_VEIN, vein -> vein
                 .clusterSize(UniformInt.of(25, 29)).density(0.2f).weight(10)
                 .layer(WorldGenLayers.ENDSTONE)
                 .heightRangeUniform(5, 50)
