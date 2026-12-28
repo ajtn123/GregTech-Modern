@@ -18,6 +18,8 @@ import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.fluid.FluidTintSources;
@@ -42,6 +44,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Objects;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static com.gregtechceu.gtceu.api.fluids.FluidConstants.*;
@@ -92,8 +96,40 @@ public class FluidBuilder {
     @Getter
     private boolean hasFluidBlock = false;
     private boolean hasBucket = true;
+    private BiFunction<GTFluid, BlockBehaviour.Properties, LiquidBlock> blockFactory = MaterialFluidBlock::new;
+    private Consumer<FluidType.Properties> typeProperties = properties -> {};
+    private int flowDelay = 5;
+    private float resistance = 10;
+    private Identifier stillOverride;
+    private Identifier flowingOverride;
 
     public FluidBuilder() {}
+
+    /** A material-backed liquid may need contact effects or custom lighting. */
+    public FluidBuilder block(BiFunction<GTFluid, BlockBehaviour.Properties, LiquidBlock> factory) {
+        blockFactory = Objects.requireNonNull(factory);
+        return block();
+    }
+
+    public FluidBuilder flow(int delay, float explosionResistance) {
+        Preconditions.checkArgument(delay > 0 && explosionResistance >= 0);
+        flowDelay = delay;
+        resistance = explosionResistance;
+        return this;
+    }
+
+    /** Apply after the ordinary temperature, sounds and viscosity. */
+    public FluidBuilder typeProperties(Consumer<FluidType.Properties> customizer) {
+        typeProperties = typeProperties.andThen(customizer);
+        return this;
+    }
+
+    /** Use existing artwork in any resource namespace. */
+    public FluidBuilder sprites(Identifier stillSprite, Identifier flowingSprite) {
+        stillOverride = Objects.requireNonNull(stillSprite);
+        flowingOverride = Objects.requireNonNull(flowingSprite);
+        return this;
+    }
 
     /**
      * @param temperature the temperature of the fluid in Kelvin
@@ -297,7 +333,7 @@ public class FluidBuilder {
                 .fluidProperties(this::setupFluidProperties)
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop());
         if (this.hasFluidBlock) {
-            builder.block(MaterialFluidBlock::new)
+            builder.block((fluid, props) -> blockFactory.apply(fluid, props))
                     .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                     .properties(p -> p.mapColor(GTUtil.determineMapColor(material.getMaterialRGB())))
                     .setData(ProviderType.LANG, NonNullBiConsumer.noop())
@@ -327,10 +363,15 @@ public class FluidBuilder {
         }
 
         builder.onRegister(fluid -> {
-            if (fluid.getSource() instanceof GTFluid gtSource) attributes.forEach(gtSource::addAttribute);
-            if (fluid.getFlowing() instanceof GTFluid gtFlowing) attributes.forEach(gtFlowing::addAttribute);
+            if (fluid.getSource() instanceof GTFluid gtSource) configure(gtSource);
+            if (fluid.getFlowing() instanceof GTFluid gtFlowing) configure(gtFlowing);
         });
         return builder.register()::getSource;
+    }
+
+    private void configure(GTFluid fluid) {
+        attributes.forEach(fluid::addAttribute);
+        fluid.setFlowProperties(flowDelay, resistance);
     }
 
     private void determineName(Material material, @Nullable FluidStorageKey key) {
@@ -341,6 +382,11 @@ public class FluidBuilder {
 
     @ApiStatus.Internal
     public void determineTextures(Material material, FluidStorageKey key) {
+        if (stillOverride != null) {
+            still = stillOverride;
+            flowing = flowingOverride;
+            return;
+        }
         if (hasCustomStill) {
             still = Identifier.fromNamespaceAndPath(material.getModid(), "block/fluids/fluid." + name);
         } else {
@@ -459,6 +505,7 @@ public class FluidBuilder {
         // whatever we assign there.
         final String langKey = this.translation != null ? this.translation : key.getTranslationKeyFor(material);
         properties.descriptionId(langKey);
+        typeProperties.accept(properties);
 
         FluidType type = new GTFluidType(properties, material);
         OneTimeEventReceiver.addModListener(owner, RegisterClientExtensionsEvent.class,

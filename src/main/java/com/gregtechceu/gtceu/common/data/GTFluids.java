@@ -37,7 +37,7 @@ public class GTFluids {
             .register();
 
     public static void init(IEventBus modBus) {
-        // Register fluids for non-materials
+        // Bind existing fluid registrations to materials after all addon declarations.
         NeoForgeMod.enableMilkFluid();
         modBus.register(GTFluids.class);
     }
@@ -47,6 +47,7 @@ public class GTFluids {
         handleNonMaterialFluids(GTMaterials.Water.value(), Fluids.WATER);
         handleNonMaterialFluids(GTMaterials.Lava.value(), Fluids.LAVA);
         handleNonMaterialFluids(GTMaterials.Milk.value(), NeoForgeMod.MILK);
+        handleNonMaterialFluids(GTMaterials.PotionSolution.value(), () -> POTION.get().getSource());
     }
 
     public static void handleNonMaterialFluids(@NotNull Material material, @NotNull Fluid fluid) {

@@ -375,7 +375,7 @@ public class GTModels {
 
                 // bucket models.
                 Fluid fluid = storage.get(key);
-                if (fluid instanceof GTFluid gtFluid) {
+                if (fluid instanceof GTFluid gtFluid && gtFluid.getBucket() != net.minecraft.world.item.Items.AIR) {
                     // NeoForge's fluid container item model: the bucket with the fluid drawn in its drip mask
                     JsonObject textures = new JsonObject();
                     textures.addProperty("base", "minecraft:item/bucket");

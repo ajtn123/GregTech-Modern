@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.data.recipe.serialized.chemistry;
 
+import com.gregtechceu.gtceu.api.data.worldgen.ores.OreGenerationProvider;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 
 import net.minecraft.data.recipes.RecipeOutput;
@@ -37,7 +38,10 @@ public class ChemistryRecipes {
         TitaniumRecipes.init(provider);
         RareEarthRecipes.init(provider);
 
-        // A Few Random Recipes
+        commonProcesses(provider);
+    }
+
+    public static void commonProcesses(RecipeOutput provider) {
         FLUID_HEATER_RECIPES.recipeBuilder("ethenone")
                 .circuitMeta(1)
                 .inputFluids(Acetone.getFluid(100))
@@ -97,23 +101,25 @@ public class ChemistryRecipes {
                 .outputItems(Items.STRING, 32)
                 .duration(80).EUt(48).save(provider);
 
-        GAS_COLLECTOR_RECIPES.recipeBuilder("air")
-                .circuitMeta(1)
-                .outputFluids(Air.getFluid(10000))
-                .dimension(Level.OVERWORLD)
-                .duration(200).EUt(16).save(provider);
+        if (!OreGenerationProvider.get().suppliesDefaultVeins()) {
+            GAS_COLLECTOR_RECIPES.recipeBuilder("air")
+                    .circuitMeta(1)
+                    .outputFluids(Air.getFluid(10000))
+                    .dimension(Level.OVERWORLD)
+                    .duration(200).EUt(16).save(provider);
 
-        GAS_COLLECTOR_RECIPES.recipeBuilder("nether_air")
-                .circuitMeta(2)
-                .outputFluids(NetherAir.getFluid(10000))
-                .dimension(Level.NETHER)
-                .duration(200).EUt(64).save(provider);
+            GAS_COLLECTOR_RECIPES.recipeBuilder("nether_air")
+                    .circuitMeta(2)
+                    .outputFluids(NetherAir.getFluid(10000))
+                    .dimension(Level.NETHER)
+                    .duration(200).EUt(64).save(provider);
 
-        GAS_COLLECTOR_RECIPES.recipeBuilder("ender_air")
-                .circuitMeta(3)
-                .outputFluids(EnderAir.getFluid(10000))
-                .dimension(Level.END)
-                .duration(200).EUt(256).save(provider);
+            GAS_COLLECTOR_RECIPES.recipeBuilder("ender_air")
+                    .circuitMeta(3)
+                    .outputFluids(EnderAir.getFluid(10000))
+                    .dimension(Level.END)
+                    .duration(200).EUt(256).save(provider);
+        }
 
         // CaCO3 + 2NaCl -> Na2CO3 + CaCl2
         BLAST_RECIPES.recipeBuilder("soda_ash_from_calcite")

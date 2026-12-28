@@ -21,6 +21,10 @@ public class GTFluidType extends FluidType {
         this.material = material;
     }
 
+    public Material getMaterial() {
+        return material;
+    }
+
     @Override
     public String getDescriptionId() {
         // override getDescriptionId() to return the material's name plainly so someone misusing these methods won't

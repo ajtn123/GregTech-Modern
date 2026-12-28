@@ -1,6 +1,9 @@
 package com.gregtechceu.gtceu.common.fluid.potion;
 
+import com.gregtechceu.gtceu.api.fluids.GTFluid;
+import com.gregtechceu.gtceu.api.fluids.GTFluidType;
 import com.gregtechceu.gtceu.common.data.GTFluids;
+import com.gregtechceu.gtceu.common.data.GTMaterials;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -13,16 +16,14 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 
 import org.jetbrains.annotations.NotNull;
 
-public class PotionFluid extends BaseFlowingFluid {
+public class PotionFluid extends GTFluid {
 
     public PotionFluid(Properties properties) {
-        super(properties
+        super(com.gregtechceu.gtceu.api.fluids.FluidState.LIQUID, 0, properties
                 .bucket(() -> Items.AIR)
                 .block(() -> (LiquidBlock) Blocks.WATER));
         registerDefaultState(getStateDefinition().any().setValue(LEVEL, 7));
@@ -54,7 +55,7 @@ public class PotionFluid extends BaseFlowingFluid {
         return state.getValue(LEVEL);
     }
 
-    public static class PotionFluidType extends FluidType {
+    public static class PotionFluidType extends GTFluidType {
 
         /**
          * Default constructor.
@@ -62,7 +63,12 @@ public class PotionFluid extends BaseFlowingFluid {
          * @param properties the general properties of the fluid type
          */
         public PotionFluidType(Properties properties) {
-            super(properties);
+            super(properties, GTMaterials.PotionSolution.value());
+        }
+
+        @Override
+        public Component getDescription() {
+            return GTMaterials.PotionSolution.value().getLocalizedName();
         }
 
         @Override

@@ -387,6 +387,10 @@ public class UnknownCompositionMaterials {
                 .dust(1)
                 .color(0xbdd168).secondaryColor(0x403218).iconSet(ROUGH));
 
+        // Potion components stay on the fluid stack. Never generate ordinary material recipes for it.
+        PotionSolution = REGISTRATE.material("potion", builder -> builder
+                .fluid().color(0x8050BF).flags(DISABLE_MATERIAL_RECIPES, DISABLE_DECOMPOSITION));
+
         Milk = REGISTRATE.material("milk", builder -> builder
                 .liquid(new FluidBuilder()
                         .temperature(295)

@@ -66,18 +66,19 @@ public class GTDatagen {
                         .add(Registries.DENSITY_FUNCTION, GTDensityFunctions::bootstrap)
                         .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, GTBiomeModifiers::bootstrap)
                         .add(Registries.JUKEBOX_SONG, GTJukeboxSongs::bootstrap)
-                        .add(Registries.ENCHANTMENT_PROVIDER, GTEnchantmentProviders::bootstrap)
-                        .add(GTRegistries.Keys.BEDROCK_FLUID, GTBedrockFluids::bootstrap),
+                        .add(Registries.ENCHANTMENT_PROVIDER, GTEnchantmentProviders::bootstrap),
                 set));
         // Keep the standalone catalog out of the mod's always-enabled data. An ore provider can
         // own the same registry keys without depending on mod data pack ordering.
         PackOutput defaults = new PackOutput(packOutput.getOutputFolder().resolve("default_ore_veins"));
         generator.addProvider(true, new DatapackBuiltinEntriesProvider(defaults, registries,
-                new RegistrySetBuilder().add(GTRegistries.Keys.ORE_VEIN, GTOreVeins::bootstrap), set) {
+                new RegistrySetBuilder()
+                        .add(GTRegistries.Keys.ORE_VEIN, GTOreVeins::bootstrap)
+                        .add(GTRegistries.Keys.BEDROCK_FLUID, GTBedrockFluids::bootstrap), set) {
 
             @Override
             public String getName() {
-                return "GregTech default ore veins";
+                return "GregTech default deposits";
             }
         });
         generator.addProvider(true,

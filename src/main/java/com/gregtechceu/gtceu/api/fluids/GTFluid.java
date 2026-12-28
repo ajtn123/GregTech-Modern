@@ -25,6 +25,13 @@ public abstract class GTFluid extends BaseFlowingFluid implements IAttributedFlu
     private final FluidState state;
     @Getter
     private final int burnTime;
+    private int flowDelay = 5;
+    private float explosionResistance = 10;
+
+    void setFlowProperties(int delay, float resistance) {
+        flowDelay = delay;
+        explosionResistance = resistance;
+    }
 
     public GTFluid(FluidState state, int burnTime, BaseFlowingFluid.Properties properties) {
         super(properties);
@@ -45,12 +52,12 @@ public abstract class GTFluid extends BaseFlowingFluid implements IAttributedFlu
 
     @Override
     public int getTickDelay(LevelReader level) {
-        return 5;
+        return flowDelay;
     }
 
     @Override
     protected float getExplosionResistance() {
-        return 10;
+        return explosionResistance;
     }
 
     @Override

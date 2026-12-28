@@ -146,7 +146,7 @@ public class OreGenerationProvider {
         return List.of();
     }
 
-    /** Providers supplying a complete catalog can opt out of the standalone ore vein pack. */
+    /** The full catalog supplies ores, bedrock fluids and atmospheric collector recipes. */
     public boolean suppliesDefaultVeins() {
         return false;
     }

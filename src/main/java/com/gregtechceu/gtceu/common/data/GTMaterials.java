@@ -851,6 +851,7 @@ public class GTMaterials {
     public static MaterialRegistryEntry Agar;
     public static MaterialRegistryEntry Andesite;
     public static MaterialRegistryEntry Milk;
+    public static MaterialRegistryEntry PotionSolution;
     public static MaterialRegistryEntry Cocoa;
     public static MaterialRegistryEntry Wheat;
     public static MaterialRegistryEntry Meat;

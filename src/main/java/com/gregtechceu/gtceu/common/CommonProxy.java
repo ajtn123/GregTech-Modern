@@ -500,7 +500,7 @@ public class CommonProxy {
         } else if (event.getPackType() == PackType.SERVER_DATA) {
             if (!OreGenerationProvider.get().suppliesDefaultVeins()) {
                 event.addPackFinders(GTCEu.id("default_ore_veins"), PackType.SERVER_DATA,
-                        Component.literal("GregTech default ore veins"), PackSource.BUILT_IN, true, Pack.Position.BOTTOM);
+                        Component.literal("GregTech default deposits"), PackSource.BUILT_IN, true, Pack.Position.BOTTOM);
             }
 
             // Clear old data

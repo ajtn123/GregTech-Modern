@@ -10,12 +10,12 @@ import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.worldgen.ores.OreGenerationProvider;
+import com.gregtechceu.gtceu.api.fluids.GTFluidType;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
-import com.gregtechceu.gtceu.utils.TagUtil;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -27,6 +27,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
@@ -101,20 +102,17 @@ public class ChemicalHelper {
     }
 
     public static @Nullable Material getMaterial(Fluid fluid) {
+        if (fluid == null) return null;
+        if (fluid.getFluidType() instanceof GTFluidType type) return type.getMaterial();
+        if (fluid instanceof FlowingFluid flowing) fluid = flowing.getSource();
         if (FLUID_MATERIAL.isEmpty()) {
-            Set<TagKey<Fluid>> allFluidTags = BuiltInRegistries.FLUID.listTagIds().collect(Collectors.toSet());
+            // Manually attached sources (water, lava and milk) need no data-pack tags to resolve.
             for (final Material material : GTRegistries.MATERIALS) {
-                if (material.hasProperty(PropertyKey.FLUID)) {
-                    FluidProperty property = material.getProperty(PropertyKey.FLUID);
-                    FluidStorageKey.allKeys().stream()
-                            .map(Objects.requireNonNull(property)::get)
-                            .filter(Objects::nonNull)
-                            .map(f -> Pair.of(f, TagUtil.createFluidTag(BuiltInRegistries.FLUID.getKey(f).getPath())))
-                            .filter(pair -> allFluidTags.contains(pair.getSecond()))
-                            .forEach(pair -> {
-                                allFluidTags.remove(pair.getSecond());
-                                FLUID_MATERIAL.put(Objects.requireNonNull(pair.getFirst()), material);
-                            });
+                FluidProperty property = material.getProperty(PropertyKey.FLUID);
+                if (property == null) continue;
+                for (FluidStorageKey key : FluidStorageKey.allKeys()) {
+                    Fluid source = property.get(key);
+                    if (source != null) FLUID_MATERIAL.putIfAbsent(source, material);
                 }
             }
         }

@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.addon.AddonFinder;
+import com.gregtechceu.gtceu.api.addon.ChemistryProvider;
 import com.gregtechceu.gtceu.api.data.chemical.material.ItemMaterialData;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
@@ -93,7 +94,9 @@ public class GTRecipes {
 
         CustomToolRecipes.init(consumer);
         AirScrubberRecipes.init(consumer);
-        ChemistryRecipes.init(consumer);
+        ChemistryProvider chemistry = ChemistryProvider.find();
+        if (chemistry == null) ChemistryRecipes.init(consumer);
+        else chemistry.addChemicalRecipes(consumer);
         MetaTileEntityMachineRecipeLoader.init(consumer);
         MiscRecipeLoader.init(consumer);
         VanillaStandardRecipes.init(consumer);
