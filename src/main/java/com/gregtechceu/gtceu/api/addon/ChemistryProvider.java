@@ -2,6 +2,8 @@ package com.gregtechceu.gtceu.api.addon;
 
 import net.minecraft.data.recipes.RecipeOutput;
 
+import java.util.function.Consumer;
+
 /**
  * Optional owner of the chemical recipe pass. It runs in GT's normal recipe order, before addon
  * progression and recycling. The ordinary addRecipes callback still runs later.
@@ -9,6 +11,11 @@ import net.minecraft.data.recipes.RecipeOutput;
 public interface ChemistryProvider extends IGTAddon {
 
     void addChemicalRecipes(RecipeOutput output);
+
+    /** A provider may observe the native generator pass to derive reactions using the current fuel values. */
+    default void addGeneratorFuels(RecipeOutput output, Consumer<RecipeOutput> nativeFuels) {
+        nativeFuels.accept(output);
+    }
 
     static ChemistryProvider find() {
         ChemistryProvider owner = null;

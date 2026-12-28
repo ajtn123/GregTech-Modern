@@ -97,13 +97,15 @@ public class GTRecipes {
         ChemistryProvider chemistry = ChemistryProvider.find();
         if (chemistry == null) ChemistryRecipes.init(consumer);
         else chemistry.addChemicalRecipes(consumer);
+        DefaultAtmospheres.init(consumer);
         MetaTileEntityMachineRecipeLoader.init(consumer);
         MiscRecipeLoader.init(consumer);
         VanillaStandardRecipes.init(consumer);
         WoodMachineRecipes.init(consumer);
         StoneMachineRecipes.init(consumer);
         CraftingRecipeLoader.init(consumer);
-        FuelRecipes.init(consumer);
+        if (chemistry == null) FuelRecipes.init(consumer);
+        else chemistry.addGeneratorFuels(consumer, FuelRecipes::init);
         FusionLoader.init(consumer);
         MachineRecipeLoader.init(consumer);
         AssemblerRecipeLoader.init(consumer);
