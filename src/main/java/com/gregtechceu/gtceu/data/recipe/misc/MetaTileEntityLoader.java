@@ -670,12 +670,6 @@ public class MetaTileEntityLoader {
                 "SAS", "CRC", 'A', GTMachines.HULL[GTValues.IV].asStack(), 'R', GTItems.ROBOT_ARM_IV, 'C',
                 GTBlocks.CASING_ASSEMBLY_CONTROL.asStack(), 'S', CustomTags.IV_CIRCUITS);
 
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "large_chemical_reactor",
-                GTMultiMachines.LARGE_CHEMICAL_REACTOR.asStack(), "CRC", "PMP", "CHC", 'C', CustomTags.HV_CIRCUITS, 'R',
-                ChemicalHelper.get(TagPrefix.rotor, GTMaterials.StainlessSteel), 'P',
-                ChemicalHelper.get(TagPrefix.pipeLargeFluid, GTMaterials.Polytetrafluoroethylene), 'M',
-                GTItems.ELECTRIC_MOTOR_HV.asStack(), 'H', GTMachines.HULL[HV].asStack());
-
         VanillaRecipeHelper.addShapedRecipe(provider, true, "power_substation",
                 GTMultiMachines.POWER_SUBSTATION.asStack(),
                 "LPL", "CBC", "LPL", 'L', GTItems.LAPOTRON_CRYSTAL, 'P', GTItems.POWER_INTEGRATED_CIRCUIT, 'C',
@@ -1210,6 +1204,11 @@ public class MetaTileEntityLoader {
     }
 
     private static void chemicalReactors(RecipeOutput provider) {
+        VanillaRecipeHelper.addShapedRecipe(provider, true, "large_chemical_reactor",
+                GTMultiMachines.LARGE_CHEMICAL_REACTOR.asStack(), "CRC", "PMP", "CHC", 'C', CustomTags.HV_CIRCUITS, 'R',
+                ChemicalHelper.get(TagPrefix.rotor, GTMaterials.StainlessSteel), 'P',
+                ChemicalHelper.get(TagPrefix.pipeLargeFluid, GTMaterials.Polytetrafluoroethylene), 'M',
+                GTItems.ELECTRIC_MOTOR_HV.asStack(), 'H', GTMachines.HULL[HV].asStack());
         registerMachineRecipe(provider, GTMachines.CHEMICAL_REACTOR, "GRG", "WEW", "CMC", 'M', HULL, 'R', ROTOR, 'E',
                 MOTOR, 'C', CIRCUIT, 'W', CABLE, 'G', PIPE_REACTOR);
     }

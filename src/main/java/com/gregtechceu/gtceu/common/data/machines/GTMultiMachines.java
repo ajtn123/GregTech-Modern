@@ -18,6 +18,7 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
+import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRenderHelper;
 import com.gregtechceu.gtceu.client.util.TooltipHelper;
@@ -196,13 +197,22 @@ public class GTMultiMachines {
             .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> LARGE_CHEMICAL_REACTOR = REGISTRATE
-            .multiblock("large_chemical_reactor",
-                    info -> new WorkableElectricMultiblockMachine(info, ChemistryProvider.reactorLogic()))
+            .multiblock("large_chemical_reactor", info -> {
+                var chemistry = ChemistryProvider.find();
+                return chemistry == null ? new WorkableElectricMultiblockMachine(info) :
+                        chemistry.createLargeReactor(info);
+            })
             .rotationState(RotationState.ALL)
             .recipeType(GTRecipeTypes.LARGE_CHEMICAL_RECIPES)
-            .recipeModifiers(OC_PERFECT_SUBTICK, BATCH_MODE)
+            .recipeModifiers((machine, recipe) -> (machine instanceof RecipeModifier reactor ? reactor :
+                    OC_PERFECT_SUBTICK).getModifier(machine, recipe), BATCH_MODE)
             .appearanceBlock(CASING_PTFE_INERT)
             .pattern(definition -> {
+                var chemistry = ChemistryProvider.find();
+                if (chemistry != null) {
+                    var pattern = chemistry.largeReactorPattern(definition);
+                    if (pattern != null) return pattern;
+                }
                 var casing = blocks(CASING_PTFE_INERT.get()).setMinGlobalLimited(10);
                 var abilities = Predicates.autoAbilities(definition.getRecipeTypes())
                         .and(Predicates.autoAbilities(true, false, false));

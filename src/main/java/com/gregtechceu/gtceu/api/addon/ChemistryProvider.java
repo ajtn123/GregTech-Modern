@@ -1,8 +1,14 @@
 package com.gregtechceu.gtceu.api.addon;
 
+import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
+import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 
 import net.minecraft.data.recipes.RecipeOutput;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
 
@@ -24,7 +30,17 @@ public interface ChemistryProvider extends IGTAddon {
         return owner == null ? new RecipeLogic() : owner.createReactorLogic();
     }
 
-    /** Register single-block reactor crafts at the native machine pass, before material recovery is finalized. */
+    /** Keep the controller ID, viewer and standard ports when the addon supplies a different vessel. */
+    default WorkableElectricMultiblockMachine createLargeReactor(BlockEntityCreationInfo info) {
+        return new WorkableElectricMultiblockMachine(info, createReactorLogic());
+    }
+
+    /** Return null to use the native PTFE pattern. */
+    default @Nullable IBlockPattern largeReactorPattern(MultiblockMachineDefinition definition) {
+        return null;
+    }
+
+    /** Register reactor crafts at the native machine pass, before material recovery is finalized. */
     default void addReactorCrafts(RecipeOutput output, Consumer<RecipeOutput> nativeCrafts) {
         nativeCrafts.accept(output);
     }
