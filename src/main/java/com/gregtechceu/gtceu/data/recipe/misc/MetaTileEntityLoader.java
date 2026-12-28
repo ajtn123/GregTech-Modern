@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.data.recipe.misc;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.ChemistryProvider;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
@@ -811,8 +812,9 @@ public class MetaTileEntityLoader {
                 CIRCUIT, 'W', CABLE, 'O', COIL_HEATING_DOUBLE);
         registerMachineRecipe(provider, GTMachines.ORE_WASHER, "RGR", "CEC", "WMW", 'M', HULL, 'R', ROTOR, 'E', MOTOR,
                 'C', CIRCUIT, 'W', CABLE, 'G', GLASS);
-        registerMachineRecipe(provider, GTMachines.CHEMICAL_REACTOR, "GRG", "WEW", "CMC", 'M', HULL, 'R', ROTOR, 'E',
-                MOTOR, 'C', CIRCUIT, 'W', CABLE, 'G', PIPE_REACTOR);
+        var chemistry = ChemistryProvider.find();
+        if (chemistry == null) chemicalReactors(provider);
+        else chemistry.addReactorCrafts(provider, MetaTileEntityLoader::chemicalReactors);
         registerMachineRecipe(provider, GTMachines.PACKER, "BCB", "RMV", "WCW", 'M', HULL, 'R', ROBOT_ARM, 'V',
                 CONVEYOR, 'C', CIRCUIT, 'W', CABLE, 'B', Tags.Items.CHESTS_WOODEN);
         registerMachineRecipe(provider, GTMachines.BREWERY, "GPG", "WMW", "CBC", 'M', HULL, 'P', PUMP, 'B',
@@ -1205,6 +1207,11 @@ public class MetaTileEntityLoader {
                 'P', new MaterialEntry(TagPrefix.plate, GTMaterials.Steel),
                 'H', GTMachines.HULL[LV].asStack(),
                 'C', GTMachines.STEEL_CRATE.asStack());
+    }
+
+    private static void chemicalReactors(RecipeOutput provider) {
+        registerMachineRecipe(provider, GTMachines.CHEMICAL_REACTOR, "GRG", "WEW", "CMC", 'M', HULL, 'R', ROTOR, 'E',
+                MOTOR, 'C', CIRCUIT, 'W', CABLE, 'G', PIPE_REACTOR);
     }
 
     // Can only accept a subset of "Item" types:

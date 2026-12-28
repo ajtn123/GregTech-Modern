@@ -12,6 +12,11 @@ public interface ChemistryProvider extends IGTAddon {
 
     void addChemicalRecipes(RecipeOutput output);
 
+    /** Register single-block reactor crafts at the native machine pass, before material recovery is finalized. */
+    default void addReactorCrafts(RecipeOutput output, Consumer<RecipeOutput> nativeCrafts) {
+        nativeCrafts.accept(output);
+    }
+
     /** A provider may observe the native generator pass to derive reactions using the current fuel values. */
     default void addGeneratorFuels(RecipeOutput output, Consumer<RecipeOutput> nativeFuels) {
         nativeFuels.accept(output);
