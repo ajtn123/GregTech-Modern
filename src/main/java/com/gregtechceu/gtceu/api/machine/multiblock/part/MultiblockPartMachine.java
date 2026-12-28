@@ -81,6 +81,11 @@ public class MultiblockPartMachine extends MetaMachine {
         return controllerPositions.contains(controllerPos);
     }
 
+    /** Server-side ownership check for a part whose capacity cannot be shared between controllers. */
+    public boolean isExclusiveTo(MultiblockControllerMachine controller) {
+        return controllerPositions.size() == 1 && hasController(controller.getBlockPos());
+    }
+
     /**
      * @return If this multiblock part belongs to a formed multiblock.
      */
