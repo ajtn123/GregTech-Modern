@@ -669,10 +669,10 @@ public class GTRecipeTypes {
                 if (recipeBuilder.output.containsKey(FluidRecipeCapability.CAP)) {
                     Content inputContent = recipeBuilder.input.get(FluidRecipeCapability.CAP).getFirst();
                     SizedFluidIngredient input = FluidRecipeCapability.CAP.of(inputContent.content());
-                    ItemStack[] outputs = recipeBuilder.output.containsKey(ItemRecipeCapability.CAP) ?
-                            SizedIngredientExtensions.getItems(ItemRecipeCapability.CAP
-                                    .of(recipeBuilder.output.get(ItemRecipeCapability.CAP).getFirst().content())) :
-                            null;
+                    var solids = recipeBuilder.output.get(ItemRecipeCapability.CAP);
+                    Content solid = solids == null || solids.isEmpty() ? null : solids.getFirst();
+                    ItemStack[] outputs = solid == null ? null :
+                            SizedIngredientExtensions.getItems(ItemRecipeCapability.CAP.of(solid.content()));
                     ItemStack outputItem = outputs == null || outputs.length == 0 ? ItemStack.EMPTY : outputs[0];
                     if (SizedIngredientExtensions.hasNoFluids(input)) return;
                     List<Content> contents = recipeBuilder.output.get(FluidRecipeCapability.CAP);
@@ -688,45 +688,19 @@ public class GTRecipeTypes {
 
                         int ratio = RecipeHelper.getRatioForDistillery(input, output, outputItem);
                         int recipeDuration = (int) (recipeBuilder.duration * OverclockingLogic.STD_DURATION_FACTOR_INV);
-                        boolean shouldDivide = ratio != 1;
-
-                        boolean fluidsDivisible = RecipeHelper.isFluidStackDivisibleForDistillery(input, ratio) &&
-                                RecipeHelper.isFluidStackDivisibleForDistillery(output, ratio);
-
-                        SizedFluidIngredient dividedInputFluid = new SizedFluidIngredient(input.ingredient(),
-                                Math.max(1, input.amount() / ratio));
-                        SizedFluidIngredient dividedOutputFluid = new SizedFluidIngredient(output.ingredient(),
-                                Math.max(1, output.amount() / ratio));
-
-                        if (shouldDivide && fluidsDivisible) {
-                            builder.chance(inputContent.chance())
-                                    .inputFluids(dividedInputFluid)
-                                    .chance(outputContent.chance())
-                                    .outputFluids(dividedOutputFluid)
-                                    .duration(Math.max(1, recipeDuration / ratio));
-                        } else if (!shouldDivide) {
-                            if (!outputItem.isEmpty()) {
-                                builder.outputItems(outputItem);
-                            }
-                            builder.conditions.addAll(recipeBuilder.conditions);
-                            builder.chance(inputContent.chance())
-                                    .inputFluids(input)
-                                    .chance(outputContent.chance())
-                                    .outputFluids(output)
-                                    .duration(recipeDuration)
-                                    .save(provider);
-                            continue;
-                        }
-
-                        if (!outputItem.isEmpty()) {
-                            boolean itemsDivisible = outputItem.getCount() % ratio == 0 && fluidsDivisible;
-
-                            if (fluidsDivisible && itemsDivisible) {
-                                ItemStack stack = outputItem.copy();
-                                stack.setCount(stack.getCount() / ratio);
-
-                                builder.outputItems(stack);
-                            }
+                        // The ratio divides both fluids and the first solid. Keep the tower's exact
+                        // chances, including fractional carbon yields, at either batch size.
+                        builder.conditions.addAll(recipeBuilder.conditions);
+                        builder.chance(inputContent.chance()).maxChance(inputContent.maxChance())
+                                .inputFluids(ratio == 1 ? input :
+                                        new SizedFluidIngredient(input.ingredient(), input.amount() / ratio))
+                                .chance(outputContent.chance()).maxChance(outputContent.maxChance())
+                                .outputFluids(ratio == 1 ? output :
+                                        new SizedFluidIngredient(output.ingredient(), output.amount() / ratio))
+                                .duration(Math.max(1, recipeDuration / ratio));
+                        if (solid != null && !outputItem.isEmpty()) {
+                            builder.chance(solid.chance()).maxChance(solid.maxChance())
+                                    .outputItems(outputItem.copyWithCount(outputItem.getCount() / ratio));
                         }
                         builder.save(provider);
                     }
