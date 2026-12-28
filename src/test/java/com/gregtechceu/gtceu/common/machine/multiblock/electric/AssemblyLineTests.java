@@ -44,6 +44,15 @@ public class AssemblyLineTests {
                 .EUt(GTValues.VA[GTValues.HV]).duration(1)
                 // NBT has a schematic in it with an EV energy input hatch
                 .build());
+        assLineHandler.addStaging(ASSLINE_RECIPE_TYPE
+                .recipeBuilder(GTCEu.id("test_assline_reusable"))
+                .notConsumable(Items.IRON_INGOT)
+                .inputItems(new ItemStack(Items.SAND))
+                .notConsumableFluid(new FluidStack(Fluids.LAVA, 10))
+                .inputFluids(new FluidStack(Fluids.WATER, 5))
+                .outputItems(new ItemStack(Items.GLASS))
+                .EUt(GTValues.VA[GTValues.HV]).duration(1)
+                .build());
         assLineHandler.completeStaging();
     }
 
@@ -91,6 +100,39 @@ public class AssemblyLineTests {
                             new ItemStack(Blocks.STONE)),
                     "Item didn't craft at the right tick with ok recipe" +
                             busHolder.outputBus1.getInventory().getStackInSlot(0).getHoverName().getString());
+        });
+    }
+
+    @TestHolder()
+    @GameTest(template = "ass_line_4aev_4in", batch = "Assline")
+    public static void orderedReusableInputsKeepTheirPositions(GameTestHelper helper) {
+        var line = getBussesAndForm(helper);
+        line.inputBus1.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT));
+        line.inputBus2.getInventory().setStackInSlot(0, new ItemStack(Items.SAND));
+        line.inputHatch1.tank.setFluidInTank(0, new FluidStack(Fluids.LAVA, 10));
+        line.inputHatch2.tank.setFluidInTank(0, new FluidStack(Fluids.WATER, 5));
+        helper.succeedOnTickWhen(2, () -> {
+            helper.assertTrue(line.outputBus1.getInventory().getStackInSlot(0).is(Items.GLASS),
+                    "The reusable inputs must match in their original positions");
+            helper.assertTrue(line.inputBus1.getInventory().getStackInSlot(0).is(Items.IRON_INGOT) &&
+                    line.inputHatch1.tank.getFluidInTank(0).getAmount() == 10, "Reusable inputs changed");
+            helper.assertTrue(line.inputBus2.getInventory().getStackInSlot(0).isEmpty() &&
+                    line.inputHatch2.tank.getFluidInTank(0).isEmpty(), "The following inputs were not paid");
+        });
+    }
+
+    @TestHolder()
+    @GameTest(template = "ass_line_4aev_4in", batch = "Assline")
+    public static void reusableInputsAreRequired(GameTestHelper helper) {
+        var line = getBussesAndForm(helper);
+        line.inputBus1.getInventory().setStackInSlot(0, new ItemStack(Items.COPPER_INGOT));
+        line.inputBus2.getInventory().setStackInSlot(0, new ItemStack(Items.SAND));
+        line.inputHatch1.tank.setFluidInTank(0, new FluidStack(Fluids.LAVA, 10));
+        line.inputHatch2.tank.setFluidInTank(0, new FluidStack(Fluids.WATER, 5));
+        helper.succeedOnTickWhen(2, () -> {
+            helper.assertTrue(line.outputBus1.getInventory().getStackInSlot(0).isEmpty() &&
+                    line.inputBus2.getInventory().getStackInSlot(0).is(Items.SAND) &&
+                    line.inputHatch2.tank.getFluidInTank(0).getAmount() == 5, "A wrong tool allowed payment");
         });
     }
 

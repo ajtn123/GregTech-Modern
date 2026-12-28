@@ -145,6 +145,8 @@ public class AssemblyLineMachine extends WorkableElectricMultiblockMachine {
         // If we get here, the recipe should be consumable
 
         for (int i = 0; i < inputsSize; i++) {
+            // A reusable tool occupies its ordered bus and must match in the simulation above.
+            if (itemInputs.get(i).chance() == 0) continue;
             SizedIngredient recipeStack = ItemRecipeCapability.CAP.of(itemInputs.get(i).content());
             var currentBus = itemInventory.get(i);
             if (!(currentBus instanceof NotifiableItemStackHandler itemBus)) throw new RuntimeException(
@@ -219,6 +221,7 @@ public class AssemblyLineMachine extends WorkableElectricMultiblockMachine {
         // If we get here, the recipe should be consumable
 
         for (int i = 0; i < fluidsSize; i++) {
+            if (fluidInputs.get(i).chance() == 0) continue;
             SizedFluidIngredient recipeStack = FluidRecipeCapability.CAP.of(fluidInputs.get(i).content());
             var currentBus = fluidInventory.get(i);
             if (!(currentBus instanceof NotifiableFluidTank fluidTank)) throw new RuntimeException(
