@@ -108,6 +108,12 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
         return handleRecipe(io, recipe, left, simulate, handlerIO, storage, getMachine());
     }
 
+    /** Match and consume from this output bus for an internal recipe. Its external access stays unchanged. */
+    public List<SizedIngredient> consumeOutput(@Nullable GTRecipe recipe, List<SizedIngredient> left, boolean simulate) {
+        if (handlerIO != IO.OUT || !recipeHandlingActive) return left;
+        return handleRecipe(IO.IN, recipe, left, simulate, IO.IN, storage, getMachine());
+    }
+
     // TODO: See if implementable in outside callers and unstatic; or move to different common class if not
     // Notable caller is ItemRecipeHandler, used for MinerLogic
     public static List<SizedIngredient> handleRecipe(IO io, @Nullable GTRecipe recipe, List<SizedIngredient> left,

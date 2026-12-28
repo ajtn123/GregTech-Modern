@@ -90,8 +90,20 @@ public class NotifiableFluidTank extends NotifiableRecipeHandlerTrait<SizedFluid
     public List<SizedFluidIngredient> handleRecipeInner(IO io, @Nullable GTRecipe recipe,
                                                         List<SizedFluidIngredient> left,
                                                         boolean simulate) {
-        if (!recipeHandlingActive) return left;
         if (io != handlerIO) return left;
+        return transfer(io, recipe, left, simulate);
+    }
+
+    /** A controller can use a dedicated output as the next job's feed without changing its external direction. */
+    public List<SizedFluidIngredient> consumeOutput(@Nullable GTRecipe recipe, List<SizedFluidIngredient> left,
+                                                    boolean simulate) {
+        if (handlerIO != IO.OUT) return left;
+        return transfer(IO.IN, recipe, left, simulate);
+    }
+
+    private List<SizedFluidIngredient> transfer(IO io, @Nullable GTRecipe recipe, List<SizedFluidIngredient> left,
+                                                boolean simulate) {
+        if (!recipeHandlingActive) return left;
         if (io != IO.IN && io != IO.OUT) return left;
 
         // Temporarily remove listeners so that we can broadcast the entire set of transactions once
