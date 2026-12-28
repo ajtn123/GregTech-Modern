@@ -29,6 +29,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.testframework.annotation.TestHolder;
 import net.neoforged.testframework.gametest.EmptyTemplate;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -116,6 +117,37 @@ public class GTRecipeLookupTest {
 
     private static List<List<AbstractMapIngredient>> createIngredients(List<List<AbstractMapIngredient>>... stacks) {
         return Arrays.stream(stacks).flatMap(Collection::stream).toList();
+    }
+
+    @TestHolder()
+    @EmptyTemplate
+    @GameTest(template = "empty", batch = "GTRecipeLookup")
+    public static void recipeLookupInputAlternatives(GameTestHelper helper) {
+        // Use the fixture recipes as distinct IDs and supply the exact lookup paths here.
+        var index = new RecipeDB();
+        index.enableInputAlternatives();
+        var shortPath = createIngredients(new ItemStack(Items.COBBLESTONE));
+        var longPath = List.of(shortPath.getFirst(), createIngredients(new ItemStack(Items.BIRCH_WOOD)).getFirst());
+        for (boolean longerFirst : List.of(false, true)) {
+            index.clear();
+            helper.assertTrue(index.find(shortPath, ALWAYS_TRUE) == null, "A reload must remove old matches");
+            if (longerFirst) index.add(SMELT_BIRCH_WOOD, longPath);
+            index.add(SMELT_STONE, shortPath);
+            index.add(SMELT_ACACIA_WOOD, shortPath);
+            if (!longerFirst) index.add(SMELT_BIRCH_WOOD, longPath);
+            helper.assertTrue(index.find(shortPath, r -> r == SMELT_ACACIA_WOOD) == SMELT_ACACIA_WOOD,
+                    "A rejected first match must leave the second available");
+            helper.assertTrue(index.find(shortPath, r -> r == SMELT_BIRCH_WOOD) == null,
+                    "A longer path cannot run without its extra ingredient");
+            var matches = new RecipeDB.RecipeIterator(index, longPath, ALWAYS_TRUE);
+            helper.assertTrue(matches.next() == SMELT_STONE && matches.hasNext(), "Expected both short paths");
+            matches.reset();
+            var found = new ArrayList<GTRecipe>();
+            matches.forEachRemaining(found::add);
+            helper.assertTrue(found.equals(List.of(SMELT_STONE, SMELT_ACACIA_WOOD, SMELT_BIRCH_WOOD)),
+                    "Expected both alternatives and the longer path after reset");
+        }
+        helper.succeed();
     }
 
     // Simple recipe test whose lookup should succeed

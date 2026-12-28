@@ -30,6 +30,16 @@ import java.util.function.Predicate;
 public final class RecipeDB {
 
     private final @NotNull Branch rootBranch = new Branch();
+    private boolean inputAlternatives;
+
+    /**
+     * Enable during type registration when a machine checks extra conditions after ingredient lookup.
+     * Keep every recipe at a shared leaf, including when a shorter input list ends at an existing branch.
+     * Ordinary recipe types keep their existing conflict policy. This setting survives reloads.
+     */
+    public void enableInputAlternatives() {
+        inputAlternatives = true;
+    }
 
     /**
      * Clear the DB
@@ -205,6 +215,17 @@ public final class RecipeDB {
         for (AbstractMapIngredient ingredient : current) {
             var nodes = nodesForIngredient(ingredient, branch);
             var either = nodes.compute(ingredient, (k, v) -> {
+                if (inputAlternatives && v != null) {
+                    // Promote a leaf only on collision. A branch may end here and also have longer paths.
+                    if (v.left().isPresent()) {
+                        if (lastIngredient && v.left().get() == recipe) return v;
+                        var shared = new Branch();
+                        shared.addTerminal(v.left().get());
+                        v = Either.right(shared);
+                    }
+                    if (lastIngredient) v.right().orElseThrow().addTerminal(recipe);
+                    return v;
+                }
                 if (lastIngredient) {
                     // last ingredient
                     if (v == null) {
@@ -288,6 +309,8 @@ public final class RecipeDB {
 
         private @Nullable GTRecipe nextCached = null;
         private boolean hasCached = false;
+        private @Nullable List<GTRecipe> terminals;
+        private int terminalIndex;
 
         @VisibleForTesting
         public RecipeIterator(@NotNull RecipeDB db,
@@ -304,6 +327,13 @@ public final class RecipeDB {
 
         private @Nullable GTRecipe getNext() {
             while (!stack.isEmpty()) {
+                if (terminals != null) {
+                    while (terminalIndex < terminals.size()) {
+                        var candidate = terminals.get(terminalIndex++);
+                        if (predicate.test(candidate)) return candidate;
+                    }
+                    terminals = null;
+                }
                 // We stay on one frame until all ingredients have been checked
                 SearchFrame frame = stack.peek();
 
@@ -332,6 +362,9 @@ public final class RecipeDB {
 
                 // Option 2: It's a branch, dive deeper
                 result.ifRight(b -> {
+                    terminals = b.terminals();
+                    terminalIndex = 0;
+                    if (terminals != null && !b.hasChildren()) return;
                     for (int j = ingredients.size() - 1; j >= 0; j--) {
                         stack.push(new SearchFrame(j, b));
                     }
@@ -362,6 +395,10 @@ public final class RecipeDB {
          * Reset the iterator
          */
         public void reset() {
+            nextCached = null;
+            hasCached = false;
+            terminals = null;
+            terminalIndex = 0;
             stack.clear();
             for (int i = ingredients.size() - 1; i >= 0; i--) {
                 stack.push(new SearchFrame(i, db.rootBranch));

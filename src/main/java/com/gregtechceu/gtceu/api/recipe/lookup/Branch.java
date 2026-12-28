@@ -7,7 +7,10 @@ import com.mojang.datafixers.util.Either;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -18,6 +21,17 @@ final class Branch {
     private Map<AbstractMapIngredient, Either<GTRecipe, Branch>> nodes;
     // Keys on this have collisions, and must be differentiated by equality.
     private Map<AbstractMapIngredient, Either<GTRecipe, Branch>> specialNodes;
+    // Allocated only for a shared input path in a type which explicitly supports alternatives.
+    private @Nullable List<GTRecipe> terminals;
+
+    void addTerminal(GTRecipe recipe) {
+        if (terminals == null) terminals = new ArrayList<>(2);
+        if (!terminals.contains(recipe)) terminals.add(recipe);
+    }
+
+    @Nullable List<GTRecipe> terminals() {
+        return terminals;
+    }
 
     public Stream<GTRecipe> getRecipes(boolean filterHidden) {
         Stream<GTRecipe> stream = null;
@@ -34,6 +48,9 @@ final class Branch {
                         .flatMap(either -> either.map(Stream::of, right -> right.getRecipes(filterHidden))));
             }
         }
+        if (terminals != null) {
+            stream = stream == null ? terminals.stream() : Stream.concat(terminals.stream(), stream);
+        }
         if (stream == null) {
             return Stream.empty();
         }
@@ -44,7 +61,11 @@ final class Branch {
     }
 
     public boolean isEmptyBranch() {
-        return (nodes == null || nodes.isEmpty()) && (specialNodes == null || specialNodes.isEmpty());
+        return terminals == null && !hasChildren();
+    }
+
+    boolean hasChildren() {
+        return (nodes != null && !nodes.isEmpty()) || (specialNodes != null && !specialNodes.isEmpty());
     }
 
     @NotNull
@@ -67,6 +88,7 @@ final class Branch {
      * Removes all nodes in the branch
      */
     public void clear() {
+        this.terminals = null;
         this.specialNodes = null;
         this.nodes = null;
     }
