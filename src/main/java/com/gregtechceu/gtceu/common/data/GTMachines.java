@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.data;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.ChemistryProvider;
 import com.gregtechceu.gtceu.api.capability.IMiner;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.data.RotationState;
@@ -236,6 +237,7 @@ public class GTMachines {
     public static final MachineEntry<MachineDefinition>[] CHEMICAL_REACTOR = new SimpleMachineBuilder(REGISTRATE,
             "chemical_reactor",
             GTRecipeTypes.CHEMICAL_RECIPES)
+            .recipeLogic(ChemistryProvider::reactorLogic)
             .tankScalingFunction(tier -> 16 * FluidType.BUCKET_VOLUME)
             .register();
     public static final MachineEntry<MachineDefinition>[] COMPRESSOR = new SimpleMachineBuilder(REGISTRATE,

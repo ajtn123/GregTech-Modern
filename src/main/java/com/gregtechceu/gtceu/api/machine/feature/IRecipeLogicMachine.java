@@ -45,7 +45,18 @@ public interface IRecipeLogicMachine extends IRecipeCapabilityHolder, IMachineFe
     @NotNull
     RecipeLogic getRecipeLogic();
 
+    /** Optional per-machine settings applied to a fresh batch before overclocking. Keep the lock's source intact. */
+    interface RecipePreparation {
+
+        @Nullable
+        GTRecipe prepareRecipe(GTRecipe source);
+    }
+
     default @Nullable GTRecipe fullModifyRecipe(GTRecipe recipe) {
+        if (getRecipeLogic() instanceof RecipePreparation setup) {
+            recipe = setup.prepareRecipe(recipe);
+            if (recipe == null) return null;
+        }
         recipe = RecipeHelper.applyDurationMultiplier(recipe);
         recipe = doModifyRecipe(RecipeHelper.trimRecipeOutputs(recipe, this.getOutputLimits()));
         return recipe == null ? null : getRecipeLogic().applyUpgrades(recipe);
