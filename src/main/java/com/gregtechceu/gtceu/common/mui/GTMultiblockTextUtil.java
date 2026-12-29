@@ -45,6 +45,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -529,6 +530,14 @@ public class GTMultiblockTextUtil {
                 .setEnabledIf((w) -> rlMachine.getRecipeTypes().length > 1);
     }
 
+    // GTRecipe.equals compares only IDs. Warm-up, heat and parallelism can change the lines under the same ID.
+    private static boolean sameOutputLines(GTRecipe a, GTRecipe b) {
+        return a == b || a.duration == b.duration && a.getTotalRuns() == b.getTotalRuns() &&
+                Objects.equals(a.id, b.id) &&
+                a.getOutputContents(ItemRecipeCapability.CAP).equals(b.getOutputContents(ItemRecipeCapability.CAP)) &&
+                a.getOutputContents(FluidRecipeCapability.CAP).equals(b.getOutputContents(FluidRecipeCapability.CAP));
+    }
+
     @SuppressWarnings("unchecked")
     public static DynamicWidget<?> addOutputLines(WorkableMultiblockMachine rlmachine,
                                                   PanelSyncManager syncManager) {
@@ -540,8 +549,10 @@ public class GTMultiblockTextUtil {
                                 .getter(() -> rlmachine.getRecipeLogic().getLastUnrolledRecipe())
                                 .setter((newRecipe) -> {})
                                 .adapter(GTByteBufAdapters.GTRECIPE)
+                                .equals(GTMultiblockTextUtil::sameOutputLines)
                                 .nullable()
-                                .copy(GTRecipe::copy)
+                                // RecipeLogic replaces this snapshot on each admission. Keep the identity fast path.
+                                .copyImmutable()
                                 .build());
 
         BooleanSyncValue hasRunningRecipe = syncManager.getOrCreateSyncHandler("hasRunningRecipe",
