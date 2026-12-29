@@ -502,32 +502,32 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
                 if (ordered && !ProcessingOrder.matches(slot.pattern, recipe)) continue;
 
-                Map<RecipeCapability<?>, List<Object>> left = consumeWorker(worker, IO.IN, recipe, contents, true);
+                Map<RecipeCapability<?>, List<Object>> left = consumeWorker(worker, recipe, contents, true, ordered);
                 if (!left.isEmpty()) {
                     continue;
                 }
 
                 if (!simulate) {
-                    return consumeWorker(worker, IO.IN, recipe, contents, false);
+                    return consumeWorker(worker, recipe, contents, false, ordered);
                 }
                 return left;
             }
             return contents;
         }
 
-        private Map<RecipeCapability<?>, List<Object>> consumeWorker(Worker worker, IO io, GTRecipe recipe,
+        private Map<RecipeCapability<?>, List<Object>> consumeWorker(Worker worker, GTRecipe recipe,
                                                                      Map<RecipeCapability<?>, List<Object>> contents,
-                                                                     boolean simulate) {
+                                                                     boolean simulate, boolean ordered) {
             var copy = new Reference2ObjectOpenHashMap<>(contents);
             for (var it = copy.reference2ObjectEntrySet().fastIterator(); it.hasNext();) {
                 var entry = it.next();
-                List<IRecipeHandler<?>> handlers = handlersFor(entry.getKey(), worker);
+                List<IRecipeHandler<?>> handlers = handlersFor(entry.getKey(), worker, ordered);
                 for (var handler : handlers) {
-                    if (io == IO.IN && handler.getTotalContentAmount() == 0 &&
+                    if (handler.getTotalContentAmount() == 0 &&
                             !handler.getCapability().skipEmptyContentCheck()) {
                         continue;
                     }
-                    var handlerLeft = handler.handleRecipe(io, recipe, entry.getValue(), simulate);
+                    var handlerLeft = handler.handleRecipe(IO.IN, recipe, entry.getValue(), simulate);
                     if (handlerLeft.isEmpty()) {
                         it.remove();
                         break;
@@ -539,11 +539,15 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
             return copy;
         }
 
-        private List<IRecipeHandler<?>> handlersFor(RecipeCapability<?> cap, Worker worker) {
+        private List<IRecipeHandler<?>> handlersFor(RecipeCapability<?> cap, Worker worker, boolean ordered) {
+            // Spend the order's own ingredients first. Paying entirely from matching shared stock
+            // would leave the same dispatch ready to run again.
             if (cap == ItemRecipeCapability.CAP) {
+                if (ordered) return List.of(getCircuitSlot(), worker.itemHandler, getShareInventory());
                 return List.of(getCircuitSlot(), getShareInventory(), worker.itemHandler);
             }
             if (cap == FluidRecipeCapability.CAP) {
+                if (ordered) return List.of(worker.fluidHandler, getShareTank());
                 return List.of(getShareTank(), worker.fluidHandler);
             }
             return List.of();
