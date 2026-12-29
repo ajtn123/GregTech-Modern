@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroup;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroupDistinctness;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.RecipeRunner;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.content.SerializerIngredient;
@@ -27,6 +28,7 @@ import net.neoforged.neoforge.common.crafting.*;
 import brachy.modularui.integration.recipeviewer.entry.item.ItemEntryList;
 import brachy.modularui.integration.recipeviewer.entry.item.ItemStackList;
 import brachy.modularui.integration.recipeviewer.entry.item.ItemTagList;
+import com.google.common.math.LongMath;
 import it.unimi.dsi.fastutil.objects.*;
 import lombok.experimental.ExtensionMethod;
 import org.jetbrains.annotations.Nullable;
@@ -186,12 +188,29 @@ public class ItemRecipeCapability extends RecipeCapability<SizedIngredient> {
         return multiplier;
     }
 
+    /** A single physical tool can serve every parallel copy of one matching input row. */
+    public interface ISharedToolInput {
+
+        boolean sharesTool(SizedIngredient input);
+    }
+
     @Override
     public int getMaxParallelByInput(IRecipeCapabilityHolder holder, GTRecipe recipe, int limit, boolean tick) {
         if (!holder.hasCapabilityProxies()) return 0;
 
         var inputs = (tick ? recipe.tickInputs : recipe.inputs).get(this);
         if (inputs == null || inputs.isEmpty()) return limit;
+
+        // Keep ordinary buses on the inventory-count path. Only an installed tool matching this
+        // recipe needs a dry run, since merging equal keys loses which slot can serve which row.
+        if (!tick) {
+            for (var handler : holder.getCapabilitiesFlat(IO.IN, this)) {
+                if (!(handler instanceof ISharedToolInput tools)) continue;
+                for (var row : inputs) {
+                    if (tools.sharesTool(of(row.content()))) return limitWithTools(holder, recipe, inputs, limit);
+                }
+            }
+        }
 
         // Find all the items in the combined Item Input inventories and create oversized ItemStacks
         var inventoryGroups = getInputContentsByGroup(holder);
@@ -266,12 +285,12 @@ public class ItemRecipeCapability extends RecipeCapability<SizedIngredient> {
             for (var cEntry : Object2LongMaps.fastIterable(consumables)) {
                 SizedIngredient ingredient = cEntry.getKey();
                 final long needed = cEntry.getLongValue();
-                final long maxNeeded = needed * limit;
+                final long maxNeeded = LongMath.saturatedMultiply(needed, limit);
                 long available = 0;
                 // Search stacks in our inventory group, summing them up
                 for (var stackEntry : Object2LongMaps.fastIterable(group)) {
                     if (ingredient.ingredient().test(stackEntry.getKey())) {
-                        available += stackEntry.getLongValue();
+                        available = LongMath.saturatedAdd(available, stackEntry.getLongValue());
                         // We can stop if we already have enough for max parallel
                         if (available >= maxNeeded) break;
                     }
@@ -288,6 +307,30 @@ public class ItemRecipeCapability extends RecipeCapability<SizedIngredient> {
         }
 
         return maxMultiplier;
+    }
+
+    private int limitWithTools(IRecipeCapabilityHolder holder, GTRecipe recipe, List<Content> inputs, int upper) {
+        for (var row : inputs) {
+            if (row.chance() < row.maxChance()) continue;
+            var item = of(row.content());
+            int count = item.getContainedCustom() instanceof IntProviderIngredient provider ?
+                    provider.getMaxRoll() : item.count();
+            if (count > 1) upper = Math.min(upper, Integer.MAX_VALUE / count);
+        }
+        int lower = 0;
+        int probe = upper;
+        while (lower < upper) {
+            var modifier = ContentModifier.multiplier(probe);
+            var scaled = new ArrayList<Content>(inputs.size());
+            for (var row : inputs) scaled.add(row.copy(this, modifier));
+            // Use the same group selection and per-slot reservations as the consuming pass.
+            // A private runner leaves the registry recipe's color and chance caches unchanged.
+            var runner = new RecipeRunner(recipe, IO.IN, false, holder, Map.of(), true);
+            if (runner.handle(Map.of(this, scaled)).isSuccess()) lower = probe;
+            else upper = probe - 1;
+            probe = lower + (int) (((long) upper - lower + 1) / 2);
+        }
+        return lower;
     }
 
     public static List<? extends Object2LongMap<ItemStack>> getInputContentsByGroup(IRecipeCapabilityHolder holder) {
