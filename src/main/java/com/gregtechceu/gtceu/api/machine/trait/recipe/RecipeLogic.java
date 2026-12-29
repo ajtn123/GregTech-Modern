@@ -205,6 +205,10 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
     @Setter
     protected boolean regressWhenWaiting;
 
+    /** Opt in only when a reformed machine can validate the paid job against its replacement parts. */
+    @Setter
+    private boolean keepPaidOnRepair;
+
     /**
      * Whether the recipe logic should keep subscribing tick logic when no recipe is available after one cycle.
      * if false. you should call {@link RecipeLogic#updateTickSubscription()} manually later to active recipe logic
@@ -248,7 +252,13 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
 
     /** Called after a multiblock detaches its ports. Machines may pause paid work for repairs. */
     public void onStructureInvalidated() {
-        resetRecipeLogic();
+        if (!keepPaidOnRepair || isRemote() || !isActive() || lastRecipe == null) {
+            resetRecipeLogic();
+            return;
+        }
+        totalContinuousRunningTime = 0;
+        markLastRecipeDirty();
+        updateTickSubscription();
     }
 
     /** Abort the current recipe and clear its state, including any paid work held for repairs. */
@@ -739,15 +749,19 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
     }
 
     protected boolean requiresOutputSpace(GTRecipe recipe) {
-        return recipe.data.getBooleanOr(GTRecipe.WAIT_FOR_OUTPUTS, false);
+        return keepPaidOnRepair || recipe.data.getBooleanOr(GTRecipe.WAIT_FOR_OUTPUTS, false);
+    }
+
+    /** Simulate the same destinations the machine will use at delivery, without rolling again. */
+    protected ActionResult checkOutputSpace(GTRecipe recipe) {
+        return RecipeHelper.handleRecipe(getRLMachine(), recipe, IO.OUT, recipe.outputs, Map.of(), false, true);
     }
 
     public void onRecipeFinish() {
         // A hatch can fill or be replaced after admission. Simulation considers every possible product
         // without rolling chances. At full progress serverTick retries only delivery, never paid work.
         if (lastRecipe != null && requiresOutputSpace(lastRecipe)) {
-            var space = RecipeHelper.handleRecipe(getRLMachine(), lastRecipe, IO.OUT, lastRecipe.outputs, Map.of(),
-                    false, true);
+            var space = checkOutputSpace(lastRecipe);
             if (!space.isSuccess()) {
                 if (!isWaiting()) setWaiting(space.reason());
                 return;

@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.steam.SteamEnergyRecipeHandler;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.multiblock.error.PatternStringError;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
@@ -55,7 +56,11 @@ public class SteamParallelMultiblockMachine extends WorkableMultiblockMachine im
     public static final double CONVERSION_RATE = 2.0;
 
     public SteamParallelMultiblockMachine(BlockEntityCreationInfo info, int maxParallels) {
-        super(info);
+        this(info, maxParallels, new RecipeLogic());
+    }
+
+    protected SteamParallelMultiblockMachine(BlockEntityCreationInfo info, int maxParallels, RecipeLogic logic) {
+        super(info, logic);
         this.maxParallels = maxParallels;
     }
 

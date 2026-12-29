@@ -214,11 +214,16 @@ public class DistillationTowerMachine extends WorkableElectricMultiblockMachine
             var result = RecipeHelper.handleRecipe(getMachine(), recipe, IO.IN, recipe.inputs,
                     Collections.emptyMap(), false, true);
             if (!result.isSuccess()) return result;
+            return checkOutputSpace(recipe);
+        }
 
+        // A free tank on another floor cannot receive a blocked cut.
+        @Override
+        protected ActionResult checkOutputSpace(GTRecipe recipe) {
             var items = recipe.getOutputContents(ItemRecipeCapability.CAP);
             if (!items.isEmpty()) {
                 Map<RecipeCapability<?>, List<Content>> out = Map.of(ItemRecipeCapability.CAP, items);
-                result = RecipeHelper.handleRecipe(getMachine(), recipe, IO.OUT, out, Collections.emptyMap(), false,
+                var result = RecipeHelper.handleRecipe(getMachine(), recipe, IO.OUT, out, Collections.emptyMap(), false,
                         true);
                 if (!result.isSuccess()) return result;
             }
@@ -298,6 +303,13 @@ public class DistillationTowerMachine extends WorkableElectricMultiblockMachine
 
             boolean valid = true;
             var outputs = getMachine().getFluidOutputs();
+            // A shorter tower or a missing hatch must not silently discard a reserved fraction.
+            if (requiresOutputSpace(recipe) && !voidMode.canVoid(FluidRecipeCapability.CAP)) {
+                if (outputs.size() < fluids.size()) return false;
+                for (int i = 0; i < fluids.size(); ++i) {
+                    if (outputs.get(i) instanceof VoidFluidHandler) return false;
+                }
+            }
             for (int i = 0; i < Math.min(fluids.size(), outputs.size()); ++i) {
                 var handler = outputs.get(i);
                 var fluid = fluids.get(i).getFluids()[0];
