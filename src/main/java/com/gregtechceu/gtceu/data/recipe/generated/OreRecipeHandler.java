@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.data.recipe.generated;
 
+import com.gregtechceu.gtceu.api.addon.MaterialChemistry;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
@@ -42,6 +43,10 @@ public final class OreRecipeHandler {
     private OreRecipeHandler() {}
 
     public static void run(@NotNull RecipeOutput provider, @NotNull Material material) {
+        run(provider, material, MaterialChemistry.NATIVE);
+    }
+
+    public static void run(@NotNull RecipeOutput provider, @NotNull Material material, MaterialChemistry treatments) {
         OreProperty property = material.getProperty(PropertyKey.ORE);
         if (property == null) {
             return;
@@ -52,11 +57,11 @@ public final class OreRecipeHandler {
         }
 
         processRawOre(provider, property, material);
-        processCrushedOre(provider, property, material);
-        processCrushedPurified(provider, property, material);
+        processCrushedOre(provider, property, material, treatments);
+        processCrushedPurified(provider, property, material, treatments);
         processCrushedCentrifuged(provider, property, material);
-        processDirtyDust(provider, property, material);
-        processPureDust(provider, property, material);
+        processDirtyDust(provider, property, material, treatments);
+        processPureDust(provider, property, material, treatments);
     }
 
     private static void processMetalSmelting(@NotNull RecipeOutput provider, @NotNull OreProperty property,
@@ -250,7 +255,7 @@ public final class OreRecipeHandler {
     }
 
     private static void processCrushedOre(@NotNull RecipeOutput provider, @NotNull OreProperty property,
-                                          @NotNull Material material) {
+                                          @NotNull Material material, MaterialChemistry treatments) {
         if (!material.shouldGenerateRecipesFor(crushed)) {
             return;
         }
@@ -275,9 +280,6 @@ public final class OreRecipeHandler {
 
         ItemStack crushedPurifiedOre = GTUtil.copyFirst(
                 ChemicalHelper.get(crushedPurified, material),
-                ChemicalHelper.get(dust, material));
-        ItemStack crushedCentrifugedOre = GTUtil.copyFirst(
-                ChemicalHelper.get(crushedRefined, material),
                 ChemicalHelper.get(dust, material));
 
         ORE_WASHER_RECIPES.recipeBuilder("wash_" + material.getName() + "_crushed_ore_to_purified_ore_fast")
@@ -305,6 +307,21 @@ public final class OreRecipeHandler {
                 .duration(200)
                 .save(provider);
 
+        if (!treatments.refineOre(material, property, crushed)) {
+            refineCrushed(provider, property, material, crushedPurifiedOre);
+        }
+
+        VanillaRecipeHelper.addShapelessRecipe(provider, String.format("crushed_ore_to_dust_%s", material.getName()),
+                impureDustStack, 'h', new MaterialEntry(crushed, material));
+
+        processMetalSmelting(provider, property, crushed, material);
+    }
+
+    private static void refineCrushed(RecipeOutput provider, OreProperty property, Material material,
+                                      ItemStack crushedPurifiedOre) {
+        ItemStack crushedCentrifugedOre = GTUtil.copyFirst(
+                ChemicalHelper.get(crushedRefined, material),
+                ChemicalHelper.get(dust, material));
         THERMAL_CENTRIFUGE_RECIPES.recipeBuilder("centrifuge_" + material.getName() + "_crushed_ore_to_refined_ore")
                 .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                 .inputItems(crushed, material)
@@ -328,11 +345,6 @@ public final class OreRecipeHandler {
                     .category(GTRecipeCategories.ORE_BATHING)
                     .save(provider);
         }
-
-        VanillaRecipeHelper.addShapelessRecipe(provider, String.format("crushed_ore_to_dust_%s", material.getName()),
-                impureDustStack, 'h', new MaterialEntry(crushed, material));
-
-        processMetalSmelting(provider, property, crushed, material);
     }
 
     private static void processCrushedCentrifuged(@NotNull RecipeOutput provider,
@@ -368,12 +380,11 @@ public final class OreRecipeHandler {
 
     private static void processCrushedPurified(@NotNull RecipeOutput provider,
                                                @NotNull OreProperty property,
-                                               @NotNull Material material) {
+                                               @NotNull Material material, MaterialChemistry treatments) {
         if (!material.shouldGenerateRecipesFor(crushedPurified)) {
             return;
         }
 
-        ItemStack crushedCentrifugedStack = ChemicalHelper.get(crushedRefined, material);
         ItemStack dustStack = ChemicalHelper.get(dustPure, material);
         Material byproductMaterial = property.getOreByProduct(1, material);
         ItemStack byproductStack = ChemicalHelper.get(dust, byproductMaterial);
@@ -398,6 +409,15 @@ public final class OreRecipeHandler {
                 dustStack,
                 'h', new MaterialEntry(crushedPurified, material));
 
+        if (!treatments.refineOre(material, property, crushedPurified)) {
+            refinePurified(provider, material, byproductMaterial, dustStack);
+        }
+        processMetalSmelting(provider, property, crushedPurified, material);
+    }
+
+    private static void refinePurified(RecipeOutput provider, Material material, Material byproductMaterial,
+                                       ItemStack dustStack) {
+        ItemStack crushedCentrifugedStack = ChemicalHelper.get(crushedRefined, material);
         if (!crushedCentrifugedStack.isEmpty()) {
             THERMAL_CENTRIFUGE_RECIPES
                     .recipeBuilder("centrifuge_" + material.getName() + "_purified_ore_to_refined_ore")
@@ -451,18 +471,32 @@ public final class OreRecipeHandler {
                 builder.save(provider);
             }
         }
-        processMetalSmelting(provider, property, crushedPurified, material);
     }
 
     private static void processDirtyDust(@NotNull RecipeOutput provider, @NotNull OreProperty property,
-                                         @NotNull Material material) {
+                                         @NotNull Material material, MaterialChemistry treatments) {
         if (!material.shouldGenerateRecipesFor(dustImpure)) {
             return;
         }
 
         ItemStack dustStack = ChemicalHelper.get(dust, material);
-        Material byproduct = property.getOreByProduct(0, material);
+        if (!treatments.refineOre(material, property, dustImpure)) {
+            refineDirtyDust(provider, material, property.getOreByProduct(0, material), dustStack);
+        }
 
+        ORE_WASHER_RECIPES.recipeBuilder("wash_" + material.getName() + "_dirty_dust_to_dust")
+                .inputItems(dustImpure, material)
+                .circuitMeta(2)
+                .inputFluids(Water.getFluid(100))
+                .outputItems(dustStack)
+                .duration(8).EUt(4).save(provider);
+
+        // dust gains same amount of material as normal dust
+        processMetalSmelting(provider, property, dustImpure, material);
+    }
+
+    private static void refineDirtyDust(RecipeOutput provider, Material material, Material byproduct,
+                                        ItemStack dustStack) {
         GTRecipeBuilder builder = CENTRIFUGE_RECIPES
                 .recipeBuilder("centrifuge_" + material.getName() + "_dirty_dust_to_dust")
                 .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
@@ -477,26 +511,32 @@ public final class OreRecipeHandler {
         }
 
         builder.save(provider);
+    }
 
-        ORE_WASHER_RECIPES.recipeBuilder("wash_" + material.getName() + "_dirty_dust_to_dust")
-                .inputItems(dustImpure, material)
+    private static void processPureDust(@NotNull RecipeOutput provider, @NotNull OreProperty property,
+                                        @NotNull Material material, MaterialChemistry treatments) {
+        if (!material.shouldGenerateRecipesFor(dustPure)) {
+            return;
+        }
+
+        ItemStack dustStack = ChemicalHelper.get(dust, material);
+        if (!treatments.refineOre(material, property, dustPure)) {
+            refinePureDust(provider, property, material, dustStack);
+        }
+
+        ORE_WASHER_RECIPES.recipeBuilder("wash_" + material.getName() + "_pure_dust_to_dust")
+                .inputItems(dustPure, material)
                 .circuitMeta(2)
                 .inputFluids(Water.getFluid(100))
                 .outputItems(dustStack)
                 .duration(8).EUt(4).save(provider);
 
-        // dust gains same amount of material as normal dust
-        processMetalSmelting(provider, property, dustImpure, material);
+        processMetalSmelting(provider, property, dustPure, material);
     }
 
-    private static void processPureDust(@NotNull RecipeOutput provider, @NotNull OreProperty property,
-                                        @NotNull Material material) {
-        if (!material.shouldGenerateRecipesFor(dustPure)) {
-            return;
-        }
-
+    private static void refinePureDust(RecipeOutput provider, OreProperty property, Material material,
+                                       ItemStack dustStack) {
         Material byproductMaterial = property.getOreByProduct(1, material);
-        ItemStack dustStack = ChemicalHelper.get(dust, material);
 
         if (property.getSeparatedInto() != null && property.getSeparatedInto().size() != 0) {
             List<Holder<Material>> separatedMaterial = property.getSeparatedInto().stream().toList();
@@ -524,15 +564,6 @@ public final class OreRecipeHandler {
                 .duration(100)
                 .EUt(5)
                 .save(provider);
-
-        ORE_WASHER_RECIPES.recipeBuilder("wash_" + material.getName() + "_pure_dust_to_dust")
-                .inputItems(dustPure, material)
-                .circuitMeta(2)
-                .inputFluids(Water.getFluid(100))
-                .outputItems(dustStack)
-                .duration(8).EUt(4).save(provider);
-
-        processMetalSmelting(provider, property, dustPure, material);
     }
 
     private static boolean doesMaterialUseNormalFurnace(@NotNull Material material) {

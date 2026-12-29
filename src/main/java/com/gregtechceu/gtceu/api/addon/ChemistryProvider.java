@@ -20,6 +20,10 @@ public interface ChemistryProvider extends IGTAddon {
 
     void addChemicalRecipes(RecipeOutput output);
 
+    default MaterialChemistry materialChemistry(RecipeOutput output) {
+        return MaterialChemistry.NATIVE;
+    }
+
     /** Per-machine controller. The addon can supply controls without replacing the machine definition or GUI. */
     default RecipeLogic createReactorLogic() {
         return new RecipeLogic();

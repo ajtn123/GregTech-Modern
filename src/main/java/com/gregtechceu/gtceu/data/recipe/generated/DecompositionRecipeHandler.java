@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.data.recipe.generated;
 
+import com.gregtechceu.gtceu.api.addon.MaterialChemistry;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
@@ -31,16 +32,17 @@ public final class DecompositionRecipeHandler {
     private DecompositionRecipeHandler() {}
 
     public static void run(@NotNull RecipeOutput provider, @NotNull Material material) {
-        processDecomposition(provider, material);
+        run(provider, material, MaterialChemistry.NATIVE);
     }
 
-    private static void processDecomposition(@NotNull RecipeOutput provider, @NotNull Material material) {
+    public static void run(@NotNull RecipeOutput provider, @NotNull Material material, MaterialChemistry treatments) {
         if (material.getMaterialComponents().isEmpty() ||
                 (!material.hasFlag(DECOMPOSITION_BY_ELECTROLYZING) &&
                         !material.hasFlag(DECOMPOSITION_BY_CENTRIFUGING)) ||
-                // disable decomposition if explicitly disabled for this material or for one of it's components
                 material.hasFlag(DISABLE_DECOMPOSITION))
             return;
+
+        if (treatments.decompose(material)) return;
 
         List<ItemStack> outputs = new ArrayList<>();
         List<FluidStack> fluidOutputs = new ArrayList<>();

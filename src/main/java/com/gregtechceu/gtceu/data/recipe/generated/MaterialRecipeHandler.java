@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.data.recipe.generated;
 
+import com.gregtechceu.gtceu.api.addon.MaterialChemistry;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.*;
@@ -56,11 +57,15 @@ public final class MaterialRecipeHandler {
     }
 
     public static void run(@NotNull RecipeOutput provider, @NotNull Material material) {
+        run(provider, material, MaterialChemistry.NATIVE);
+    }
+
+    public static void run(@NotNull RecipeOutput provider, @NotNull Material material, MaterialChemistry treatments) {
         processIngot(provider, material);
         processNugget(provider, material);
         processBlock(provider, material);
         processFrame(provider, material);
-        processDust(provider, material);
+        processDust(provider, material, treatments);
         processSmallDust(provider, material);
         processTinyDust(provider, material);
         if (ConfigHolder.INSTANCE.recipes.generateLowQualityGems) {
@@ -76,7 +81,7 @@ public final class MaterialRecipeHandler {
         generateSurfaceRockRecipe(provider, material);
     }
 
-    private static void processDust(@NotNull RecipeOutput provider, @NotNull Material material) {
+    private static void processDust(@NotNull RecipeOutput provider, @NotNull Material material, MaterialChemistry treatments) {
         if (!material.shouldGenerateRecipesFor(dust) || !material.hasProperty(PropertyKey.DUST)) {
             return;
         }
@@ -87,7 +92,7 @@ public final class MaterialRecipeHandler {
         if (material.hasProperty(PropertyKey.GEM)) {
             ItemStack gemStack = ChemicalHelper.get(gem, material);
 
-            if (material.hasFlag(CRYSTALLIZABLE)) {
+            if (material.hasFlag(CRYSTALLIZABLE) && !treatments.crystallize(material)) {
                 AUTOCLAVE_RECIPES.recipeBuilder("autoclave_" + id + "_water")
                         .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                         .inputItems(dustStack)
@@ -167,11 +172,11 @@ public final class MaterialRecipeHandler {
                     IngotProperty ingotProperty = material.getPropertyOrThrow(PropertyKey.INGOT);
                     BlastProperty blastProperty = material.getPropertyOrThrow(PropertyKey.BLAST);
 
-                    processEBFRecipe(material, blastProperty, ingotStack, provider);
+                    processEBFRecipe(material, blastProperty, ingotStack, provider, treatments);
 
                     if (ingotProperty.getMagneticMaterial() != null) {
                         processEBFRecipe(ingotProperty.getMagneticMaterial().value(), blastProperty, ingotStack,
-                                provider);
+                                provider, treatments);
                     }
                 }
             }
@@ -198,7 +203,7 @@ public final class MaterialRecipeHandler {
     }
 
     private static void processEBFRecipe(Material material, BlastProperty property, ItemStack output,
-                                         RecipeOutput provider) {
+                                         RecipeOutput provider, MaterialChemistry treatments) {
         int blastTemp = property.getBlastTemperature();
         BlastProperty.GasTier gasTier = property.getGasTier();
         int duration = property.getDurationOverride();
@@ -240,6 +245,7 @@ public final class MaterialRecipeHandler {
             int vacuumEUt = property.getVacuumEUtOverride() != -1 ? property.getVacuumEUtOverride() : VA[MV];
             int vacuumDuration = property.getVacuumDurationOverride() != -1 ? property.getVacuumDurationOverride() :
                     (int) material.getMass() * 3;
+            if (treatments.coolIngot(material, blastTemp, vacuumDuration, vacuumEUt)) return;
             if (blastTemp < 5000) {
                 VACUUM_RECIPES.recipeBuilder("cool_hot_" + material.getName() + "_ingot")
                         .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)

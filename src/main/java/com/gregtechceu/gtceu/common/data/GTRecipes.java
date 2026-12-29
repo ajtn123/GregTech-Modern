@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.data;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.addon.AddonFinder;
 import com.gregtechceu.gtceu.api.addon.ChemistryProvider;
+import com.gregtechceu.gtceu.api.addon.MaterialChemistry;
 import com.gregtechceu.gtceu.api.data.chemical.material.ItemMaterialData;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
@@ -75,14 +76,16 @@ public class GTRecipes {
         MaterialInfoLoader.init();
 
         // com.gregtechceu.gtceu.data.recipe.generated.*
+        ChemistryProvider chemistry = ChemistryProvider.find();
+        var treatments = chemistry == null ? MaterialChemistry.NATIVE : chemistry.materialChemistry(consumer);
         for (Material material : GTRegistries.MATERIALS) {
             if (material.hasFlag(MaterialFlags.DISABLE_MATERIAL_RECIPES)) {
                 continue;
             }
 
-            DecompositionRecipeHandler.run(consumer, material);
-            MaterialRecipeHandler.run(consumer, material);
-            OreRecipeHandler.run(consumer, material);
+            DecompositionRecipeHandler.run(consumer, material, treatments);
+            MaterialRecipeHandler.run(consumer, material, treatments);
+            OreRecipeHandler.run(consumer, material, treatments);
             PartsRecipeHandler.run(consumer, material);
             PipeRecipeHandler.run(consumer, material);
             PolarizingRecipeHandler.run(consumer, material);
@@ -91,10 +94,10 @@ public class GTRecipes {
             WireCombiningHandler.run(consumer, material);
             WireRecipeHandler.run(consumer, material);
         }
+        treatments.finish();
 
         CustomToolRecipes.init(consumer);
         AirScrubberRecipes.init(consumer);
-        ChemistryProvider chemistry = ChemistryProvider.find();
         if (chemistry == null) ChemistryRecipes.init(consumer);
         else chemistry.addChemicalRecipes(consumer);
         DefaultAtmospheres.init(consumer);
