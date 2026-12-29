@@ -246,9 +246,12 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
         updateSound();
     }
 
-    /**
-     * Call it to abort current recipe and reset the first state.
-     */
+    /** Called after a multiblock detaches its ports. Machines may pause paid work for repairs. */
+    public void onStructureInvalidated() {
+        resetRecipeLogic();
+    }
+
+    /** Abort the current recipe and clear its state, including any paid work held for repairs. */
     public void resetRecipeLogic() {
         recipeDirty = false;
         lastRecipe = null;

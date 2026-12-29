@@ -163,8 +163,7 @@ public abstract class WorkableMultiblockMachine extends MultiblockControllerMach
         capabilitiesFlat.clear();
         traitSubscriptions.forEach(ISubscription::unsubscribe);
         traitSubscriptions.clear();
-        // reset recipe Logic
-        recipeLogic.resetRecipeLogic();
+        recipeLogic.onStructureInvalidated();
     }
 
     @Override

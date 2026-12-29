@@ -186,6 +186,11 @@ public class GTRecipeModifiers {
         };
     }
 
+    /** Shared by admission and the check after a machine's coils or input tier change. */
+    public static int blastFurnaceTemperature(CoilWorkableElectricMultiblockMachine machine) {
+        return machine.getCoilType().getCoilTemperature() + 100 * Math.max(0, machine.getTier() - GTValues.MV);
+    }
+
     /**
      * Recipe Modifier for <b>Blast Furnace Multiblocks</b> - can be used as a valid {@link RecipeModifier}
      * <p>
@@ -206,8 +211,7 @@ public class GTRecipeModifiers {
             return RecipeModifier.nullWrongType(CoilWorkableElectricMultiblockMachine.class, machine);
         }
 
-        int blastFurnaceTemperature = coilMachine.getCoilType().getCoilTemperature() +
-                (100 * Math.max(0, coilMachine.getTier() - GTValues.MV));
+        int blastFurnaceTemperature = blastFurnaceTemperature(coilMachine);
         int recipeTemp = recipe.data.getIntOr("ebf_temp", 0);
         if (!recipe.data.contains("ebf_temp") || recipeTemp > blastFurnaceTemperature) {
             return ModifierFunction.cancel(Component.translatable("gtceu.recipe_modifier.coil_temperature_too_low"));
