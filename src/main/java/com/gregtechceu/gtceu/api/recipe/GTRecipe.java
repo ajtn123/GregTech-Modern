@@ -31,6 +31,9 @@ import java.util.function.BiConsumer;
 
 public class GTRecipe implements Recipe<RecipeInput> {
 
+    /** Keep a finished batch until all of its non-tick products fit in the current output handlers. */
+    public static final String WAIT_FOR_OUTPUTS = "wait_for_outputs";
+
     public final GTRecipeType recipeType;
     @Getter
     @Setter

@@ -688,6 +688,9 @@ public class GTRecipeTypes {
 
                         int ratio = RecipeHelper.getRatioForDistillery(input, output, outputItem);
                         int recipeDuration = (int) (recipeBuilder.duration * OverclockingLogic.STD_DURATION_FACTOR_INV);
+                        if (recipeBuilder.data.getBooleanOr(GTRecipe.WAIT_FOR_OUTPUTS, false)) {
+                            builder.addData(GTRecipe.WAIT_FOR_OUTPUTS, true);
+                        }
                         // The ratio divides both fluids and the first solid. Keep the tower's exact
                         // chances, including fractional carbon yields, at either batch size.
                         builder.conditions.addAll(recipeBuilder.conditions);

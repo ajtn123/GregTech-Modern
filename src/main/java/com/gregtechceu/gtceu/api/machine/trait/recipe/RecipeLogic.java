@@ -700,7 +700,21 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
         return null;
     }
 
+    protected boolean requiresOutputSpace(GTRecipe recipe) {
+        return recipe.data.getBooleanOr(GTRecipe.WAIT_FOR_OUTPUTS, false);
+    }
+
     public void onRecipeFinish() {
+        // A hatch can fill or be replaced after admission. Simulation considers every possible product
+        // without rolling chances. At full progress serverTick retries only delivery, never paid work.
+        if (lastRecipe != null && requiresOutputSpace(lastRecipe)) {
+            var space = RecipeHelper.handleRecipe(getRLMachine(), lastRecipe, IO.OUT, lastRecipe.outputs, Map.of(),
+                    false, true);
+            if (!space.isSuccess()) {
+                if (!isWaiting()) setWaiting(space.reason());
+                return;
+            }
+        }
         getRLMachine().afterWorking();
         if (lastRecipe != null) {
             runAttempt = 0;
