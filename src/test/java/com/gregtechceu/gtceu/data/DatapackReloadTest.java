@@ -32,6 +32,7 @@ public class DatapackReloadTest {
     @EmptyTemplate("1")
     @GameTest(template = "empty_5x5", batch = "DatapackReload", timeoutTicks = 2400)
     public static void datapackReloadTest(GameTestHelper helper) {
+        TransformerMaterials.check(helper);
         var server = helper.getLevel().getServer();
         // a file left from the previous load, which the reload must drop
         var stale = GTCEu.id("loot_table/datapack_reload_test_stale.json");
@@ -55,6 +56,7 @@ public class DatapackReloadTest {
                     Map.of(FluidRecipeCapability.CAP, List.of(GTMaterials.AcidicOsmiumSolution.getFluid(2000))),
                     r -> true);
             helper.assertTrue(found != null, "The distillation tower lookup has no recipe for the solution");
+            TransformerMaterials.check(helper);
         });
     }
 }

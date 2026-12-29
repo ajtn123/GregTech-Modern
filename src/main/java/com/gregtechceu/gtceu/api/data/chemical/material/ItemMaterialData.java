@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.data.chemical.material;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.ItemMaterialInfo;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
@@ -188,44 +189,47 @@ public class ItemMaterialData {
 
     @ApiStatus.Internal
     public static void resolveItemMaterialInfos(RecipeOutput provider) {
-        for (var iter = UNRESOLVED_ITEM_MATERIAL_INFO.entrySet().iterator(); iter.hasNext();) {
-            var entry = iter.next();
-            var stack = entry.getKey();
-            var existingMaterialInfo = recurseFindMaterialInfo(ITEM_MATERIAL_INFO.get(stack.getItem()), stack);
-            if (existingMaterialInfo != null) {
-                RecyclingRecipes.registerRecyclingRecipes(provider, stack.copyWithCount(1),
-                        existingMaterialInfo.getMaterials(), false, null);
+        // Resolve component recipes before their consumers, regardless of hash iteration order.
+        // The map deliberately ignores count when matching an input to its producing recipe.
+        var pending = UNRESOLVED_ITEM_MATERIAL_INFO;
+        while (!pending.isEmpty()) {
+            int remaining = pending.size();
+            for (var iter = pending.entrySet().iterator(); iter.hasNext();) {
+                var entry = iter.next();
+                if (entry.getValue().stream().anyMatch(pending::containsKey)) continue;
+
+                var output = entry.getKey();
+                var info = resolveMaterialInfo(output, entry.getValue());
+                if (info != null) {
+                    RecyclingRecipes.registerRecyclingRecipes(provider, output.copyWithCount(1),
+                            info.getMaterials(), false, null);
+                }
+                iter.remove();
             }
-            iter.remove();
+            if (pending.size() == remaining) {
+                // A circular recipe cannot supply a finite additional material amount.
+                // Preserve any directly declared composition and avoid feeding it back into itself.
+                GTCEu.LOGGER.warn("Skipping circular recycling dependencies for {} items", remaining);
+                pending.clear();
+            }
         }
     }
 
-    private static @Nullable ItemMaterialInfo recurseFindMaterialInfo(@Nullable ItemMaterialInfo info,
-                                                                      ItemStack stack) {
-        // grab material info from each input
-        for (var input : UNRESOLVED_ITEM_MATERIAL_INFO.get(stack)) {
-            // recurse if its nested inputs, not yet resolved
-            if (UNRESOLVED_ITEM_MATERIAL_INFO.containsKey(input)) {
-                info = recurseFindMaterialInfo(info, input);
-            } else {
-                // add the info from an item that is resolved (or not in the map to begin with)
-                var singularMatInfo = getMaterialInfo(input.getItem());
-                int inputCount = input.getCount();
-                int outputCount = stack.getCount();
-                if (singularMatInfo != null) { // if that material info exists
-                    List<MaterialStack> stackList = new ArrayList<>();
-                    for (var matStack : singularMatInfo.getMaterials()) {
-                        stackList.add(matStack.multiply(inputCount).divide(outputCount));
-                    }
-                    if (info == null) { // if the info isn't set initialize it
-                        info = new ItemMaterialInfo(stackList);
-                        ITEM_MATERIAL_INFO.put(stack.getItem(), info);
-                    } else { // otherwise, add to it
-                        info.addMaterialStacks(stackList);
-                    }
-                }
+    private static @Nullable ItemMaterialInfo resolveMaterialInfo(ItemStack output, List<ItemStack> inputs) {
+        var materials = new ArrayList<MaterialStack>();
+        for (var input : inputs) {
+            var info = getMaterialInfo(input.getItem());
+            if (info == null) continue;
+            for (var material : info.getMaterials()) {
+                materials.add(material.multiply(input.getCount()).divide(output.getCount()));
             }
         }
-        return info;
+
+        var existing = getMaterialInfo(output.getItem());
+        if (materials.isEmpty()) return existing;
+        if (existing != null) materials.addAll(existing.getMaterials());
+        var resolved = new ItemMaterialInfo(materials);
+        registerMaterialInfo(output.getItem(), resolved);
+        return resolved;
     }
 }
