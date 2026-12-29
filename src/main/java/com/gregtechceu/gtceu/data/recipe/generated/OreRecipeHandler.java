@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeCategories;
@@ -305,6 +306,7 @@ public final class OreRecipeHandler {
                 .save(provider);
 
         THERMAL_CENTRIFUGE_RECIPES.recipeBuilder("centrifuge_" + material.getName() + "_crushed_ore_to_refined_ore")
+                .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                 .inputItems(crushed, material)
                 .outputItems(crushedCentrifugedOre)
                 .chancedOutput(TagPrefix.dust, property.getOreByProduct(1, material), property.getByProductMultiplier(),
@@ -316,6 +318,7 @@ public final class OreRecipeHandler {
             Material washingByproduct = property.getOreByProduct(3, material);
             ObjectIntPair<Material> washedInTuple = property.getWashedIn();
             CHEMICAL_BATH_RECIPES.recipeBuilder("bathe_" + material.getName() + "_crushed_ore_to_purified_ore")
+                    .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                     .inputItems(crushed, material)
                     .inputFluids(washedInTuple.first().getFluid(washedInTuple.secondInt()))
                     .outputItems(crushedPurifiedOre)
@@ -398,6 +401,7 @@ public final class OreRecipeHandler {
         if (!crushedCentrifugedStack.isEmpty()) {
             THERMAL_CENTRIFUGE_RECIPES
                     .recipeBuilder("centrifuge_" + material.getName() + "_purified_ore_to_refined_ore")
+                    .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                     .inputItems(crushedPurified, material)
                     .outputItems(crushedCentrifugedStack)
                     .chancedOutput(TagPrefix.dust, byproductMaterial, "1/3")
@@ -414,6 +418,7 @@ public final class OreRecipeHandler {
             if (material.hasFlag(MaterialFlags.HIGH_SIFTER_OUTPUT)) {
                 GTRecipeBuilder builder = SIFTER_RECIPES
                         .recipeBuilder("sift_" + material.getName() + "_purified_ore_to_gems")
+                        .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                         .inputItems(crushedPurified, material)
                         .chancedOutput(exquisiteStack, 500)
                         .chancedOutput(flawlessStack, 1500)
@@ -430,6 +435,7 @@ public final class OreRecipeHandler {
             } else {
                 GTRecipeBuilder builder = SIFTER_RECIPES
                         .recipeBuilder("sift_" + material.getName() + "_purified_ore_to_gems")
+                        .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                         .inputItems(crushedPurified, material)
                         .chancedOutput(exquisiteStack, 300)
                         .chancedOutput(flawlessStack, 1000)
@@ -459,6 +465,7 @@ public final class OreRecipeHandler {
 
         GTRecipeBuilder builder = CENTRIFUGE_RECIPES
                 .recipeBuilder("centrifuge_" + material.getName() + "_dirty_dust_to_dust")
+                .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                 .inputItems(dustImpure, material)
                 .outputItems(dustStack)
                 .duration(200).EUt(4);
@@ -500,6 +507,7 @@ public final class OreRecipeHandler {
                     prefix == nugget ? 2 : 1);
 
             ELECTROMAGNETIC_SEPARATOR_RECIPES.recipeBuilder("separate_" + material.getName() + "_pure_dust_to_dust")
+                    .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                     .inputItems(dustPure, material)
                     .outputItems(dustStack)
                     .chancedOutput(TagPrefix.dust, separatedMaterial.get(0), 1000)
@@ -509,6 +517,7 @@ public final class OreRecipeHandler {
         }
 
         CENTRIFUGE_RECIPES.recipeBuilder("centrifuge_" + material.getName() + "_pure_dust_to_dust")
+                .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                 .inputItems(dustPure, material)
                 .outputItems(dustStack)
                 .chancedOutput(TagPrefix.dust, byproductMaterial, "1/9")

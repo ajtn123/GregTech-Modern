@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.*;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTItems;
@@ -88,6 +89,7 @@ public final class MaterialRecipeHandler {
 
             if (material.hasFlag(CRYSTALLIZABLE)) {
                 AUTOCLAVE_RECIPES.recipeBuilder("autoclave_" + id + "_water")
+                        .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                         .inputItems(dustStack)
                         .inputFluids(Water.getFluid(250))
                         .chancedOutput(gemStack, 7500)
@@ -95,6 +97,7 @@ public final class MaterialRecipeHandler {
                         .save(provider);
 
                 AUTOCLAVE_RECIPES.recipeBuilder("autoclave_" + id + "_distilled")
+                        .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                         .inputItems(dustStack)
                         .inputFluids(DistilledWater.getFluid(50))
                         .outputItems(gemStack)
@@ -239,6 +242,7 @@ public final class MaterialRecipeHandler {
                     (int) material.getMass() * 3;
             if (blastTemp < 5000) {
                 VACUUM_RECIPES.recipeBuilder("cool_hot_" + material.getName() + "_ingot")
+                        .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                         .inputItems(ingotHot, material)
                         .outputItems(ingot, material)
                         .duration(vacuumDuration)
@@ -246,6 +250,7 @@ public final class MaterialRecipeHandler {
                         .save(provider);
             } else {
                 VACUUM_RECIPES.recipeBuilder("cool_hot_" + material.getName() + "_ingot")
+                        .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                         .inputItems(ingotHot, material)
                         .inputFluids(Helium.getFluid(FluidStorageKeys.LIQUID, 500))
                         .outputItems(ingot, material)
