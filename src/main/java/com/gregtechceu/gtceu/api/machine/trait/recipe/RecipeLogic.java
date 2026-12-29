@@ -314,7 +314,8 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
                         handleRecipeWorking();
                     }
                 }
-                if (progress >= duration) {
+                // A callback may have aborted the job and reset both counters to zero.
+                if (lastRecipe != null && !isIdle() && !isSuspend() && progress >= duration) {
                     onRecipeFinish();
                 }
             } else if (lastRecipe != null) {
@@ -380,9 +381,11 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
             if (handleTick.isSuccess()) {
                 setStatus(Status.WORKING);
                 if (!getRLMachine().onWorking()) {
-                    this.interruptRecipe();
+                    // Some controllers already interrupt themselves when a service fails.
+                    if (lastRecipe != null && isWorking()) interruptRecipe();
                     return;
                 }
+                if (lastRecipe == null || !isWorking()) return;
                 progress++;
                 totalContinuousRunningTime++;
             } else {
@@ -776,9 +779,10 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
     public void interruptRecipe() {
         getRLMachine().afterWorking();
         if (lastRecipe != null) {
-            setStatus(Status.IDLE);
-            progress = 0;
-            duration = 0;
+            runAttempt = runDelay = 0;
+            startingRecipe = null;
+            consumedInputs.clear();
+            resetRecipeLogic();
         }
     }
 
