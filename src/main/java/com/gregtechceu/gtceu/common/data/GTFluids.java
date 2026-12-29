@@ -17,6 +17,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForgeMod;
 
+import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.util.entry.FluidEntry;
 import org.jetbrains.annotations.NotNull;
 
@@ -30,7 +31,8 @@ public class GTFluids {
     public static final FluidEntry<PotionFluid> POTION = REGISTRATE
             .fluid("potion", GTCEu.id("block/fluids/fluid.potion"), GTCEu.id("block/fluids/fluid.potion"),
                     PotionFluid.PotionFluidType::new, PotionFluid::new)
-            .lang("Potion")
+            // The material already generates material.gtceu.potion after the native fluid is bound.
+            .setData(ProviderType.LANG, (ctx, provider) -> provider.add("fluid.gtceu.potion", "Potion"))
             .model(() -> PotionFluidTint::model)
             .source(PotionFluid::new).noBlock().noBucket()
             .tag(CustomTags.POTION_FLUIDS)
