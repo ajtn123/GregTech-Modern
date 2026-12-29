@@ -518,24 +518,15 @@ public class RecyclingRecipes {
                 .filter(t -> !temp.containsKey(t.getSecond()))
                 .collect(Collectors.toMap(Pair::getSecond, Pair::getFirst)));
 
-        // Filter Ash to the very end of the list, after all others
-        List<ItemStack> ashStacks = temp.entrySet().stream()
-                .filter(e -> isAshMaterial(e.getKey()))
-                .sorted(Comparator.comparingLong(e -> -e.getKey().amount()))
-                .map(Entry::getValue)
-                .toList();
-
-        List<ItemStack> returnValues = temp.entrySet().stream()
-                .sorted(Comparator.comparingLong(e -> -e.getKey().amount()))
-                .filter(e -> !isAshMaterial(e.getKey()))
+        // Keep ash last and prioritize larger material amounts within each group. Equal amounts can
+        // arrive in hash order, so resolve ties before the slot limit chooses the last product.
+        return temp.entrySet().stream()
+                .sorted(Comparator.comparing((Entry<MaterialStack, ItemStack> e) -> isAshMaterial(e.getKey()))
+                        .thenComparingLong(e -> -e.getKey().amount())
+                        .thenComparing(e -> e.getKey().material().getResourceLocation()))
                 .limit(maxOutputs)
                 .map(Entry::getValue)
-                .collect(Collectors.toList());
-
-        for (int i = 0; i < ashStacks.size() && returnValues.size() < maxOutputs; i++) {
-            returnValues.add(ashStacks.get(i));
-        }
-        return returnValues;
+                .toList();
     }
 
     private static void splitStacks(List<Pair<ItemStack, MaterialStack>> list, ItemStack originalStack,
