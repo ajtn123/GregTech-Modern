@@ -476,9 +476,20 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         public Map<RecipeCapability<?>, List<Object>> handleRecipe(IO io, GTRecipe recipe,
                                                                    Map<RecipeCapability<?>, List<Object>> contents,
                                                                    boolean simulate) {
-            if (io != IO.IN || contents.isEmpty()) {
-                return contents;
-            }
+            return io == IO.IN ? handleInput(recipe, contents, simulate, false) : contents;
+        }
+
+        @Override
+        public Map<RecipeCapability<?>, List<Object>> handleOrderedInput(GTRecipe recipe,
+                                                                        Map<RecipeCapability<?>, List<Object>> contents,
+                                                                        boolean simulate) {
+            return handleInput(recipe, contents, simulate, true);
+        }
+
+        private Map<RecipeCapability<?>, List<Object>> handleInput(GTRecipe recipe,
+                                                                  Map<RecipeCapability<?>, List<Object>> contents,
+                                                                  boolean simulate, boolean ordered) {
+            if (contents.isEmpty()) return contents;
 
             for (Worker worker : workers) {
                 InternalSlot slot = worker.slot;
@@ -489,13 +500,15 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                     continue;
                 }
 
-                Map<RecipeCapability<?>, List<Object>> left = consumeWorker(worker, io, recipe, contents, true);
+                if (ordered && !ProcessingOrder.matches(slot.pattern, recipe)) continue;
+
+                Map<RecipeCapability<?>, List<Object>> left = consumeWorker(worker, IO.IN, recipe, contents, true);
                 if (!left.isEmpty()) {
                     continue;
                 }
 
                 if (!simulate) {
-                    return consumeWorker(worker, io, recipe, contents, false);
+                    return consumeWorker(worker, IO.IN, recipe, contents, false);
                 }
                 return left;
             }

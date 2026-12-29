@@ -174,6 +174,13 @@ public class RecipeHandlerList {
         return sum;
     }
 
+    /** Controllers that select an independent job per port can require queued orders to match its products. */
+    public Map<RecipeCapability<?>, List<Object>> handleOrderedInput(GTRecipe recipe,
+                                                                    Map<RecipeCapability<?>, List<Object>> contents,
+                                                                    boolean simulate) {
+        return handleRecipe(IO.IN, recipe, contents, simulate);
+    }
+
     @Contract(pure = true)
     public Map<RecipeCapability<?>, List<Object>> handleRecipe(IO io, GTRecipe recipe,
                                                                Map<RecipeCapability<?>, List<Object>> contents,

@@ -90,6 +90,14 @@ public final class ProxySlotRecipeHandler {
         }
 
         @Override
+        public Map<RecipeCapability<?>, List<Object>> handleOrderedInput(GTRecipe recipe,
+                                                                        Map<RecipeCapability<?>, List<Object>> contents,
+                                                                        boolean simulate) {
+            var buf = buffer;
+            return buf == null ? contents : buf.getBufferRecipeHandler().handleOrderedInput(recipe, contents, simulate);
+        }
+
+        @Override
         public boolean isDistinct() {
             return true;
         }
