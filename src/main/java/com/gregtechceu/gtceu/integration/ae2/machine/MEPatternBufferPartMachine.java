@@ -85,9 +85,9 @@ import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.SlotGroup;
 import brachy.modularui.widgets.textfield.TextFieldWidget;
 import com.mojang.blaze3d.platform.InputConstants;
+import it.unimi.dsi.fastutil.Hash;
 import it.unimi.dsi.fastutil.objects.*;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenCustomHashMap;
-import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.ExtensionMethod;
@@ -954,9 +954,24 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
     public record BufferData(Object2LongMap<ItemStack> items, Object2LongMap<FluidStack> fluids) {}
 
+    // AEFluidKey.toStack creates a new stack for every lookup. Match AE's component-sensitive key
+    // and keep the quantity in the map value, just as we do for item stacks.
+    private static final Hash.Strategy<FluidStack> FLUID_KEY = new Hash.Strategy<>() {
+
+        @Override
+        public int hashCode(@Nullable FluidStack stack) {
+            return FluidStack.hashFluidAndComponents(stack);
+        }
+
+        @Override
+        public boolean equals(@Nullable FluidStack a, @Nullable FluidStack b) {
+            return a == b || a != null && b != null && FluidStack.isSameFluidSameComponents(a, b);
+        }
+    };
+
     public BufferData mergeInternalSlots() {
         var items = new Object2LongOpenCustomHashMap<>(ItemStackHashStrategy.comparingAllButCount());
-        var fluids = new Object2LongOpenHashMap<FluidStack>();
+        var fluids = new Object2LongOpenCustomHashMap<>(FLUID_KEY);
         for (InternalSlot slot : internalInventory) {
             slot.itemInventory.object2LongEntrySet().fastForEach(e -> items.addTo(e.getKey(), e.getLongValue()));
             slot.fluidInventory.object2LongEntrySet().fastForEach(e -> fluids.addTo(e.getKey(), e.getLongValue()));
@@ -991,7 +1006,8 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
         private final Object2LongOpenCustomHashMap<ItemStack> itemInventory = new Object2LongOpenCustomHashMap<>(
                 ItemStackHashStrategy.comparingAllButCount());
-        private final Object2LongOpenHashMap<FluidStack> fluidInventory = new Object2LongOpenHashMap<>();
+        private final Object2LongOpenCustomHashMap<FluidStack> fluidInventory = new Object2LongOpenCustomHashMap<>(
+                FLUID_KEY);
         private @Nullable List<ItemStack> itemStacks = null;
         private @Nullable List<FluidStack> fluidStacks = null;
         private @Nullable Set<Item> cachedItemTypes = null;
@@ -1276,7 +1292,8 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                 ct.remove("real");
                 var stack = GTUtil.loadFluidStack(provider, ct);
                 if (!stack.isEmpty() && amount > 0) {
-                    fluidInventory.put(stack, amount);
+                    // Older saves could store several identity-keyed stacks for the same fluid and components.
+                    fluidInventory.addTo(stack, amount);
                 }
             }
             onContentsChanged();
