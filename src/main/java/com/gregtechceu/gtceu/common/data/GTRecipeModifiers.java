@@ -28,6 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
 import java.util.function.Function;
+import java.util.function.LongUnaryOperator;
 
 import static com.gregtechceu.gtceu.api.recipe.OverclockingLogic.*;
 
@@ -137,7 +138,7 @@ public class GTRecipeModifiers {
      * Recipe Modifier for <b>Cracker Multiblocks</b> - can be used as a valid {@link RecipeModifier}
      * <p>
      * Recipe is OC'd via {@link OverclockingLogic#NON_PERFECT_OVERCLOCK_SUBTICK}.
-     * Then, EUt is multiplied by {@code 1 - (0.1 × coilTier)}
+     * Each coil tier then saves 10% of the overclocked voltage, up to an 80% saving.
      * </p>
      *
      * @param machine a {@link CoilWorkableElectricMultiblockMachine} used for Cracking
@@ -152,13 +153,37 @@ public class GTRecipeModifiers {
 
         var oc = OverclockingLogic.NON_PERFECT_OVERCLOCK_SUBTICK.getModifier(machine, recipe,
                 coilMachine.getOverclockVoltage());
-        if (coilMachine.getCoilTier() > 0) {
-            var coilModifier = ModifierFunction.builder()
-                    .eutMultiplier(1.0 - coilMachine.getCoilTier() * 0.1)
-                    .build();
-            oc = oc.andThen(coilModifier);
-        }
-        return oc;
+        return oc.andThen(crackerCoilDiscount(coilMachine.getCoilTier()));
+    }
+
+    /** Share the remaining power percentage between the recipe and the controller display. */
+    public static int crackerEnergyPercent(int tier) {
+        return 100 - 10 * Math.clamp(tier, 0, 8);
+    }
+
+    public static ModifierFunction crackerCoilDiscount(int tier) {
+        if (tier <= 0) return ModifierFunction.IDENTITY;
+        int tenths = crackerEnergyPercent(tier) / 10;
+        // Split the integer fraction to keep high parallel voltages within long range.
+        return coilDiscount(voltage -> (voltage / 10) * tenths + (voltage % 10) * tenths / 10);
+    }
+
+    public static ModifierFunction blastFurnaceCoilDiscount(int recipeTemp, int machineTemp) {
+        double factor = getCoilEUtDiscount(recipeTemp, machineTemp);
+        return factor == 1 ? ModifierFunction.IDENTITY : coilDiscount(voltage -> (long) (voltage * factor));
+    }
+
+    /** Keep a positive charge per amp even when addon coils can discount it below one EU. */
+    private static ModifierFunction coilDiscount(LongUnaryOperator discount) {
+        return recipe -> {
+            var input = recipe.getInputEUt();
+            long voltage = input.voltage();
+            if (voltage == 0) return recipe;
+            long reduced = discount.applyAsLong(voltage);
+            var copy = recipe.copy();
+            EURecipeCapability.putEUContent(copy.tickInputs, input.withVoltage(Math.max(1, reduced)));
+            return copy;
+        };
     }
 
     /**
@@ -192,9 +217,7 @@ public class GTRecipeModifiers {
             return ModifierFunction.cancel(Component.translatable("gtceu.recipe_modifier.insufficient_voltage"));
         }
 
-        var discount = ModifierFunction.builder()
-                .eutMultiplier(getCoilEUtDiscount(recipeTemp, blastFurnaceTemperature))
-                .build();
+        var discount = blastFurnaceCoilDiscount(recipeTemp, blastFurnaceTemperature);
 
         OverclockingLogic logic = (p, v) -> OverclockingLogic.heatingCoilOC(p, v, recipeTemp, blastFurnaceTemperature);
         var oc = logic.getModifier(machine, recipe, coilMachine.getOverclockVoltage());

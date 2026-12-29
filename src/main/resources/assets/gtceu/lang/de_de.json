@@ -2665,7 +2665,7 @@
     "gtceu.machine.computation_receiver_hatch.tooltip": "Berechnungsdateneingabe für Multiblöcke",
     "gtceu.machine.computation_transmitter_hatch.tooltip": "Berechnungsdatenausgabe für Multiblöcke",
     "gtceu.machine.cracker.tooltip": "Macht Öl nützlich",
-    "gtceu.machine.cracker.tooltip.1": "Jede Spule nach §6Kupfernickel§7 reduziert den Energieverbrauch um §f10%%§7.",
+    "gtceu.machine.cracker.tooltip.1": "Pro Spulenstufe über §6Kupfernickel§7 sinkt der Energieverbrauch um §f10%%§7, bis zu §f80%%§7.",
     "gtceu.machine.data_access_hatch.tooltip.0": "Datenzugriff für Multiblöcke",
     "gtceu.machine.data_access_hatch.tooltip.1": "Fügt §a%s§7 Slots für Datenelemente hinzu",
     "gtceu.machine.data_bank.tooltip.0": "Ihr persönliches NAS",

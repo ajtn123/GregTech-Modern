@@ -613,7 +613,7 @@ public class MachineLang {
         provider.add("gtceu.machine.extreme_combustion_engine.tooltip", "Extreme Chemical Energy Releaser");
         provider.add("gtceu.machine.cracker.tooltip", "Makes Oil useful");
         provider.add("gtceu.machine.cracker.tooltip.1",
-                "Every coil after §6Cupronickel§7 reduces energy usage by §f10%%§7.");
+                "Each coil tier above §6Cupronickel§7 cuts energy use by §f10%%§7, up to §f80%%§7.");
         provider.add("gtceu.machine.large_turbine.steam.tooltip", "Do not put your Head in it");
         provider.add("gtceu.machine.large_turbine.gas.tooltip", "Not a Jet Engine");
         provider.add("gtceu.machine.large_turbine.plasma.tooltip", "Plasma Energy Siphon");

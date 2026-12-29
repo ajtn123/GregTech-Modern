@@ -1789,7 +1789,7 @@
     "gtceu.machine.coke_oven_hatch.tooltip": "§7Позволяет автоматизировать доступ для Коксовой печи.",
     "gtceu.machine.combustion_generator.tooltip": "§7Требуются легковоспламеняющиеся жидкости",
     "gtceu.machine.cracker.tooltip": "Делает Нефть полезной",
-    "gtceu.machine.cracker.tooltip.1": "Каждая катушка после §6Купроникелевой§7 снижает потребление энергии на §f10%%§7.",
+    "gtceu.machine.cracker.tooltip.1": "Каждый уровень катушек выше §6купроникелевых§7 снижает энергопотребление на §f10%%§7, максимум на §f80%%§7.",
     "gtceu.machine.diode.message": "Макс. пропускная способность: %s",
     "gtceu.machine.diode.tooltip_general": "Пропускает электричество лишь в одном Направлении и ограниченной Силой тока",
     "gtceu.machine.diode.tooltip_starts_at": "Начиная с 1 Ампера, используйте Киянку чтобы изменить силу тока",

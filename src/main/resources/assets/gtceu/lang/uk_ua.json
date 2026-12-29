@@ -2746,7 +2746,7 @@
   "gtceu.machine.computation_receiver_hatch.tooltip": "Вхід для обчислювальних даних конструкцій",
   "gtceu.machine.computation_transmitter_hatch.tooltip": "Вихід для обчислювальних даних конструкцій",
   "gtceu.machine.cracker.tooltip": "Робить нафту корисною",
-  "gtceu.machine.cracker.tooltip.1": "§7Кожна котушка після§6 мельхіорової§7 зменшує споживання енергії на§f 10%%§7.",
+  "gtceu.machine.cracker.tooltip.1": "Кожен рівень котушок вище §6мельхіорових§7 зменшує споживання енергії на §f10%%§7, щонайбільше на §f80%%§7.",
   "gtceu.machine.data_access_hatch.tooltip.0": "Доступ до даних для конструкцій",
   "gtceu.machine.data_access_hatch.tooltip.1": "Додає§a %s§7 слотів для предметів даних",
   "gtceu.machine.data_bank.tooltip.0": "Ваша персональна NAS",

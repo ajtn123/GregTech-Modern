@@ -364,7 +364,7 @@ public class GTMultiMachines {
 
                 return Collections.singletonList(Text
                         .dynamic(() -> Component.translatable("gtceu.multiblock.cracking_unit.energy",
-                                100 - 10 * coilTier.getIntValue()))
+                                crackerEnergyPercent(coilTier.getIntValue())))
                         .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
             })
             .register();

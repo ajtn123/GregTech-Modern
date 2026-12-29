@@ -2720,7 +2720,7 @@
     "gtceu.machine.computation_receiver_hatch.tooltip": "为多方块结构输入算力数据",
     "gtceu.machine.computation_transmitter_hatch.tooltip": "从多方块结构输出算力数据",
     "gtceu.machine.cracker.tooltip": "有它，石油才有用",
-    "gtceu.machine.cracker.tooltip.1": "使用§6白铜§7后的每个线圈等级可以减少§f10%%§7的能源消耗。",
+    "gtceu.machine.cracker.tooltip.1": "线圈等级每高于§6白铜§7一级，能耗降低§f10%%§7，最多降低§f80%%§7。",
     "gtceu.machine.data_access_hatch.missing_research": "缺少研究数据！",
     "gtceu.machine.data_access_hatch.tooltip.0": "令多方块结构得以访问数据",
     "gtceu.machine.data_access_hatch.tooltip.1": "添加了§a%s§7个数据容器（闪存等）插槽",

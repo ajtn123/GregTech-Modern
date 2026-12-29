@@ -2668,7 +2668,7 @@
   "gtceu.machine.computation_receiver_hatch.tooltip": "Entrada de Dados de Computação para Multiblocos",
   "gtceu.machine.computation_transmitter_hatch.tooltip": "Saída de Dados de Computação para Multiblocos",
   "gtceu.machine.cracker.tooltip": "Torna o Óleo útil",
-  "gtceu.machine.cracker.tooltip.1": "Cada bobina após §6Cuproníquel§7 reduz o uso de energia em §f10%%§7.",
+  "gtceu.machine.cracker.tooltip.1": "Cada nível de bobina acima de §6Cuproníquel§7 reduz o consumo de energia em §f10%%§7, até §f80%%§7.",
   "gtceu.machine.data_access_hatch.tooltip.0": "Acesso a Dados para Multiblocos",
   "gtceu.machine.data_access_hatch.tooltip.1": "Adiciona §a%s§7 slots para Itens de Dados",
   "gtceu.machine.data_bank.tooltip.0": "Seu NAS Pessoal",

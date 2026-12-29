@@ -2656,7 +2656,7 @@
     "gtceu.machine.computation_receiver_hatch.tooltip": "為多方塊結構輸入算力資料",
     "gtceu.machine.computation_transmitter_hatch.tooltip": "從多方塊結構輸出算力資料",
     "gtceu.machine.cracker.tooltip": "有它，石油才有用",
-    "gtceu.machine.cracker.tooltip.1": "使用§6白銅§7後的每個線圈等級可以減少§f10%%§7的能源消耗。",
+    "gtceu.machine.cracker.tooltip.1": "線圈等級每高於§6白銅§7一級，能耗降低§f10%%§7，最多降低§f80%%§7。",
     "gtceu.machine.data_access_hatch.tooltip.0": "令多方塊結構得以訪問資料",
     "gtceu.machine.data_access_hatch.tooltip.1": "新增了§a%s§7個資料容器（快閃記憶體等）插槽",
     "gtceu.machine.data_bank.tooltip.0": "你的個人網路儲存器",

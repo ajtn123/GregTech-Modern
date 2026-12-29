@@ -2758,7 +2758,7 @@
   "gtceu.machine.control_hatch.redstone_mode.tooltip": "When enabled, machine operation is controlled by redstone signals received at the front face. When disabled, redstone is ignored and the machine runs normally.",
   "gtceu.machine.control_hatch.tooltip": "Allows controlling multiblock operation via redstone signals input into the front face.",
   "gtceu.machine.cracker.tooltip": "Makes Oil useful",
-  "gtceu.machine.cracker.tooltip.1": "Every coil after §6Cupronickel§7 reduces energy usage by §f10%%§7.",
+  "gtceu.machine.cracker.tooltip.1": "Each coil tier above §6Cupronickel§7 cuts energy use by §f10%%§7, up to §f80%%§7.",
   "gtceu.machine.data_access_hatch.missing_research": "Missing Research Data!",
   "gtceu.machine.data_access_hatch.tooltip.0": "Data Access for Multiblocks",
   "gtceu.machine.data_access_hatch.tooltip.1": "Adds §a%s§7 slots for Data Items",

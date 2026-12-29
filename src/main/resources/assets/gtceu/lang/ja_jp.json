@@ -2713,7 +2713,7 @@
   "gtceu.machine.computation_receiver_hatch.tooltip": "マルチブロックへの計算データの搬入",
   "gtceu.machine.computation_transmitter_hatch.tooltip": "マルチブロックから計算データを搬出",
   "gtceu.machine.cracker.tooltip": "スチーム(水素)パックタオル",
-  "gtceu.machine.cracker.tooltip.1": "§cキュプロニッケル§7製以上のコイルブロックを用いた場合、コイルごとに消費エネルギーが§f10%%§7軽減されます。",
+  "gtceu.machine.cracker.tooltip.1": "§6キュプロニッケル§7を超えるコイルのランクごとに、消費電力が§f10%%§7ずつ、最大§f80%%§7軽減されます。",
   "gtceu.machine.data_access_hatch.tooltip.0": "マルチブロック用データ搬入出口",
   "gtceu.machine.data_access_hatch.tooltip.1": "データ格納アイテム用の§a%s§7スロットを追加する",
   "gtceu.machine.data_bank.tooltip.0": "個人用NAS (ネットワークHDD)",
