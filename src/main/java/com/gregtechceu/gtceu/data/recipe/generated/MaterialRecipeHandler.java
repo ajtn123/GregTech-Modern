@@ -245,25 +245,19 @@ public final class MaterialRecipeHandler {
             int vacuumEUt = property.getVacuumEUtOverride() != -1 ? property.getVacuumEUtOverride() : VA[MV];
             int vacuumDuration = property.getVacuumDurationOverride() != -1 ? property.getVacuumDurationOverride() :
                     (int) material.getMass() * 3;
-            if (treatments.coolIngot(material, blastTemp, vacuumDuration, vacuumEUt)) return;
-            if (blastTemp < 5000) {
-                VACUUM_RECIPES.recipeBuilder("cool_hot_" + material.getName() + "_ingot")
+            // An addon can own cooling without taking over the alloy blast recipes below.
+            if (!treatments.coolIngot(material, blastTemp, vacuumDuration, vacuumEUt)) {
+                var cooling = VACUUM_RECIPES.recipeBuilder("cool_hot_" + material.getName() + "_ingot")
                         .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
                         .inputItems(ingotHot, material)
                         .outputItems(ingot, material)
                         .duration(vacuumDuration)
-                        .EUt(vacuumEUt)
-                        .save(provider);
-            } else {
-                VACUUM_RECIPES.recipeBuilder("cool_hot_" + material.getName() + "_ingot")
-                        .addData(GTRecipe.WAIT_FOR_OUTPUTS, true)
-                        .inputItems(ingotHot, material)
-                        .inputFluids(Helium.getFluid(FluidStorageKeys.LIQUID, 500))
-                        .outputItems(ingot, material)
-                        .outputFluids(Helium.getFluid(250))
-                        .duration(vacuumDuration)
-                        .EUt(vacuumEUt)
-                        .save(provider);
+                        .EUt(vacuumEUt);
+                if (blastTemp >= 5000) {
+                    cooling.inputFluids(Helium.getFluid(FluidStorageKeys.LIQUID, 500))
+                            .outputFluids(Helium.getFluid(250));
+                }
+                cooling.save(provider);
             }
         }
 
