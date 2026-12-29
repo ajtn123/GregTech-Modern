@@ -33,28 +33,34 @@ final class ProcessingOrder {
         }
     }
 
-    static boolean matches(@Nullable IPatternDetails order, GTRecipe recipe) {
-        if (!(order instanceof AEProcessingPattern pattern)) return true;
+    /** Positive for payable copies, zero for a mismatch, negative for unrelated special patterns. */
+    static int runs(@Nullable IPatternDetails order, GTRecipe recipe, MEPatternBufferPartMachine.InternalSlot slot) {
+        if (!(order instanceof AEProcessingPattern pattern)) return -1;
         Ratio scale = null;
         // AE may omit coproducts, but every promised key must be a guaranteed return.
         for (var output : pattern.getOutputs()) {
             long amount = quantity(recipe, output.what(), true);
-            if (amount <= 0 || output.amount() <= 0) return false;
+            if (amount <= 0 || output.amount() <= 0) return 0;
             var ratio = Ratio.of(output.amount(), amount);
-            if (scale != null && !scale.equals(ratio)) return false;
+            if (scale != null && !scale.equals(ratio)) return 0;
             scale = ratio;
         }
-        boolean consumes = false;
+        int runs = -1;
         // AEProcessingPattern condenses equal keys and stores their count as the multiplier.
         for (var input : pattern.getInputs()) {
-            long amount = quantity(recipe, input.getPossibleInputs()[0].what(), false);
+            var key = input.getPossibleInputs()[0].what();
+            long amount = quantity(recipe, key, false);
             if (amount == 0) continue; // Retained selector or catalyst.
             if (amount < 0 || input.getMultiplier() <= 0 || !Ratio.of(input.getMultiplier(), amount).equals(scale)) {
-                return false;
+                return 0;
             }
-            consumes = true;
+            // A catalyst or a separate bulk feed may come from shared slots. For an encoded key,
+            // only the unspent quantities the CPU actually delivered count toward the next charge.
+            long available = slot.queuedAmount(key) / amount;
+            if (available == 0) return 0;
+            runs = (int) Math.min(available, runs < 0 ? Integer.MAX_VALUE : runs);
         }
-        return consumes;
+        return Math.max(0, runs);
     }
 
     /** Sum repeated rows for this exact key. A missing key is distinct from a retained input. */

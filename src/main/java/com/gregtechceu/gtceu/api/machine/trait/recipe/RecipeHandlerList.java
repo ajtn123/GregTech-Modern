@@ -181,6 +181,11 @@ public class RecipeHandlerList {
         return handleRecipe(IO.IN, recipe, contents, simulate);
     }
 
+    /** Number of copies payable from a single compatible queued order, or zero for ordinary supplies. */
+    public int orderedRuns(GTRecipe recipe) {
+        return 0;
+    }
+
     @Contract(pure = true)
     public Map<RecipeCapability<?>, List<Object>> handleRecipe(IO io, GTRecipe recipe,
                                                                Map<RecipeCapability<?>, List<Object>> contents,

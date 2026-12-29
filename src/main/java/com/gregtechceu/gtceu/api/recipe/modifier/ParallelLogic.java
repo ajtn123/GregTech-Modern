@@ -19,6 +19,12 @@ import java.util.function.Predicate;
 
 public class ParallelLogic {
 
+    /** A controller can isolate individual processing orders even when their hatches also hold shared stock. */
+    public interface OrderedInputs {
+
+        int orderedRuns(GTRecipe recipe);
+    }
+
     /**
      * Calculates the maximum parallel amount that can be done for the given machine and recipe, up to the passed limit
      *
@@ -50,6 +56,10 @@ public class ParallelLogic {
     public static int getMaxByInput(IRecipeCapabilityHolder holder, GTRecipe recipe, int parallelLimit,
                                     List<RecipeCapability<?>> capsToSkip) {
         int minimum = Integer.MAX_VALUE;
+        if (holder instanceof OrderedInputs orders) {
+            int requested = orders.orderedRuns(recipe);
+            if (requested > 0) parallelLimit = Math.min(parallelLimit, requested);
+        }
 
         // non-tick inputs.
         for (RecipeCapability<?> cap : recipe.inputs.keySet()) {

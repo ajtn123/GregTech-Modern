@@ -98,6 +98,12 @@ public final class ProxySlotRecipeHandler {
         }
 
         @Override
+        public int orderedRuns(GTRecipe recipe) {
+            var buf = buffer;
+            return buf == null ? 0 : buf.getBufferRecipeHandler().orderedRuns(recipe);
+        }
+
+        @Override
         public boolean isDistinct() {
             return true;
         }

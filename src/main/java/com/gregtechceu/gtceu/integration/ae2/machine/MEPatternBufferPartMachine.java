@@ -486,6 +486,16 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
             return handleInput(recipe, contents, simulate, true);
         }
 
+        @Override
+        public int orderedRuns(GTRecipe recipe) {
+            int runs = 0;
+            for (var worker : workers) {
+                var slot = worker.slot;
+                if (slot.queued()) runs = Math.max(runs, ProcessingOrder.runs(slot.pattern, recipe, slot));
+            }
+            return runs;
+        }
+
         private Map<RecipeCapability<?>, List<Object>> handleInput(GTRecipe recipe,
                                                                   Map<RecipeCapability<?>, List<Object>> contents,
                                                                   boolean simulate, boolean ordered) {
@@ -500,7 +510,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                     continue;
                 }
 
-                if (ordered && !ProcessingOrder.matches(slot.pattern, recipe)) continue;
+                if (ordered && ProcessingOrder.runs(slot.pattern, recipe, slot) == 0) continue;
 
                 Map<RecipeCapability<?>, List<Object>> left = consumeWorker(worker, recipe, contents, true, ordered);
                 if (!left.isEmpty()) {
@@ -967,6 +977,12 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
         private boolean queued() {
             return pattern != null && installed(pattern);
+        }
+
+        long queuedAmount(AEKey key) {
+            if (key instanceof AEItemKey item) return itemInventory.getLong(item.toStack());
+            if (key instanceof AEFluidKey fluid) return fluidInventory.getLong(fluid.toStack(1));
+            return 0;
         }
 
         @Getter
