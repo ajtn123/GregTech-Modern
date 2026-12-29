@@ -1288,7 +1288,8 @@ public class TagPrefix {
     }
 
     public void setIgnored(Material material, ItemLike... items) {
-        // go through setIgnoredBlock to wrap if this is a block prefix
+        // ChemicalHelper uses the first registered item for generated stacks and recycling IDs.
+        // Keep declaration order when wrapping these items and blocks.
         if (this.doGenerateBlock()) {
             this.setIgnoredBlock(material, Arrays.stream(items)
                     .filter(Block.class::isInstance)
@@ -1298,11 +1299,11 @@ public class TagPrefix {
             this.setIgnored(material, Arrays.stream(items)
                     .filter(item -> !(item instanceof Block))
                     .map(item -> (Supplier<ItemLike>) () -> item)
-                    .collect(Collectors.toSet()));
+                    .collect(Collectors.toCollection(LinkedHashSet::new)));
         } else {
             this.setIgnored(material, Arrays.stream(items)
                     .map(item -> (Supplier<ItemLike>) () -> item)
-                    .collect(Collectors.toSet()));
+                    .collect(Collectors.toCollection(LinkedHashSet::new)));
         }
     }
 
@@ -1313,13 +1314,11 @@ public class TagPrefix {
     public void setIgnoredBlock(Material material, Block... blocks) {
         this.setIgnored(material, Arrays.stream(blocks)
                 .map(block -> GTMemoizer.memoizeBlockSupplier(() -> block))
-                .collect(Collectors.toSet()));
+                .collect(Collectors.toCollection(LinkedHashSet::new)));
     }
 
     public void setIgnoredBlock(Holder<Material> material, Block... blocks) {
-        this.setIgnored(material, Arrays.stream(blocks)
-                .map(block -> GTMemoizer.memoizeBlockSupplier(() -> block))
-                .collect(Collectors.toSet()));
+        setIgnoredBlock(material.value(), blocks);
     }
 
     public void setIgnored(Material material) {

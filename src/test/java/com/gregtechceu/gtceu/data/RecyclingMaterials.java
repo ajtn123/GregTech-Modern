@@ -1,18 +1,25 @@
 package com.gregtechceu.gtceu.data;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.ItemMaterialData;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.Items;
 
 /** Shared by the native reload test and the minimal GT8 and Chemistry installations. */
-public final class TransformerMaterials {
-    private TransformerMaterials() {}
+public final class RecyclingMaterials {
+    private RecyclingMaterials() {}
 
     public static void check(GameTestHelper helper) {
+        // GTMaterials declares white first. The concrete recycling IDs follow that choice.
+        helper.assertTrue(ChemicalHelper.get(TagPrefix.block, GTMaterials.Concrete).getItem() == Items.WHITE_CONCRETE,
+                "Concrete recycling must use the first registered block");
+
         // The 4A upgrade adds four quadruple cables and one of the next tier.
         // Its base transformer has a partially known composition while recipes load.
         checkUpgrade(helper, GTValues.LV, GTMaterials.Tin.value(), 8 * GTValues.M);
