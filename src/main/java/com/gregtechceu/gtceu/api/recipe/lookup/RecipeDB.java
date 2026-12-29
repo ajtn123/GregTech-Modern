@@ -31,6 +31,12 @@ public final class RecipeDB {
 
     private final @NotNull Branch rootBranch = new Branch();
     private boolean inputAlternatives;
+    private long revision;
+
+    /** Changes whenever the machine lookup is rebuilt. Do not retain the old database to detect a reload. */
+    public long revision() {
+        return revision;
+    }
 
     /**
      * Enable during type registration when a machine checks extra conditions after ingredient lookup.
@@ -47,6 +53,7 @@ public final class RecipeDB {
     @ApiStatus.Internal
     public void clear() {
         rootBranch.clear();
+        revision++;
     }
 
     /**

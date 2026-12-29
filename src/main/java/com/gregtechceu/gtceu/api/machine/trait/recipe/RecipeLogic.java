@@ -162,6 +162,11 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
     @SaveField
     protected GTRecipe lockedRecipe;
 
+    // Only the exact source admitted from this lookup can be reused. Saved jobs keep their
+    // paid terms, but their deserialized templates must pass a new lookup before the next charge.
+    private @Nullable GTRecipe admittedSource;
+    private long admittedRevision;
+
     @Nullable
     @Getter
     protected GTRecipe startingRecipe;
@@ -249,6 +254,7 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
         lastRecipe = null;
         lastUnrolledRecipe = null;
         lastOriginRecipe = null;
+        admittedSource = null;
         consecutiveRecipes = 0;
         progress = 0;
         duration = 0;
@@ -366,6 +372,8 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
             }
             if (lastRecipe != null && getStatus() == Status.WORKING) {
                 lastOriginRecipe = match;
+                admittedSource = match;
+                admittedRevision = match.recipeType.db().revision();
                 lastFailedMatches = null;
                 return true;
             }
@@ -463,6 +471,29 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
         return getRLMachine().getRecipeType().searchRecipe(getRLMachine(), r -> true);
     }
 
+    private boolean currentSource(@Nullable GTRecipe source) {
+        return source != null && source == admittedSource && source.recipeType == getRLMachine().getRecipeType() &&
+                source.recipeType.db().revision() == admittedRevision;
+    }
+
+    /**
+     * Keep a missing lock armed without falling through to a different product. Use the machine's
+     * actual search so proxied and input-dependent recipes work even without a recipe manager entry.
+     */
+    protected @Nullable GTRecipe resolveLockedRecipe() {
+        if (lockedRecipe == null || lockedRecipe.recipeType != getRLMachine().getRecipeType()) return null;
+        if (currentSource(lockedRecipe)) return lockedRecipe;
+        if (lockedRecipe.id == null) return null;
+        var candidates = searchRecipe();
+        while (candidates.hasNext()) {
+            var candidate = candidates.next();
+            if (lockedRecipe.id.equals(candidate.id) && candidate.recipeType == lockedRecipe.recipeType) {
+                return lockedRecipe = candidate;
+            }
+        }
+        return null;
+    }
+
     public void findAndHandleRecipe() {
         lastFailedMatches = null;
         clearFailureReason();
@@ -470,12 +501,12 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
         // try to execute last recipe if possible
         GTRecipe last = lastUnrolledRecipe;
         if (recipeLocked && lockedRecipe == null && lastOriginRecipe != null) lockedRecipe = lastOriginRecipe;
-        if (!recipeDirty && last != null) {
+        if (!recipeDirty && last != null && currentSource(lastOriginRecipe) &&
+                (!recipeLocked || lockedRecipe == lastOriginRecipe)) {
             var lastCheck = checkRecipe(last);
             if (lastCheck.isSuccess()) {
                 lastRecipe = null;
                 lastUnrolledRecipe = null;
-                lastOriginRecipe = null;
                 setupRecipe(last);
                 recipeDirty = false;
                 return;
@@ -488,7 +519,8 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
         lastUnrolledRecipe = null;
         lastOriginRecipe = null;
         if (isLockedToCurrentType()) {
-            handleSearchingRecipes(List.of(lockedRecipe).iterator());
+            var current = resolveLockedRecipe();
+            if (current != null) handleSearchingRecipes(List.of(current).iterator());
         } else {
             handleSearchingRecipes(searchRecipe());
             if (recipeLocked && lastOriginRecipe != null) lockedRecipe = lastOriginRecipe;
@@ -738,21 +770,19 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
                 syncDataHolder.resyncAllFields();
                 return;
             }
-            if (alwaysTryModifyRecipe) {
-                if (lastOriginRecipe != null) {
-                    var modified = getRLMachine().fullModifyRecipe(lastOriginRecipe.copy());
-                    if (modified == null) {
-                        markLastRecipeDirty();
-                    } else {
-                        lastRecipe = modified;
-                    }
-                } else {
+            if (!currentSource(lastOriginRecipe) || (recipeLocked && lockedRecipe != lastOriginRecipe)) {
+                markLastRecipeDirty();
+            }
+            if (!recipeDirty && alwaysTryModifyRecipe) {
+                var modified = getRLMachine().fullModifyRecipe(lastOriginRecipe.copy());
+                if (modified == null) {
                     markLastRecipeDirty();
+                } else {
+                    lastRecipe = modified;
                 }
             }
             // try it again
-            var recipeCheck = checkRecipe(lastRecipe);
-            if (!recipeDirty && recipeCheck.isSuccess()) {
+            if (!recipeDirty && checkRecipe(lastRecipe).isSuccess()) {
                 setupRecipe(lastRecipe);
             } else {
                 setStatus(Status.IDLE);
