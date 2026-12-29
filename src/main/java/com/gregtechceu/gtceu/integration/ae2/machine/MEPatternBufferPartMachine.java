@@ -221,7 +221,32 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
             }
             needPatternSync = true;
             syncWorkerCount();
+            if (!proxies.isEmpty()) scheduleForNextServerTick(this::restoreProxies);
         }
+    }
+
+    private void restoreProxies() {
+        var level = getLevel();
+        if (isRemoved() || level == null) return;
+        // Either end may have loaded first. Never force the other chunk to load.
+        for (var pos : List.copyOf(proxies)) {
+            if (!level.isLoaded(pos)) continue;
+            if (MetaMachine.getMachine(level, pos) instanceof MEPatternBufferProxyPartMachine proxy &&
+                    getBlockPos().equals(proxy.getBufferPos())) {
+                proxy.attachBuffer(this);
+            } else {
+                proxies.remove(pos);
+                setChanged();
+            }
+        }
+        syncWorkerCount();
+    }
+
+    @Override
+    public void onUnload() {
+        // Retain the saved links and their unpaid workers across a temporary chunk unload.
+        for (var proxy : List.copyOf(proxyMachines)) proxy.detachBuffer(this);
+        super.onUnload();
     }
 
     private void syncWorkerCount() {
@@ -621,32 +646,33 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
     }
 
     public void addProxy(MEPatternBufferProxyPartMachine proxy) {
-        proxies.add(proxy.getBlockPos());
         proxyMachines.add(proxy);
-        syncWorkerCount();
+        if (proxies.add(proxy.getBlockPos())) {
+            syncWorkerCount();
+            setChanged();
+        }
     }
 
     public void removeProxy(MEPatternBufferProxyPartMachine proxy) {
-        proxies.remove(proxy.getBlockPos());
         proxyMachines.remove(proxy);
-        syncWorkerCount();
+        if (proxies.remove(proxy.getBlockPos())) {
+            syncWorkerCount();
+            setChanged();
+        }
+    }
+
+    void proxyUnloaded(MEPatternBufferProxyPartMachine proxy) {
+        proxyMachines.remove(proxy);
     }
 
     @UnmodifiableView
     public Set<MEPatternBufferProxyPartMachine> getProxies() {
-        if (proxyMachines.size() != proxies.size()) {
-            proxyMachines.clear();
-            for (var pos : proxies) {
-                if (MetaMachine.getMachine(getLevel(), pos) instanceof MEPatternBufferProxyPartMachine proxy) {
-                    proxyMachines.add(proxy);
-                }
-            }
-        }
         return Collections.unmodifiableSet(proxyMachines);
     }
 
     /** Returns the ingredients of pushed jobs to the network. Those the network rejects stay here. */
     public void refundAll() {
+        if (isRemoved()) return;
         for (InternalSlot slot : internalInventory) {
             slot.refund();
         }
@@ -855,7 +881,8 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
     @Override
     public boolean pushPattern(IPatternDetails patternDetails, KeyCounter[] inputHolder) {
-        if (!isFormed() || !getMainNode().isActive() || !checkInput(inputHolder) || !installed(patternDetails)) {
+        if (isRemoved() || !isFormed() || !getMainNode().isActive() || !checkInput(inputHolder) ||
+                !installed(patternDetails)) {
             return false;
         }
         Worker free = null;
@@ -991,7 +1018,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         }
 
         private boolean queued() {
-            return pattern != null && installed(pattern);
+            return !isRemoved() && pattern != null && installed(pattern);
         }
 
         long queuedAmount(AEKey key) {

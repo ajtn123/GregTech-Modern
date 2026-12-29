@@ -63,21 +63,27 @@ public final class ProxySlotRecipeHandler {
         }
 
         public void setBuffer(MEPatternBufferPartMachine buffer) {
+            if (this.buffer == buffer) return;
             this.buffer = buffer;
             circuit.setProxy(buffer.getCircuitSlot());
             sharedItem.setProxy(buffer.getShareInventory());
             sharedFluid.setProxy(buffer.getShareTank());
             slotItem.setProxy(buffer.getAggregateItemHandler());
             slotFluid.setProxy(buffer.getAggregateFluidHandler());
+            slotItem.notifyListeners();
+            slotFluid.notifyListeners();
         }
 
         public void clearBuffer() {
+            if (buffer == null) return;
             this.buffer = null;
             circuit.setProxy(null);
             sharedItem.setProxy(null);
             sharedFluid.setProxy(null);
             slotItem.setProxy(null);
             slotFluid.setProxy(null);
+            slotItem.notifyListeners();
+            slotFluid.notifyListeners();
         }
 
         @Override
@@ -85,7 +91,7 @@ public final class ProxySlotRecipeHandler {
                                                                    Map<RecipeCapability<?>, List<Object>> contents,
                                                                    boolean simulate) {
             MEPatternBufferPartMachine buf = buffer;
-            if (buf == null) return contents;
+            if (buf == null || buf.isRemoved()) return contents;
             return buf.getBufferRecipeHandler().handleRecipe(io, recipe, contents, simulate);
         }
 
@@ -94,13 +100,14 @@ public final class ProxySlotRecipeHandler {
                                                                         Map<RecipeCapability<?>, List<Object>> contents,
                                                                         boolean simulate) {
             var buf = buffer;
-            return buf == null ? contents : buf.getBufferRecipeHandler().handleOrderedInput(recipe, contents, simulate);
+            if (buf == null || buf.isRemoved()) return contents;
+            return buf.getBufferRecipeHandler().handleOrderedInput(recipe, contents, simulate);
         }
 
         @Override
         public int orderedRuns(GTRecipe recipe) {
             var buf = buffer;
-            return buf == null ? 0 : buf.getBufferRecipeHandler().orderedRuns(recipe);
+            return buf == null || buf.isRemoved() ? 0 : buf.getBufferRecipeHandler().orderedRuns(recipe);
         }
 
         @Override

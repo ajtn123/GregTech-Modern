@@ -47,7 +47,6 @@ public class MEPatternBufferProxyPartMachine extends TieredIOPartMachine
     private @Nullable BlockPos bufferPos;
 
     private @Nullable MEPatternBufferPartMachine buffer = null;
-    private boolean bufferResolved = false;
 
     public MEPatternBufferProxyPartMachine(BlockEntityCreationInfo info) {
         super(info, GTValues.LuV, IO.IN);
@@ -57,40 +56,63 @@ public class MEPatternBufferProxyPartMachine extends TieredIOPartMachine
     @Override
     public void onLoad() {
         super.onLoad();
-        if (!isRemote()) this.setBuffer(bufferPos);
+        if (!isRemote()) {
+            var target = loadedBuffer(bufferPos);
+            if (target != null) attachBuffer(target);
+        }
+    }
+
+    @Override
+    public void onUnload() {
+        if (buffer != null) detachBuffer(buffer);
+        super.onUnload();
     }
 
     @Override
     public List<RecipeHandlerList> getRecipeHandlers() {
-        var buf = getBuffer();
-        if (buf != null) {
-            proxySlotRecipeHandler.updateProxy(buf);
-        } else {
-            proxySlotRecipeHandler.clearProxy();
-        }
         return proxySlotRecipeHandler.getProxySlotHandlers();
     }
 
-    public void setBuffer(@Nullable BlockPos pos) {
-        bufferResolved = true;
+    private @Nullable MEPatternBufferPartMachine loadedBuffer(@Nullable BlockPos pos) {
         var level = getLevel();
-        if (level == null || pos == null) {
-            buffer = null;
-        } else if (MetaMachine.getMachine(level, pos) instanceof MEPatternBufferPartMachine machine) {
-            bufferPos = pos;
-            buffer = machine;
-            machine.addProxy(this);
-            if (!isRemote()) proxySlotRecipeHandler.updateProxy(machine);
-        } else {
-            buffer = null;
+        if (level == null || pos == null || !level.isLoaded(pos)) return null;
+        return MetaMachine.getMachine(level, pos) instanceof MEPatternBufferPartMachine target && !target.isRemoved() ?
+                target : null;
+    }
+
+    void attachBuffer(MEPatternBufferPartMachine target) {
+        if (target == buffer || isRemoved() || target.isRemoved() || !target.getBlockPos().equals(bufferPos)) return;
+        if (buffer != null) detachBuffer(buffer);
+        buffer = target;
+        target.addProxy(this);
+        proxySlotRecipeHandler.updateProxy(target);
+    }
+
+    void detachBuffer(MEPatternBufferPartMachine target) {
+        if (buffer != target) return;
+        buffer = null;
+        target.proxyUnloaded(this);
+        proxySlotRecipeHandler.clearProxy();
+    }
+
+    public void setBuffer(@Nullable BlockPos pos) {
+        if (isRemote() || isRemoved()) return;
+        var target = loadedBuffer(pos);
+        if (buffer != null && target != buffer) {
+            var previous = buffer;
+            detachBuffer(previous);
+            previous.removeProxy(this);
         }
+        bufferPos = target == null ? null : target.getBlockPos();
+        if (target != null) attachBuffer(target);
         syncDataHolder.markClientSyncFieldDirty("bufferPos");
+        setChanged();
     }
 
     @Nullable
     public MEPatternBufferPartMachine getBuffer() {
-        if (!bufferResolved) setBuffer(bufferPos);
-        return buffer;
+        if (isRemote()) return loadedBuffer(bufferPos);
+        return buffer == null || buffer.isRemoved() ? null : buffer;
     }
 
     @Override
@@ -113,12 +135,8 @@ public class MEPatternBufferProxyPartMachine extends TieredIOPartMachine
 
     @Override
     public void onMachineDestroyed() {
+        setBuffer(null);
         super.onMachineDestroyed();
-        var buf = getBuffer();
-        if (buf != null) {
-            buf.removeProxy(this);
-            proxySlotRecipeHandler.clearProxy();
-        }
     }
 
     @Override
