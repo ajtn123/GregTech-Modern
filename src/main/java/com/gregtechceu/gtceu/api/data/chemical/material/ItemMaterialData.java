@@ -39,6 +39,7 @@ public class ItemMaterialData {
 
     /** Used for custom material data for items that do not fall into the normal "prefix, material" pair */
     public static final Map<Item, ItemMaterialInfo> ITEM_MATERIAL_INFO = new Object2ObjectOpenHashMap<>();
+    private static @Nullable Map<Item, List<MaterialStack>> registeredItemMaterials;
     /** Mapping of an item to a "prefix, material" pair */
     public static final List<Pair<Supplier<? extends Item>, MaterialEntry>> ITEM_MATERIAL_ENTRY = new ArrayList<>();
     public static final Map<Item, MaterialEntry> ITEM_MATERIAL_ENTRY_COLLECTED = new Object2ObjectOpenHashMap<>();
@@ -155,6 +156,18 @@ public class ItemMaterialData {
     }
 
     public static void reinitializeMaterialData() {
+        // GTItems and addons declare some compositions once, before recipes load. A recipe may
+        // replace or extend these in place. Keep those declarations separate from the last
+        // pass so early recipes cannot recycle parts learned from later recipes on reload.
+        if (registeredItemMaterials == null) {
+            registeredItemMaterials = new Object2ObjectOpenHashMap<>();
+            ITEM_MATERIAL_INFO.forEach((item, info) -> registeredItemMaterials.put(item, List.copyOf(info.getMaterials())));
+        } else {
+            ITEM_MATERIAL_INFO.clear();
+            registeredItemMaterials.forEach((item, stacks) -> ITEM_MATERIAL_INFO.put(item, new ItemMaterialInfo(stacks)));
+        }
+        UNRESOLVED_ITEM_MATERIAL_INFO.clear();
+
         // Clear old data
         MATERIAL_ENTRY_ITEM_MAP.clear();
         MATERIAL_ENTRY_BLOCK_MAP.clear();
