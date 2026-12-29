@@ -206,11 +206,17 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
                                 if (spoilable != null) SpoilUtils.mergeSpoilables(output, storage.getStackInSlot(slot));
                                 remainder = storage.insertItem(slot, output, simulate);
                             }
-                            if (remainder.getCount() < amount) {
-                                changed = true;
-                                visited[slot] = output.copyWithCount(count + amount - remainder.getCount());
+                            int inserted = amount - remainder.getCount();
+                            if (simulate && cached != null) {
+                                // The storage still sees the physical stack, not earlier products in this simulation.
+                                int limit = Math.min(storage.getSlotLimit(slot), output.getMaxStackSize());
+                                inserted = Math.min(inserted, limit - count);
                             }
-                            amount = remainder.getCount();
+                            if (inserted > 0) {
+                                changed = true;
+                                visited[slot] = output.copyWithCount(count + inserted);
+                                amount -= inserted;
+                            }
                         }
                     }
                 }

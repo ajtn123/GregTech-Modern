@@ -145,19 +145,20 @@ public class NotifiableFluidTank extends NotifiableRecipeHandlerTrait<SizedFluid
                 int tank = 0;
                 for (int i = 0; i < storages.length; ++i) {
                     var storage = storages[i];
-                    if (!storage.getFluid().isEmpty() &&
-                            FluidStack.isSameFluidSameComponents(storage.getFluid(), fluids[0])) {
+                    FluidStack current = visited[i] == null ? storage.getFluid() : visited[i];
+                    if (!current.isEmpty() && FluidStack.isSameFluidSameComponents(current, fluids[0])) {
                         existing = storage;
                         tank = i;
                         break;
                     }
                 }
                 if (existing != null) {
-                    FluidStack output = fluids[0].copyWithAmount(amount);
-                    int filled = existing.fill(output, action);
+                    int count = visited[tank] == null ? existing.getFluidAmount() : visited[tank].getAmount();
+                    int space = Math.max(0, existing.getCapacity() - count);
+                    FluidStack output = fluids[0].copyWithAmount(Math.min(amount, space));
+                    int filled = space == 0 ? 0 : existing.fill(output, action);
                     if (filled > 0) {
-                        // shortcut for oldAmount + filled (wow what an idea)
-                        visited[tank] = output.copyWithAmount(existing.getFluidAmount());
+                        visited[tank] = output.copyWithAmount(count + filled);
                         changed = true;
                     }
                     amount -= filled;
@@ -206,6 +207,7 @@ public class NotifiableFluidTank extends NotifiableRecipeHandlerTrait<SizedFluid
                     output.setAmount(amount);
                     if (visited[tank] == null || FluidStack.isSameFluidSameComponents(visited[tank], output)) {
                         if (count < storages[tank].getCapacity()) {
+                            output.setAmount(Math.min(amount, storages[tank].getCapacity() - count));
                             int filled = storages[tank].fill(output, action);
                             if (filled > 0) {
                                 visited[tank] = output.copyWithAmount(count + filled);

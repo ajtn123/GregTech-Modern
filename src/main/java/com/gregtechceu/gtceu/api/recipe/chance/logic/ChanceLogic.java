@@ -21,6 +21,7 @@ import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 
 /**
@@ -34,30 +35,38 @@ public abstract class ChanceLogic {
     public static final DeferredHolder<ChanceLogic, ChanceLogic> OR = register("or", new ChanceLogic() {
 
         @Override
+        public int maximumRolls(Content entry, int times) {
+            // Only the fractional remainder can add a roll above the guaranteed count.
+            return (int) Math.ceilDiv((long) times * getChance(entry), entry.maxChance());
+        }
+
+        @Override
         public @Unmodifiable List<@NotNull Content> roll(RecipeCapability<?> cap,
                                                          @NotNull @Unmodifiable List<@NotNull Content> chancedEntries,
                                                          @Nullable Object2IntMap<?> cache, int times) {
             ImmutableList.Builder<Content> builder = ImmutableList.builder();
+            // The persistent counter is keyed by ingredient. Equal byproducts in later slots
+            // (such as the three gallium yields) need independent draws, not the first slot's carry.
+            var seen = cache != null && chancedEntries.size() > 1 ? new HashSet<>() : null;
             for (Content entry : chancedEntries) {
+                var counter = seen == null || seen.add(entry.content()) ? cache : null;
                 int maxChance = entry.maxChance();
 
                 // OR Chanced outputs are deterministic
                 // If a large batch is being done we can calculate how many we expect to get.
                 // Add the guaranteed part of that to the list, then roll for the remaining chanced part.
-                int newChance = getChance(entry);
-                int totalChance = times * newChance;
-                int guaranteed = totalChance / maxChance;
+                long totalChance = (long) times * getChance(entry);
+                int guaranteed = (int) (totalChance / maxChance);
                 if (guaranteed > 0) builder.add(entry.copyChanced(cap, ContentModifier.multiplier(guaranteed)));
-                newChance = totalChance % maxChance;
-
-                int cached = getCachedChance(entry, cache);
-                int chance = newChance + cached;
-                while (passesChance(chance, maxChance)) {
+                int newChance = (int) (totalChance % maxChance);
+                int cached = getCachedChance(entry, counter);
+                // The same ingredient can also appear in a recipe with a different denominator.
+                if (cached < 0 || cached >= maxChance) cached = GTValues.RNG.nextInt(maxChance);
+                if (newChance >= maxChance - cached) {
                     builder.add(entry);
-                    chance -= maxChance;
                     newChance -= maxChance;
                 }
-                updateCachedChance(entry.content(), cache, newChance / 2 + cached);
+                updateCachedChance(entry.content(), counter, newChance / 2 + cached);
             }
             return builder.build();
         }
@@ -269,6 +278,11 @@ public abstract class ChanceLogic {
             return "ChanceLogic{NONE}";
         }
     });
+
+    /** Maximum products from one chanced entry. Simulations must never advance the counter. */
+    public int maximumRolls(Content entry, int times) {
+        return times;
+    }
 
     /**
      * @param entry the entry to get the complete chance for

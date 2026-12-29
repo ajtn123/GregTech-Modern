@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroupColor;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
+import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 
 import net.minecraft.network.chat.Component;
 
@@ -89,7 +90,16 @@ public class RecipeRunner {
             var contentList = this.recipeContents.computeIfAbsent(cap, c -> new ArrayList<>());
             var searchContentList = this.searchRecipeContents.computeIfAbsent(cap, c -> new ArrayList<>());
             for (Content cont : entry.getValue()) {
-                searchContentList.add(cont.content());
+                // Parallel modifiers scale fixed outputs but leave chance amounts per run.
+                // Reserve the entire possible return, including in the final group selection.
+                if (io == IO.OUT && !isTick && cont.isChanced() && recipe.getTotalRuns() > 1) {
+                    int rolls = recipe.getChanceLogicForCapability(cap, io, false)
+                            .maximumRolls(cont, recipe.getTotalRuns());
+                    searchContentList.add(rolls == 1 ? cont.content() :
+                            cont.copyChanced(cap, ContentModifier.multiplier(rolls)).content());
+                } else {
+                    searchContentList.add(cont.content());
+                }
 
                 // When simulating the recipe handling (used for recipe matching),
                 // searchRecipeContents == recipeContents, so all contents, chanced and unchanced, must match
