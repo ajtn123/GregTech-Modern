@@ -217,8 +217,8 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         if (!isRemote()) {
             for (int i = 0; i < patternInventory.getSlots(); i++) {
                 patternSlotDetails[i] = decodeSlot(i);
-                internalInventory[i].restorePattern();
             }
+            for (var slot : internalInventory) slot.restorePattern();
             needPatternSync = true;
             syncWorkerCount();
             if (!proxies.isEmpty()) scheduleForNextServerTick(this::restoreProxies);
@@ -693,9 +693,10 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         IPatternDetails oldPattern = patternSlotDetails[index];
         IPatternDetails newPatternDetails = decodeSlot(index);
         patternSlotDetails[index] = newPatternDetails;
-        if (oldPattern != null && !oldPattern.equals(newPatternDetails)) {
+        if (oldPattern != null && !oldPattern.equals(newPatternDetails) &&
+                Arrays.stream(patternSlotDetails).noneMatch(oldPattern::equals)) {
             for (Worker worker : workers) {
-                if (worker.slot.pattern != null && matchesPattern(oldPattern, worker.slot.pattern)) {
+                if (worker.slot.ownedBy(oldPattern)) {
                     worker.slot.refund();
                 }
             }
@@ -872,29 +873,31 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         return installed.equals(requested);
     }
 
-    private boolean installed(IPatternDetails patternDetails) {
+    private @Nullable IPatternDetails installedTemplate(IPatternDetails patternDetails, @Nullable AEItemKey owner) {
         for (IPatternDetails p : patternSlotDetails) {
-            if (p != null && matchesPattern(p, patternDetails)) return true;
+            if (p != null && (owner == null || owner.equals(p.getDefinition())) &&
+                    matchesPattern(p, patternDetails)) return p;
         }
-        return false;
+        return null;
     }
 
     @Override
     public boolean pushPattern(IPatternDetails patternDetails, KeyCounter[] inputHolder) {
-        if (isRemoved() || !isFormed() || !getMainNode().isActive() || !checkInput(inputHolder) ||
-                !installed(patternDetails)) {
+        if (isRemoved() || !isFormed() || !getMainNode().isActive() || !checkInput(inputHolder)) {
             return false;
         }
+        var template = installedTemplate(patternDetails, null);
+        if (template == null) return false;
         Worker free = null;
         for (Worker worker : workers) {
-            if (patternDetails.equals(worker.slot.pattern)) {
-                worker.slot.pushPattern(patternDetails, inputHolder);
+            if (patternDetails.equals(worker.slot.pattern) && worker.slot.ownedBy(template)) {
+                worker.slot.enqueue(template, patternDetails, inputHolder);
                 return true;
             }
             if (free == null && worker.slot.isEmpty()) free = worker;
         }
         if (free != null) {
-            free.slot.pushPattern(patternDetails, inputHolder);
+            free.slot.enqueue(template, patternDetails, inputHolder);
             return true;
         }
         return false;
@@ -1012,13 +1015,26 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         // Decode after the block entity has a level. Legacy unlabelled stock remains refundable.
         private ItemStack encodedPattern = ItemStack.EMPTY;
         private @Nullable IPatternDetails pattern;
+        // A disabled wildcard expansion disappears from the live advertisement. Keep its owner
+        // independently so removing the template still refunds this worker, including after a reload.
+        private @Nullable AEItemKey templateKey;
 
         private void restorePattern() {
             pattern = encodedPattern.isEmpty() ? null : PatternDetailsHelper.decodePattern(encodedPattern, getLevel());
+            if (pattern != null && templateKey == null && Arrays.stream(patternSlotDetails).anyMatch(pattern::equals)) {
+                templateKey = pattern.getDefinition();
+            }
         }
 
         private boolean queued() {
-            return !isRemoved() && pattern != null && installed(pattern);
+            return !isRemoved() && pattern != null && installedTemplate(pattern, templateKey) != null;
+        }
+
+        private boolean ownedBy(IPatternDetails template) {
+            if (pattern == null) return false;
+            if (templateKey != null) return templateKey.equals(template.getDefinition());
+            // Older saves carry only the concrete request.
+            return template.equals(pattern) || matchesPattern(template, pattern);
         }
 
         long queuedAmount(AEKey key) {
@@ -1074,6 +1090,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
             if (isEmpty()) {
                 pattern = null;
                 encodedPattern = ItemStack.EMPTY;
+                templateKey = null;
             }
             if (getLevel() != null) setChanged();
             itemStacks = null;
@@ -1118,6 +1135,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
             // Detach first. An offline or full grid may reject part or all of this refund.
             pattern = null;
             encodedPattern = ItemStack.EMPTY;
+            templateKey = null;
             var network = getMainNode().getGrid();
             if (network != null) {
                 MEStorage networkInv = network.getStorageService().getInventory();
@@ -1167,8 +1185,14 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         }
 
         public void pushPattern(IPatternDetails patternDetails, KeyCounter[] inputHolder) {
+            var template = installedTemplate(patternDetails, null);
+            if (template != null) enqueue(template, patternDetails, inputHolder);
+        }
+
+        private void enqueue(IPatternDetails template, IPatternDetails patternDetails, KeyCounter[] inputHolder) {
             pattern = patternDetails;
             encodedPattern = patternDetails.getDefinition().toStack();
+            templateKey = template.getDefinition();
             patternDetails.pushInputsToExternalInventory(inputHolder, this::add);
             onContentsChanged();
         }
@@ -1274,6 +1298,9 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         public CompoundTag serializeNBT(HolderLookup.Provider provider) {
             CompoundTag tag = new CompoundTag();
             if (!encodedPattern.isEmpty()) tag.put("pattern", GTUtil.saveItemStack(encodedPattern, provider));
+            if (templateKey != null && !templateKey.matches(encodedPattern)) {
+                tag.put("template", GTUtil.saveItemStack(templateKey.toStack(), provider));
+            }
 
             ListTag itemsTag = new ListTag();
             for (var entry : itemInventory.object2LongEntrySet()) {
@@ -1301,6 +1328,8 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
             pattern = null;
             encodedPattern = tag.get("pattern") instanceof CompoundTag saved ?
                     GTUtil.loadItemStack(provider, saved) : ItemStack.EMPTY;
+            templateKey = tag.get("template") instanceof CompoundTag owner ?
+                    AEItemKey.of(GTUtil.loadItemStack(provider, owner)) : null;
             ListTag items = tag.getListOrEmpty("inventory");
             for (Tag t : items) {
                 if (!(t instanceof CompoundTag ct)) continue;
