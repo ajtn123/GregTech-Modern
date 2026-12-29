@@ -217,6 +217,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         if (!isRemote()) {
             for (int i = 0; i < patternInventory.getSlots(); i++) {
                 patternSlotDetails[i] = decodeSlot(i);
+                internalInventory[i].restorePattern();
             }
             needPatternSync = true;
             syncWorkerCount();
@@ -294,8 +295,6 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
     static class Worker {
 
         final InternalSlot slot;
-        @Nullable
-        IPatternDetails pattern;
         final SlotItemHandler itemHandler;
         final SlotFluidHandler fluidHandler;
 
@@ -407,7 +406,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         public List<Object> getContents() {
             List<Object> contents = new ArrayList<>();
             for (Worker worker : workers) {
-                contents.addAll(worker.slot.getItems());
+                if (worker.slot.queued()) contents.addAll(worker.slot.getItems());
             }
             return contents;
         }
@@ -416,7 +415,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         public double getTotalContentAmount() {
             double sum = 0;
             for (Worker worker : workers) {
-                sum += worker.slot.getItems().stream().mapToLong(ItemStack::getCount).sum();
+                if (worker.slot.queued()) sum += worker.slot.getItems().stream().mapToLong(ItemStack::getCount).sum();
             }
             return sum;
         }
@@ -444,7 +443,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         public List<Object> getContents() {
             List<Object> contents = new ArrayList<>();
             for (Worker worker : workers) {
-                contents.addAll(worker.slot.getFluids());
+                if (worker.slot.queued()) contents.addAll(worker.slot.getFluids());
             }
             return contents;
         }
@@ -453,7 +452,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         public double getTotalContentAmount() {
             double sum = 0;
             for (Worker worker : workers) {
-                sum += worker.slot.getFluids().stream().mapToLong(FluidStack::getAmount).sum();
+                if (worker.slot.queued()) sum += worker.slot.getFluids().stream().mapToLong(FluidStack::getAmount).sum();
             }
             return sum;
         }
@@ -483,7 +482,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
             for (Worker worker : workers) {
                 InternalSlot slot = worker.slot;
-                if (slot.isItemEmpty() && slot.isFluidEmpty()) {
+                if (!slot.queued()) {
                     continue;
                 }
                 if (!couldSlotMatchContents(slot, contents)) {
@@ -643,9 +642,8 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         patternSlotDetails[index] = newPatternDetails;
         if (oldPattern != null && !oldPattern.equals(newPatternDetails)) {
             for (Worker worker : workers) {
-                if (worker.pattern != null && matchesPattern(oldPattern, worker.pattern)) {
+                if (worker.slot.pattern != null && matchesPattern(oldPattern, worker.slot.pattern)) {
                     worker.slot.refund();
-                    worker.pattern = null;
                 }
             }
         }
@@ -821,33 +819,27 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         return installed.equals(requested);
     }
 
+    private boolean installed(IPatternDetails patternDetails) {
+        for (IPatternDetails p : patternSlotDetails) {
+            if (p != null && matchesPattern(p, patternDetails)) return true;
+        }
+        return false;
+    }
+
     @Override
     public boolean pushPattern(IPatternDetails patternDetails, KeyCounter[] inputHolder) {
-        if (!isFormed() || !getMainNode().isActive() || !checkInput(inputHolder)) {
+        if (!isFormed() || !getMainNode().isActive() || !checkInput(inputHolder) || !installed(patternDetails)) {
             return false;
-        }
-        boolean knownPattern = false;
-        for (IPatternDetails p : patternSlotDetails) {
-            if (p != null && matchesPattern(p, patternDetails)) {
-                knownPattern = true;
-                break;
-            }
-        }
-        if (!knownPattern) return false;
-
-        for (Worker worker : workers) {
-            if (worker.slot.isEmpty()) worker.pattern = null;
         }
         Worker free = null;
         for (Worker worker : workers) {
-            if (patternDetails.equals(worker.pattern)) {
+            if (patternDetails.equals(worker.slot.pattern)) {
                 worker.slot.pushPattern(patternDetails, inputHolder);
                 return true;
             }
             if (free == null && worker.slot.isEmpty()) free = worker;
         }
         if (free != null) {
-            free.pattern = patternDetails;
             free.slot.pushPattern(patternDetails, inputHolder);
             return true;
         }
@@ -947,6 +939,19 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
     public class InternalSlot implements INBTSerializable<CompoundTag> {
 
+        // Keep the concrete pattern with its ingredients, including expanded wildcard requests.
+        // Decode after the block entity has a level. Legacy unlabelled stock remains refundable.
+        private ItemStack encodedPattern = ItemStack.EMPTY;
+        private @Nullable IPatternDetails pattern;
+
+        private void restorePattern() {
+            pattern = encodedPattern.isEmpty() ? null : PatternDetailsHelper.decodePattern(encodedPattern, getLevel());
+        }
+
+        private boolean queued() {
+            return pattern != null && installed(pattern);
+        }
+
         @Getter
         @Setter
         private Runnable onContentsChanged = () -> {};
@@ -990,6 +995,11 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         }
 
         public void onContentsChanged() {
+            if (isEmpty()) {
+                pattern = null;
+                encodedPattern = ItemStack.EMPTY;
+            }
+            if (getLevel() != null) setChanged();
             itemStacks = null;
             fluidStacks = null;
             cachedItemTypes = null;
@@ -1028,6 +1038,10 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         }
 
         public void refund() {
+            if (isEmpty()) return;
+            // Detach first. An offline or full grid may reject part or all of this refund.
+            pattern = null;
+            encodedPattern = ItemStack.EMPTY;
             var network = getMainNode().getGrid();
             if (network != null) {
                 MEStorage networkInv = network.getStorageService().getInventory();
@@ -1072,11 +1086,13 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                         else entry.setValue(amount);
                     }
                 }
-                onContentsChanged();
             }
+            onContentsChanged();
         }
 
         public void pushPattern(IPatternDetails patternDetails, KeyCounter[] inputHolder) {
+            pattern = patternDetails;
+            encodedPattern = patternDetails.getDefinition().toStack();
             patternDetails.pushInputsToExternalInventory(inputHolder, this::add);
             onContentsChanged();
         }
@@ -1181,6 +1197,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         @Override
         public CompoundTag serializeNBT(HolderLookup.Provider provider) {
             CompoundTag tag = new CompoundTag();
+            if (!encodedPattern.isEmpty()) tag.put("pattern", GTUtil.saveItemStack(encodedPattern, provider));
 
             ListTag itemsTag = new ListTag();
             for (var entry : itemInventory.object2LongEntrySet()) {
@@ -1203,6 +1220,11 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
         @Override
         public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
+            itemInventory.clear();
+            fluidInventory.clear();
+            pattern = null;
+            encodedPattern = tag.get("pattern") instanceof CompoundTag saved ?
+                    GTUtil.loadItemStack(provider, saved) : ItemStack.EMPTY;
             ListTag items = tag.getListOrEmpty("inventory");
             for (Tag t : items) {
                 if (!(t instanceof CompoundTag ct)) continue;
@@ -1224,6 +1246,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                     fluidInventory.put(stack, amount);
                 }
             }
+            onContentsChanged();
         }
     }
 }
