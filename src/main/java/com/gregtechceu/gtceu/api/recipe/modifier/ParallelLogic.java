@@ -25,6 +25,13 @@ public class ParallelLogic {
         int orderedRuns(GTRecipe recipe);
     }
 
+    /** Recipe logic that pays for inputs outside the holder's normal item and fluid handlers. */
+    public interface IsolatedInputs {
+
+        /** Copies of the already modified recipe that fit, zero if blocked, or -1 for ordinary recipes. */
+        int isolatedRuns(GTRecipe recipe);
+    }
+
     /**
      * Calculates the maximum parallel amount that can be done for the given machine and recipe, up to the passed limit
      *
@@ -60,6 +67,14 @@ public class ParallelLogic {
             int requested = orders.orderedRuns(recipe);
             if (requested > 0) parallelLimit = Math.min(parallelLimit, requested);
         }
+        // Some recipes have only isolated inputs once EU is excluded for serial batching.
+        int isolated = holder instanceof IRecipeLogicMachine machine &&
+                machine.getRecipeLogic() instanceof IsolatedInputs inputs ? inputs.isolatedRuns(recipe) : -1;
+        if (isolated == 0) return 0;
+        if (isolated > 0) {
+            parallelLimit = Math.min(parallelLimit, isolated);
+            minimum = parallelLimit;
+        }
 
         // non-tick inputs.
         for (RecipeCapability<?> cap : recipe.inputs.keySet()) {
@@ -92,7 +107,7 @@ public class ParallelLogic {
                 minimum = Math.min(minimum, capParallel);
             }
         }
-        if (minimum == Integer.MAX_VALUE) {
+        if (minimum == Integer.MAX_VALUE && isolated < 0) {
             Component reason = Component.translatable("gtceu.recipe_logic.no_capabilities")
                     .append(Component.literal(": "))
                     .append(Component.translatable(IO.IN.getTooltip()));
