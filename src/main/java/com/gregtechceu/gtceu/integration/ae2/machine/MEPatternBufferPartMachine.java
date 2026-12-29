@@ -19,6 +19,7 @@ import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableRecipeHandle
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroupDistinctness;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
@@ -516,9 +517,45 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
             int runs = 0;
             for (var worker : workers) {
                 var slot = worker.slot;
-                if (slot.queued()) runs = Math.max(runs, ProcessingOrder.runs(slot.pattern, recipe, slot));
+                if (!slot.queued()) continue;
+                // An order may leave bulk feeds and selectors to the shared slots. The aggregate
+                // search inventory also contains other workers' stock, which this worker cannot use.
+                int upper = ProcessingOrder.runs(slot.pattern, recipe, slot);
+                if (upper <= runs) continue;
+                if (canPay(worker, recipe, upper)) {
+                    runs = upper;
+                    continue;
+                }
+                // A large request can span many machine cycles. Find the payable prefix without
+                // iterating every copy, and skip an ineligible worker with a single lower-bound test.
+                if (upper - runs == 1 || !canPay(worker, recipe, runs + 1)) continue;
+                runs++;
+                while (upper - runs > 1) {
+                    int middle = runs + (upper - runs) / 2;
+                    if (canPay(worker, recipe, middle)) runs = middle;
+                    else upper = middle;
+                }
             }
             return runs;
+        }
+
+        private boolean canPay(Worker worker, GTRecipe recipe, int copies) {
+            return consumeWorker(worker, recipe, requiredInputs(recipe, copies), true, true).isEmpty();
+        }
+
+        private static Map<RecipeCapability<?>, List<Object>> requiredInputs(GTRecipe recipe, int copies) {
+            var required = new Reference2ObjectOpenHashMap<RecipeCapability<?>, List<Object>>();
+            var modifier = ContentModifier.multiplier(copies);
+            for (var entry : recipe.inputs.entrySet()) {
+                var cap = entry.getKey();
+                if (!cap.doMatchInRecipe() || entry.getValue().isEmpty()) continue;
+                var rows = new ArrayList<>(entry.getValue().size());
+                for (var content : entry.getValue()) {
+                    rows.add(copies == 1 ? content.content() : content.copy(cap, modifier).content());
+                }
+                required.put(cap, rows);
+            }
+            return required;
         }
 
         private Map<RecipeCapability<?>, List<Object>> handleInput(GTRecipe recipe,
@@ -526,18 +563,21 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                                                                   boolean simulate, boolean ordered) {
             if (contents.isEmpty()) return contents;
 
+            // RecipeRunner strips retained inputs from the consuming pass. Repeat its full match
+            // before selecting the worker, then spend only the rows that actually cost ingredients.
+            var required = ordered && !simulate ? requiredInputs(recipe, 1) : contents;
             for (Worker worker : workers) {
                 InternalSlot slot = worker.slot;
                 if (!slot.queued()) {
                     continue;
                 }
-                if (!couldSlotMatchContents(slot, contents)) {
+                if (!couldSlotMatchContents(slot, required)) {
                     continue;
                 }
 
                 if (ordered && ProcessingOrder.runs(slot.pattern, recipe, slot) == 0) continue;
 
-                Map<RecipeCapability<?>, List<Object>> left = consumeWorker(worker, recipe, contents, true, ordered);
+                Map<RecipeCapability<?>, List<Object>> left = consumeWorker(worker, recipe, required, true, ordered);
                 if (!left.isEmpty()) {
                     continue;
                 }
