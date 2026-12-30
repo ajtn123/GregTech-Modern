@@ -100,7 +100,7 @@ public class MetaTileEntityLoader {
         VanillaRecipeHelper.addShapedRecipe(provider, true, "casing_hsse_sturdy",
                 GTBlocks.CASING_HSSE_STURDY.asStack(ConfigHolder.INSTANCE.recipes.casingsPerCraft), "PhP", "PFP", "PwP",
                 'P', new MaterialEntry(TagPrefix.plate, GTMaterials.HSSE), 'F',
-                new MaterialEntry(TagPrefix.frameGt, GTMaterials.Europium));
+                new MaterialEntry(TagPrefix.frameGt, GTMaterials.Tungsten));
 
         VanillaRecipeHelper.addShapedRecipe(provider, true, "casing_steel_turbine_casing",
                 GTBlocks.CASING_STEEL_TURBINE.asStack(ConfigHolder.INSTANCE.recipes.casingsPerCraft), "PhP", "PFP",
