@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.common.data.machines;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.ProcessingLineProvider;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
@@ -107,37 +108,37 @@ public class GCYMMachines {
                     GTCEu.id("block/multiblock/gcym/large_maceration_tower"))
             .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> LARGE_CHEMICAL_BATH = REGISTRATE
-            .multiblock("large_chemical_bath", GTMachineInstanceFactories.LARGE_CHEM_BATH)
-            .langValue("Large Chemical Bath")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_2.tooltip",
-                    ORE_WASHER_RECIPES.getName(), CHEMICAL_BATH_RECIPES.getName()))
-            .rotationState(RotationState.ALL)
-            .recipeTypes(CHEMICAL_BATH_RECIPES, ORE_WASHER_RECIPES)
-            .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
-            .appearanceBlock(CASING_WATERTIGHT)
-            .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
-                    .slice("XXXXX", "XXXXX", "XXXXX")
-                    .slice("XXXXX", "XTTTX", "X   X")
-                    .slice("XXXXX", "X   X", "X   X")
-                    .slice("XXXXX", "X   X", "X   X")
-                    .slice("XXXXX", "X   X", "X   X")
-                    .slice("XXXXX", "XTTTX", "X   X")
-                    .slice("XXXXX", "XXSXX", "XXXXX")
-                    .where('S', controller(definition))
-                    .where('X', blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(55)
-                            .and(Predicates.autoAbilities(definition.getRecipeTypes()))
-                            .and(Predicates.autoAbilities(true, false, true)))
-                    .where(' ', Predicates.air())
-                    .where('T', Predicates.blocks(CASING_TITANIUM_PIPE.get()))
-                    .build())
-            .hasBER(true)
-            .modelProperty(GTMachineModelProperties.RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
-            .model(createWorkableCasingMachineModel(GTCEu.id("block/casings/gcym/watertight_casing"),
-                    GTCEu.id("block/multiblock/gcym/large_chemical_bath"))
-                    .andThen(b -> b.addDynamicRenderer(DynamicRenderHelper::makeRecipeFluidAreaRender)))
-            .register();
+    public static final MachineEntry<MultiblockMachineDefinition> LARGE_CHEMICAL_BATH =
+            ProcessingLineProvider.registerChemicalBath(REGISTRATE
+                    .multiblock("large_chemical_bath", GTMachineInstanceFactories.LARGE_CHEM_BATH)
+                    .langValue("Large Chemical Bath")
+                    .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
+                    .tooltips(Component.translatable("gtceu.machine.available_recipe_map_2.tooltip",
+                            ORE_WASHER_RECIPES.getName(), CHEMICAL_BATH_RECIPES.getName()))
+                    .rotationState(RotationState.ALL)
+                    .recipeTypes(CHEMICAL_BATH_RECIPES, ORE_WASHER_RECIPES)
+                    .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
+                    .appearanceBlock(CASING_WATERTIGHT)
+                    .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
+                            .slice("XXXXX", "XXXXX", "XXXXX")
+                            .slice("XXXXX", "XTTTX", "X   X")
+                            .slice("XXXXX", "X   X", "X   X")
+                            .slice("XXXXX", "X   X", "X   X")
+                            .slice("XXXXX", "X   X", "X   X")
+                            .slice("XXXXX", "XTTTX", "X   X")
+                            .slice("XXXXX", "XXSXX", "XXXXX")
+                            .where('S', controller(definition))
+                            .where('X', blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(55)
+                                    .and(Predicates.autoAbilities(definition.getRecipeTypes()))
+                                    .and(Predicates.autoAbilities(true, false, true)))
+                            .where(' ', Predicates.air())
+                            .where('T', Predicates.blocks(CASING_TITANIUM_PIPE.get()))
+                            .build())
+                    .hasBER(true)
+                    .modelProperty(GTMachineModelProperties.RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
+                    .model(createWorkableCasingMachineModel(GTCEu.id("block/casings/gcym/watertight_casing"),
+                            GTCEu.id("block/multiblock/gcym/large_chemical_bath"))
+                            .andThen(b -> b.addDynamicRenderer(DynamicRenderHelper::makeRecipeFluidAreaRender))));
 
     public static final MachineEntry<MultiblockMachineDefinition> LARGE_CENTRIFUGE = REGISTRATE
             .multiblock("large_centrifuge", WorkableElectricMultiblockMachine::new)

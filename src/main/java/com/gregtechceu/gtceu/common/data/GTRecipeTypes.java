@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.data;
 
+import com.gregtechceu.gtceu.api.addon.ProcessingLineProvider;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.CWURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
@@ -233,8 +234,8 @@ public class GTRecipeTypes {
             .register();
 
     public static final GTRecipeTypeEntry CHEMICAL_BATH_RECIPES = REGISTRATE.recipeType("chemical_bath", ELECTRIC)
-            // GTO's platinum resin bath consumes chloroplatinic acid and hydrogen together.
-            .setMaxIOSize(1, 6, 2, 1).setEUIO(IO.IN)
+            // The pack's Nafion bath takes both a membrane and a metal powder in two liquids.
+            .setMaxIOSize(ProcessingLineProvider.bathItemInputs(), 6, 2, 1).setEUIO(IO.IN)
             .prepareBuilder(recipeBuilder -> recipeBuilder.EUt(GTValues.VA[GTValues.LV]))
             .UI(builder -> builder
                     .setProgressBarSupplier((l, v, m) -> new CircularProgressDrawable()

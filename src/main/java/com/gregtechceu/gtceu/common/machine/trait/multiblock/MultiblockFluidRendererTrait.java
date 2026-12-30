@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
@@ -20,12 +21,19 @@ public class MultiblockFluidRendererTrait extends MultiblockMachineTrait {
 
     private final Supplier<Set<BlockPos>> offsetGetter;
 
+    private final BooleanSupplier visible;
+
     public MultiblockFluidRendererTrait(Supplier<Set<BlockPos>> offsetGetter) {
-        super();
+        this(offsetGetter, () -> true);
+    }
+
+    public MultiblockFluidRendererTrait(Supplier<Set<BlockPos>> offsetGetter, BooleanSupplier visible) {
         this.offsetGetter = offsetGetter;
+        this.visible = visible;
     }
 
     public Set<BlockPos> getFluidOffsets() {
+        if (!visible.getAsBoolean()) return Set.of();
         if (fluidBlockOffsets.isEmpty() && getMachine().isFormed()) {
             fluidBlockOffsets = offsetGetter.get();
             syncDataHolder.markClientSyncFieldDirty("fluidBlockOffsets");
@@ -37,6 +45,7 @@ public class MultiblockFluidRendererTrait extends MultiblockMachineTrait {
     public void onStructureInvalid(String name) {
         if (DEFAULT_STRUCTURE.equals(name)) {
             fluidBlockOffsets.clear();
+            syncDataHolder.markClientSyncFieldDirty("fluidBlockOffsets");
         }
     }
 }
