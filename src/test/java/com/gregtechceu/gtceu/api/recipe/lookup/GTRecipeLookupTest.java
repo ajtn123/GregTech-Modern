@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.AbstractMapIngredient;
 import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.fluid.FluidStackMapIngredient;
+import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.item.ItemDataComponentMapIngredient;
 import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.item.ItemStackMapIngredient;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
@@ -17,14 +18,17 @@ import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.testframework.annotation.TestHolder;
@@ -118,6 +122,35 @@ public class GTRecipeLookupTest {
 
     private static List<List<AbstractMapIngredient>> createIngredients(List<List<AbstractMapIngredient>>... stacks) {
         return Arrays.stream(stacks).flatMap(Collection::stream).toList();
+    }
+
+    @TestHolder()
+    @EmptyTemplate
+    @GameTest(template = "empty", batch = "GTRecipeLookup")
+    public static void recipeLookupItemComponents(GameTestHelper helper) {
+        var index = new RecipeDB();
+        var input = new ItemStack(Items.IRON_PICKAXE);
+        for (int damage : List.of(1, 2)) {
+            var ingredient = DataComponentIngredient.of(DataComponents.DAMAGE, damage, Items.IRON_PICKAXE);
+            var key = ItemDataComponentMapIngredient.from((DataComponentIngredient) ingredient.getCustomIngredient());
+            helper.assertTrue(index.add(damage == 1 ? SMELT_STONE : SMELT_BIRCH_WOOD, List.of(key)),
+                    "Different component values must remain distinct");
+        }
+        var exact = DataComponentIngredient.of(true, input);
+        var strict = ItemDataComponentMapIngredient.from((DataComponentIngredient) exact.getCustomIngredient());
+        helper.assertTrue(index.add(SMELT_ACACIA_WOOD, List.of(strict)), "Expected a strict path");
+        helper.assertTrue(index.find(List.of(ItemDataComponentMapIngredient.from(input)), ALWAYS_TRUE) == SMELT_ACACIA_WOOD,
+                "The pristine tool must match the strict path");
+        input.set(DataComponents.CUSTOM_NAME, Component.literal("Workshop"));
+        helper.assertTrue(index.find(List.of(ItemDataComponentMapIngredient.from(input)), ALWAYS_TRUE) == null,
+                "Extra components must prevent a strict match");
+        for (int damage : List.of(1, 2, 3)) {
+            input.setDamageValue(damage);
+            var expected = damage == 1 ? SMELT_STONE : damage == 2 ? SMELT_BIRCH_WOOD : null;
+            helper.assertTrue(index.find(List.of(ItemDataComponentMapIngredient.from(input)), ALWAYS_TRUE) == expected,
+                    "Only the requested component should select the partial path");
+        }
+        helper.succeed();
     }
 
     @TestHolder()
