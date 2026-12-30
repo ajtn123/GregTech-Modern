@@ -92,6 +92,7 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
      */
     @Getter
     @SaveField
+    @SyncToClient
     private float durationMultiplier = 1f;
     @Nullable
     protected TickableSubscription maintenanceSubs;
@@ -123,6 +124,10 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
     }
 
     public void setDurationMultiplier(float durationMultiplier) {
+        if (!Float.isFinite(durationMultiplier) || durationMultiplier <= 0 ||
+                this.durationMultiplier == durationMultiplier) {
+            return;
+        }
         this.durationMultiplier = durationMultiplier;
         syncDataHolder.markClientSyncFieldDirty("durationMultiplier");
     }
