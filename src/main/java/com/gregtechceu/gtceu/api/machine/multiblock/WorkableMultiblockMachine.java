@@ -16,6 +16,7 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
@@ -207,13 +208,19 @@ public abstract class WorkableMultiblockMachine extends MultiblockControllerMach
     @Override
     @MustBeInvokedByOverriders
     public GTRecipe doModifyRecipe(GTRecipe recipe) {
-        recipe = self().getDefinition().getRecipeModifier().applyModifier(self(), recipe);
-        if (recipe == null) return null;
+        var candidate = recipe;
+        var modifier = self().getDefinition().getRecipeModifier().getModifier(self(), recipe);
+        recipe = modifier.apply(recipe);
+        if (recipe == null) {
+            var reason = modifier.getFailReason();
+            if (reason != ModifierFunction.DEFAULT_FAILURE) RecipeLogic.putFailureReason(this, candidate, reason);
+            return null;
+        }
 
         for (MultiblockPartMachine part : getParts()) {
             recipe = part.modifyRecipe(recipe);
             if (recipe == null) {
-                RecipeLogic.putFailureReason(this, recipe, part.getFailReason());
+                RecipeLogic.putFailureReason(this, candidate, part.getFailReason());
                 return null;
             }
         }
@@ -221,7 +228,7 @@ public abstract class WorkableMultiblockMachine extends MultiblockControllerMach
         for (var rlTrait : self().getTraitHolder().getTraitsByInterface(IRecipeLogicModifierTrait.class)) {
             recipe = rlTrait.modifyRecipe(recipe);
             if (recipe == null) {
-                RecipeLogic.putFailureReason(this, recipe, rlTrait.getFailReason());
+                RecipeLogic.putFailureReason(this, candidate, rlTrait.getFailReason());
                 return null;
             }
         }
