@@ -17,11 +17,21 @@ import java.util.List;
 @ExtensionMethod(SizedIngredientExtensions.class)
 public class ItemDataComponentMapIngredient extends ItemStackMapIngredient {
 
-    protected DataComponentIngredient componentIngredient;
+    protected final DataComponentIngredient componentIngredient;
+    private final boolean exhaustive;
 
     public ItemDataComponentMapIngredient(ItemStack s, DataComponentIngredient ingredient, Ingredient vanilla) {
         super(s, vanilla);
         this.componentIngredient = ingredient;
+        this.exhaustive = ingredient.componentsExhaustive();
+    }
+
+    // A live stack is a lookup key, not a second recipe. Keep strict and partial branches
+    // separate, and let the recipe's own predicate decide which components are relevant.
+    private ItemDataComponentMapIngredient(ItemStack stack, boolean exhaustive) {
+        super(stack);
+        this.componentIngredient = null;
+        this.exhaustive = exhaustive;
     }
 
     @NotNull
@@ -36,62 +46,28 @@ public class ItemDataComponentMapIngredient extends ItemStackMapIngredient {
 
     @NotNull
     public static List<AbstractMapIngredient> from(@NotNull ItemStack stack) {
-        ObjectArrayList<AbstractMapIngredient> list = new ObjectArrayList<>();
-
-        Ingredient strict = DataComponentIngredient.of(true, stack);
-        list.add(new ItemDataComponentMapIngredient(stack,
-                (DataComponentIngredient) strict.getCustomIngredient(), strict));
-
-        Ingredient partial = DataComponentIngredient.of(false, stack);
-        list.add(new ItemDataComponentMapIngredient(stack,
-                (DataComponentIngredient) partial.getCustomIngredient(), partial));
-
-        return list;
+        return List.of(new ItemDataComponentMapIngredient(stack, true),
+                new ItemDataComponentMapIngredient(stack, false));
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
+        if (this == obj) return true;
+        if (!(obj instanceof ItemDataComponentMapIngredient other) || exhaustive != other.exhaustive ||
+                !ItemStack.isSameItem(stack, other.stack)) return false;
+        if (componentIngredient == null) {
+            return other.componentIngredient == null ? ItemStack.isSameItemSameComponents(stack, other.stack) :
+                    other.componentIngredient.test(stack);
         }
-        if (obj instanceof ItemDataComponentMapIngredient other) {
-            if (!ItemStack.isSameItem(this.stack, other.stack)) {
-                return false;
-            }
-            if (this.componentIngredient == other.componentIngredient) {
-                return true;
-            }
+        if (other.componentIngredient == null) return componentIngredient.test(other.stack);
 
-            if (this.componentIngredient != null) {
-                if (other.componentIngredient != null) {
-                    if (this.componentIngredient.componentsExhaustive() != other.componentIngredient.componentsExhaustive()) {
-                        return false;
-                    }
-                    if (!this.componentIngredient.components().equals(other.componentIngredient.components())) {
-                        return false;
-                    }
-
-                    if (this.componentIngredient.componentsExhaustive()) {
-                        for (ItemStack tStack : this.ingredient.getItems()) {
-                            for (ItemStack oStack : other.ingredient.getItems()) {
-                                if (ItemStack.isSameItemSameComponents(tStack, oStack)) return true;
-                            }
-                        }
-                    } else {
-                        boolean thisContains = this.componentIngredient.items()
-                                .allMatch(holder -> other.componentIngredient.itemSet().contains(holder));
-                        boolean otherContains = other.componentIngredient.items()
-                                .allMatch(holder -> this.componentIngredient.itemSet().contains(holder));
-                        return thisContains && otherContains;
-                    }
-                } else {
-                    return this.componentIngredient.test(other.stack);
-                }
-            } else {
-                return other.componentIngredient.test(this.stack);
-            }
-        }
-        return false;
+        // Recipe insertion still compares complete predicates. A partial match must not
+        // coalesce two process steps or turn a strict rotor input into a generic one.
+        if (componentIngredient == other.componentIngredient) return true;
+        if (!componentIngredient.components().equals(other.componentIngredient.components())) return false;
+        if (exhaustive) return ItemStack.isSameItemSameComponents(stack, other.stack);
+        return componentIngredient.items().allMatch(other.componentIngredient.itemSet()::contains) &&
+                other.componentIngredient.items().allMatch(componentIngredient.itemSet()::contains);
     }
 
     @Override
