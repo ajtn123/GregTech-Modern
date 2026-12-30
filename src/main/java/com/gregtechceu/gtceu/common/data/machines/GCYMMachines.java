@@ -108,8 +108,8 @@ public class GCYMMachines {
                     GTCEu.id("block/multiblock/gcym/large_maceration_tower"))
             .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> LARGE_CHEMICAL_BATH =
-            ProcessingLineProvider.registerChemicalBath(REGISTRATE
+    public static final MachineEntry<MultiblockMachineDefinition> LARGE_CHEMICAL_BATH = ProcessingLineProvider
+            .registerChemicalBath(REGISTRATE
                     .multiblock("large_chemical_bath", GTMachineInstanceFactories.LARGE_CHEM_BATH)
                     .langValue("Large Chemical Bath")
                     .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))

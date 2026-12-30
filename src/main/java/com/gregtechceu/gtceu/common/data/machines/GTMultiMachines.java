@@ -335,40 +335,39 @@ public class GTMultiMachines {
             })
             .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> CRACKER =
-            ProcessingLineProvider.registerCrackingUnit(REGISTRATE
-                    .multiblock("cracker", CoilWorkableElectricMultiblockMachine::new)
-                    .rotationState(RotationState.ALL)
-                    .recipeType(GTRecipeTypes.CRACKING_RECIPES)
-                    .recipeModifiers(GTRecipeModifiers::crackerOverclock, BATCH_MODE)
-                    .appearanceBlock(CASING_STAINLESS_CLEAN)
-                    .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
-                            .slice("HCHCH", "HCHCH", "HCHCH")
-                            .slice("HCHCH", "H###H", "HCHCH")
-                            .slice("HCHCH", "HCOCH", "HCHCH")
-                            .where('O', Predicates.controller(definition))
-                            .where('H', blocks(CASING_STAINLESS_CLEAN.get()).setMinGlobalLimited(12)
-                                    .and(Predicates.autoAbilities(GTRecipeTypes.CRACKING_RECIPES.get()))
-                                    .and(Predicates.autoAbilities(true, true, false)))
-                            .where('#', Predicates.air())
-                            .where('C', Predicates.heatingCoils())
-                            .build())
-                    .workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_clean_stainless_steel"),
-                            GTCEu.id("block/multiblock/cracking_unit"))
-                    .tooltips(Component.translatable("gtceu.machine.cracker.tooltip.1"))
-                    .additionalDisplay((controller, syncManager) -> {
-                        if (!(controller instanceof CoilWorkableElectricMultiblockMachine coilMachine))
-                            return Collections.emptyList();
-                        BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                                () -> new BooleanSyncValue(controller::isFormed));
-                        IntSyncValue coilTier = syncManager.getOrCreateSyncHandler("coilTier", IntSyncValue.class,
-                                () -> new IntSyncValue(() -> coilMachine.getCoilTier()));
+    public static final MachineEntry<MultiblockMachineDefinition> CRACKER = ProcessingLineProvider.registerCrackingUnit(REGISTRATE
+            .multiblock("cracker", CoilWorkableElectricMultiblockMachine::new)
+            .rotationState(RotationState.ALL)
+            .recipeType(GTRecipeTypes.CRACKING_RECIPES)
+            .recipeModifiers(GTRecipeModifiers::crackerOverclock, BATCH_MODE)
+            .appearanceBlock(CASING_STAINLESS_CLEAN)
+            .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
+                    .slice("HCHCH", "HCHCH", "HCHCH")
+                    .slice("HCHCH", "H###H", "HCHCH")
+                    .slice("HCHCH", "HCOCH", "HCHCH")
+                    .where('O', Predicates.controller(definition))
+                    .where('H', blocks(CASING_STAINLESS_CLEAN.get()).setMinGlobalLimited(12)
+                            .and(Predicates.autoAbilities(GTRecipeTypes.CRACKING_RECIPES.get()))
+                            .and(Predicates.autoAbilities(true, true, false)))
+                    .where('#', Predicates.air())
+                    .where('C', Predicates.heatingCoils())
+                    .build())
+            .workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_clean_stainless_steel"),
+                    GTCEu.id("block/multiblock/cracking_unit"))
+            .tooltips(Component.translatable("gtceu.machine.cracker.tooltip.1"))
+            .additionalDisplay((controller, syncManager) -> {
+                if (!(controller instanceof CoilWorkableElectricMultiblockMachine coilMachine))
+                    return Collections.emptyList();
+                BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
+                        () -> new BooleanSyncValue(controller::isFormed));
+                IntSyncValue coilTier = syncManager.getOrCreateSyncHandler("coilTier", IntSyncValue.class,
+                        () -> new IntSyncValue(() -> coilMachine.getCoilTier()));
 
-                        return Collections.singletonList(Text
-                                .dynamic(() -> Component.translatable("gtceu.multiblock.cracking_unit.energy",
-                                        crackerEnergyPercent(coilTier.getIntValue())))
-                                .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
-                    }));
+                return Collections.singletonList(Text
+                        .dynamic(() -> Component.translatable("gtceu.multiblock.cracking_unit.energy",
+                                crackerEnergyPercent(coilTier.getIntValue())))
+                        .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
+            }));
 
     public static final MachineEntry<MultiblockMachineDefinition> DISTILLATION_TOWER = REGISTRATE
             .multiblock("distillation_tower", DistillationTowerMachine::new)

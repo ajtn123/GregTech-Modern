@@ -54,7 +54,8 @@ public class ItemDataComponentMapIngredient extends ItemStackMapIngredient {
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof ItemDataComponentMapIngredient other) || exhaustive != other.exhaustive ||
-                !ItemStack.isSameItem(stack, other.stack)) return false;
+                !ItemStack.isSameItem(stack, other.stack))
+            return false;
         if (componentIngredient == null) {
             return other.componentIngredient == null ? ItemStack.isSameItemSameComponents(stack, other.stack) :
                     other.componentIngredient.test(stack);

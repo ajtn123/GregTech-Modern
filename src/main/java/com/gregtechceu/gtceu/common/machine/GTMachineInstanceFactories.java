@@ -21,12 +21,13 @@ import java.util.Set;
 @ApiStatus.NonExtendable
 public interface GTMachineInstanceFactories {
 
-    MachineInstanceFactory<WorkableElectricMultiblockMachine> LARGE_CHEM_BATH = info ->
-            attachBathRenderer(new WorkableElectricMultiblockMachine(info), () -> true);
+    MachineInstanceFactory<WorkableElectricMultiblockMachine> LARGE_CHEM_BATH = info -> attachBathRenderer(
+            new WorkableElectricMultiblockMachine(info), () -> true);
 
     /** An expanded bath may no longer contain the standard five-by-three liquid surface. */
     static <M extends WorkableElectricMultiblockMachine> M attachBathRenderer(
-            M machine, java.util.function.BooleanSupplier standardLayout) {
+                                                                              M machine,
+                                                                              java.util.function.BooleanSupplier standardLayout) {
         machine.attachPersistentTrait("fluidRendererTrait", new MultiblockFluidRendererTrait(() -> {
             var frontFace = machine.getFrontFacing();
             var upwardFace = machine.getUpwardsFacing();

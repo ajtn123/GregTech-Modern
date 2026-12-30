@@ -55,7 +55,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
-
 public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddInformation {
 
     // todo somewhere client panel warning if the structure to be built is invalid

@@ -21,14 +21,14 @@ public interface ProcessingLineProvider extends IGTAddon {
     void configureChemicalBath(MultiblockMachineBuilder<WorkableElectricMultiblockMachine> builder);
 
     static MachineEntry<MultiblockMachineDefinition> registerCrackingUnit(
-            MultiblockMachineBuilder<CoilWorkableElectricMultiblockMachine> builder) {
+                                                                          MultiblockMachineBuilder<CoilWorkableElectricMultiblockMachine> builder) {
         var provider = find();
         if (provider != null) provider.configureCrackingUnit(builder);
         return builder.register();
     }
 
     static MachineEntry<MultiblockMachineDefinition> registerChemicalBath(
-            MultiblockMachineBuilder<WorkableElectricMultiblockMachine> builder) {
+                                                                          MultiblockMachineBuilder<WorkableElectricMultiblockMachine> builder) {
         var provider = find();
         if (provider != null) provider.configureChemicalBath(builder);
         return builder.register();

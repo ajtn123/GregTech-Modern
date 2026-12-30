@@ -219,8 +219,8 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                             .height(20)
                             .coverChildrenWidth();
 
-                    IBlockPattern current = e.getKey().equals(MultiblockControllerMachine.DEFAULT_STRUCTURE)
-                            ? multiblockSchemaInfo.selectedPattern() : e.getValue();
+                    IBlockPattern current = e.getKey().equals(MultiblockControllerMachine.DEFAULT_STRUCTURE) ?
+                            multiblockSchemaInfo.selectedPattern() : e.getValue();
                     if (current instanceof BlockPattern blockPattern) {
                         createSliceSliders(patternColumn, blockPattern);
                         createPredicateMenus(predicatesRow, blockPattern);

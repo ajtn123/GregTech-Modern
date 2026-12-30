@@ -3,8 +3,8 @@ package com.gregtechceu.gtceu.api.multiblock.util;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
+import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.common.network.packets.SPacketAutobuildHighlight;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
@@ -197,7 +197,8 @@ public class AutobuildHelper {
         var item = state.getBlock().asItem();
         var stack = new ItemStack(item);
         if (stack.isEmpty() || !player.level().getBlockState(pos).canBeReplaced() ||
-                available(player, terminal, item, 1) == 0) return false;
+                available(player, terminal, item, 1) == 0)
+            return false;
         ServerLevel level = player.level();
         if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, Direction.UP, stack)) return false;
 
@@ -250,7 +251,8 @@ public class AutobuildHelper {
             if (!(be instanceof IWirelessAccessPoint accessPoint)) return null;
             var grid = accessPoint.getGrid();
             if (grid == null || !grid.getEnergyService().isNetworkPowered() ||
-                    !permission.test(player, grid)) return null;
+                    !permission.test(player, grid))
+                return null;
             for (var wap : grid.getMachines(WirelessAccessPointBlockEntity.class)) {
                 var location = wap.getLocation();
                 double range = wap.getRange();
