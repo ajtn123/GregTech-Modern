@@ -28,3 +28,13 @@ def generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
+
+// The model loader resolves machine IDs as soon as the client loads resources. Keep the
+// generated ME definitions together in a built-in pack with the same condition as GTAEMachines.
+tasks.named('processResources', ProcessResources) {
+    filesMatching(['assets/gtceu/blockstates/me_*.json', 'assets/gtceu/items/me_*.json',
+                   'assets/gtceu/models/item/me_*.json', 'assets/gtceu/models/block/machine/me_*.json',
+                   'assets/gtceu/models/block/machine/me_*/**/*.json']) { entry ->
+        entry.path = "ae2_machines/${entry.path}"
+    }
+}

@@ -493,6 +493,11 @@ public class CommonProxy {
             // Clear old data
             GTDynamicResourcePack.clearClient();
 
+            if (GTCEu.Mods.isAE2Loaded()) {
+                event.addPackFinders(GTCEu.id("ae2_machines"), PackType.CLIENT_RESOURCES,
+                        Component.literal("GregTech ME machines"), PackSource.BUILT_IN, true, Pack.Position.BOTTOM);
+            }
+
             event.addRepositorySource(new GTPackSource("gtceu:dynamic_assets",
                     event.getPackType(),
                     Pack.Position.BOTTOM,
