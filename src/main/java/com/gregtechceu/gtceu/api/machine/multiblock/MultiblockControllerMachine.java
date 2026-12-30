@@ -513,6 +513,9 @@ public class MultiblockControllerMachine extends MetaMachine {
      */
     public void onPartUnload() {
         parts.removeIf(BlockEntity::isRemoved);
+        // Replacing an optional hatch with casing can leave the whole pattern valid.
+        // In that case invalidateStructure never runs to clear the cached capacity.
+        if (parallelHatch != null && parallelHatch.isRemoved()) parallelHatch = null;
         updatePartPositions();
     }
 
