@@ -127,13 +127,29 @@ public class AssemblyLineTests {
         var line = getBussesAndForm(helper);
         line.inputBus1.getInventory().setStackInSlot(0, new ItemStack(Items.COPPER_INGOT));
         line.inputBus2.getInventory().setStackInSlot(0, new ItemStack(Items.SAND));
+        // Make the tool discoverable by recipe lookup, but in the wrong bus.
+        line.inputBus3.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT));
         line.inputHatch1.tank.setFluidInTank(0, new FluidStack(Fluids.LAVA, 10));
         line.inputHatch2.tank.setFluidInTank(0, new FluidStack(Fluids.WATER, 5));
-        helper.succeedOnTickWhen(2, () -> {
-            helper.assertTrue(line.outputBus1.getInventory().getStackInSlot(0).isEmpty() &&
-                    line.inputBus2.getInventory().getStackInSlot(0).is(Items.SAND) &&
-                    line.inputHatch2.tank.getFluidInTank(0).getAmount() == 5, "A wrong tool allowed payment");
-        });
+        assertNoPayment(helper, line);
+    }
+
+    @TestHolder()
+    @GameTest(template = "ass_line_4aev_4in", batch = "Assline")
+    public static void reusableFluidMustBePresentInFull(GameTestHelper helper) {
+        var line = getBussesAndForm(helper);
+        line.inputBus1.getInventory().setStackInSlot(0, new ItemStack(Items.IRON_INGOT));
+        line.inputBus2.getInventory().setStackInSlot(0, new ItemStack(Items.SAND));
+        line.inputHatch1.tank.setFluidInTank(0, new FluidStack(Fluids.LAVA, 9));
+        line.inputHatch2.tank.setFluidInTank(0, new FluidStack(Fluids.WATER, 5));
+        assertNoPayment(helper, line);
+    }
+
+    private static void assertNoPayment(GameTestHelper helper, BusHolder line) {
+        helper.onEachTick(() -> helper.assertTrue(line.outputBus1.getInventory().getStackInSlot(0).isEmpty() &&
+                line.inputBus2.getInventory().getStackInSlot(0).is(Items.SAND) &&
+                line.inputHatch2.tank.getFluidInTank(0).getAmount() == 5, "Invalid reusable input allowed payment"));
+        TestUtils.succeedAfterTest(helper);
     }
 
     @TestHolder()

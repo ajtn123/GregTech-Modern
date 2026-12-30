@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -126,15 +127,18 @@ public class GTRecipeLookupTest {
         // Use the fixture recipes as distinct IDs and supply the exact lookup paths here.
         var index = new RecipeDB();
         index.enableInputAlternatives();
+        // Registration stores declared ingredients. Inventory searches supply stacks to test against them.
+        var registeredShort = List.of(ItemStackMapIngredient.from(Ingredient.of(Items.COBBLESTONE)));
+        var registeredLong = List.of(registeredShort.getFirst(), ItemStackMapIngredient.from(Ingredient.of(Items.BIRCH_WOOD)));
         var shortPath = createIngredients(new ItemStack(Items.COBBLESTONE));
         var longPath = List.of(shortPath.getFirst(), createIngredients(new ItemStack(Items.BIRCH_WOOD)).getFirst());
         for (boolean longerFirst : List.of(false, true)) {
             index.clear();
-            helper.assertTrue(index.find(shortPath, ALWAYS_TRUE) == null, "A reload must remove old matches");
-            if (longerFirst) index.add(SMELT_BIRCH_WOOD, longPath);
-            index.add(SMELT_STONE, shortPath);
-            index.add(SMELT_ACACIA_WOOD, shortPath);
-            if (!longerFirst) index.add(SMELT_BIRCH_WOOD, longPath);
+            helper.assertTrue(index.find(longPath, ALWAYS_TRUE) == null, "A reload must remove old matches");
+            if (longerFirst) helper.assertTrue(index.add(SMELT_BIRCH_WOOD, registeredLong), "Expected a longer path");
+            helper.assertTrue(index.add(SMELT_STONE, registeredShort), "Expected a short path");
+            helper.assertTrue(index.add(SMELT_ACACIA_WOOD, registeredShort), "Expected a second short path");
+            if (!longerFirst) helper.assertTrue(index.add(SMELT_BIRCH_WOOD, registeredLong), "Expected a longer path");
             helper.assertTrue(index.find(shortPath, r -> r == SMELT_ACACIA_WOOD) == SMELT_ACACIA_WOOD,
                     "A rejected first match must leave the second available");
             helper.assertTrue(index.find(shortPath, r -> r == SMELT_BIRCH_WOOD) == null,
