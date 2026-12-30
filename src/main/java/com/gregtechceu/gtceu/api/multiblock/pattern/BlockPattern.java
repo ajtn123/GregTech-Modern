@@ -37,6 +37,13 @@ public class BlockPattern implements IBlockPattern {
     @Getter
     protected final Char2ObjectMap<MultiPredicate> predicates;
 
+    /** Named complete alternatives to this structure. Index zero in a terminal is always the base. */
+    public record Layout(String nameKey, BlockPattern pattern) {}
+
+    public List<Layout> getAlternateLayouts() {
+        return List.of();
+    }
+
     public BlockPattern(PatternSlice[] slices, SliceStrategy sliceStrategy,
                         int[] dimensions, RelativeDirection[] directions,
                         @Nullable OriginOffset offset, @Nullable OriginOffset anchorOffset,

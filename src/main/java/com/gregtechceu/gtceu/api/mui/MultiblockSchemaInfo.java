@@ -124,11 +124,46 @@ public class MultiblockSchemaInfo {
         this.blockPreferences.putAll(blockPreferenceMap);
     }
 
+    private IBlockPattern defaultPattern() {
+        return definition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
+    }
+
+    public List<BlockPattern.Layout> alternateLayouts() {
+        return defaultPattern() instanceof BlockPattern fixed ? fixed.getAlternateLayouts() : List.of();
+    }
+
+    /**
+     * Fixed patterns use slice repeats. Their only adjustable dimension is the choice of layout,
+     * stored in the terminal's existing dimensions list. Expandable patterns keep their own dimensions.
+     */
+    public int layoutIndex() {
+        if (userDimensions.isEmpty()) return 0;
+        int index = userDimensions.getInt(0);
+        return index > 0 && index <= alternateLayouts().size() ? index : 0;
+    }
+
+    public IBlockPattern selectedPattern() {
+        int index = layoutIndex();
+        return index == 0 ? defaultPattern() : alternateLayouts().get(index - 1).pattern();
+    }
+
+    public void selectLayout(int index) {
+        if (index < 0 || index > alternateLayouts().size()) throw new IllegalArgumentException("Unknown layout");
+        if (index == layoutIndex()) return;
+        userDimensions.clear();
+        if (index != 0) userDimensions.add(index);
+        userSliceRepeats.clear();
+        blockPreferences.clear();
+        minMaxPreferences.clear();
+        userGlobalBlockPreferences.clear();
+        structureHelper = null;
+    }
+
     @ApiStatus.Internal
     public void refreshSchema(MultiblockMachineDefinition multiblockDefinition, Direction frontFacing,
                               Direction upFacing, boolean isFlipped, @Nullable Runnable onSchemaRefresh) {
         Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-        IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
+        IBlockPattern pattern = selectedPattern();
 
         if (this.structureHelper == null) {
             if (pattern instanceof BlockPattern blockPattern) {

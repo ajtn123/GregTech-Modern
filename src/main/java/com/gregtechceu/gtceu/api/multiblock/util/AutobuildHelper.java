@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.api.multiblock.util;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.common.network.packets.SPacketAutobuildHighlight;
 import com.gregtechceu.gtceu.utils.GTUtil;
@@ -90,6 +91,13 @@ public class AutobuildHelper {
     public static void autobuild(ServerPlayer player, ItemStack item, MultiblockMachineDefinition definition,
                                  MultiblockControllerMachine controller, Map<BlockPos, BlockInfo> blocksToPlace,
                                  AbstractStructureHelper structureHelper, boolean isFlipped) {
+        autobuild(player, item, definition.getStructurePatterns().get(DEFAULT_STRUCTURE).get(), controller,
+                blocksToPlace, structureHelper, isFlipped);
+    }
+
+    public static void autobuild(ServerPlayer player, ItemStack item, IBlockPattern pattern,
+                                 MultiblockControllerMachine controller, Map<BlockPos, BlockInfo> blocksToPlace,
+                                 AbstractStructureHelper structureHelper, boolean isFlipped) {
         Long2ObjectOpenHashMap<BlockState> alreadyValidPlaced = new Long2ObjectOpenHashMap<>();
         Long2ObjectOpenHashMap<BlockState> replaceableBlocks = new Long2ObjectOpenHashMap<>();
         Long2ObjectOpenHashMap<BlockState> canNotPlaceBlocks = new Long2ObjectOpenHashMap<>();
@@ -115,7 +123,7 @@ public class AutobuildHelper {
             var blockState = level.getBlockState(pos);
 
             var predicate = structureHelper.getPredicateFromPos(
-                    definition.getStructurePatterns().get(DEFAULT_STRUCTURE).get(),
+                    pattern,
                     entry.getKey(), controller.getFrontFacing(), controller.getUpwardsFacing(), isFlipped);
 
             cxt.updatePos(pos);

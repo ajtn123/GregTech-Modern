@@ -55,7 +55,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
-import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
 public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddInformation {
 
@@ -101,7 +100,8 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
             // TODO: Probably extract into helper function
             Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
             AbstractStructureHelper structureHelper = null;
-            IBlockPattern pattern = controller.getStructurePatterns().get(DEFAULT_STRUCTURE);
+            if (schemaInfo.getDefinition() != controller.getDefinition()) return InteractionResult.PASS;
+            IBlockPattern pattern = schemaInfo.selectedPattern();
             if (pattern instanceof BlockPattern blockPattern) {
                 Int2IntMap slices = new Int2IntArrayMap();
                 for (int i = 0; i < blockPattern.getSlices().length; i++) {
@@ -147,7 +147,7 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
                     level.setBlockAndUpdate(entry.getKey().offset(controllerOffset), entry.getValue().getBlockState());
                 }
             } else if (structureHelper != null) {
-                AutobuildHelper.autobuild(serverPlayer, context.getItemInHand(), controller.getDefinition(), controller,
+                AutobuildHelper.autobuild(serverPlayer, context.getItemInHand(), pattern, controller,
                         resultStructure, structureHelper, flipped);
             }
 

@@ -159,7 +159,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
             ItemStack selected = this.selectionInfo.stack();
             if (selected.isEmpty()) return null;
 
-            IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get("main").get();
+            IBlockPattern pattern = multiblockSchemaInfo.selectedPattern();
             if (pattern instanceof BlockPattern blockPattern) {
                 @SuppressWarnings("DataFlowIssue") // realistically it can't be null here
                 MultiPredicate predicate = this.multiblockSchemaInfo.getStructureHelper().getPredicateFromPos(
@@ -205,6 +205,33 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         List<Map.Entry<String, IBlockPattern>> patterns = multiblockDefinition.getStructurePatterns()
                 .entrySet().stream().map(e -> Map.entry(e.getKey(), e.getValue().get())).toList();
 
+        var alternatives = multiblockSchemaInfo.alternateLayouts();
+        var layoutOptions = new DynamicHandler();
+        java.util.function.Supplier<ListWidget<?, ?>> optionList = () -> new ListWidget<>()
+                .name("structure_patterns")
+                .widthRel(1f)
+                .coverChildrenHeight()
+                .children(patterns, e -> {
+                    Flow patternColumn = Flow.col()
+                            .coverChildren();
+                    Flow predicatesRow = Flow.row()
+                            .name("predicates")
+                            .height(20)
+                            .coverChildrenWidth();
+
+                    IBlockPattern current = e.getKey().equals(MultiblockControllerMachine.DEFAULT_STRUCTURE)
+                            ? multiblockSchemaInfo.selectedPattern() : e.getValue();
+                    if (current instanceof BlockPattern blockPattern) {
+                        createSliceSliders(patternColumn, blockPattern);
+                        createPredicateMenus(predicatesRow, blockPattern);
+                    } else if (current instanceof ExpandablePattern expandablePattern) {
+                        createConstraintSliders(patternColumn, expandablePattern);
+                    }
+
+                    patternColumn.child(predicatesRow);
+                    return patternColumn;
+                });
+        layoutOptions.widgetProvider(optionList::get);
         schemaRenderer.camera().setPosAndLookAt(0, 0, 0,
                 this.multiblockSchemaInfo.getMapSchema().getCenter());
         PredicateContext context = new PredicateContext(null);
@@ -219,7 +246,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                         ItemStack pickedItem = state.getCloneItemStack(
                                 this.getMultiblockSchemaInfo().getMapSchema().getLevel(), hit.getBlockPos(), false);
                         text.addFromItem(pickedItem);
-                        IBlockPattern value = patterns.get(0).getValue();
+                        IBlockPattern value = multiblockSchemaInfo.selectedPattern();
                         context.updateLevel(this.multiblockSchemaInfo.getMapSchema().getLevel());
                         context.updatePos(hit.getBlockPos());
                         MultiPredicate root = Objects.requireNonNull(this.multiblockSchemaInfo.getStructureHelper())
@@ -307,31 +334,36 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                             notifyWidgetHandlers();
                             return true;
                         }))
+                .childIf(!alternatives.isEmpty(), () -> new ButtonWidget<>()
+                        .left(64).size(31, 18)
+                        .overlay(new DynamicDrawable(() -> Text.dynamic(() -> Component.literal(
+                                (multiblockSchemaInfo.layoutIndex() + 1) + "/" + (alternatives.size() + 1))).asIcon()))
+                        .tooltip(t -> {
+                            int index = multiblockSchemaInfo.layoutIndex();
+                            t.addLine(index == 0 ? multiblockDefinition.getBlock().getName() :
+                                    Component.translatable(alternatives.get(index - 1).nameKey()));
+                        }).tooltipAutoUpdate(true)
+                        .onMousePressed((context1, button) -> {
+                            int step = button == InputConstants.MOUSE_BUTTON_RIGHT ? -1 : 1;
+                            multiblockSchemaInfo.selectLayout(Math.floorMod(
+                                    multiblockSchemaInfo.layoutIndex() + step, alternatives.size() + 1));
+                            selectionInfo = SelectionInfo.empty();
+                            yLevel = Integer.MAX_VALUE;
+                            refreshSchema();
+                            schemaRenderer.camera().setPosAndLookAt(0, 0, 0, multiblockSchemaInfo.getMapSchema().getCenter());
+                            layoutOptions.notifyUpdate();
+                            selectedBlockHandler.notifyUpdate();
+                            notifyWidgetHandlers();
+                            return true;
+                        }))
                 .child(Flow.col()
                         .name("main")
                         .coverChildren()
-                        .child(new ListWidget<>()
-                                .name("structure_patterns")
+                        .child(alternatives.isEmpty() ? optionList.get() : new DynamicWidget<>()
+                                .name("layout_options")
                                 .widthRel(1f)
                                 .coverChildrenHeight()
-                                .children(patterns, e -> {
-                                    Flow patternColumn = Flow.col()
-                                            .coverChildren();
-                                    Flow predicatesRow = Flow.row()
-                                            .name("predicates")
-                                            .height(20)
-                                            .coverChildrenWidth();
-
-                                    if (e.getValue() instanceof BlockPattern blockPattern) {
-                                        createSliceSliders(patternColumn, blockPattern);
-                                        createPredicateMenus(predicatesRow, blockPattern);
-                                    } else if (e.getValue() instanceof ExpandablePattern expandablePattern) {
-                                        createConstraintSliders(patternColumn, expandablePattern);
-                                    }
-
-                                    patternColumn.child(predicatesRow);
-                                    return patternColumn;
-                                }))
+                                .clientOnlyHandler(layoutOptions))
                         .child(Flow.row()
                                 .name("schema_widgets")
                                 .crossAxisAlignment(Alignment.CrossAxis.START)
