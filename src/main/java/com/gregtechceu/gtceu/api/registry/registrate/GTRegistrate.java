@@ -22,6 +22,7 @@ import com.gregtechceu.gtceu.client.renderer.cover.SimpleCoverRenderer;
 import com.gregtechceu.gtceu.core.mixins.registrate.AbstractRegistrateAccessor;
 import com.gregtechceu.gtceu.integration.recipeviewer.CategoryIcon;
 
+import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -40,12 +41,15 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.builders.Builder;
+import com.tterrag.registrate.builders.FluidBuilder;
 import com.tterrag.registrate.builders.NoConfigBuilder;
 import com.tterrag.registrate.util.OneTimeEventReceiver;
 import com.tterrag.registrate.util.entry.ItemEntry;
@@ -171,6 +175,26 @@ public class GTRegistrate extends AbstractRegistrate<GTRegistrate> {
             OneTimeEventReceiver.addModListener(this, GatherDataEvent.Client.class, this::onData);
         }
         return this;
+    }
+
+    /**
+     * Registrate 1.5.7's fluid() installs a one-shot model listener. NeoForge asks for fresh models on
+     * every resource reload. Start with the same builder and keep the model supplier on the mod bus.
+     * Resolve the client factory only once the fluid is registered on a physical client.
+     */
+    public <T extends BaseFlowingFluid> FluidBuilder<T, GTRegistrate> modeledFluid(
+            String name, FluidBuilder.FluidTypeFactory type, FluidBuilder.FluidFactory<T> factory,
+            Supplier<Supplier<FluidModel.Unbaked>> model) {
+        FluidBuilder<T, GTRegistrate> builder = entry(name,
+                callback -> FluidBuilder.create(this, this, name, callback, type, factory));
+        if (GTCEu.isClientSide()) {
+            builder.onRegister(fluid -> {
+                var unbaked = model.get();
+                getModEventBus().addListener((RegisterFluidModelsEvent event) ->
+                        event.register(unbaked.get(), fluid.getSource(), fluid.getFlowing()));
+            });
+        }
+        return builder;
     }
 
     /// Machine Builders

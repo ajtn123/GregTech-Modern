@@ -324,11 +324,11 @@ public class FluidBuilder {
         determineViscosity(material);
 
         // noinspection DataFlowIssue
-        var builder = registrate.fluid(this.name, this.still, this.flowing,
+        var builder = registrate.modeledFluid(this.name,
                 p -> makeFluidType(registrate, p, material, key),
-                (p) -> new GTFluid.Flowing(this.state, this.burnTime, p))
+                (p) -> new GTFluid.Flowing(this.state, this.burnTime, p),
+                () -> () -> makeFluidModel(material, key))
                 .source((p) -> new GTFluid.Source(this.state, this.burnTime, p))
-                .model(() -> () -> makeFluidModel(material, key))
                 .properties(this::setupFluidTypeProperties)
                 .fluidProperties(this::setupFluidProperties)
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop());
