@@ -50,6 +50,7 @@ import com.gregtechceu.gtceu.common.module.JumpBoostItemModule;
 import com.gregtechceu.gtceu.common.module.LiquidFuelJetpackModule;
 import com.gregtechceu.gtceu.common.module.MechanicalAssistModule;
 import com.gregtechceu.gtceu.common.network.packets.SPacketSendWorldID;
+import com.gregtechceu.gtceu.common.recipe.condition.DimensionCondition;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.loader.PostRegistryListener;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
@@ -84,7 +85,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
@@ -570,7 +570,7 @@ public class CommonEventListener {
                     Component.literal("" + pos.getZ()).withStyle(ChatFormatting.GOLD),
                     Component.translatable("gtceu.direction.tooltip." + target.side().getName())
                             .withStyle(ChatFormatting.DARK_PURPLE),
-                    Component.translatable(target.dimension().identifier().toLanguageKey(Level.TRANSLATION_PREFIX))
+                    DimensionCondition.getDimensionName(target.dimension()).copy()
                             .withStyle(ChatFormatting.DARK_PURPLE)));
         }
         if (!stack.has(GTDataComponents.RESEARCH_ITEM) && stack.has(GTDataComponents.DATA_COPY_POS)) {

@@ -25,6 +25,7 @@ import com.gregtechceu.gtceu.common.machine.multiblock.part.ParallelHatchPartMac
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
+import com.gregtechceu.gtceu.common.recipe.condition.DimensionCondition;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 
@@ -132,7 +133,7 @@ public class MultiblockControllerMachine extends MetaMachine {
         Component message = Component.translatable("gtceu.multiblock.invalid.message",
                 getDefinition().getBlock().getName().withStyle(ChatFormatting.YELLOW),
                 Component.literal(getBlockPos().toShortString()).withStyle(ChatFormatting.AQUA),
-                Component.literal(serverLevel.dimension().identifier().toString()).withStyle(ChatFormatting.GRAY));
+                DimensionCondition.getDimensionName(serverLevel.dimension()).copy().withStyle(ChatFormatting.GRAY));
         for (UUID uuid : owner.getMembers()) {
             ServerPlayer player = serverLevel.getServer().getPlayerList().getPlayer(uuid);
             if (player != null) player.sendSystemMessage(message);
