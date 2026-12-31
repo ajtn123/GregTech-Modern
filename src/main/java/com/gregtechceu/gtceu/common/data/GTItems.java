@@ -1920,7 +1920,6 @@ public class GTItems {
     // GTO: a turbine rotor with a protective or magical coating; the coating recipes come from GTOCore
     public static ItemEntry<ComponentItem> COATED_TURBINE_ROTOR = REGISTRATE
             .item("coated_turbine_rotor", ComponentItem::new)
-            .lang("%s Coated %s Turbine Rotor")
             .properties(p -> p.stacksTo(1))
             .transform(gtItemModel((ctx, prov) -> createTextureModel(ctx, prov, GTCEu.id("item/tools/turbine"))))
             .transform(itemTint(() -> IMaterialPartItem::getItemStackColor))

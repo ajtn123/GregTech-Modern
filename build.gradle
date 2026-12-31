@@ -73,6 +73,7 @@ apply from: 'gradle/scripts/jars.gradle'
 apply from: 'gradle/scripts/publishing.gradle'
 apply from: 'gradle/scripts/spotless.gradle'
 apply from: 'gradle/scripts/docs.gradle'
+apply from: 'gradle/localization.gradle'
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

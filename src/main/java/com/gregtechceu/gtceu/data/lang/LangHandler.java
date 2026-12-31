@@ -75,7 +75,6 @@ public class LangHandler {
         provider.add("gtceu.multiblock.page_switcher.io.export", "§4Outputs");
         provider.add("gtceu.multiblock.page_switcher.io.both", "§5Combined Inputs + Outputs");
 
-        provider.add("gtceu.autobuild.available_blocks", "Available for this build (inventory, cells and ME):");
         provider.add("gtceu.autobuild.ae_blocks", "The following blocks are in AE:");
         provider.add("gtceu.autobuild.placed_blocks", "The following blocks were placed:");
         provider.add("gtceu.autobuild.missing_blocks", "The following blocks are missing:");
@@ -330,15 +329,11 @@ public class LangHandler {
         provider.add("metaitem.tool.tooltip.rotor.efficiency", "Turbine Efficiency: §9%d%%");
         provider.add("metaitem.tool.tooltip.rotor.power", "Turbine Power: §9%d%%");
         // GTO: infinite spray can
-        provider.add("behaviour.infinite_spray_can.color", "Color: %s");
         provider.add("behaviour.infinite_spray_can.solvent", "Solvent");
-        provider.add("behaviour.infinite_spray_can.tooltip",
-                "§7Right-click a block to paint it. Sneak and right-click the air to choose a color, or sneak and scroll to cycle.");
         // GTO: coated turbine rotors, English from GTOCore
         provider.add("metaitem.tool.tooltip.rotor.coating_durability", "§aCoating Durability: %s / %s");
         provider.add("metaitem.tool.tooltip.rotor.coating", "Coating Material: %s");
         provider.add("metaitem.tool.tooltip.rotor.efficiency_formula", "§7Efficiency: %s");
-        provider.add("metaitem.tool.tooltip.rotor.power_formula", "§7Power: %s");
         provider.add("metaitem.tool.tooltip.rotor.coating.ench.unbreaking",
                 "Durability Enchantment Reduction: %s%%");
         provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.0", "§6Coating Mechanism:");
@@ -394,11 +389,7 @@ public class LangHandler {
         multilineLang(provider, "cover.id_filter.info",
                 "§bFilter by registry id§r: separate entries with commas / spaces, multiple allowed.\n" +
                         "Mod id only (§6minecraft§r) matches the whole mod; §6minecraft:iron§r matches ids starting with it; without a colon the path prefix works too (§6iron§r).");
-        provider.add("cover.nbt_filter.strict", "Exact Match");
         provider.add("cover.nbt_filter.slot.tooltip", "Put an item here to copy its data");
-        multilineLang(provider, "cover.nbt_filter.info",
-                "Matches the item's component data, written as SNBT, e.g. §6{\"minecraft:damage\":5}§r.\n" +
-                        "Off: the item must contain the written data. On: its data must be exactly equal.");
         provider.add("cover.durability_filter.min", "Min Durability %");
         provider.add("cover.durability_filter.max", "Max Durability %");
         provider.add("cover.durability_filter.reverse", "Outside Range");
@@ -524,7 +515,6 @@ public class LangHandler {
         provider.add("cover.machine_controller.control", "Controller Target");
         provider.add("cover.machine_controller.redstone", "Min Redstone Strength: %d");
         provider.add("cover.machine_controller.suspend_powerfail", "Prevent Power Failing:");
-        provider.add("cover.recipe_handler_control.status", "Recipe Handling: %s, Redstone: %s");
         provider.add("cover.recipe_handler_control.status.on", "Enabled");
         provider.add("cover.recipe_handler_control.status.off", "Disabled");
         provider.add("cover.recipe_handler_control.redstone_blocked", "Cut by Redstone");
@@ -547,10 +537,6 @@ public class LangHandler {
                 "Recipe Handling: Enabled. This hatch takes part in recipes; click to disable it.");
         provider.add("gtceu.machine.recipe_handling.disabled",
                 "Recipe Handling: Disabled. Recipes ignore this hatch: no matching, no consumption and no output. Automation keeps working; click to enable it.");
-        provider.add("gtceu.machine.recipe_lock.enabled",
-                "Recipe Lock: Enabled. The machine runs only the recipe it held when locked, or the next one it finds.");
-        provider.add("gtceu.machine.recipe_lock.disabled",
-                "Recipe Lock: Disabled. The machine runs any recipe its inputs match; click to lock it to one.");
         provider.add("gtceu.machine.anti_clog.enabled",
                 "Anti-Clog: Enabled. Each item occupies at most one input slot, so one ingredient cannot fill them all.");
         provider.add("gtceu.machine.anti_clog.disabled",
@@ -813,16 +799,6 @@ public class LangHandler {
         provider.add("behaviour.lighter.fluid.tooltip", "Can light things on fire with Butane or Propane");
         provider.add("behaviour.lighter.uses", "Remaining uses: %d");
         provider.add("behavior.toggle_energy_consumer.tooltip", "Use to toggle mode");
-        // GTO: Nano Saber I to IV
-        provider.add("behaviour.nano_saber.enabled", "%s: energy blade on");
-        provider.add("behaviour.nano_saber.disabled", "%s: energy blade off");
-        provider.add("behaviour.nano_saber.no_energy", " (no energy; it works once charged)");
-        provider.add("behaviour.nano_saber.state.on", "Energy blade: on");
-        provider.add("behaviour.nano_saber.state.off", "Energy blade: off");
-        provider.add("behaviour.nano_saber.state.no_energy", "Energy blade: on, but out of energy");
-        provider.add("behaviour.nano_saber.blade",
-                "Active blade: %s attack damage, %s-block reach, and %s of the target's max health after armor. Otherwise 30%% of the damage.");
-        provider.add("behaviour.nano_saber.drain", "Draws %s EU/t (%s) only while held in the main hand");
         provider.add("behaviour.hammer", "Turns on and off Muffling for Machines (by hitting them)");
         provider.add("behaviour.wrench", "Rotates Blocks on Rightclick");
         provider.add("behaviour.boor.by", "by %s");
@@ -1067,9 +1043,7 @@ public class LangHandler {
         provider.add("gtceu.recipe.scan_for_research", "Scan for Assembly Line");
         provider.add("gtceu.recipe.computation_per_tick", "Min. Computation: %s CWU/t");
         provider.add("gtceu.recipe.mana_input", "Mana input: %s");
-        provider.add("gtceu.recipe.mana_input_per_tick", "Mana input: %s/t");
         provider.add("gtceu.recipe.mana_output", "Mana output: %s");
-        provider.add("gtceu.recipe.mana_output_per_tick", "Mana output: %s/t");
         provider.add("gtceu.recipe.total_computation", "Computation: %s CWU");
         provider.add("gtceu.recipe.byproduct_tier", "Byproducts from %s§r+");
         provider.add("gtceu.fluid.click_to_fill",
@@ -1352,7 +1326,6 @@ public class LangHandler {
         provider.add("monitor.gui.title.config", "Config");
         provider.add("fluid.tile.lava", "Lava");
         provider.add("fluid.tile.water", "Water");
-        provider.add("key.category.gtceu.gtceu", "GTCEu");
         provider.add("gtceu.key.enable_night_vision", "Enable Night Vision");
         provider.add("gtceu.key.armor_hover", "Armor Hover Toggle");
         provider.add("gtceu.key.enable_jetpack", "Enable Jetpack");
@@ -1378,44 +1351,20 @@ public class LangHandler {
         provider.add("config.jade.plugin_gtceu.cable_info", "[GTCEu] Cable Info");
         provider.add("config.jade.plugin_gtceu.exhaust_vent_info", "[GTCEu] Exhaust Vent Info");
         provider.add("config.jade.plugin_gtceu.tick_time_info", "[GTCEu] Tick Time");
-        provider.add("gtceu.diagnosis.title", "Diagnostics");
-        provider.add("gtceu.diagnosis.ok", "No problems found");
         provider.add("gtceu.diagnosis.unformed", "The structure is not formed");
-        provider.add("gtceu.diagnosis.paused", "Paused: turn the machine back on to run");
-        provider.add("gtceu.diagnosis.waiting", "Waiting: the running recipe cannot continue");
         provider.add("gtceu.diagnosis.waiting.reason", "Waiting: %s");
-        provider.add("gtceu.diagnosis.cannot_start", "Cannot start a recipe: %s");
-        provider.add("gtceu.diagnosis.cannot_start.recipe", "Cannot start %s: %s");
-        provider.add("gtceu.diagnosis.maintenance", "Needs maintenance: %s problems");
-        provider.add("gtceu.diagnosis.muffler_blocked", "Muffler hatch at %s is blocked");
-        provider.add("gtceu.diagnosis.rotor_blocked", "Rotor holder at %s is blocked");
-        provider.add("gtceu.diagnosis.no_rotor", "A rotor holder has no rotor");
-        provider.add("gtceu.diagnosis.running", "Running: %s%%");
-        provider.add("gtceu.flow.title", "Flowchart");
         provider.add("gtceu.flow.inputs", "Inputs");
         provider.add("gtceu.flow.outputs", "Outputs");
         provider.add("gtceu.flow.energy_parts", "Energy");
         provider.add("gtceu.flow.none", "None");
         provider.add("gtceu.flow.more", "and %s more");
-        provider.add("gtceu.flow.items", "%s items in %s of %s slots");
-        provider.add("gtceu.flow.items.empty", "Empty, %s slots");
-        provider.add("gtceu.flow.fluid", "%s: %s / %s mB");
-        provider.add("gtceu.flow.fluid.empty", "Empty, %s mB");
         provider.add("gtceu.flow.energy", "%s / %s EU");
-        provider.add("gtceu.structure_preview.fly",
-                "Hover and use your movement keys to fly: jump and sneak go up and down, sprint goes faster. Drag to turn, scroll to zoom.");
         provider.add("gtceu.gui.part_positions.title", "Show Part Positions in World");
         provider.add("gtceu.gui.side_overview.title", "Sides");
-        provider.add("gtceu.gui.side_overview.top", "Top");
-        provider.add("gtceu.gui.side_overview.bottom", "Bottom");
         provider.add("gtceu.gui.side_overview.front", "Front");
         provider.add("gtceu.gui.side_overview.back", "Back");
         provider.add("gtceu.gui.side_overview.left", "Left");
         provider.add("gtceu.gui.side_overview.right", "Right");
-        provider.add("gtceu.gui.side_overview.side", "%s side (%s)");
-        provider.add("gtceu.gui.side_overview.front_no_output", "Outputs cannot face the front");
-        provider.add("gtceu.gui.side_overview.items", "Items: %s");
-        provider.add("gtceu.gui.side_overview.fluids", "Fluids: %s");
         provider.add("gtceu.gui.side_overview.mode.none", "No output");
         provider.add("gtceu.gui.side_overview.mode.output", "Output side");
         provider.add("gtceu.gui.side_overview.mode.auto", "Auto-output");
@@ -1430,14 +1379,6 @@ public class LangHandler {
         provider.add("gtceu.gui.side_overview.direction.west", "West");
         provider.add("gtceu.gui.side_overview.direction.up", "Up");
         provider.add("gtceu.gui.side_overview.direction.down", "Down");
-        provider.add("gtceu.gui.part_positions.hint", "Shows for 30 seconds where hatches, buses and other parts can go");
-        provider.add("gtceu.gui.part_positions.hide", "Click to hide the part positions");
-        provider.add("gtceu.gui.part_positions.legend",
-                "Green boxes: blocks a hatch, bus or other part can replace. Blue boxes: parts already placed.");
-        provider.add("gtceu.gui.part_positions.not_formed",
-                "The structure is not formed, so its part positions are unknown");
-        provider.add("gtceu.gui.part_positions.none", "This structure has no positions that take parts");
-        provider.add("gtceu.gui.part_positions.truncated", "Showing the %s positions nearest to you, of %s");
         provider.add("config.jade.plugin_gtceu.steam_boiler_info", "[GTCEu] Steam Boiler Info");
         provider.add("config.jade.plugin_gtceu.machine_mode", "[GTCEu] Machine Mode");
         provider.add("config.jade.plugin_gtceu.maintenance_info", "[GTCEu] Maintenance Info");
