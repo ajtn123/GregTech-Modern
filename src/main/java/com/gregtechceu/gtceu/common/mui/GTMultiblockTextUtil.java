@@ -45,6 +45,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -114,7 +115,7 @@ public class GTMultiblockTextUtil {
                                 return true;
                             })
                             .setEnabledIf(w -> fpos != controller.getBlockPos())
-                            .tooltip(r -> r.add("Highlight the missing predicate in world")));
+                            .tooltip(r -> r.add(Text.lang("gtceu.multiblock.show_error_pos.tooltip"))));
 
                     for (var error : listSyncHandler.getValue()) {
                         error.getPatternErrorUIModifier().apply(unformed);
@@ -277,10 +278,10 @@ public class GTMultiblockTextUtil {
 
         return Text.dynamic(() -> {
             int progress = (int) (progressPercent.getDoubleValue() * 100.f);
-            float current = (float) currentProgress.getDoubleValue() / 20.f;
-            float max = (float) maxProgress.getDoubleValue() / 20.f;
+            // two decimals are exact for ticks
             return Component.translatable("gtceu.multiblock.progress",
-                    String.format("%.2f", current), String.format("%.2f", max), progress);
+                    String.format(Locale.ROOT, "%,.2f", currentProgress.getIntValue() / 20.0),
+                    String.format(Locale.ROOT, "%,.2f", maxProgress.getIntValue() / 20.0), progress);
         })
                 .asWidget()
                 .setEnabledIf(widget -> isFormed.getBoolValue() && isActive.getBoolValue());
@@ -517,13 +518,13 @@ public class GTMultiblockTextUtil {
     public static TextWidget<?> addRecipeTypeField(WorkableMultiblockMachine rlMachine, PanelSyncManager syncManager) {
         StringSyncValue recipeTypeName = syncManager.getOrCreateSyncHandler("recipeTypeName", StringSyncValue.class,
                 () -> new StringSyncValue(
-                        () -> FormattingUtil.toEnglishName(rlMachine.getRecipeType().id.getPath())));
+                        () -> rlMachine.getRecipeType().getTranslationKey()));
 
         // No need to sync the rlMachine.getRecipeTypes().length > 1 condition because the recipe type array is the same
         // on client side.
         return Text
                 .dynamic(() -> Component.translatable("gtceu.gui.machinemode",
-                        Component.literal(recipeTypeName.getStringValue())
+                        Component.translatable(recipeTypeName.getStringValue())
                                 .withStyle(ChatFormatting.GOLD)))
                 .asWidget()
                 .tooltip((tooltip) -> tooltip.add(Component.translatable("gtceu.gui.machinemode.title")))
@@ -602,13 +603,13 @@ public class GTMultiblockTextUtil {
         // number of items output, but stored as a double. Used for accurate items/second display.
         double countD = 1;
         // number of items output which is actually displayed. Can be either a number, or a range.
-        Component displaycount;
+        MutableComponent displaycount;
         if (itemOutput.content() instanceof IntProviderIngredient provider) {
             rounded = true;
             stack = provider.getMaxSizeStack();
             displaycount = Component.translatable("gtceu.gui.content.range",
-                    provider.getCountProvider().minInclusive(),
-                    provider.getCountProvider().maxInclusive());
+                    FormattingUtil.formatNumbers(provider.getCountProvider().minInclusive()),
+                    FormattingUtil.formatNumbers(provider.getCountProvider().maxInclusive()));
             if (itemOutput.chance() < itemOutput.maxChance()) {
                 countD = countD * runs * itemOutput.chance() / itemOutput.maxChance();
             }
@@ -625,7 +626,7 @@ public class GTMultiblockTextUtil {
             }
             count = Math.max(1, (int) Math.round(countD));
             stack.setCount(count);
-            displaycount = Component.literal(String.valueOf(count));
+            displaycount = Component.literal(FormattingUtil.formatNumbers(rounded ? countD : count));
         }
         if (countD < maxDurationSec) {
             String key = "gtceu.multiblock.output_line." + (rounded ? "2" : "0");
@@ -638,8 +639,8 @@ public class GTMultiblockTextUtil {
                                     .tooltip(r -> r.addFromItem(stack)))
                             .child(
                                     Text.lang(
-                                            key, stack.getHoverName(), displaycount,
-                                            FormattingUtil.formatNumber2Places(maxDurationSec / countD))
+                                            key, stack.getHoverName(), displaycount.withStyle(ChatFormatting.YELLOW),
+                                            FormattingUtil.formatNumbers(maxDurationSec / countD))
                                             .asWidget()));
         } else {
             String key = "gtceu.multiblock.output_line." + (rounded ? "3" : "1");
@@ -652,8 +653,8 @@ public class GTMultiblockTextUtil {
                                     .tooltip(r -> r.addFromItem(stack)))
                             .child(
                                     Text.lang(
-                                            key, stack.getHoverName(), displaycount,
-                                            FormattingUtil.formatNumber2Places(countD / maxDurationSec))
+                                            key, stack.getHoverName(), displaycount.withStyle(ChatFormatting.YELLOW),
+                                            FormattingUtil.formatNumbers(countD / maxDurationSec))
                                             .asWidget()));
         }
     }
@@ -661,22 +662,20 @@ public class GTMultiblockTextUtil {
     public static Optional<Widget<?>> createFluidLineForOutput(Content fluidOutput, GTRecipe recipe) {
         int runs = recipe.getTotalRuns();
 
-        double maxDurationSec = (double) recipe.duration / 20.0;
-
         boolean rounded = false;
         FluidStack stack;
         // amount of fluid output by a non-ranged ingredient
         int amount = 0;
-        // amount of fluid output, but stored as a double. Used for accurate fluid/second display.
+        // amount of fluid output, but stored as a double. Used for accurate fluid/tick display.
         double amountD = 1;
         // amount of fluid output which is actually displayed. Can be either a number, or a range.
-        Component displaycount;
+        MutableComponent displaycount;
         if (fluidOutput.content() instanceof IntProviderFluidIngredient provider) {
             rounded = true;
             stack = provider.getMaxSizeStack();
-            displaycount = Component.translatable("gtceu.gui.content.range",
-                    provider.getCountProvider().minInclusive(),
-                    provider.getCountProvider().maxInclusive());
+            displaycount = Component.translatable("gtceu.gui.content.fluid_range",
+                    FormattingUtil.formatNumbers(provider.getCountProvider().minInclusive()),
+                    FormattingUtil.formatNumbers(provider.getCountProvider().maxInclusive()));
             if (fluidOutput.chance() < fluidOutput.maxChance()) {
                 amountD = amountD * runs * fluidOutput.chance() / fluidOutput.maxChance();
             }
@@ -693,35 +692,18 @@ public class GTMultiblockTextUtil {
             }
             amount = Math.max(1, (int) Math.round(amountD));
             stack.setAmount(amount);
-            displaycount = Component.literal(String.valueOf(amount));
+            displaycount = Component.literal(FormattingUtil.formatNumbers(rounded ? amountD : amount) + " mB");
         }
-        if (amountD < maxDurationSec) {
-            String key = "gtceu.multiblock.output_line." + (rounded ? "2" : "0");
-            return Optional.of(
-                    Flow.row()
-                            .coverChildrenHeight()
-                            .childPadding(2)
-                            .child(new FluidDrawable(stack).asWidget()
-                                    .size(16)
-                                    .tooltip(r -> r.add(stack.getHoverName())))
-                            .child(
-                                    Text.lang(
-                                            key, stack.getHoverName(), displaycount,
-                                            FormattingUtil.formatNumber2Places(maxDurationSec / amountD))
-                                            .asWidget()));
-        } else {
-            String key = "gtceu.multiblock.output_line." + (rounded ? "3" : "1");
-            return Optional.of(
-                    Flow.row()
-                            .coverChildrenHeight()
-                            .childPadding(2)
-                            .child(new FluidDrawable(stack).asWidget()
-                                    .size(16)
-                                    .tooltip(r -> r.add(stack.getHoverName())))
-                            .child(
-                                    Text.lang(key, stack.getHoverName(), displaycount,
-                                            FormattingUtil.formatNumber2Places(amountD / maxDurationSec))
-                                            .asWidget()));
-        }
+        String key = "gtceu.multiblock.output_line." + (rounded ? "fluid_average" : "fluid");
+        return Optional.of(
+                Flow.row()
+                        .coverChildrenHeight()
+                        .childPadding(2)
+                        .child(new FluidDrawable(stack).asWidget()
+                                .size(16)
+                                .tooltip(r -> r.add(stack.getHoverName())))
+                        .child(Text.lang(key, stack.getHoverName(), displaycount.withStyle(ChatFormatting.YELLOW),
+                                FormattingUtil.formatNumbers(amountD / recipe.duration))
+                                .asWidget()));
     }
 }

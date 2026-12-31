@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.api.multiblock.error;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 
 import com.mojang.serialization.MapCodec;
 
@@ -12,7 +13,7 @@ public class FilterMatchingError extends MismatchError<CleanroomType> {
 
     public FilterMatchingError(BlockPos pos, CleanroomType expected, CleanroomType actual) {
         super(pos, expected, actual);
-        valueToString(CleanroomType::getName);
+        valueToComponent(type -> Component.translatable(type.getTranslationKey()));
     }
 
     @Override

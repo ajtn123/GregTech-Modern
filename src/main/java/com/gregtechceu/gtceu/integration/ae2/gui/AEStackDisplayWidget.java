@@ -67,7 +67,7 @@ public class AEStackDisplayWidget extends Widget<AEStackDisplayWidget> {
             context.getGraphics().setComponentTooltipForNextFrame(
                     Minecraft.getInstance().font,
                     List.of(stack.what().getDisplayName(),
-                            Component.literal("x" + AEGuiHelper.formatAmountFull(stack.amount()))
+                            Component.literal(AEGuiHelper.formatAmountFull(stack))
                                     .withStyle(ChatFormatting.GRAY)),
                     context.getAbsMouseX(), context.getAbsMouseY());
         }

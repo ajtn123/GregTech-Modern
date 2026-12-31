@@ -43,6 +43,7 @@ public class LargeCombustionEngineMachine extends WorkableElectricMultiblockMach
 
     private static final FluidStack OXYGEN_STACK = GTMaterials.Oxygen.getFluid(1);
     private static final FluidStack LIQUID_OXYGEN_STACK = GTMaterials.Oxygen.getFluid(FluidStorageKeys.LIQUID, 4);
+    public static final int TICKS_PER_LUBRICANT = 72;
     private static final FluidStack LUBRICANT_STACK = GTMaterials.Lubricant.getFluid(1);
 
     @Getter
@@ -177,7 +178,7 @@ public class LargeCombustionEngineMachine extends WorkableElectricMultiblockMach
         boolean value = super.onWorking();
         // check lubricant
 
-        if (runningTimer % 72 == 0) {
+        if (runningTimer % TICKS_PER_LUBRICANT == 0) {
             // insufficient lubricant
             if (!RecipeHelper.handleRecipeIO(this, getLubricantRecipe(), IO.IN, this.recipeLogic.getChanceCaches())
                     .isSuccess()) {

@@ -14,7 +14,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import org.apache.commons.lang3.StringUtils;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
@@ -63,7 +62,7 @@ public class AutoOutputBlockProvider extends MachineTraitProvider<AutoOutputTrai
 
     private CompoundTag writeData(CompoundTag compoundTag, Direction direction, Level lvl, BlockPos pos,
                                   boolean allowInput, boolean auto) {
-        compoundTag.putString("direction", direction.getName());
+        compoundTag.putString("Direction", direction.getName());
         var key = BuiltInRegistries.BLOCK.getKey(lvl.getBlockState(pos).getBlock());
         compoundTag.putString("block", key.toString());
         compoundTag.putBoolean("allowInput", allowInput);
@@ -73,11 +72,12 @@ public class AutoOutputBlockProvider extends MachineTraitProvider<AutoOutputTrai
 
     private void addAutoOutputInfo(ITooltip iTooltip, BlockAccessor blockAccessor, CompoundTag compoundTag,
                                    String text) {
-        var direction = Direction.byName(compoundTag.getStringOr("direction", ""));
+        var direction = Direction.byName(compoundTag.getStringOr("Direction", ""));
         boolean allowInput = compoundTag.getBooleanOr("allowInput", false);
         boolean auto = compoundTag.getBooleanOr("auto", false);
         if (direction != null) {
-            iTooltip.add(Component.translatable(text, StringUtils.capitalize(direction.getName())));
+            iTooltip.add(Component.translatable(text,
+                    Component.translatable("gtceu.gui.side_overview.direction." + direction.getName())));
             if (blockAccessor.showDetails()) {
                 var block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(compoundTag.getStringOr("block", ""))).asItem()
                         .getDefaultInstance();
@@ -87,20 +87,19 @@ public class AutoOutputBlockProvider extends MachineTraitProvider<AutoOutputTrai
             }
 
             if (allowInput || auto) {
-                var component = Component.literal(" (");
+                var component = Component.empty();
                 if (auto) {
                     component.append(Component.translatable("gtceu.top.auto_output"));
                 }
 
                 if (allowInput && auto) {
-                    component.append("/");
+                    component.append(" · ");
                 }
 
                 if (allowInput) {
                     component.append(Component.translatable("gtceu.top.allow_output_input"));
                 }
-                component.append(")");
-                iTooltip.append(component);
+                iTooltip.append(Component.translatable("gtceu.universal.padded_parentheses", component));
             }
         }
     }

@@ -86,7 +86,7 @@ public class PlaceholderHandler {
     public static @Nullable ResourceKey<Placeholder> toId(String placeholder) {
         try {
             return ResourceKey.create(GTRegistries.Keys.PLACEHOLDER,
-                    GTCEu.id(FormattingUtil.toLowerCaseUnderscore(placeholder)));
+                    GTCEu.id(placeholder.replaceAll("(?<=[a-z0-9])(?=[A-Z])", "_").toLowerCase(Locale.ROOT)));
         } catch (IdentifierException e) {
             return null;
         }
@@ -108,7 +108,7 @@ public class PlaceholderHandler {
     public static MultiLineComponent processPlaceholders(String s, PlaceholderContext ctx) {
         if (ctx.level().isClientSide())
             GTCEu.LOGGER.warn("Placeholder processing is running on client instead of server!");
-        List<Exception> exceptions = new ArrayList<>();
+        List<PlaceholderException> exceptions = new ArrayList<>();
         boolean escape = false;
         boolean escapeNext = false;
         boolean literalEscape = false;
@@ -130,7 +130,9 @@ public class PlaceholderHandler {
             if (c == ']' && prev == '\'') {
                 singleEscapes--;
                 if (singleEscapes < 0) {
-                    exceptions.add(new UnexpectedBracketException());
+                    PlaceholderException exception = new UnexpectedBracketException();
+                    exception.setLineInfo(line, symbol);
+                    exceptions.add(exception);
                 }
                 symbol++;
                 stack.peek().getLast().append(c);
@@ -219,12 +221,13 @@ public class PlaceholderHandler {
         if (exceptions.isEmpty()) {
             MultiLineComponent out = stack.peek().stream().reduce(MultiLineComponent.empty(),
                     MultiLineComponent::append);
-            if (out.toString().length() > 16000) return MultiLineComponent.literal("Output too long");
+            if (out.toString().length() > 16000)
+                return MultiLineComponent.of(Component.translatable("gtceu.computer_monitor_cover.error.output_too_long"));
             return out;
         }
         MultiLineComponent out = MultiLineComponent.empty();
         exceptions.forEach(exception -> {
-            out.append(exception.getMessage());
+            out.append(exception.toComponent());
             out.appendNewline();
         });
         return out.withStyle(ChatFormatting.DARK_RED);
@@ -327,12 +330,12 @@ public class PlaceholderHandler {
                                 .excludeAreaInRecipeViewer()
                                 .fullHeight()
                                 .children(GTRegistries.PLACEHOLDERS.listElements()
-                                        .map(h -> h.key().identifier())
+                                        .map(h -> FormattingUtil.lowerUnderscoreToUpperCamel(h.key().identifier()
+                                                .getPath()))
                                         .sorted()
                                         .map(s -> (IWidget) Flow.row()
                                                 .coverChildren()
-                                                .child(new TextWidget<>(s.toString().replaceAll("gtceu:", ""))
-                                                        .center())
+                                                .child(new TextWidget<>(s).center())
                                                 .tooltip(new RichTooltip()
                                                         .addDrawableLines(LangHandler
                                                                 .getSingleOrMultiLang("gtceu.placeholder_info." + s)
@@ -408,7 +411,7 @@ public class PlaceholderHandler {
                                     unclosedSingleEscapes == 1 ?
                                             Component.translatable("gtceu.placeholder_editor.unclosed_escape") :
                                             Component.translatable("gtceu.placeholder_editor.unclosed_escapes",
-                                                    unclosedBrackets))));
+                                                    unclosedSingleEscapes))));
                 }
                 return Component.empty();
             }

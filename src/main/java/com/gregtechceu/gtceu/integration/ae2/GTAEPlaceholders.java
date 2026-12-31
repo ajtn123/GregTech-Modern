@@ -122,7 +122,7 @@ public class GTAEPlaceholders {
                 if (GTStringUtils.equals(args.get(0), "filter")) {
                     int slot = PlaceholderUtils.toInt(args.get(1));
                     try {
-                        PlaceholderUtils.checkRange("slot index", 1, 8, slot);
+                        PlaceholderUtils.checkRange("slot", 1, 8, slot);
                         if (ctx.itemStackHandler() == null) throw new NotSupportedException();
                         return MultiLineComponent.literal(countItems(
                                 Filters.loadItemFilter(ctx.itemStackHandler().getStackInSlot(slot - 1)), grid));
@@ -217,7 +217,8 @@ public class GTAEPlaceholders {
                                 return MultiLineComponent.literal(cpu.getCoProcessors());
                             else if (GTStringUtils.equals(args.get(2), "name"))
                                 return MultiLineComponent
-                                        .of(cpu.getName() == null ? Component.literal("Crafting CPU " + i) :
+                                        .of(cpu.getName() == null ?
+                                                Component.translatable("gui.ae2.CPUs").append(" #" + index) :
                                                 cpu.getName().copy());
                             else if (GTStringUtils.equals(args.get(2), "selectionMode"))
                                 return MultiLineComponent.literal(cpu.getSelectionMode().name());
@@ -234,7 +235,7 @@ public class GTAEPlaceholders {
                         }
                         i++;
                     }
-                    throw new OutOfRangeException("cpu number", 1, crafting.getCpus().size(), index);
+                    throw new OutOfRangeException("cpu", 1, crafting.getCpus().size(), index);
                 } // else if (GTStringUtils.equals(args.get(0), "request")) {} gonna implement that someday :)
                 throw new InvalidArgsException();
             }

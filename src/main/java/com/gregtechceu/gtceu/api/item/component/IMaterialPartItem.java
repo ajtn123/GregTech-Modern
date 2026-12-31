@@ -6,7 +6,9 @@ import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.client.color.GTItemTint;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -62,9 +64,12 @@ public interface IMaterialPartItem extends IItemComponent, IDurabilityBar, IAddI
         var maxDurability = getPartMaxDurability(stack);
         var damage = getPartDamage(stack);
         tooltipComponents
-                .add(Component.translatable("metaitem.tool.tooltip.durability", maxDurability - damage, maxDurability));
+                .add(Component.translatable("metaitem.tool.tooltip.durability",
+                        FormattingUtil.formatNumbers(maxDurability - damage),
+                        FormattingUtil.formatNumbers(maxDurability)).withStyle(ChatFormatting.GREEN));
         tooltipComponents
-                .add(Component.translatable("metaitem.tool.tooltip.primary_material", material.getLocalizedName()));
+                .add(Component.translatable("metaitem.tool.tooltip.primary_material", material.getLocalizedName())
+                        .withStyle(ChatFormatting.YELLOW));
     }
 
     static GTItemTint getItemStackColor() {

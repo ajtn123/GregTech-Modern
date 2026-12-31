@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.machine.feature.*;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.ChatFormatting;
@@ -205,8 +206,8 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
             tooltip.add(Component.translatable("behaviour.memory_card.tooltip.items_to_paste"));
 
             for (var item : items) {
-                tooltip.add(Component.literal("- " + item.getCount() + "x ").append(item.getDisplayName())
-                        .withStyle(ChatFormatting.DARK_GREEN));
+                tooltip.add(Component.literal("- " + FormattingUtil.formatNumbers(item.getCount()) + " × ")
+                        .append(item.getHoverName()).withStyle(ChatFormatting.DARK_GREEN));
             }
         }
     }

@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.common.network.packets.SPacketAutobuildHighlight;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.ChatFormatting;
@@ -225,8 +226,9 @@ public class AutobuildHelper {
             boolean first = true;
             for (var entry : blockList.entrySet()) {
                 if (entry.getValue() <= 0) continue;
-                if (!first) toPrint = toPrint.append(",\n");
-                toPrint = toPrint.append(entry.getValue() + "x ").append(GTUtil.itemName(entry.getKey()));
+                if (!first) toPrint = toPrint.append("\n");
+                toPrint = toPrint.append(FormattingUtil.formatNumbers(entry.getValue()) + " × ")
+                        .append(GTUtil.itemName(entry.getKey()));
                 first = false;
             }
             player.sendSystemMessage(toPrint);

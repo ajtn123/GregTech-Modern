@@ -15,7 +15,7 @@ import com.gregtechceu.gtceu.api.item.datacomponents.SimpleEnergyContent;
 import com.gregtechceu.gtceu.api.item.module.*;
 import com.gregtechceu.gtceu.api.item.module.ui.ItemModuleSettingsBuilder;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
-import com.gregtechceu.gtceu.utils.GTStringUtils;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.component.DataComponents;
@@ -129,8 +129,9 @@ public class BatteryItemModule extends CapabilityProviderItemModule<IElectricIte
                 case FEET -> hud.newLine(Component.translatable("module.gtceu.battery.hud.boots", displayName));
             }
         }
-        hud.newLine(Component.translatable("module.gtceu.battery.hud.info", electricItem.getCharge(),
-                electricItem.getMaxCharge()));
+        hud.newLine(Component.translatable("module.gtceu.battery.hud.info",
+                FormattingUtil.formatNumbers(electricItem.getCharge()),
+                FormattingUtil.formatNumbers(electricItem.getMaxCharge())));
     }
 
     @Override
@@ -140,7 +141,8 @@ public class BatteryItemModule extends CapabilityProviderItemModule<IElectricIte
         ItemModuleSettingsBuilder settings = super.getSettings(moduleContext, psm, id)
                 .progress(Text.lang("gui.gtceu.item_module.charge"),
                         () -> (double) electricItem.getCharge() / electricItem.getMaxCharge(),
-                        x -> GTStringUtils.formatInt((long) (x * electricItem.getMaxCharge())) + " EU");
+                        x -> FormattingUtil.formatNumbers(electricItem.getCharge()) + " / " +
+                                FormattingUtil.formatNumbers(electricItem.getMaxCharge()) + " EU");
         ItemStack stack = moduleContext.getAppliedTo();
         if (stack.getItem() instanceof ModularArmorItem armor && armor.getEquipmentSlot() == EquipmentSlot.CHEST) {
             settings.bool(Text.lang("gui.gtceu.armor_config.charge_inventory"),

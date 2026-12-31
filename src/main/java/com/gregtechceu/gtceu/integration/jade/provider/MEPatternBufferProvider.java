@@ -89,7 +89,7 @@ public class MEPatternBufferProvider extends MachineInfoProvider<MEPatternBuffer
                 Component text = Component.literal(" ")
                         .append(Component.literal(FormattingUtil.formatNumbers(count))
                                 .withStyle(ChatFormatting.DARK_PURPLE))
-                        .append(Component.literal("× ").withStyle(ChatFormatting.WHITE))
+                        .append(Component.literal(" × ").withStyle(ChatFormatting.WHITE))
                         .append(stack.getHoverName().copy().withStyle(ChatFormatting.GOLD));
                 iTooltip.append(text);
             }
@@ -104,7 +104,7 @@ public class MEPatternBufferProvider extends MachineInfoProvider<MEPatternBuffer
             if (!stack.isEmpty() && amount > 0) {
                 iTooltip.add(GTElementHelper.smallFluid(JadeFluidObject.of(stack.getFluid())));
                 Component text = Component.literal(" ")
-                        .append(Component.literal(FormattingUtil.formatBuckets(amount)))
+                        .append(Component.literal(FormattingUtil.formatNumbers(amount) + " mB"))
                         .withStyle(ChatFormatting.DARK_PURPLE)
                         .append(Component.literal(" ").withStyle(ChatFormatting.WHITE))
                         .append(stack.getHoverName().copy().withStyle(ChatFormatting.DARK_AQUA));

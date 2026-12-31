@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.item.module.ModuleData;
 import com.gregtechceu.gtceu.api.item.module.ui.ItemModuleSettingsBuilder;
 import com.gregtechceu.gtceu.common.item.armor.AdvancedJetpack;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -60,8 +61,10 @@ public class AdvancedJetpackModule extends JetpackModule {
 
     @Override
     public Component getInfo() {
-        return Component.translatable(getDescriptionLanguageKey(), JETPACK.getEnergyPerUse(),
-                Math.round(JETPACK.getEnergyPerUse() * JETPACK.getSprintEnergyModifier()));
+        // the energy used for sprinting is rounded in the same way
+        return Component.translatable(getDescriptionLanguageKey(),
+                FormattingUtil.formatNumbers(JETPACK.getEnergyPerUse()), FormattingUtil.formatNumbers(
+                        Math.round(JETPACK.getEnergyPerUse() * JETPACK.getSprintEnergyModifier())));
     }
 
     @Override

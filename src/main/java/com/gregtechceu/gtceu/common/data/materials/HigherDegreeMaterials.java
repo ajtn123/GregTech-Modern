@@ -173,6 +173,7 @@ public class HigherDegreeMaterials {
                 .cableProperties(GTValues.V[HV], 2, 1));
 
         RadAway = REGISTRATE.material("rad_away", builder -> builder
+                .lang("RadAway")
                 .dust()
                 .color(0xe3a1d7).secondaryColor(0x9845a3).iconSet(ROUGH)
                 .flags(DISABLE_DECOMPOSITION)

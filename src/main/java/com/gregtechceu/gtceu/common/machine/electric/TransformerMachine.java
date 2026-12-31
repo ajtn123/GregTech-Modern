@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.ClientFieldChangeListen
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -115,8 +116,10 @@ public class TransformerMachine extends TieredEnergyMachine implements IControll
             context.getPlayer().sendSystemMessage(Component.translatable(
                     isTransformUp() ? "gtceu.machine.transformer.message_transform_up" :
                             "gtceu.machine.transformer.message_transform_down",
-                    energyContainer.getInputVoltage(), energyContainer.getInputAmperage(),
-                    energyContainer.getOutputVoltage(), energyContainer.getOutputAmperage()));
+                    FormattingUtil.formatNumbers(energyContainer.getInputVoltage()),
+                    FormattingUtil.formatNumbers(energyContainer.getInputAmperage()),
+                    FormattingUtil.formatNumbers(energyContainer.getOutputVoltage()),
+                    FormattingUtil.formatNumbers(energyContainer.getOutputAmperage())));
         }
         return InteractionResult.CONSUME;
     }

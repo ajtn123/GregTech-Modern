@@ -8,8 +8,8 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.CleanroomMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 import lombok.Getter;
@@ -69,8 +69,8 @@ public class CleanroomLogic extends RecipeLogic implements IWorkable {
                         adjustCleanAmount(true);
                     }
 
-                    setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_in").append(": ")
-                            .append(EURecipeCapability.CAP.getName()));
+                    setWaiting(FormattingUtil.labeled("gtceu.recipe_logic.insufficient_in",
+                            EURecipeCapability.CAP.getName()));
                     return;
                 }
                 setStatus(Status.WORKING);

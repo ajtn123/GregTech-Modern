@@ -9,7 +9,9 @@ import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.ores.OreGenerationProvider;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
@@ -21,6 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
+import net.minecraft.world.level.levelgen.heightproviders.TrapezoidHeight;
 import net.minecraft.world.level.levelgen.heightproviders.UniformHeight;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -40,15 +43,15 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
 
     private final String nameLang;
     private final int weight;
-    private final @Nullable String range;
+    private final @Nullable Component range;
     private final @Nullable Set<ResourceKey<Level>> dimensionFilter;
-    private final @Nullable String veinYield;
-    private final @Nullable String depleted;
+    private final @Nullable Component veinYield;
+    private final @Nullable Component depleted;
     public final static int WIDTH = 120;
 
-    private OreVeinRecipeWidget(int width, int height, String nameLang, int weight, @Nullable String range,
-                                @Nullable Set<ResourceKey<Level>> dimensionFilter, @Nullable String veinYield,
-                                @Nullable String depleted) {
+    private OreVeinRecipeWidget(int width, int height, String nameLang, int weight, @Nullable Component range,
+                                @Nullable Set<ResourceKey<Level>> dimensionFilter, @Nullable Component veinYield,
+                                @Nullable Component depleted) {
         size(width, height);
         this.nameLang = nameLang;
         this.weight = weight;
@@ -70,18 +73,20 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
                 oreDefinition.dimensionFilter(), null, null);
 
         var items = getRawMaterialList(oreDefinition);
-        var chances = oreDefinition.veinGenerator().getAllChances();
+        // each generator uses its weights in its own way, so they are no chances
+        var weights = oreDefinition.veinGenerator().getAllChances();
         var hints = OreGenerationProvider.get().veinHints(oreDefinition);
         var grid = Flow.col().coverChildren();
         int columns = WIDTH / 18;
         for (int start = 0; start < items.size(); start += columns) {
             var row = Flow.row().coverChildren();
             for (int i = start; i < Math.min(start + columns, items.size()); i++) {
-                int chance = chances.getInt(i);
+                int oreWeight = weights.getInt(i);
                 var slot = RecipeViewerSlotWidget.create(ItemStack.class).value(items.get(i))
                         .recipeSlotRole(RecipeSlotRole.OUTPUT);
                 slot.tooltipBuilder(r -> {
-                    r.add(Text.lang("gtceu.jei.ore_vein_diagram.chance", chance));
+                    r.add(Text.lang("gtceu.jei.ore_vein_diagram.weight",
+                            FormattingUtil.formatNumbers(oreWeight)).style(ChatFormatting.YELLOW));
                     for (var line : hints) r.add(Text.str(line.getString()));
                 });
                 row.child(slot);
@@ -96,7 +101,8 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
                 veinYield(bedrockOre), depletion(bedrockOre));
 
         NonNullList<ItemStack> containedOresAsItemStacks = NonNullList.create();
-        IntList chances = bedrockOre.getAllChances();
+        IntList weights = bedrockOre.getAllChances();
+        int totalWeight = weights.intStream().sum();
         containedOresAsItemStacks.addAll(getRawMaterialList(bedrockOre));
 
         var slots = Flow.row().coverChildren();
@@ -104,8 +110,9 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
             RecipeViewerSlotWidget<ItemStack, ?> oreSlot = RecipeViewerSlotWidget.create(ItemStack.class)
                     .value(containedOresAsItemStacks.get(i))
                     .recipeSlotRole(RecipeSlotRole.OUTPUT);
-            int finalI = i;
-            oreSlot.tooltipBuilder(r -> r.add(Text.lang("gtceu.jei.ore_vein_diagram.chance", chances.getInt(finalI))));
+            String chance = FormattingUtil.formatChance(weights.getInt(i), totalWeight);
+            oreSlot.tooltipBuilder(r -> r.add(Text.lang("gtceu.jei.ore_vein_diagram.chance", chance)
+                    .withStyle(ChatFormatting.YELLOW)));
             slots.child(oreSlot);
         }
         drawUI(slots);
@@ -117,11 +124,12 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
                 .child(contentsRow.marginBottom(3))
                 .childIf(range != null,
                         () -> Text.lang("gtceu.jei.ore_vein_diagram.spawn_range").asWidget().marginBottom(1))
-                .childIf(range != null, () -> Text.str(Objects.requireNonNull(range)).asWidget().marginBottom(3))
-                .child(Text.lang("gtceu.jei.ore_vein_diagram.weight", weight).asWidget().marginBottom(3))
+                .childIf(range != null, () -> Text.of(Objects.requireNonNull(range)).asWidget().marginBottom(3))
+                .child(Text.lang("gtceu.jei.ore_vein_diagram.weight",
+                        FormattingUtil.formatNumbers(weight)).asWidget().marginBottom(3))
                 .childIf(veinYield != null,
-                        () -> Text.str(Objects.requireNonNull(veinYield)).asWidget().marginBottom(3))
-                .childIf(depleted != null, () -> Text.str(Objects.requireNonNull(depleted)).asWidget().marginBottom(3))
+                        () -> Text.of(Objects.requireNonNull(veinYield)).asWidget().marginBottom(3))
+                .childIf(depleted != null, () -> Text.of(Objects.requireNonNull(depleted)).asWidget().marginBottom(3))
                 .child(Text.lang("gtceu.jei.ore_vein_diagram.dimensions").asWidget());
 
         if (this.dimensionFilter != null) {
@@ -140,22 +148,35 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
             }
             col.child(row);
         } else {
-            col.child(Text.str("Any").asWidget());
+            col.child(Text.lang("gtceu.jei.ore_vein_diagram.any_dimension").asWidget());
         }
         child(col);
     }
 
-    private static String range(GTOreDefinition oreDefinition) {
+    private static Component range(GTOreDefinition oreDefinition) {
         HeightProvider height = oreDefinition.heightRange().height;
         if (height instanceof UniformHeight uniform) {
-            return anchorLabel(uniform.minInclusive) + " - " + anchorLabel(uniform.maxInclusive);
+            return range(uniform.minInclusive, uniform.maxInclusive);
+        } else if (height instanceof TrapezoidHeight trapezoid) {
+            return range(trapezoid.minInclusive, trapezoid.maxInclusive);
         }
-        return height.toString();
+        return Component.literal(height.toString());
     }
 
-    private static String anchorLabel(VerticalAnchor anchor) {
+    private static Component range(VerticalAnchor min, VerticalAnchor max) {
+        return Component.translatable("gtceu.jei.ore_vein_diagram.height_range", anchorLabel(min), anchorLabel(max));
+    }
+
+    private static Component anchorLabel(VerticalAnchor anchor) {
         // JEI can be open in another dimension. Relative anchors need their own generation context.
-        return anchor instanceof VerticalAnchor.Absolute absolute ? Integer.toString(absolute.y()) : anchor.toString();
+        return switch (anchor) {
+            case VerticalAnchor.Absolute absolute -> Component.literal(Integer.toString(absolute.y()));
+            case VerticalAnchor.AboveBottom bottom -> Component
+                    .translatable("gtceu.jei.ore_vein_diagram.above_bottom", bottom.offset());
+            case VerticalAnchor.BelowTop top -> Component
+                    .translatable("gtceu.jei.ore_vein_diagram.below_top", top.offset());
+            default -> Component.literal(anchor.toString());
+        };
     }
 
     public static List<ItemStack> getContainedOresAndBlocks(GTOreDefinition oreDefinition) {
@@ -209,26 +230,31 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
         return "gtceu.jei.bedrock_ore." + id.getPath();
     }
 
-    private static String veinYield(BedrockFluidDefinition fluidDefinition) {
-        int minYield = fluidDefinition.getMinimumYield();
-        int maxYield = fluidDefinition.getMaximumYield();
-        return String.format("%d - %dmB/s", minYield, maxYield);
+    // the drills work once every 20 ticks
+    private static Component veinYield(BedrockFluidDefinition fluidDefinition) {
+        return Component.translatable("gtceu.jei.bedrock_vein_diagram.yield",
+                yieldRange(fluidDefinition.getMinimumYield() / 20.0, fluidDefinition.getMaximumYield() / 20.0) +
+                        " mB/t");
     }
 
-    private static String depletion(BedrockFluidDefinition fluidDefinition) {
-        int depletion = fluidDefinition.getDepletedYield();
-        return String.format("%dmB/s", depletion);
+    private static Component depletion(BedrockFluidDefinition fluidDefinition) {
+        return Component.translatable("gtceu.jei.bedrock_vein_diagram.depleted",
+                FormattingUtil.formatNumbers(fluidDefinition.getDepletedYield() / 20.0) + " mB/t");
     }
 
-    private static String veinYield(BedrockOreDefinition oreDefinition) {
+    private static Component veinYield(BedrockOreDefinition oreDefinition) {
         IntProvider yieldProvider = oreDefinition.yield();
-        int minYield = yieldProvider.minInclusive();
-        int maxYield = yieldProvider.maxInclusive();
-        return String.format("%d - %d", minYield, maxYield);
+        return Component.translatable("gtceu.jei.bedrock_vein_diagram.yield",
+                yieldRange(yieldProvider.minInclusive(), yieldProvider.maxInclusive()) + "/s");
     }
 
-    private static String depletion(BedrockOreDefinition oreDefinition) {
-        int depletion = oreDefinition.depletedYield();
-        return String.format("%d", depletion);
+    private static Component depletion(BedrockOreDefinition oreDefinition) {
+        return Component.translatable("gtceu.jei.bedrock_vein_diagram.depleted",
+                FormattingUtil.formatNumbers(oreDefinition.depletedYield()) + "/s");
+    }
+
+    private static String yieldRange(double min, double max) {
+        String least = FormattingUtil.formatNumbers(min);
+        return min == max ? least : least + "–" + FormattingUtil.formatNumbers(max);
     }
 }

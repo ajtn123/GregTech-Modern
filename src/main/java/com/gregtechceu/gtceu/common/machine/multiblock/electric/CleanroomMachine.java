@@ -40,6 +40,7 @@ import com.gregtechceu.gtceu.common.machine.trait.CleanroomProviderTrait;
 import com.gregtechceu.gtceu.common.machine.trait.CleanroomReceiverTrait;
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.ChatFormatting;
@@ -466,8 +467,9 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
 
         widgets.add(Text.dynamic(() -> {
             String voltageName = GTValues.VNF[GTUtil.getFloorTierByVoltage(maxVoltage.getLongValue())];
-            return Component.translatable("gtceu.multiblock.max_energy_per_tick", maxVoltage.getLongValue(),
-                    voltageName);
+            var energy = Component.translatable("gtceu.recipe.eu.total",
+                    FormattingUtil.formatNumbers(maxVoltage.getLongValue())).withStyle(ChatFormatting.GREEN);
+            return Component.translatable("gtceu.multiblock.max_energy_per_tick", energy, voltageName);
         })
                 .asWidget()
                 .setEnabledIf((widget) -> isFormed.getBoolValue() && maxVoltage.getLongValue() > 0));
@@ -507,7 +509,8 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
                 .setEnabledIf((widget) -> isFormed.getBoolValue() && !cleanroomProviderTraitIsActive.getBoolValue()));
 
         widgets.add(Text.dynamic(
-                () -> Component.translatable("gtceu.multiblock.cleanroom.clean_amount", cleanAmount.getIntValue()))
+                () -> Component.translatable("gtceu.multiblock.cleanroom.clean_amount", cleanAmount.getIntValue())
+                        .withStyle(ChatFormatting.GREEN))
                 .asWidget()
                 .setEnabledIf((widget) -> isFormed.getBoolValue()));
 

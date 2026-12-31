@@ -27,6 +27,8 @@ import java.util.Collection;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
+
 @ParametersAreNonnullByDefault
 @NullMarked
 public class CreativeComputationProviderMachine extends MetaMachine
@@ -129,7 +131,7 @@ public class CreativeComputationProviderMachine extends MetaMachine
                                 .coverChildren()
                                 .child(
                                         Text.dynamic(() -> Text.lang("gtceu.creative.computation.average",
-                                                lastRequestedSyncCWU.getIntValue()))
+                                                formatNumbers(lastRequestedSyncCWU.getIntValue())))
                                                 .asWidget())));
     }
 }

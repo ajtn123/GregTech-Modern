@@ -174,7 +174,7 @@ public class GTGuiTheme {
          * Set whether progress bars should animate smoothly. Overrides global cfg.
          */
         public Builder smoothProgressBar(boolean smoothBar) {
-            theme.elementBuilder.add(b -> b.add("smoothProgressBar", smoothBar));
+            theme.elementBuilder.add(b -> b.add("Smooth Progress Bar", smoothBar));
             return this;
         }
 
@@ -182,7 +182,7 @@ public class GTGuiTheme {
          * Set the tooltip pos for this theme. Overrides global cfg.
          */
         public Builder tooltipPos(RichTooltip.Pos tooltipPos) {
-            theme.elementBuilder.add(b -> b.add("tooltipPos", tooltipPos.name()));
+            theme.elementBuilder.add(b -> b.add("Tooltip Position", tooltipPos.name()));
             return this;
         }
 

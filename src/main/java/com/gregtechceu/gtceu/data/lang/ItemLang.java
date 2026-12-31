@@ -21,6 +21,7 @@ public class ItemLang {
         for (GTToolType toolType : GTToolType.getTypes().values()) {
             provider.add(toolType.getUnlocalizedName(), toEnglishName(toolType.name));
         }
+        replace(provider, "item.gtceu.tool.lv_buzzsaw", "LV Buzzsaw");
 
         provider.add("tag_prefix.gtceu.plate.polymer", "%s Sheet");
         provider.add("tag_prefix.gtceu.foil.polymer", "Thin %s Sheet");
@@ -34,77 +35,77 @@ public class ItemLang {
     }
 
     private static void initItemNames(RegistrateLangProvider provider) {
-        replace(provider, "item.gtceu.tungsten_steel_fluid_cell", "%s Tungstensteel Cell");
+        replace(provider, "item.gtceu.tungsten_steel_fluid_cell", "%s Tungsten Steel Cell");
     }
 
     private static void initItemTooltips(RegistrateLangProvider provider) {
-        provider.add("item.gtceu.empty_mold.tooltip", "§7Raw Plate to make Molds and Extrude Shapes");
+        provider.add("item.gtceu.empty_mold.tooltip", "§7Raw plate for casting molds and extruder molds");
         provider.add("item.gtceu.nano_saber.tooltip", "§7Ryujin no ken wo kurae!");
-        provider.add("item.gtceu.plate_casting_mold.tooltip", "§7Mold for making Plates");
-        provider.add("item.gtceu.casing_casting_mold.tooltip", "§7Mold for making Item Casings");
-        provider.add("item.gtceu.gear_casting_mold.tooltip", "§7Mold for making Gears");
-        provider.add("item.gtceu.bottle_casting_mold.tooltip", "§7Mold for making Bottles");
-        provider.add("item.gtceu.ingot_casting_mold.tooltip", "§7Mold for making Ingots");
-        provider.add("item.gtceu.ball_casting_mold.tooltip", "§7Mold for making Balls");
-        provider.add("item.gtceu.tiny_pipe_casting_mold.tooltip", "§7Mold for making tiny Pipes");
-        provider.add("item.gtceu.small_pipe_casting_mold.tooltip", "§7Mold for making small Pipes");
-        provider.add("item.gtceu.normal_pipe_casting_mold.tooltip", "§7Mold for making Pipes");
-        provider.add("item.gtceu.large_pipe_casting_mold.tooltip", "§7Mold for making large Pipes");
-        provider.add("item.gtceu.huge_pipe_casting_mold.tooltip", "§7Mold for making full Block Pipes");
-        provider.add("item.gtceu.block_casting_mold.tooltip", "§7Mold for making Blocks");
-        provider.add("item.gtceu.nugget_casting_mold.tooltip", "§7Mold for making Nuggets");
-        provider.add("item.gtceu.cylinder_casting_mold.tooltip", "§7Mold for shaping Cylinders");
-        provider.add("item.gtceu.anvil_casting_mold.tooltip", "§7Mold for shaping Anvils");
+        provider.add("item.gtceu.plate_casting_mold.tooltip", "§7Mold for making plates");
+        provider.add("item.gtceu.casing_casting_mold.tooltip", "§7Mold for making item casings");
+        provider.add("item.gtceu.gear_casting_mold.tooltip", "§7Mold for making gears");
+        provider.add("item.gtceu.bottle_casting_mold.tooltip", "§7Mold for making bottles");
+        provider.add("item.gtceu.ingot_casting_mold.tooltip", "§7Mold for making ingots");
+        provider.add("item.gtceu.ball_casting_mold.tooltip", "§7Mold for making balls");
+        provider.add("item.gtceu.tiny_pipe_casting_mold.tooltip", "§7Mold for making tiny pipes");
+        provider.add("item.gtceu.small_pipe_casting_mold.tooltip", "§7Mold for making small pipes");
+        provider.add("item.gtceu.normal_pipe_casting_mold.tooltip", "§7Mold for making pipes");
+        provider.add("item.gtceu.large_pipe_casting_mold.tooltip", "§7Mold for making large pipes");
+        provider.add("item.gtceu.huge_pipe_casting_mold.tooltip", "§7Mold for making full block pipes");
+        provider.add("item.gtceu.block_casting_mold.tooltip", "§7Mold for making blocks");
+        provider.add("item.gtceu.nugget_casting_mold.tooltip", "§7Mold for making nuggets");
+        provider.add("item.gtceu.cylinder_casting_mold.tooltip", "§7Mold for shaping cylinders");
+        provider.add("item.gtceu.anvil_casting_mold.tooltip", "§7Mold for shaping anvils");
         provider.add("item.gtceu.name_casting_mold.tooltip",
-                "§7Mold for naming Items in the Forming Press (rename Mold with Anvil)");
-        provider.add("item.gtceu.small_gear_casting_mold.tooltip", "§7Mold for making small Gears");
-        provider.add("item.gtceu.rotor_casting_mold.tooltip", "§7Mold for making Rotors");
-        provider.add("item.gtceu.plate_extruder_mold.tooltip", "§7Extruder Shape for making Plates");
-        provider.add("item.gtceu.rod_extruder_mold.tooltip", "§7Extruder Shape for making Rods");
-        provider.add("item.gtceu.bolt_extruder_mold.tooltip", "§7Extruder Shape for making Bolts");
-        provider.add("item.gtceu.ring_extruder_mold.tooltip", "§7Extruder Shape for making Rings");
-        provider.add("item.gtceu.cell_extruder_mold.tooltip", "§7Extruder Shape for making Cells");
+                "§7Mold for naming items in the Forming Press (rename the mold with an anvil)");
+        provider.add("item.gtceu.small_gear_casting_mold.tooltip", "§7Mold for making small gears");
+        provider.add("item.gtceu.rotor_casting_mold.tooltip", "§7Mold for making rotors");
+        provider.add("item.gtceu.plate_extruder_mold.tooltip", "§7Extruder mold for making plates");
+        provider.add("item.gtceu.rod_extruder_mold.tooltip", "§7Extruder mold for making rods");
+        provider.add("item.gtceu.bolt_extruder_mold.tooltip", "§7Extruder mold for making bolts");
+        provider.add("item.gtceu.ring_extruder_mold.tooltip", "§7Extruder mold for making rings");
+        provider.add("item.gtceu.cell_extruder_mold.tooltip", "§7Extruder mold for making cells");
         provider.add("item.gtceu.ingot_extruder_mold.tooltip",
-                "§7Extruder Shape for, wait, can't we just use a Furnace?");
-        provider.add("item.gtceu.wire_extruder_mold.tooltip", "§7Extruder Shape for making Wires");
-        provider.add("item.gtceu.casing_extruder_mold.tooltip", "§7Extruder Shape for making Item Casings");
-        provider.add("item.gtceu.tiny_pipe_extruder_mold.tooltip", "§7Extruder Shape for making tiny Pipes");
-        provider.add("item.gtceu.small_pipe_extruder_mold.tooltip", "§7Extruder Shape for making small Pipes");
-        provider.add("item.gtceu.normal_pipe_extruder_mold.tooltip", "§7Extruder Shape for making Pipes");
-        provider.add("item.gtceu.large_pipe_extruder_mold.tooltip", "§7Extruder Shape for making large Pipes");
-        provider.add("item.gtceu.huge_pipe_extruder_mold.tooltip", "§7Extruder Shape for making full Block Pipes");
-        provider.add("item.gtceu.block_extruder_mold.tooltip", "§7Extruder Shape for making Blocks");
-        provider.add("item.gtceu.sword_extruder_mold.tooltip", "§7Extruder Shape for making Swords");
-        provider.add("item.gtceu.pickaxe_extruder_mold.tooltip", "§7Extruder Shape for making Pickaxes");
-        provider.add("item.gtceu.shovel_extruder_mold.tooltip", "§7Extruder Shape for making Shovels");
-        provider.add("item.gtceu.axe_extruder_mold.tooltip", "§7Extruder Shape for making Axes");
-        provider.add("item.gtceu.hoe_extruder_mold.tooltip", "§7Extruder Shape for making Hoes");
-        provider.add("item.gtceu.hammer_extruder_mold.tooltip", "§7Extruder Shape for making Hammers");
-        provider.add("item.gtceu.file_extruder_mold.tooltip", "§7Extruder Shape for making Files");
-        provider.add("item.gtceu.saw_extruder_mold.tooltip", "§7Extruder Shape for making Saws");
-        provider.add("item.gtceu.gear_extruder_mold.tooltip", "§7Extruder Shape for making Gears");
-        provider.add("item.gtceu.bottle_extruder_mold.tooltip", "§7Extruder Shape for making Bottles");
-        provider.add("item.gtceu.small_gear_extruder_mold.tooltip", "§7Extruder Shape for making Small Gears");
-        provider.add("item.gtceu.foil_extruder_mold.tooltip", "§7Extruder Shape for making Foils from Non-Metals");
-        provider.add("item.gtceu.long_rod_extruder_mold.tooltip", "§7Extruder Shape for making Long Rods"); // unused
-        provider.add("item.gtceu.rotor_extruder_mold.tooltip", "§7Extruder Shape for making Rotors");
+                "§7Extruder Mold for… wait, can't we just use a furnace?");
+        provider.add("item.gtceu.wire_extruder_mold.tooltip", "§7Extruder mold for making wires");
+        provider.add("item.gtceu.casing_extruder_mold.tooltip", "§7Extruder mold for making item casings");
+        provider.add("item.gtceu.tiny_pipe_extruder_mold.tooltip", "§7Extruder mold for making tiny pipes");
+        provider.add("item.gtceu.small_pipe_extruder_mold.tooltip", "§7Extruder mold for making small pipes");
+        provider.add("item.gtceu.normal_pipe_extruder_mold.tooltip", "§7Extruder mold for making pipes");
+        provider.add("item.gtceu.large_pipe_extruder_mold.tooltip", "§7Extruder mold for making large pipes");
+        provider.add("item.gtceu.huge_pipe_extruder_mold.tooltip", "§7Extruder mold for making full block pipes");
+        provider.add("item.gtceu.block_extruder_mold.tooltip", "§7Extruder mold for making blocks");
+        provider.add("item.gtceu.sword_extruder_mold.tooltip", "§7Extruder mold for making swords");
+        provider.add("item.gtceu.pickaxe_extruder_mold.tooltip", "§7Extruder mold for making pickaxes");
+        provider.add("item.gtceu.shovel_extruder_mold.tooltip", "§7Extruder mold for making shovels");
+        provider.add("item.gtceu.axe_extruder_mold.tooltip", "§7Extruder mold for making axes");
+        provider.add("item.gtceu.hoe_extruder_mold.tooltip", "§7Extruder mold for making hoes");
+        provider.add("item.gtceu.hammer_extruder_mold.tooltip", "§7Extruder mold for making hammers");
+        provider.add("item.gtceu.file_extruder_mold.tooltip", "§7Extruder mold for making files");
+        provider.add("item.gtceu.saw_extruder_mold.tooltip", "§7Extruder mold for making saws");
+        provider.add("item.gtceu.gear_extruder_mold.tooltip", "§7Extruder mold for making gears");
+        provider.add("item.gtceu.bottle_extruder_mold.tooltip", "§7Extruder mold for making bottles");
+        provider.add("item.gtceu.small_gear_extruder_mold.tooltip", "§7Extruder mold for making small gears");
+        provider.add("item.gtceu.foil_extruder_mold.tooltip", "§7Extruder mold for making foils from non-metals");
+        provider.add("item.gtceu.long_rod_extruder_mold.tooltip", "§7Extruder mold for making long rods"); // unused
+        provider.add("item.gtceu.rotor_extruder_mold.tooltip", "§7Extruder mold for making rotors");
         provider.add("item.gtceu.empty_spray_can.tooltip", "§7Can be filled with sprays of various colors");
         provider.add("fluid_cell.empty", "Empty");
-        provider.add("item.gtceu.tool.matchbox.tooltip", "§7This is not a Car");
+        provider.add("item.gtceu.tool.matchbox.tooltip", "§7This is not a car");
         provider.add("item.gtceu.tool.lighter.platinum.tooltip", "§7A known Prank Master is engraved on it");
-        provider.add("item.gtceu.lv_battery_hull.tooltip", "§7An empty LV Battery Hull");
+        provider.add("item.gtceu.lv_battery_hull.tooltip", "§7An empty §7LV §7Battery Hull");
         provider.add("item.gtceu.mv_battery_hull.tooltip", "§7An empty §bMV §7Battery Hull");
         provider.add("item.gtceu.hv_battery_hull.tooltip", "§7An empty §6HV §7Battery Hull");
         provider.add("item.gtceu.ev_battery_hull.tooltip", "§7An empty §5EV §7Battery Hull");
-        provider.add("item.gtceu.iv_battery_hull.tooltip", "§7An empty §1IV §7Battery Hull");
+        provider.add("item.gtceu.iv_battery_hull.tooltip", "§7An empty §9IV §7Battery Hull");
         provider.add("item.gtceu.luv_battery_hull.tooltip", "§7An empty §dLuV §7Battery Hull");
-        provider.add("item.gtceu.zpm_battery_hull.tooltip", "§7An empty §fZPM §7Battery Hull");
+        provider.add("item.gtceu.zpm_battery_hull.tooltip", "§7An empty §cZPM §7Battery Hull");
         provider.add("item.gtceu.uv_battery_hull.tooltip", "§7An empty §3UV §7Battery Hull");
-        provider.add("item.gtceu.battery.charge_time", "§aHolds %s %s of Power (%s)");
-        provider.add("item.gtceu.battery.charge_detailed", "%s/%s EU§7 - Tier %s §7(%s/%s %s remaining§7)");
-        provider.add("item.gtceu.battery.charge_unit.second", "seconds");
-        provider.add("item.gtceu.battery.charge_unit.minute", "minutes");
-        provider.add("item.gtceu.battery.charge_unit.hour", "hours");
+        provider.add("item.gtceu.battery.charge_time", "§aHolds %s %s of power (%s)");
+        provider.add("item.gtceu.battery.charge_detailed", "%s / %s EU§7 · Tier: %s§7 (%s / %s %s remaining)");
+        provider.add("item.gtceu.battery.charge_unit.second", "s");
+        provider.add("item.gtceu.battery.charge_unit.minute", "min");
+        provider.add("item.gtceu.battery.charge_unit.hour", "h");
         provider.add("item.gtceu.ulv_tantalum_battery.tooltip", "§7Reusable Battery");
         provider.add("item.gtceu.lv_cadmium_battery.tooltip", "§7Reusable Battery");
         provider.add("item.gtceu.lv_lithium_battery.tooltip", "§7Reusable Battery");
@@ -127,14 +128,14 @@ public class ItemLang {
         provider.add("item.gtceu.energy_module.tooltip", "§7Reusable Battery");
         provider.add("item.gtceu.energy_cluster.tooltip", "§7Reusable Battery");
         provider.add("item.gtceu.max_battery.tooltip", "§7Fill this to win Minecraft");
-        provider.add("item.gtceu.electric.pump.tooltip", "§7Transfers §fFluids§7 at specific rates as §fCover§7.");
-        provider.add("item.gtceu.fluid.regulator.tooltip", "§7Limits §fFluids§7 to specific quantities as §fCover§7.");
-        provider.add("item.gtceu.conveyor.module.tooltip", "§7Transfers §fItems§7 at specific rates as §fCover§7.");
-        provider.add("item.gtceu.robot.arm.tooltip", "§7Limits §fItems§7 to specific quantities as §fCover§7.");
-        provider.add("item.gtceu.data_stick.tooltip", "§7A Low Capacity Data Storage");
-        provider.add("item.gtceu.data_orb.tooltip", "§7A High Capacity Data Storage");
+        provider.add("item.gtceu.electric.pump.tooltip", "§7As a §fcover§7, transfers §ffluids§7 at a specific rate");
+        provider.add("item.gtceu.fluid.regulator.tooltip", "§7As a §fcover§7, limits §ffluids§7 to specific quantities");
+        provider.add("item.gtceu.conveyor.module.tooltip", "§7As a §fcover§7, transfers §fitems§7 at a specific rate");
+        provider.add("item.gtceu.robot.arm.tooltip", "§7As a §fcover§7, limits §fitems§7 to specific quantities");
+        provider.add("item.gtceu.data_stick.tooltip", "§7Low-capacity data storage");
+        provider.add("item.gtceu.data_orb.tooltip", "§7High-capacity data storage");
         multilineLang(provider, "item.gtceu.programmed_circuit.tooltip",
-                "Use to open configuration GUI\nShift-Right-Click on a machine\nwith a circuit slot to set it to\nthis circuit's value.");
+                "Right-click to open its settings\nSneak-right-click a machine\nwith a circuit slot to set it to\nthis circuit's value.");
         provider.add("item.gtceu.circuit.integrated.gui", "§7Programmed Circuit Configuration");
         // multilineLang(provider, "item.gtceu.circuit.integrated.jei_description", "JEI is only showing recipes for the
         // given configuration.\n\nYou can select a configuration in the Programmed Circuit configuration tab.");
@@ -162,7 +163,7 @@ public class ItemLang {
         provider.add("item.gtceu.multilayer_fiber_reinforced_printed_circuit_board.tooltip",
                 "§7An Elite Circuit Board");
         provider.add("item.gtceu.wetware_printed_circuit_board.tooltip", "§7The Board that keeps life");
-        multilineLang(provider, "item.gtceu.vacuum_tube.tooltip", "§7Technically a Diode\n§cULV-Tier");
+        multilineLang(provider, "item.gtceu.vacuum_tube.tooltip", "§7Technically a Diode\n§cULV-Tier Circuit");
         provider.add("item.gtceu.diode.tooltip", "§7Basic Electronic Component");
         provider.add("item.gtceu.resistor.tooltip", "§7Basic Electronic Component");
         provider.add("item.gtceu.transistor.tooltip", "§7Basic Electronic Component");
@@ -267,69 +268,69 @@ public class ItemLang {
                 "§7The best Man has ever seen\n§4UHV-Tier Circuit");
         provider.add("item.gtceu.stem_cells.tooltip", "§7Raw Intelligence");
         provider.add("item.gtceu.neuro_processing_unit.tooltip", "§7Neuro CPU");
-        provider.add("item.gtceu.petri_dish.tooltip", "§7For cultivating Cells");
+        provider.add("item.gtceu.petri_dish.tooltip", "§7For cultivating cells");
         provider.add("item.gtceu.neutron_reflector.tooltip", "§7Indestructible");
         provider.add("item.gtceu.duct_tape.tooltip", "§7If you can't fix it with this, use more of it!");
         provider.add("item.gtceu.quantum_eye.tooltip", "§7Improved Ender Eye");
         provider.add("item.gtceu.quantum_star.tooltip", "§7Improved Nether Star");
         provider.add("item.gtceu.gravi_star.tooltip", "§7Ultimate Nether Star");
         multilineLang(provider, "item.gtceu.item_filter.tooltip",
-                "§7Filters §fItem§7 I/O as §fCover§7.\nCan be used as a §fConveyor Module§7 and §fRobotic Arm§7 upgrade.");
+                "§7As a §fcover§7, filters the input and output of §fitems§7\n§7Also works in a §fConveyor Module§7 or a §fRobot Arm§7");
         multilineLang(provider, "item.gtceu.item_tag_filter.tooltip",
-                "§7Filters §fItem§7 I/O with §fItem Tags§7 as §fCover§7.\nCan be used as a §fConveyor Module§7 and §fRobotic Arm§7 upgrade.");
+                "§7As a §fcover§7, filters the input and output of §fitems§7 by §fitem tag§7\n§7Also works in a §fConveyor Module§7 or a §fRobot Arm§7");
         multilineLang(provider, "item.gtceu.tag_filter.tooltip",
-                "§7Filters §fItem§7 I/O with §fTag§7 as §fCover§7.\nCan be used as a §fConveyor Module§7 and §fRobotic Arm§7 upgrade.");
+                "§7As a §fcover§7, filters the input and output of §fitems§7 by §ftag§7\n§7Also works in a §fConveyor Module§7 or a §fRobot Arm§7");
         multilineLang(provider, "item.gtceu.fluid_filter.tooltip",
-                "§7Filters §fFluid§7 I/O as §fCover§7.\nCan be used as an §fElectric Pump§7 and §fFluid Regulator§7 upgrade.");
+                "§7As a §fcover§7, filters the input and output of §ffluids§7\n§7Also works in an §fElectric Pump§7 or a §fFluid Regulator§7");
         multilineLang(provider, "item.gtceu.fluid_tag_filter.tooltip",
-                "§7Filters §fFluid§7 I/O with §fFluid Tags§7 as §fCover§7.\nCan be used as an §fElectric Pump§7 and §fFluid Regulator§7 upgrade.");
+                "§7As a §fcover§7, filters the input and output of §ffluids§7 by §ffluid tag§7\n§7Also works in an §fElectric Pump§7 or a §fFluid Regulator§7");
         multilineLang(provider, "item.gtceu.smart_item_filter.tooltip",
-                "§7Filters §fItem§7 I/O with §fMachine Recipes§7 as §fCover§7.\nCan be used as a §fConveyor Module§7 and §fRobotic Arm§7 upgrade.");
-        provider.add("item.gtceu.machine_controller.tooltip", "§7Turns Machines §fON/OFF§7 as §fCover§7.");
+                "§7As a §fcover§7, filters the input and output of §fitems§7 by §fmachine recipe§7\n§7Also works in a §fConveyor Module§7 or a §fRobot Arm§7");
+        provider.add("item.gtceu.machine_controller.tooltip", "§7As a §fcover§7, turns the machine §fon or off§7");
         provider.add("item.gtceu.activity_detector_cover.tooltip",
-                "§7Gives out §fActivity Status§7 as Redstone as §fCover§7.");
+                "§7As a §fcover§7, emits a redstone signal based on the §fmachine's activity§7");
         provider.add("item.gtceu.advanced_activity_detector_cover.tooltip",
-                "§7Gives out §fMachine Progress§7 as Redstone as §fCover§7.");
+                "§7As a §fcover§7, emits a redstone signal based on the §fmachine's progress§7");
         provider.add("item.gtceu.fluid_detector_cover.tooltip",
-                "§7Gives out §fFluid Amount§7 as Redstone as §fCover§7.");
+                "§7As a §fcover§7, emits a redstone signal based on the §fstored fluid§7");
         provider.add("item.gtceu.advanced_fluid_detector_cover.tooltip",
-                "§7Gives §fRS-Latch§7 controlled §fFluid Storage Status§7 as Redstone as §fCover§7.");
-        provider.add("item.gtceu.item_detector_cover.tooltip", "§7Gives out §fItem Amount§7 as Redstone as §fCover§7.");
+                "§7As a §fcover§7, emits a redstone signal based on the §fstored fluid§7 through an §fRS latch§7");
+        provider.add("item.gtceu.item_detector_cover.tooltip", "§7As a §fcover§7, emits a redstone signal based on the §fstored items§7");
         provider.add("item.gtceu.advanced_item_detector_cover.tooltip",
-                "§7Gives §fRS-Latch§7 controlled §fItem Storage Status§7 as Redstone as §fCover§7.");
+                "§7As a §fcover§7, emits a redstone signal based on the §fstored items§7 through an §fRS latch§7");
         provider.add("item.gtceu.energy_detector_cover.tooltip",
-                "§7Gives out §fEnergy Amount§7 as Redstone as §fCover§7.");
+                "§7As a §fcover§7, emits a redstone signal based on the §fstored energy§7");
         provider.add("item.gtceu.advanced_energy_detector_cover.tooltip",
-                "§7Gives §fRS-Latch§7 controlled §fEnergy Status§7 as Redstone as §fCover§7.");
+                "§7As a §fcover§7, emits a redstone signal based on the §fstored energy§7 through an §fRS latch§7");
         multilineLang(provider, "item.gtceu.fluid_voiding_cover.tooltip",
-                "§7Voids §fFluids§7 as §fCover§7.\nActivate with §fSoft Mallet§7 after placement.");
+                "§7As a §fcover§7, voids §ffluids§7\n§7Activate it with a §fSoft Mallet§7 after placing it");
         multilineLang(provider, "item.gtceu.advanced_fluid_voiding_cover.tooltip",
-                "§7Voids §fFluids§7 with amount control as §fCover§7.\nActivate with §fSoft Mallet§7 after placement.");
+                "§7As a §fcover§7, voids §ffluids§7 with amount control\n§7Activate it with a §fSoft Mallet§7 after placing it");
         multilineLang(provider, "item.gtceu.item_voiding_cover.tooltip",
-                "§7Voids §fItems§7 as §fCover§7.\nActivate with §fSoft Mallet§7 after placement.");
+                "§7As a §fcover§7, voids §fitems§7\n§7Activate it with a §fSoft Mallet§7 after placing it");
         multilineLang(provider, "item.gtceu.advanced_item_voiding_cover.tooltip",
-                "§7Voids §fItems§7 with amount control as §fCover§7.\nActivate with §fSoft Mallet§7 after placement.");
+                "§7As a §fcover§7, voids §fitems§7 with amount control\n§7Activate it with a §fSoft Mallet§7 after placing it");
         multilineLang(provider, "item.gtceu.facade_cover.tooltip",
-                "§7Decorative Outfit §fCover§7.\n§7Crafted using an Iron Plate and any block");
-        provider.add("item.gtceu.computer_monitor_cover.tooltip", "§7Displays §fData§7 as §fCover§7.");
+                "§7A decorative §fcover§7\n§7Crafted from an iron plate and any block");
+        provider.add("item.gtceu.computer_monitor_cover.tooltip", "§7As a §fcover§7, displays §fdata§7");
         provider.add("item.gtceu.shutter_module_cover.tooltip",
-                "§fBlocks Transfer§7 through attached Side as §fCover§7.");
+                "§7As a §fcover§7, §fblocks any transfer§7 through its side");
         multilineLang(provider, "item.gtceu.solar_panel.tooltip",
-                "§7May the Sun be with you.\nProduces §fEnergy§7 from the §eSun§7 as §fCover§7.");
+                "§7May the Sun be with you.\n§7As a §fcover§7, produces §fenergy§7 from §esunlight§7");
         provider.add("item.gtceu.infinite_water_cover.tooltip",
-                "§7Fills attached containers with §9Water§7 as §fCover§7.");
+                "§7As a §fcover§7, fills the attached container with §9water§7");
         provider.add("item.gtceu.ender_fluid_link_cover.tooltip",
-                "§7Transports §fFluids§7 with a §fWireless §dEnder§f Connection§7 as §fCover§7.");
+                "§7As a §fcover§7, transfers §ffluids§7 through a §fwireless §dEnder§f connection§7");
         provider.add("item.gtceu.gelled_toluene.tooltip", "§7Raw Explosive");
         provider.add("item.gtceu.bottle.purple.drink.tooltip",
                 "§7How about Lemonade. Or some Ice Tea? I got Purple Drink!");
         multilineLang(provider, "item.gtceu.foam_sprayer.tooltip",
-                "§7Sprays Construction Foam\nUse on a frame to foam connected frames\nFoam can be colored");
-        provider.add("item.gtceu.firebrick.tooltip", "§7Heat resistant");
+                "§7Sprays construction foam\nUse on a frame to foam connected frames\nFoam can be colored");
+        provider.add("item.gtceu.firebrick.tooltip", "§7Heat-resistant");
         provider.add("item.gtceu.basic_tape.tooltip",
                 "§7Not strong enough for mechanical issues\nCan be used to pick up crates without dropping their items");
         provider.add("item.gtceu.terminal.tooltip",
-                "Shift + R-Click on a controller to automatically build the multiblock");
+                "Sneak-right-click a controller to build the multiblock automatically");
 
         provider.add("item.gtceu.sus_record.desc", "sussy!");
     }

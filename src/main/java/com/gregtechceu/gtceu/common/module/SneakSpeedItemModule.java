@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.item.armor.ArmorUtils;
 import com.gregtechceu.gtceu.api.item.module.ModuleContext;
 import com.gregtechceu.gtceu.api.item.module.TieredItemModule;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -24,7 +25,7 @@ public class SneakSpeedItemModule extends TieredItemModule {
     @Override
     public Component getInfo() {
         return Component.translatable("module.gtceu.sneak_speed.description", Math.round((0.3 + sneakSpeedBonus) * 100),
-                Math.max(0.25, ArmorUtils.getModuleEnergyCost(getTier()) / 2));
+                FormattingUtil.formatNumbers(Math.max(0.25, ArmorUtils.getModuleEnergyCost(getTier()) / 2)));
     }
 
     @Override

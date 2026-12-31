@@ -240,7 +240,8 @@ public class CoatedTurbineRotorBehaviour extends TurbineRotorBehaviour implement
         super.appendHoverText(stack, context, tooltip, isAdvanced);
         boolean magical = isCoatingMagical(stack);
         tooltip.add(Component.translatable("metaitem.tool.tooltip.rotor.coating_durability",
-                getCoatMaxDamage(stack) - getCoatDamage(stack), getCoatMaxDamage(stack))
+                FormattingUtil.formatNumbers(getCoatMaxDamage(stack) - getCoatDamage(stack)),
+                        FormattingUtil.formatNumbers(getCoatMaxDamage(stack)))
                 .withStyle(ChatFormatting.GREEN));
         tooltip.add(Component.translatable("metaitem.tool.tooltip.rotor.coating",
                 getCoatMaterial(stack).getLocalizedName()));

@@ -155,7 +155,7 @@ public class GTResearchMachines {
 
     public static final MachineEntry<MultiblockMachineDefinition> HIGH_PERFORMANCE_COMPUTING_ARRAY = REGISTRATE
             .multiblock("high_performance_computation_array", HPCAMachine::new)
-            .langValue("High Performance Computation Array (HPCA)")
+            .langValue("High-Performance Computation Array (HPCA)")
             .rotationState(RotationState.NON_Y_AXIS)
             // TODO : Make a controllerAppearanceBlock() so the controller CTM's to the correct casings - Also just a
             // good API addition for packdevs
@@ -283,8 +283,10 @@ public class GTResearchMachines {
             "hpca_computation_component", "HPCA Computation Component",
             GTMachineInstanceFactories.HPCA_COMPUTATION, "computation", false)
             .tooltips(
-                    Component.translatable("gtceu.machine.hpca.component_general.upkeep_eut", GTValues.VA[GTValues.EV]),
-                    Component.translatable("gtceu.machine.hpca.component_general.max_eut", GTValues.VA[GTValues.LuV]),
+                    Component.translatable("gtceu.machine.hpca.component_general.upkeep_eut",
+                            FormattingUtil.formatNumbers(GTValues.VA[GTValues.EV])),
+                    Component.translatable("gtceu.machine.hpca.component_general.max_eut",
+                            FormattingUtil.formatNumbers(GTValues.VA[GTValues.LuV])),
                     Component.translatable("gtceu.machine.hpca.component_type.computation_cwut", 4),
                     Component.translatable("gtceu.machine.hpca.component_type.computation_cooling", 2),
                     Component.translatable("gtceu.part_sharing.disabled"))
@@ -294,8 +296,10 @@ public class GTResearchMachines {
             "hpca_advanced_computation_component", "HPCA Advanced Computation Component",
             GTMachineInstanceFactories.HPCA_COMPUTATION_ADVANCED, "advanced_computation", true)
             .tooltips(
-                    Component.translatable("gtceu.machine.hpca.component_general.upkeep_eut", GTValues.VA[GTValues.IV]),
-                    Component.translatable("gtceu.machine.hpca.component_general.max_eut", GTValues.VA[GTValues.ZPM]),
+                    Component.translatable("gtceu.machine.hpca.component_general.upkeep_eut",
+                            FormattingUtil.formatNumbers(GTValues.VA[GTValues.IV])),
+                    Component.translatable("gtceu.machine.hpca.component_general.max_eut",
+                            FormattingUtil.formatNumbers(GTValues.VA[GTValues.ZPM])),
                     Component.translatable("gtceu.machine.hpca.component_type.computation_cwut", 16),
                     Component.translatable("gtceu.machine.hpca.component_type.computation_cooling", 4),
                     Component.translatable("gtceu.part_sharing.disabled"))
@@ -313,7 +317,7 @@ public class GTResearchMachines {
             GTMachineInstanceFactories.HPCA_COOLER_ADVANCED, "active_cooler", true)
             .tooltipBuilder((stack, components) -> {
                 components.add(Component.translatable("gtceu.machine.hpca.component_general.max_eut",
-                        GTValues.VA[GTValues.IV]));
+                        FormattingUtil.formatNumbers(GTValues.VA[GTValues.IV])));
                 components.add(Component.translatable("gtceu.machine.hpca.component_type.cooler_active"));
                 components.add(Component.translatable("gtceu.machine.hpca.component_type.cooler_active_coolant", 8,
                         GTMaterials.PCBCoolant.value().getLocalizedName()));
@@ -325,7 +329,8 @@ public class GTResearchMachines {
             "hpca_bridge_component", "HPCA Bridge Component",
             GTMachineInstanceFactories.HPCA_BRIDGE, "bridge", false)
             .tooltips(Component.translatable("gtceu.machine.hpca.component_type.bridge"),
-                    Component.translatable("gtceu.machine.hpca.component_general.max_eut", GTValues.VA[GTValues.IV]),
+                    Component.translatable("gtceu.machine.hpca.component_general.max_eut",
+                            FormattingUtil.formatNumbers(GTValues.VA[GTValues.IV])),
                     Component.translatable("gtceu.part_sharing.disabled"))
             .register();
 

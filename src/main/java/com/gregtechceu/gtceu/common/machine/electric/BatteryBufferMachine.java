@@ -168,16 +168,9 @@ public class BatteryBufferMachine extends TieredEnergyMachine
     }
 
     private void getRichTooltip(RichTooltip r) {
-        if (GTUtil.isShiftDown()) {
-            r.addLine(Component.literal(
-                    "%s/%s EU".formatted(
-                            energyContainer.getEnergyStored(), energyContainer.getEnergyCapacity())));
-        } else {
-            r.addLine(Component.literal(
-                    "%s/%s EU".formatted(
-                            FormattingUtil.formatNumberReadable(energyContainer.getEnergyStored()),
-                            FormattingUtil.formatNumberReadable(energyContainer.getEnergyCapacity()))));
-        }
+        r.addLine(Component.translatable("gtceu.jade.energy_stored",
+                FormattingUtil.formatNumbers(energyContainer.getEnergyStored()),
+                FormattingUtil.formatNumbers(energyContainer.getEnergyCapacity())));
     }
 
     private double getEnergyPercentage() {

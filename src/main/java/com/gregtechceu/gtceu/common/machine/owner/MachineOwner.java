@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permission;
@@ -55,7 +56,8 @@ public abstract sealed class MachineOwner permits PlayerOwner, FTBOwner {
     }
 
     public void displayInfo(List<Component> compList) {
-        compList.add(Component.translatable("behavior.portable_scanner.machine_ownership", getTypeDisplayName()));
+        compList.add(Component.translatable("behavior.portable_scanner.machine_ownership", getTypeDisplayName())
+                .withStyle(ChatFormatting.DARK_GREEN));
     }
 
     @UnmodifiableView
@@ -122,7 +124,8 @@ public abstract sealed class MachineOwner permits PlayerOwner, FTBOwner {
             online += ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayer(playerUUID) != null;
         }
         compList.add(Component.translatable("behavior.portable_scanner.player_name",
-                playerName, Component.translatable(online)));
+                playerName, Component.translatable(online).withStyle(ChatFormatting.GRAY))
+                .withStyle(ChatFormatting.DARK_GREEN));
     }
 
     @Override

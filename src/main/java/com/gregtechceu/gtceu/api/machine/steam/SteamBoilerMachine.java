@@ -20,6 +20,7 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.*;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -347,7 +348,10 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
                         .value(tempPercentage)
                         .tooltipAutoUpdate(true)
                         .tooltipBuilder((r) -> r.addLine(Text
-                                .lang("gtceu.fluid.temperature", getCurrentTemperature())))));
+                                .lang("gtceu.fluid.temperature",
+                                        // The boiler counts in °C.
+                                        FormattingUtil.formatTemperature(getCurrentTemperature() + 273))
+                                .withStyle(ChatFormatting.RED)))));
     }
 
     //////////////////////////////////////

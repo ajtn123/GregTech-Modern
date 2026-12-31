@@ -15,6 +15,7 @@ import com.gregtechceu.gtceu.api.multiblock.error.PatternStringError;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -161,14 +162,13 @@ public class DataBankMachine extends WorkableElectricMultiblockMachine
                     if (consumed == energyToConsume) {
                         getRecipeLogic().setStatus(RecipeLogic.Status.WORKING);
                     } else {
-                        getRecipeLogic()
-                                .setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_in")
-                                        .append(": ").append(EURecipeCapability.CAP.getName()));
+                        getRecipeLogic().setWaiting(FormattingUtil.labeled("gtceu.recipe_logic.insufficient_in",
+                                EURecipeCapability.CAP.getName()));
                     }
                 }
             } else {
-                getRecipeLogic().setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_in").append(": ")
-                        .append(EURecipeCapability.CAP.getName()));
+                getRecipeLogic().setWaiting(FormattingUtil.labeled("gtceu.recipe_logic.insufficient_in",
+                        EURecipeCapability.CAP.getName()));
             }
         }
         updateTickSubscription();

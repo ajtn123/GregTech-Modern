@@ -40,12 +40,12 @@ public record ContentOverlay(Content content, boolean perTick)
             graphics.pose().scale(0.5f, 0.5f);
             int min = ingredient.getCountProvider().minInclusive();
             int max = ingredient.getCountProvider().maxInclusive();
-            String s = String.format("%s-%s", min, max);
+            String s = String.format("%s–%s", min, max);
             int color = 0xFFFFFF;
             Font fontRenderer = Minecraft.getInstance().font;
             // 5 == max num of characters that fit in a slot at 0.5x render size
             if (s.length() > 5) {
-                s = "X-Y";
+                s = "X–Y";
                 color = ChatFormatting.GOLD.getColor(); // Orange?
             }
             graphics.text(fontRenderer, s, (int) ((x + (width / 3f)) * 2 - fontRenderer.width(s) + 21),
@@ -65,7 +65,7 @@ public record ContentOverlay(Content content, boolean perTick)
             if (ingredient.ingredient() instanceof IRangedIngredient) {
                 // with only 5 characters worth of space, that's not enough for a fluid range
                 color = ChatFormatting.GOLD.getColor();
-                s = "X-Y";
+                s = "X–Y";
             } else {
                 int amount = ingredient.amount();
                 color = 0xFFFFFF;
@@ -87,10 +87,9 @@ public record ContentOverlay(Content content, boolean perTick)
         graphics.nextStratum();
         graphics.pose().scale(0.5f, 0.5f);
         float chanceFloat = 1f * content.chance() / content.maxChance();
-        String percent = FormattingUtil.formatNumber2Places(100 * chanceFloat);
 
         Component s = content.chance() == 0 ? Component.translatable("gtceu.gui.content.chance_nc_short") :
-                Component.literal(percent + "%");
+                Component.literal(FormattingUtil.formatChance(content.chance(), content.maxChance()));
 
         int color = content.chance() == 0 ? 0xFF0000 : GradientUtil.toRGB(Mth.lerp(chanceFloat, 29f, 167f), 100f, 50f);
         Font fontRenderer = Minecraft.getInstance().font;

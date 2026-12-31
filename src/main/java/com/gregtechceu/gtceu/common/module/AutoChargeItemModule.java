@@ -122,7 +122,7 @@ public class AutoChargeItemModule extends TieredItemModule {
         settings.add(Flow.row().coverChildren().childPadding(5)
                 .child(Text.lang("gtceu.creative.energy.amperage").asWidget())
                 .child(new ButtonWidget<>().size(50, 18)
-                        .overlay(Text.dynamic(() -> Component.literal(amps.getIntValue() + "A")))
+                        .overlay(Text.dynamic(() -> Component.literal(amps.getIntValue() + " A")))
                         .onMousePressed((ctx, button) -> {
                             if (button != 0) return false;
                             tiers.closePanel();

@@ -1071,23 +1071,23 @@ public class GTItems {
             .lang("Monocrystalline Silicon Boule")
             .register();
     public static ItemEntry<Item> PHOSPHORUS_BOULE = REGISTRATE.item("phosphorus_boule", Item::new)
-            .lang("Phosphorus-doped Monocrystalline Silicon Boule")
+            .lang("Phosphorus-Doped Monocrystalline Silicon Boule")
             .register();
     public static ItemEntry<Item> NAQUADAH_BOULE = REGISTRATE.item("naquadah_boule", Item::new)
-            .lang("Naquadah-doped Monocrystalline Silicon Boule")
+            .lang("Naquadah-Doped Monocrystalline Silicon Boule")
             .register();
     public static ItemEntry<Item> NEUTRONIUM_BOULE = REGISTRATE.item("neutronium_boule", Item::new)
-            .lang("Neutronium-doped Monocrystalline Silicon Boule")
+            .lang("Neutronium-Doped Monocrystalline Silicon Boule")
             .register();
     public static ItemEntry<Item> SILICON_WAFER = REGISTRATE.item("silicon_wafer", Item::new).lang("Silicon Wafer")
             .register();
     public static ItemEntry<Item> PHOSPHORUS_WAFER = REGISTRATE.item("phosphorus_wafer", Item::new)
-            .lang("Phosphorus-doped Wafer")
+            .lang("Phosphorus-Doped Wafer")
             .register();
     public static ItemEntry<Item> NAQUADAH_WAFER = REGISTRATE.item("naquadah_wafer", Item::new)
-            .lang("Naquadah-doped Wafer").register();
+            .lang("Naquadah-Doped Wafer").register();
     public static ItemEntry<Item> NEUTRONIUM_WAFER = REGISTRATE.item("neutronium_wafer", Item::new)
-            .lang("Neutronium-doped Wafer")
+            .lang("Neutronium-Doped Wafer")
             .register();
 
     public static ItemEntry<Item> CENTRAL_PROCESSING_UNIT_WAFER = REGISTRATE.item("cpu_wafer", Item::new)
@@ -1132,7 +1132,7 @@ public class GTItems {
             .register();
     public static ItemEntry<Item> RANDOM_ACCESS_MEMORY = REGISTRATE.item("ram_chip", Item::new).lang("RAM Chip")
             .register();
-    public static ItemEntry<Item> INTEGRATED_LOGIC_CIRCUIT = REGISTRATE.item("ilc_chip", Item::new).lang("IC Chip")
+    public static ItemEntry<Item> INTEGRATED_LOGIC_CIRCUIT = REGISTRATE.item("ilc_chip", Item::new).lang("ILC Chip")
             .register();
     public static ItemEntry<Item> NANO_CENTRAL_PROCESSING_UNIT = REGISTRATE.item("nano_cpu_chip", Item::new)
             .lang("Nano CPU Chip").register();
@@ -1188,7 +1188,7 @@ public class GTItems {
             .register();
     public static ItemEntry<Item> MULTILAYER_FIBER_BOARD = REGISTRATE
             .item("multilayer_fiber_reinforced_circuit_board", Item::new)
-            .lang("Multi-layer Fiber-Reinforced Circuit Board")
+            .lang("Multi-Layer Fiber-Reinforced Circuit Board")
             .register();
     public static ItemEntry<Item> WETWARE_BOARD = REGISTRATE.item("wetware_circuit_board", Item::new)
             .lang("Wetware Circuit Board")
@@ -1211,7 +1211,7 @@ public class GTItems {
             .register();
     public static ItemEntry<Item> ELITE_CIRCUIT_BOARD = REGISTRATE
             .item("multilayer_fiber_reinforced_printed_circuit_board", Item::new)
-            .lang("Multi-layer Fiber-Reinforced Printed Circuit Board")
+            .lang("Multi-Layer Fiber-Reinforced Printed Circuit Board")
             .register();
     public static ItemEntry<Item> WETWARE_CIRCUIT_BOARD = REGISTRATE.item("wetware_printed_circuit_board", Item::new)
             .lang("Wetware Printed Circuit Board")
@@ -1642,72 +1642,72 @@ public class GTItems {
             .item("ulv_solar_panel", ComponentItem::new).lang("Ultra Low Voltage Solar Panel")
             .onRegister(attach(new TooltipBehavior(lines -> {
                 lines.addAll(LangHandler.getMultiLang("item.gtceu.solar_panel.tooltip"));
-                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out", GTValues.V[GTValues.ULV],
-                        GTValues.VNF[GTValues.ULV]));
+                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out",
+                        FormattingUtil.formatNumbers(GTValues.V[GTValues.ULV]), GTValues.VNF[GTValues.ULV]));
             }))).onRegister(attach(new CoverPlaceBehavior(GTCovers.SOLAR_PANEL[0])))
             .register();
     public static ItemEntry<ComponentItem> COVER_SOLAR_PANEL_LV = REGISTRATE
             .item("lv_solar_panel", ComponentItem::new).lang("Low Voltage Solar Panel")
             .onRegister(attach(new TooltipBehavior(lines -> {
                 lines.addAll(LangHandler.getMultiLang("item.gtceu.solar_panel.tooltip"));
-                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out", GTValues.V[GTValues.LV],
-                        GTValues.VNF[GTValues.LV]));
+                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out",
+                        FormattingUtil.formatNumbers(GTValues.V[GTValues.LV]), GTValues.VNF[GTValues.LV]));
             }))).onRegister(attach(new CoverPlaceBehavior(GTCovers.SOLAR_PANEL[1])))
             .register();
     public static ItemEntry<ComponentItem> COVER_SOLAR_PANEL_MV = REGISTRATE
             .item("mv_solar_panel", ComponentItem::new).lang("Medium Voltage Solar Panel")
             .onRegister(attach(new TooltipBehavior(lines -> {
                 lines.addAll(LangHandler.getMultiLang("item.gtceu.solar_panel.tooltip"));
-                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out", GTValues.V[GTValues.MV],
-                        GTValues.VNF[GTValues.MV]));
+                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out",
+                        FormattingUtil.formatNumbers(GTValues.V[GTValues.MV]), GTValues.VNF[GTValues.MV]));
             }))).onRegister(attach(new CoverPlaceBehavior(GTCovers.SOLAR_PANEL[2])))
             .register();
     public static ItemEntry<ComponentItem> COVER_SOLAR_PANEL_HV = REGISTRATE
             .item("hv_solar_panel", ComponentItem::new).lang("High Voltage Solar Panel")
             .onRegister(attach(new TooltipBehavior(lines -> {
                 lines.addAll(LangHandler.getMultiLang("item.gtceu.solar_panel.tooltip"));
-                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out", GTValues.V[GTValues.HV],
-                        GTValues.VNF[GTValues.HV]));
+                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out",
+                        FormattingUtil.formatNumbers(GTValues.V[GTValues.HV]), GTValues.VNF[GTValues.HV]));
             }))).onRegister(attach(new CoverPlaceBehavior(GTCovers.SOLAR_PANEL[3])))
             .register();
     public static ItemEntry<ComponentItem> COVER_SOLAR_PANEL_EV = REGISTRATE
             .item("ev_solar_panel", ComponentItem::new).lang("Extreme Voltage Solar Panel")
             .onRegister(attach(new TooltipBehavior(lines -> {
                 lines.addAll(LangHandler.getMultiLang("item.gtceu.solar_panel.tooltip"));
-                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out", GTValues.V[GTValues.EV],
-                        GTValues.VNF[GTValues.EV]));
+                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out",
+                        FormattingUtil.formatNumbers(GTValues.V[GTValues.EV]), GTValues.VNF[GTValues.EV]));
             }))).onRegister(attach(new CoverPlaceBehavior(GTCovers.SOLAR_PANEL[4])))
             .register();
     public static ItemEntry<ComponentItem> COVER_SOLAR_PANEL_IV = REGISTRATE
             .item("iv_solar_panel", ComponentItem::new).lang("Insane Voltage Solar Panel")
             .onRegister(attach(new TooltipBehavior(lines -> {
                 lines.addAll(LangHandler.getMultiLang("item.gtceu.solar_panel.tooltip"));
-                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out", GTValues.V[GTValues.IV],
-                        GTValues.VNF[GTValues.IV]));
+                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out",
+                        FormattingUtil.formatNumbers(GTValues.V[GTValues.IV]), GTValues.VNF[GTValues.IV]));
             }))).onRegister(attach(new CoverPlaceBehavior(GTCovers.SOLAR_PANEL[5])))
             .register();
     public static ItemEntry<ComponentItem> COVER_SOLAR_PANEL_LuV = REGISTRATE
             .item("luv_solar_panel", ComponentItem::new).lang("Ludicrous Voltage Solar Panel")
             .onRegister(attach(new TooltipBehavior(lines -> {
                 lines.addAll(LangHandler.getMultiLang("item.gtceu.solar_panel.tooltip"));
-                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out", GTValues.V[GTValues.LuV],
-                        GTValues.VNF[GTValues.LuV]));
+                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out",
+                        FormattingUtil.formatNumbers(GTValues.V[GTValues.LuV]), GTValues.VNF[GTValues.LuV]));
             }))).onRegister(attach(new CoverPlaceBehavior(GTCovers.SOLAR_PANEL[6])))
             .register();
     public static ItemEntry<ComponentItem> COVER_SOLAR_PANEL_ZPM = REGISTRATE
-            .item("zpm_solar_panel", ComponentItem::new).lang("Zero Point Module Solar Panel")
+            .item("zpm_solar_panel", ComponentItem::new).lang("ZPM Voltage Solar Panel")
             .onRegister(attach(new TooltipBehavior(lines -> {
                 lines.addAll(LangHandler.getMultiLang("item.gtceu.solar_panel.tooltip"));
-                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out", GTValues.V[GTValues.ZPM],
-                        GTValues.VNF[GTValues.ZPM]));
+                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out",
+                        FormattingUtil.formatNumbers(GTValues.V[GTValues.ZPM]), GTValues.VNF[GTValues.ZPM]));
             }))).onRegister(attach(new CoverPlaceBehavior(GTCovers.SOLAR_PANEL[7])))
             .register();
     public static ItemEntry<ComponentItem> COVER_SOLAR_PANEL_UV = REGISTRATE
             .item("uv_solar_panel", ComponentItem::new).lang("Ultimate Voltage Solar Panel")
             .onRegister(attach(new TooltipBehavior(lines -> {
                 lines.addAll(LangHandler.getMultiLang("item.gtceu.solar_panel.tooltip"));
-                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out", GTValues.V[GTValues.UV],
-                        GTValues.VNF[GTValues.UV]));
+                lines.add(Component.translatable("gtceu.universal.tooltip.voltage_out",
+                        FormattingUtil.formatNumbers(GTValues.V[GTValues.UV]), GTValues.VNF[GTValues.UV]));
             }))).onRegister(attach(new CoverPlaceBehavior(GTCovers.SOLAR_PANEL[8])))
             .register();
 
@@ -1989,14 +1989,14 @@ public class GTItems {
                                     80_000L * (long) Math.max(1,
                                             Math.pow(1, ConfigHolder.INSTANCE.tools.voltageTierNightVision - 1)),
                                     ConfigHolder.INSTANCE.tools.voltageTierNightVision, ArmorType.HELMET)))
-            .lang("Nightvision Goggles")
+            .lang("Night Vision Goggles")
             .transform(addArmorClientExtensions())
             .tag(ItemTags.HEAD_ARMOR)
             .register();
 
     public static ItemEntry<HydraulicArmorItem> HYDRAULIC_HELMET = REGISTRATE.item("hydraulic_helmet",
             p -> new HydraulicArmorItem(GTArmorMaterials.HYDRAULIC, ArmorType.HELMET, p))
-            .lang("Hydraulic Suite Helmet")
+            .lang("Hydraulic Helmet")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
             .transform(addArmorClientExtensions())
             .tag(ItemTags.HEAD_ARMOR)
@@ -2230,6 +2230,7 @@ public class GTItems {
             .register();
 
     public static ItemEntry<ComponentItem> GUI_MODULE = REGISTRATE.item("gui_module", ComponentItem::new)
+            .lang("GUI Module")
             .onRegister(attach(new GuiModuleBehaviour()))
             .register();
 
@@ -2360,8 +2361,10 @@ public class GTItems {
     private static Component itemRateTooltip(int tier) {
         var itemsPerSecond = ConveyorCover.CONVEYOR_SCALING.applyAsInt(tier);
         return itemsPerSecond > 64 ?
-                Component.translatable("gtceu.universal.tooltip.item_transfer_rate_stacks", itemsPerSecond / 64) :
-                Component.translatable("gtceu.universal.tooltip.item_transfer_rate", itemsPerSecond);
+                Component.translatable("gtceu.universal.tooltip.item_transfer_rate_stacks",
+                        FormattingUtil.formatNumbers(itemsPerSecond / 64.0)) :
+                Component.translatable("gtceu.universal.tooltip.item_transfer_rate",
+                        FormattingUtil.formatNumbers(itemsPerSecond));
     }
 
     private static Component fluidRateTooltip(int tier) {

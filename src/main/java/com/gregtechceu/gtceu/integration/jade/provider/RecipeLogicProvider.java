@@ -11,8 +11,9 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -38,7 +39,8 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
         if (!capability.isWorking() && capability.isWorkingEnabled()) {
             var failureReason = capability.getBestFailureReason();
             if (failureReason != null) {
-                data.putString("FailureReason", failureReason.getString());
+                data.store("FailureReason", ComponentSerialization.CODEC, capability.getLevel().registryAccess()
+                        .createSerializationContext(NbtOps.INSTANCE), failureReason);
                 data.putBoolean("Waiting", capability.isWaiting());
             }
         }
@@ -96,11 +98,11 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
                     } else {
                         var voltage = recipeInfo.getLongOr("voltage", 0L);
                         var tier = GTUtil.getTierByVoltage(voltage);
-                        float minAmperage = (float) EUt / voltage;
+                        double minAmperage = (double) EUt / voltage;
 
                         text = Component
                                 .translatable("gtceu.jade.amperage_use",
-                                        FormattingUtil.formatNumber2Places(minAmperage))
+                                        FormattingUtil.formatNumbers(minAmperage))
                                 .withStyle(ChatFormatting.RED)
                                 .append(Component.translatable("gtceu.jade.at").withStyle(ChatFormatting.GREEN));
                         if (tier < GTValues.TIER_COUNT) {
@@ -122,9 +124,9 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
                     }
 
                     if (isInput) {
-                        tooltip.add(Component.translatable("gtceu.top.energy_consumption").append(" ").append(text));
+                        tooltip.add(FormattingUtil.labeled("gtceu.top.energy_consumption", text));
                     } else {
-                        tooltip.add(Component.translatable("gtceu.top.energy_production").append(" ").append(text));
+                        tooltip.add(FormattingUtil.labeled("gtceu.top.energy_production", text));
                         long generatorPower = recipeInfo.getLongOr("generatorPower", 0L);
                         if (generatorPower > 0 && generatorPower < EUt) {
                             tooltip.add(Component.translatable("gtceu.jade.generator.too_small")
@@ -133,14 +135,15 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
                     }
                 }
             }
-        } else if (capData.get("FailureReason") instanceof StringTag) {
-            Component reason = Component.translatable(capData.getStringOr("FailureReason", ""));
-            if (reason != null) {
-                tooltip.add(capData.getBooleanOr("Waiting", false) ?
-                        Component.translatable("gtceu.recipe_logic.recipe_waiting").withStyle(ChatFormatting.YELLOW) :
-                        Component.translatable("gtceu.recipe_logic.setup_fail").withStyle(ChatFormatting.RED));
-                tooltip.add(reason);
-            }
+        } else {
+            capData.read("FailureReason", ComponentSerialization.CODEC, block.getLevel().registryAccess()
+                    .createSerializationContext(NbtOps.INSTANCE)).ifPresent(reason -> {
+                        tooltip.add(capData.getBooleanOr("Waiting", false) ?
+                                Component.translatable("gtceu.recipe_logic.recipe_waiting")
+                                        .withStyle(ChatFormatting.YELLOW) :
+                                Component.translatable("gtceu.recipe_logic.setup_fail").withStyle(ChatFormatting.RED));
+                        tooltip.add(reason);
+                    });
         }
     }
 }

@@ -55,8 +55,8 @@ public class WorkableBlockProvider extends CapabilityBlockProvider<IWorkable> {
 
         // show as total computation instead
         if (capData.getBooleanOr("Research", false)) {
-            String current = FormattingUtil.formatNumberReadable(currentProgress);
-            String max = FormattingUtil.formatNumberReadable(maxProgress);
+            String current = FormattingUtil.formatNumbers(currentProgress);
+            String max = FormattingUtil.formatNumbers(maxProgress);
             text = Component.translatable("gtceu.jade.progress_computation", current, max);
 
             tooltip.add(
@@ -66,10 +66,12 @@ public class WorkableBlockProvider extends CapabilityBlockProvider<IWorkable> {
         }
 
         if (maxProgress < 20) {
-            text = Component.translatable("gtceu.jade.progress_tick", currentProgress, maxProgress);
+            text = Component.translatable("gtceu.jade.progress_tick", FormattingUtil.formatNumbers(currentProgress),
+                    FormattingUtil.formatNumbers(maxProgress));
         } else {
-            text = Component.translatable("gtceu.jade.progress_sec", Math.round(currentProgress / 20.0F),
-                    Math.round(maxProgress / 20.0F));
+            text = Component.translatable("gtceu.jade.progress_sec",
+                    FormattingUtil.formatNumbers(currentProgress / 20.0),
+                    FormattingUtil.formatNumbers(maxProgress / 20.0));
         }
 
         if (maxProgress > 0) {

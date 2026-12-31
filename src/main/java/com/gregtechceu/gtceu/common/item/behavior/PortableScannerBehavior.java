@@ -390,14 +390,14 @@ public class PortableScannerBehavior implements IInteractionItem, IAddInformatio
                         list.add(Component.translatable("behavior.portable_scanner.bedrock_fluid.amount",
                                 ((MutableComponent) stack.getHoverName())
                                         .withStyle(ChatFormatting.GOLD),
-                                Component.translatable(String.valueOf(
-                                        veinData.getFluidYield(chunkX, chunkZ)))
+                                Component.literal(FormattingUtil.formatNumbers(
+                                        veinData.getFluidYield(chunkX, chunkZ) / 20.0))
                                         .withStyle(ChatFormatting.GOLD),
-                                Component.translatable(String.valueOf(fluidPercent))
+                                Component.literal(FormattingUtil.formatNumbers(fluidPercent))
                                         .withStyle(ChatFormatting.YELLOW)));
                     } else {
                         list.add(Component.translatable("behavior.portable_scanner.bedrock_fluid.amount_unknown",
-                                Component.translatable(String.valueOf(fluidPercent))
+                                Component.literal(FormattingUtil.formatNumbers(fluidPercent))
                                         .withStyle(ChatFormatting.YELLOW)));
                     }
                 } else {

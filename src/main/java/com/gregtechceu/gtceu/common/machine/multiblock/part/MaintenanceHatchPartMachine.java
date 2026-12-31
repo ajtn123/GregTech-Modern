@@ -21,6 +21,7 @@ import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.network.chat.Component;
@@ -487,10 +488,11 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
                                                 Component.translatable(
                                                         "gtceu.maintenance.configurable_duration.unchanged_description") :
                                                 Component.translatable(
-                                                        "gtceu.maintenance.configurable_duration.changed_description")))))
+                                                        "gtceu.maintenance.configurable_duration.changed_description",
+                                                        FormattingUtil.formatNumbers(getDurationMultiplier()))))))
                         .child(new TextWidget<>(Text.dynamic(() -> Component.translatable(
                                 "gtceu.maintenance.configurable_time",
-                                timeMultiplierSyncValue.getValue())))
+                                FormattingUtil.formatNumbers(timeMultiplierSyncValue.getValue()))))
                                 .leftRel(0)))
                 .child(Flow.row()
                         .leftRel(0.5f)

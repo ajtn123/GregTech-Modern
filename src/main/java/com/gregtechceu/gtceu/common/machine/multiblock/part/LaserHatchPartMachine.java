@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredIOPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableLaserContainer;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.item.behavior.PortableScannerBehavior;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 
@@ -46,8 +47,10 @@ public class LaserHatchPartMachine extends TieredIOPartMachine implements IDataI
     public List<Component> getDataInfo(PortableScannerBehavior.DisplayMode mode) {
         if (mode == PortableScannerBehavior.DisplayMode.SHOW_ALL ||
                 mode == PortableScannerBehavior.DisplayMode.SHOW_ELECTRICAL_INFO) {
-            return Collections.singletonList(Component.translatable(
-                    String.format("%d/%d EU", buffer.getEnergyStored(), buffer.getEnergyCapacity())));
+            return Collections.singletonList(
+                    Component.translatable("behavior.portable_scanner.energy_container_storage",
+                            FormattingUtil.formatNumbers(buffer.getEnergyStored()),
+                            FormattingUtil.formatNumbers(buffer.getEnergyCapacity())));
         }
         return new ArrayList<>();
     }

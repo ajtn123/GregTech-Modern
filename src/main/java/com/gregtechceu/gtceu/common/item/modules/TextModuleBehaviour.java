@@ -133,12 +133,14 @@ public class TextModuleBehaviour implements IMonitorModuleItem, IAddInformation 
                                 List<Component> tooltipComponents,
                                 TooltipFlag isAdvanced) {
         if (isAdvanced.isAdvanced()) {
-            tooltipComponents.add(Component.literal("Placeholder text:").withStyle(ChatFormatting.GOLD));
+            tooltipComponents.add(
+                    Component.translatable("gtceu.text_module.placeholder_text").withStyle(ChatFormatting.GOLD));
             tooltipComponents
                     .addAll(stack.getOrDefault(GTDataComponents.FORMAT_STRING_LIST, TextLineList.EMPTY).lines());
-            tooltipComponents.add(Component.literal("Processed text:").withStyle(ChatFormatting.GOLD));
+            tooltipComponents.add(
+                    Component.translatable("gtceu.text_module.processed_text").withStyle(ChatFormatting.GOLD));
             tooltipComponents.addAll(getText(stack));
-            tooltipComponents.add(Component.literal("Graphics components:").withStyle(ChatFormatting.GOLD));
+            tooltipComponents.add(Component.translatable("gtceu.text_module.graphics").withStyle(ChatFormatting.GOLD));
             tooltipComponents.addAll(getText(stack).getGraphics().stream()
                     .map(GraphicsComponent::rendererId)
                     .map(Component::literal)

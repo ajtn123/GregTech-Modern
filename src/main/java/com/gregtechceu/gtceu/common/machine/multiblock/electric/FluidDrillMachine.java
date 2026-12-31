@@ -86,9 +86,9 @@ public class FluidDrillMachine extends WorkableElectricMultiblockMachine impleme
         widgets.add(GTMultiblockTextUtil.addEnergyTierLine(this, syncManager));
         widgets.add(GTMultiblockTextUtil.addEnergyUsageExactLine(this, syncManager));
 
-        widgets.add(Text.dynamic(() -> Component.translatable("gtceu.multiblock.ore_rig.ore_amount",
+        widgets.add(Text.dynamic(() -> Component.translatable("gtceu.multiblock.fluid_rig.fluid_amount",
                 Component.literal(FormattingUtil.formatNumbers(
-                        fluidAmount.getIntValue() * 20L / FluidDrillLogic.MAX_PROGRESS) + "/s")
+                        fluidAmount.getIntValue() / (double) FluidDrillLogic.MAX_PROGRESS) + " mB/t")
                         .withStyle(ChatFormatting.BLUE)))
                 .asWidget().setEnabledIf($ -> isFormed()));
 

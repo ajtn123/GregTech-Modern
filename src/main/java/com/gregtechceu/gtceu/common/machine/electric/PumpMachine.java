@@ -552,7 +552,7 @@ public class PumpMachine extends TieredEnergyMachine implements IMuiMachine {
                                 .margin(8, 0, 8, 0))
                         .child(Text.dynamic(
                                 () -> Component.literal(
-                                        FormattingUtil.formatBuckets(bucketSyncer.getIntValue()))
+                                        FormattingUtil.formatNumbers(bucketSyncer.getIntValue()) + " mB")
                                         .withStyle(ChatFormatting.WHITE))
                                 .asWidget()
                                 .margin(8, 0, 20, 0))

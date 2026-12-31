@@ -273,7 +273,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                 .padding(7)
                 .childIf(terminal, () -> new ButtonWidget<>()
                         .overlay(new ItemDrawable(GTDimensionMarkers.OVERWORLD.value().getIcon()).asIcon().size(16))
-                        .tooltip(r -> r.addLine(Component.literal("Press to display preview in world!")))
+                        .tooltip(r -> r.addLine(Component.translatable("gtceu.multiblock.preview.show_in_world")))
                         .rightRel(1.0f)
                         .onMousePressed((c, b) -> {
                             if (controllerPos != null &&
@@ -290,7 +290,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                 // todo serialize these values as part of the schema nbt
                 .child(new ToggleButton()
                         .overlay(GTGuiTextures.PROGRESS_MIXER[1].asIcon().size(16))
-                        .tooltip(r -> r.addLine(Component.literal("Press to flip structure")))
+                        .tooltip(r -> r.addLine(Component.translatable("gtceu.multiblock.preview.flip")))
                         .left(26)
                         .value(new BoolValue.Dynamic(() -> isFlipped, v -> {
                             setFlipped(!isFlipped);
@@ -301,7 +301,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                         .overlay(new DynamicDrawable(() -> Text.dynamic(
                                 () -> Component.literal(yLevel == Integer.MAX_VALUE ? "A" : String.valueOf(yLevel)))
                                 .asIcon()))
-                        .tooltip(r -> r.addLine(Component.literal("Layer Selection")))
+                        .tooltip(r -> r.addLine(Component.translatable("gtceu.multiblock.preview.layers")))
                         .left(45)
                         .onMousePressed((c, b) -> {
                             var bounds = multiblockSchemaInfo.getMapSchema().getBounds();
@@ -413,7 +413,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                             refreshSchema();
                             notifyWidgetHandlers();
                         }))
-                        .tooltip(r -> r.addLine(Component.translatable("gtceu.terminal.clear_preference"))))
+                        .tooltip(r -> r.addLine(Component.translatable("gtceu.terminal.minimum_parts"))))
                 .child(new DynamicWidget<>()
                         .right(-20)
                         .clientOnlyHandler(structureErrorHandler));
@@ -507,7 +507,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                             ItemStack stack = item.getItemList().get(0);
                             text.addFromItem(stack);
                         }
-                        text.addLine(Text.str("Multiblock Key: %s", String.valueOf(entry.getCharKey())));
+                        text.addLine(Text.lang("gtceu.multiblock.preview.key", String.valueOf(entry.getCharKey())));
                     })
                     .size(20)
                     .requiresClick()

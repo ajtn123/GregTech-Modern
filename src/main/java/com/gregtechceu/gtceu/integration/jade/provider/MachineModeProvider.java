@@ -63,15 +63,14 @@ public class MachineModeProvider extends MachineInfoProvider<MetaMachine, Compou
                     } else {
                         text = Component.literal("   ");
                     }
-                    text.append(
-                            Component.translatable("%s.%s".formatted(recipeType.getNamespace(), recipeType.getPath())));
+                    text.append(Component.translatable(recipeType.toLanguageKey(GTRecipeType.LANGUAGE_KEY_PATH)));
                     tooltip.add(text);
                 }
             } else {
                 Identifier recipeType = Identifier.parse(
                         recipeTypesTagList.getStringOr(currentRecipeTypeIndex, ""));
                 tooltip.add(Component.translatable("gtceu.top.machine_mode").append(
-                        Component.translatable("%s.%s".formatted(recipeType.getNamespace(), recipeType.getPath()))));
+                        Component.translatable(recipeType.toLanguageKey(GTRecipeType.LANGUAGE_KEY_PATH))));
             }
 
         }

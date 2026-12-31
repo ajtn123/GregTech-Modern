@@ -223,14 +223,14 @@ public class ActiveTransformerMachine extends WorkableElectricMultiblockMachine
 
         widgets.add(Text.dynamic(() -> Component
                 .translatable("gtceu.multiblock.active_transformer.average_in",
-                        FormattingUtil.formatNumbers(Math.abs(inputPerSec.getLongValue() / 20))))
+                        FormattingUtil.formatNumbers(Math.abs(inputPerSec.getLongValue() / 20.0))))
                 .asWidget()
                 .setEnabledIf(
                         (widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() && active.getBoolValue()));
 
         widgets.add(Text.dynamic(() -> Component
                 .translatable("gtceu.multiblock.active_transformer.average_out",
-                        FormattingUtil.formatNumbers(Math.abs(outputPerSec.getLongValue() / 20))))
+                        FormattingUtil.formatNumbers(Math.abs(outputPerSec.getLongValue() / 20.0))))
                 .asWidget()
                 .setEnabledIf(
                         (widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() && active.getBoolValue()));

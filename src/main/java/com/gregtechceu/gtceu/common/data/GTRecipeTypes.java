@@ -142,6 +142,7 @@ public class GTRecipeTypes {
             .register();
 
     public static final GTRecipeTypeEntry SPOOLING_RECIPES = REGISTRATE.recipeType("spooling", ELECTRIC)
+            .lang("Spooler")
             .setMaxIOSize(3, 1, 1, 0)
             .setEUIO(IO.IN)
             .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ASSEMBLER))
@@ -575,6 +576,7 @@ public class GTRecipeTypes {
             .register();
 
     public static final GTRecipeTypeEntry ROCK_BREAKER_RECIPES = REGISTRATE.recipeType("rock_breaker", ELECTRIC)
+            .lang("Rock Crusher")
             .setMaxIOSize(1, 4, 0, 0)
             .setEUIO(IO.IN)
             .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_MACERATE)

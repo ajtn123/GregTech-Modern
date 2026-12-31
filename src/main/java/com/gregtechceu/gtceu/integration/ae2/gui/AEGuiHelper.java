@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.integration.ae2.gui;
 
 import com.gregtechceu.gtceu.client.util.RenderUtil;
 import com.gregtechceu.gtceu.integration.ae2.utils.AEUtil;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -13,6 +14,7 @@ import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.GenericStack;
 
 import java.util.List;
+import java.util.Locale;
 
 public final class AEGuiHelper {
 
@@ -49,17 +51,18 @@ public final class AEGuiHelper {
         graphics.fill(x, y, x + width, y + height, 0x80FFFFFF);
     }
 
-    public static String formatAmountFull(long amount) {
-        return String.format("%,d", amount);
+    public static String formatAmountFull(GenericStack stack) {
+        String amount = FormattingUtil.formatNumbers(stack.amount());
+        return stack.what() instanceof AEFluidKey ? amount + " mB" : "× " + amount;
     }
 
     public static String formatAmount(long amount) {
         if (amount >= 1_000_000_000) {
-            return String.format("%.1fG", amount / 1_000_000_000.0);
+            return String.format(Locale.ROOT, "%.1fG", amount / 1_000_000_000.0);
         } else if (amount >= 1_000_000) {
-            return String.format("%.1fM", amount / 1_000_000.0);
+            return String.format(Locale.ROOT, "%.1fM", amount / 1_000_000.0);
         } else if (amount >= 10_000) {
-            return String.format("%.1fK", amount / 1_000.0);
+            return String.format(Locale.ROOT, "%.1fK", amount / 1_000.0);
         }
         return String.valueOf(amount);
     }

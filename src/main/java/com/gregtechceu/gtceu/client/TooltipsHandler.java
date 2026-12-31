@@ -35,6 +35,7 @@ import com.mojang.datafixers.util.Either;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
@@ -119,12 +120,12 @@ public class TooltipsHandler {
                 if (GTUtil.isShiftDown() && amount >= GTValues.L) {
                     long ingots = amount / GTValues.L;
                     long remainder = amount % GTValues.L;
-                    String fluidAmount = String.format(" %,d mB = %,d * %d mB", amount, ingots, GTValues.L);
+                    String fluidAmount = String.format(Locale.ROOT, "%,d mB = %,d × %d mB", amount, ingots, GTValues.L);
                     if (remainder != 0) {
                         fluidAmount += String.format(" + %d mB", remainder);
                     }
-                    tooltips.accept(Component.translatable("gtceu.gui.fluid_amount").withStyle(ChatFormatting.GRAY)
-                            .append(Component.literal(fluidAmount)));
+                    tooltips.accept(Component.translatable("gtceu.tooltip.fluid_amount", fluidAmount)
+                            .withStyle(ChatFormatting.GRAY));
                 }
             }
         }
@@ -143,7 +144,7 @@ public class TooltipsHandler {
         }
 
         tooltips.accept(Component.translatable("gtceu.fluid.temperature",
-                FormattingUtil.formatTemperature(fluidType.getTemperature())));
+                FormattingUtil.formatTemperature(fluidType.getTemperature())).withStyle(ChatFormatting.RED));
         if (fluidType.getTemperature() < FluidConstants.CRYOGENIC_FLUID_THRESHOLD) {
             tooltips.accept(Component.translatable("gtceu.fluid.temperature.cryogenic"));
         }

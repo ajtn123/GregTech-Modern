@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.item.module.ModuleContext;
 import com.gregtechceu.gtceu.api.item.module.ModuleData;
 import com.gregtechceu.gtceu.api.item.module.TieredItemModule;
 import com.gregtechceu.gtceu.api.item.module.ui.ItemModuleSettingsBuilder;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -49,7 +50,8 @@ public class EnergyShieldItemModule extends TieredItemModule {
 
     @Override
     public Component getInfo() {
-        return Component.translatable("module.gtceu.damage_block.description", getEnergyPerHP());
+        return Component.translatable("module.gtceu.damage_block.description",
+                FormattingUtil.formatNumbers(getEnergyPerHP()));
     }
 
     private long getEnergyPerHP() {
@@ -101,8 +103,8 @@ public class EnergyShieldItemModule extends TieredItemModule {
                         d -> "%.0f%%".formatted(d * 100))
                 .progress(Text.lang("gui.gtceu.item_module.hp"),
                         () -> getDamageReduction(moduleContext) * 1d / getMaxDamageReduction(moduleContext),
-                        d -> "%d/%d HP".formatted((int) (d * getMaxDamageReduction(moduleContext)),
-                                getMaxDamageReduction(moduleContext)));
+                        d -> FormattingUtil.formatNumbers(getDamageReduction(moduleContext)) + " / " +
+                                FormattingUtil.formatNumbers(getMaxDamageReduction(moduleContext)) + " HP");
     }
 
     public static class EnergyShieldModuleData extends ModuleData {

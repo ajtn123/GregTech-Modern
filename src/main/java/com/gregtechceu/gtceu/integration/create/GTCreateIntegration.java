@@ -56,7 +56,7 @@ public class GTCreateIntegration {
                         if (!(ctx.cover() instanceof IPlaceholderInfoProviderCover cover))
                             throw new NotSupportedException();
                         int i = PlaceholderUtils.toInt(args.get(0));
-                        PlaceholderUtils.checkRange("line number", 1, 100, i);
+                        PlaceholderUtils.checkRange("line", 1, 100, i);
                         return MultiLineComponent.of(cover.getCreateDisplayTargetBuffer().get(i - 1));
                     }
                 });
@@ -122,7 +122,7 @@ public class GTCreateIntegration {
                 PlaceholderUtils.checkArgs(args, 4);
                 int slot = PlaceholderUtils.toInt(args.get(2));
                 int freq_slot = PlaceholderUtils.toInt(args.get(3));
-                PlaceholderUtils.checkRange("slot index", 1, 8, slot);
+                PlaceholderUtils.checkRange("slot", 1, 8, slot);
                 if (ctx.itemStackHandler() == null) throw new NotSupportedException();
 
                 ItemStack item = ctx.itemStackHandler().getStackInSlot(slot - 1);
@@ -131,7 +131,7 @@ public class GTCreateIntegration {
                             freq_slot);
                     return MultiLineComponent.literal(getRedstoneLinkPower(ctx, freq));
                 } else {
-                    throw new MissingItemException("redstone link", slot);
+                    throw new MissingItemException("redstone_link", slot);
                 }
             } else {
                 Direction direction = Direction.byName(args.get(1).toString());
@@ -146,7 +146,7 @@ public class GTCreateIntegration {
                 int slot = PlaceholderUtils.toInt(args.get(2));
                 int freq_slot = PlaceholderUtils.toInt(args.get(3));
                 int power = PlaceholderUtils.toInt(args.get(4));
-                PlaceholderUtils.checkRange("redstone power", 0, 15, power);
+                PlaceholderUtils.checkRange("redstone_power", 0, 15, power);
                 PlaceholderUtils.checkRange("slot", 1, 8, slot);
                 if (ctx.itemStackHandler() == null) throw new NotSupportedException();
 
@@ -157,11 +157,11 @@ public class GTCreateIntegration {
                     setRedstoneLinkPower(ctx, freq, power);
                     return MultiLineComponent.empty();
                 } else {
-                    throw new MissingItemException("redstone link", slot);
+                    throw new MissingItemException("redstone_link", slot);
                 }
             } else {
                 int power = PlaceholderUtils.toInt(args.get(1));
-                PlaceholderUtils.checkRange("redstone power", 0, 15, power);
+                PlaceholderUtils.checkRange("redstone_power", 0, 15, power);
                 if (ctx.cover() == null) throw new NotSupportedException();
                 ctx.cover().setRedstoneSignalOutput(power);
                 return MultiLineComponent.empty();

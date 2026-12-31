@@ -297,7 +297,7 @@ public class FusionReactorMachine extends WorkableElectricMultiblockMachine impl
         int fusionTier = findCeilingTier(euToStart);
         int tier = Math.max(MINIMUM_TIER, Math.max(recipeTier, fusionTier));
         widget.textComponents.child(new TextWidget<>(
-                Text.lang("gtceu.recipe.eu_to_start", FormattingUtil.formatNumberReadable2F(euToStart, false),
+                Text.lang("gtceu.recipe.eu_to_start", FormattingUtil.formatNumbers(euToStart),
                         FUSION_NAMES.get(tier))));
     }
 

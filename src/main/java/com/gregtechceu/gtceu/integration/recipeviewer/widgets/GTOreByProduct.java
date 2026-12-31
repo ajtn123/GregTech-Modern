@@ -13,10 +13,12 @@ import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -304,9 +306,9 @@ public class GTOreByProduct {
         return tooltip -> {
             if (chances.containsKey(slotIndex)) {
                 Content entry = chances.get(slotIndex);
-                float chance = 100 * (float) entry.chance() / entry.maxChance();
-                tooltip.addLine(
-                        FormattingUtil.formatPercentage2Places("gtceu.gui.content.chance_no_boost", chance));
+                tooltip.addLine(Component.translatable("gtceu.gui.content.chance_no_boost",
+                        FormattingUtil.formatChance(entry.chance(), entry.maxChance()))
+                        .withStyle(ChatFormatting.YELLOW));
             }
         };
     }

@@ -236,7 +236,7 @@ public class CreativeEnergyContainerMachine extends TieredMachine
         return Flow.row()
                 .height(18)
                 .marginBottom(4)
-                .child(Text.str("Voltage").asWidget()
+                .child(Text.lang("gtceu.creative.energy.voltage").asWidget()
                         .marginRight(4)
                         .width(50)
                         .verticalCenter())
@@ -252,7 +252,7 @@ public class CreativeEnergyContainerMachine extends TieredMachine
 
                         // .width(32)
                         .marginLeft(4)
-                        .tooltip(new RichTooltip().add("Click to Change Tier"))
+                        .tooltip(new RichTooltip().add(Text.lang("gtceu.creative.energy.choose_tier")))
                         .onMousePressed((GuiContext context, int button) -> {
                             if (panel.isPanelOpen()) {
                                 panel.closePanel();
@@ -291,8 +291,9 @@ public class CreativeEnergyContainerMachine extends TieredMachine
                         }))
                         .width(40)
                         .height(18)
-                        .tooltip(new RichTooltip().addLine("Click to Double Amperage")
-                                .addLine("Shift to half current Amperage"))
+                        .tooltip(new RichTooltip().addLine(Text.lang("gtceu.creative.energy.double_amperage"))
+                                .addLine(Text.lang("gtceu.creative.energy.halve_amperage"))
+                                .addLine(Text.lang("gtceu.creative.energy.quadruple_amperage")))
                         .onMousePressed((GuiContext context, int button) -> {
                             MouseData mouseData = MouseData.create(button);
                             if (mouseData.shift()) {

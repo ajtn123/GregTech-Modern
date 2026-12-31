@@ -53,6 +53,7 @@ public class GCYMMaterials {
                         .blastStats(VA[EV], 800)));
 
         IncoloyMA956 = REGISTRATE.material("incoloy_ma_956", builder -> builder
+                .lang("Incoloy MA-956")
                 .ingot(5).fluid()
                 .color(0x2D9B66).iconSet(METALLIC)
                 .appendFlags(STD_METAL, GENERATE_PLATE, GENERATE_ROD, GENERATE_FRAME)
@@ -101,6 +102,7 @@ public class GCYMMaterials {
                         .blastStats(VA[EV], 1000)));
 
         HastelloyC276 = REGISTRATE.material("hastelloy_c_276", builder -> builder
+                .lang("Hastelloy C-276")
                 .ingot(6).fluid()
                 .color(0xAB2F2F).iconSet(METALLIC)
                 .appendFlags(STD_METAL, GENERATE_PLATE, GENERATE_FRAME)

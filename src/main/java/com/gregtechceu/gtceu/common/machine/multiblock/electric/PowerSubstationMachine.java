@@ -219,22 +219,23 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
         }
 
         Duration duration = Duration.ofSeconds(timeToFillSeconds.longValue());
+        double seconds = duration.getSeconds();
         String key;
-        long fillTime;
+        double fillTime;
         if (duration.getSeconds() <= 180) {
-            fillTime = duration.getSeconds();
+            fillTime = seconds;
             key = "gtceu.multiblock.power_substation.time_seconds";
         } else if (duration.toMinutes() <= 180) {
-            fillTime = duration.toMinutes();
+            fillTime = seconds / 60;
             key = "gtceu.multiblock.power_substation.time_minutes";
         } else if (duration.toHours() <= 72) {
-            fillTime = duration.toHours();
+            fillTime = seconds / (60 * 60);
             key = "gtceu.multiblock.power_substation.time_hours";
         } else if (duration.toDays() <= 730) { // 2 years
-            fillTime = duration.toDays();
+            fillTime = seconds / (24 * 60 * 60);
             key = "gtceu.multiblock.power_substation.time_days";
         } else if (duration.toDays() / 365 < 1_000_000) {
-            fillTime = duration.toDays() / 365;
+            fillTime = seconds / (365 * 24 * 60 * 60);
             key = "gtceu.multiblock.power_substation.time_years";
         } else {
             return Component.translatable("gtceu.multiblock.power_substation.time_forever");
@@ -327,7 +328,7 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
         }).asWidget());
 
         widgets.add(Text.dynamic(() -> {
-            var avgInComponent = Component.literal(FormattingUtil.formatNumbers(inputPerSec.getLongValue() / 20));
+            var avgInComponent = Component.literal(FormattingUtil.formatNumbers(inputPerSec.getLongValue() / 20.0));
             return Component.translatable("gtceu.multiblock.power_substation.average_in",
                     avgInComponent.withStyle(ChatFormatting.GREEN));
         })
@@ -336,7 +337,7 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
 
         widgets.add(Text.dynamic(() -> {
             var avgOutComponent = Component
-                    .literal(FormattingUtil.formatNumbers(Math.abs(outputPerSec.getLongValue() / 20)));
+                    .literal(FormattingUtil.formatNumbers(Math.abs(outputPerSec.getLongValue() / 20.0)));
             return Component
                     .translatable("gtceu.multiblock.power_substation.average_out",
                             avgOutComponent.withStyle(ChatFormatting.RED));

@@ -26,6 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 public abstract class ArmorLogicSuite implements IArmorLogic, IItemHUDProvider {
 
@@ -130,7 +131,7 @@ public abstract class ArmorLogicSuite implements IArmorLogic, IItemHUDProvider {
         if (cont.getCharge() == 0) return;
         float energyMultiplier = cont.getCharge() * 100.0F / cont.getMaxCharge();
         hud.newLine(
-                Component.translatable("hud.gtceu.armor.energy_lvl", String.format("%.1f", energyMultiplier) + "%"));
+                Component.translatable("hud.gtceu.armor.energy_lvl", String.format(Locale.ROOT, "%.1f", energyMultiplier) + "%"));
     }
 
     protected float getAbsorption() {

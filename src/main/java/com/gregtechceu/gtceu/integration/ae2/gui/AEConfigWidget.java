@@ -98,7 +98,7 @@ public class AEConfigWidget extends Widget<AEConfigWidget>
                 .posRel(0.5f, 0.35f)
                 .background(GTGuiTextures.BACKGROUND)
                 .child(ButtonWidget.panelCloseButton())
-                .child(Text.str("Amount").asWidget().pos(4, 4))
+                .child(Text.lang("gtceu.gui.me_config.amount").asWidget().pos(4, 4))
                 .child(Flow.row()
                         .left(4).right(4).bottom(4).height(18)
                         .child(amountField)

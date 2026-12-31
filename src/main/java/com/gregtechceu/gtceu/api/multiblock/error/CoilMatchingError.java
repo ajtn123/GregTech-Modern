@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.multiblock.error;
 
+import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.block.ICoilType;
 
 import net.minecraft.core.BlockPos;
@@ -12,7 +13,7 @@ public class CoilMatchingError extends MismatchError<ICoilType> {
 
     public CoilMatchingError(BlockPos pos, ICoilType expected, ICoilType actual) {
         super(pos, expected, actual);
-        valueToString(ICoilType::getName);
+        valueToComponent(coil -> GTCEuAPI.HEATING_COILS.get(coil).get().getName());
     }
 
     @Override

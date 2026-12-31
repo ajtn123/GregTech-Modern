@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.module;
 import com.gregtechceu.gtceu.api.item.armor.ArmorUtils;
 import com.gregtechceu.gtceu.api.item.module.*;
 import com.gregtechceu.gtceu.api.item.module.ui.ItemModuleSettingsBuilder;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -16,6 +17,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
 
+import java.util.Locale;
 import java.util.Objects;
 
 public class JumpBoostItemModule extends TieredItemModule implements IJumpBoostItemModule {
@@ -41,8 +43,9 @@ public class JumpBoostItemModule extends TieredItemModule implements IJumpBoostI
 
     @Override
     public Component getInfo() {
-        return Component.translatable("module.gtceu.jump_boost.description", getMaxJumpBoost(),
-                ArmorUtils.getModuleEnergyCost(getTier()) * 2);
+        return Component.translatable("module.gtceu.jump_boost.description",
+                FormattingUtil.formatNumbers(getMaxJumpBoost()),
+                FormattingUtil.formatNumbers(ArmorUtils.getModuleEnergyCost(getTier()) * 2));
     }
 
     public double getEnergyCost(ModuleContext context) {
@@ -72,7 +75,7 @@ public class JumpBoostItemModule extends TieredItemModule implements IJumpBoostI
                         x -> setJumpBoost(moduleContext, (float) x),
                         0, getMaxJumpBoost(),
                         value -> Component.translatable("gui.gtceu.item_module.jump_height_value",
-                                "%.2f".formatted(value)).getString());
+                                String.format(Locale.ROOT, "%.2f", value)).getString());
     }
 
     public static class JumpBoostModuleData extends ModuleData {

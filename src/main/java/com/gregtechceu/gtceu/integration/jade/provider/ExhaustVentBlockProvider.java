@@ -13,7 +13,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import org.apache.commons.lang3.StringUtils;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
@@ -43,7 +42,7 @@ public class ExhaustVentBlockProvider extends MachineTraitProvider<ExhaustVentMa
         var direction = Direction.byName(compoundTag.getStringOr("ventDirection", ""));
         if (direction != null) {
             iTooltip.add(Component.translatable("gtceu.top.exhaust_vent_direction",
-                    StringUtils.capitalize(direction.getName())));
+                    Component.translatable("gtceu.gui.side_overview.direction." + direction.getName())));
             if (!compoundTag.getBooleanOr("ventBlocked", false)) return;
 
             if (blockAccessor.showDetails()) {
@@ -53,9 +52,8 @@ public class ExhaustVentBlockProvider extends MachineTraitProvider<ExhaustVentMa
             }
 
             if (compoundTag.getBooleanOr("needsVenting", false)) {
-                iTooltip.append(Component.literal(" ("));
-                iTooltip.append(Component.translatable("gtceu.top.exhaust_vent_blocked").withStyle(ChatFormatting.RED)
-                        .append(Component.literal(")").withStyle(ChatFormatting.GRAY)));
+                iTooltip.append(Component.translatable("gtceu.universal.padded_parentheses",
+                        Component.translatable("gtceu.top.exhaust_vent_blocked").withStyle(ChatFormatting.RED)));
             }
         }
     }

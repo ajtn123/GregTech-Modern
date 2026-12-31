@@ -183,14 +183,13 @@ public abstract class MultiPredicate implements SettingsHolder<MultiPredicate> {
     public List<Component> getDescriptiveContents() {
         List<Component> list = new ArrayList<>();
         Component logicLine = switch (this.type) {
-            case OR -> Component.literal("any of:");
-            case AND -> Component.literal("all of:");
-            case XOR -> Component.literal("one of:");
+            case OR -> Component.translatable("gtceu.pattern_error.any_of");
+            case AND -> Component.translatable("gtceu.pattern_error.all_of");
+            case XOR -> Component.translatable("gtceu.pattern_error.one_of");
         };
         list.add(logicLine);
         for (BasePredicate predicate : predicates()) {
-            // todo prettier string?
-            list.add(Component.literal(predicate.toString()));
+            list.add(Component.literal(" - ").append(predicate.describe()));
         }
         for (MultiPredicate child : children()) {
             list.addAll(child.getDescriptiveContents());

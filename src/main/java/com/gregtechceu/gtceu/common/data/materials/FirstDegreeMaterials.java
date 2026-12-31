@@ -389,6 +389,7 @@ public class FirstDegreeMaterials {
                 .components(Phosphorus, 1, Oxygen, 4));
 
         PlatinumRaw = REGISTRATE.material("platinum_raw", builder -> builder
+                .lang("Raw Platinum")
                 .dust()
                 .color(0xa09a7b).secondaryColor(0x4e4e45).iconSet(METALLIC)
                 .flags(DISABLE_DECOMPOSITION)
@@ -1124,12 +1125,14 @@ public class FirstDegreeMaterials {
                 .hazard(HazardProperty.HazardTrigger.INHALATION, GTMedicalConditions.POISON, 1));
 
         Iron3Chloride = REGISTRATE.material("iron_iii_chloride", builder -> builder
+                .lang("Iron(III) Chloride")
                 .liquid()
                 .color(0x060B0B)
                 .flags(DECOMPOSITION_BY_ELECTROLYZING)
                 .components(Iron, 1, Chlorine, 3));
 
         Iron2Chloride = REGISTRATE.material("iron_ii_chloride", builder -> builder
+                .lang("Iron(II) Chloride")
                 .liquid()
                 .color(0xe8e0be)
                 .flags(DECOMPOSITION_BY_ELECTROLYZING)

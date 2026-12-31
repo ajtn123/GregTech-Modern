@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.misc.forge.SimpleThermalFluidHandlerItemStack;
 import com.gregtechceu.gtceu.api.misc.forge.ThermalFluidHandlerItemStack;
 import com.gregtechceu.gtceu.api.transfer.resource.FluidItemResourceHandler;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -100,8 +101,9 @@ public class FluidStorageModule extends CapabilityProviderItemModule<IFluidHandl
         if (fluidHandler != null) {
             FluidStack fluid = fluidHandler.getFluidInTank(0);
             int capacity = fluidHandler.getTankCapacity(0);
-            tooltips.add(Component.translatable("module.gtceu.fluid_storage.current_stored", fluid.getAmount(),
-                    capacity, fluid.getHoverName()));
+            tooltips.add(Component.translatable("module.gtceu.fluid_storage.current_stored",
+                    FormattingUtil.formatNumbers(fluid.getAmount()), FormattingUtil.formatNumbers(capacity),
+                    fluid.getHoverName()));
         }
     }
 }

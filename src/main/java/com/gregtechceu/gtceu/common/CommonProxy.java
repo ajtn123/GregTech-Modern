@@ -209,9 +209,9 @@ public class CommonProxy {
         GTCreativeModeTabs.init();
         GTAttachmentTypes.init(modBus);
 
-        FusionReactorMachine.registerFusionTier(GTValues.LuV, "MKI");
-        FusionReactorMachine.registerFusionTier(GTValues.ZPM, "MKII");
-        FusionReactorMachine.registerFusionTier(GTValues.UV, "MKIII");
+        FusionReactorMachine.registerFusionTier(GTValues.LuV, "MK I");
+        FusionReactorMachine.registerFusionTier(GTValues.ZPM, "MK II");
+        FusionReactorMachine.registerFusionTier(GTValues.UV, "MK III");
 
         // MUI stuff
         GuiManager.registerFactory(MachineUIFactory.INSTANCE);
@@ -495,7 +495,8 @@ public class CommonProxy {
 
             if (GTCEu.Mods.isAE2Loaded()) {
                 event.addPackFinders(GTCEu.id("ae2_machines"), PackType.CLIENT_RESOURCES,
-                        Component.literal("GregTech ME machines"), PackSource.BUILT_IN, true, Pack.Position.BOTTOM);
+                        Component.translatable("pack.gtceu.ae2_machines"), PackSource.BUILT_IN, true,
+                        Pack.Position.BOTTOM);
             }
 
             event.addRepositorySource(new GTPackSource("gtceu:dynamic_assets",
@@ -505,7 +506,8 @@ public class CommonProxy {
         } else if (event.getPackType() == PackType.SERVER_DATA) {
             if (!OreGenerationProvider.get().suppliesDefaultVeins()) {
                 event.addPackFinders(GTCEu.id("default_ore_veins"), PackType.SERVER_DATA,
-                        Component.literal("GregTech default deposits"), PackSource.BUILT_IN, true, Pack.Position.BOTTOM);
+                        Component.translatable("pack.gtceu.default_ore_veins"), PackSource.BUILT_IN, true,
+                        Pack.Position.BOTTOM);
             }
 
             // Clear old data

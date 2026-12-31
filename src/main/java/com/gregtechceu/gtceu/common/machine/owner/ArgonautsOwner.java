@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.common.machine.owner;
 
 import com.gregtechceu.gtceu.GTCEu;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
@@ -83,7 +84,8 @@ public non-sealed class ArgonautsOwner extends MachineOwner {
     @Override
     public void displayInfo(List<Component> compList) {
         super.displayInfo(compList);
-        compList.add(Component.translatable("behavior.portable_scanner.guild_name", getName()));
+        compList.add(Component.translatable("behavior.portable_scanner.guild_name", getName())
+                .withStyle(ChatFormatting.DARK_GREEN));
         MachineOwner.displayPlayerInfo(compList, playerUUID);
     }
 

@@ -330,7 +330,8 @@ public class GTMachineUtils {
                                 Component.translatable("gtceu.machine.laser_hatch.both.tooltip"),
                                 Component.translatable("gtceu.universal.tooltip.voltage_" + (io == IN ? "in" : "out"),
                                         FormattingUtil.formatNumbers(V[tier]), VNF[tier]),
-                                Component.translatable("gtceu.universal.tooltip.amperage_in", amperage),
+                                Component.translatable("gtceu.universal.tooltip.amperage_in",
+                                        FormattingUtil.formatNumbers(amperage)),
                                 Component.translatable("gtceu.universal.tooltip.energy_storage_capacity",
                                         FormattingUtil
                                                 .formatNumbers(
@@ -483,7 +484,8 @@ public class GTMachineUtils {
                 .langValue(displayName)
                 .tooltips(
                         Component.translatable("gtceu.machine.multiblock.tank.tooltip"),
-                        Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity", capacity),
+                        Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity",
+                                FormattingUtil.formatNumbers(capacity)),
                         (filter != null) ? Component.translatable("gtceu.fluid_pipe.max_temperature",
                                 FormattingUtil.formatTemperature(filter.getMaxFluidTemperature())) : null)
                 .rotationState(RotationState.ALL)
@@ -545,7 +547,8 @@ public class GTMachineUtils {
         return registrate
                 .multiblock("%s_large_boiler".formatted(name),
                         holder -> new LargeBoilerMachine(holder, maxTemperature, heatSpeed))
-                .langValue("Large %s Boiler".formatted(FormattingUtil.toEnglishName(name)))
+                .langValue("Large %s Boiler".formatted(
+                        name.equals("tungstensteel") ? "Tungsten Steel" : FormattingUtil.toEnglishName(name)))
                 .allowExtendedFacing(false)
                 .rotationState(RotationState.NON_Y_AXIS)
                 .recipeType(GTRecipeTypes.LARGE_BOILER_RECIPES)
@@ -586,10 +589,11 @@ public class GTMachineUtils {
                         GTCEu.id("block/multiblock/generator/large_%s_boiler".formatted(name)))
                         .andThen(b -> b.addDynamicRenderer(() -> DynamicRenderHelper.makeBoilerPartRender(firebox, casing))))
                 .tooltips(
-                        Component.translatable("gtceu.multiblock.large_boiler.max_temperature", maxTemperature + 274,
-                                maxTemperature),
+                        Component.translatable("gtceu.multiblock.large_boiler.max_temperature",
+                                FormattingUtil.formatNumbers(maxTemperature + 274),
+                                FormattingUtil.formatNumbers(maxTemperature)),
                         Component.translatable("gtceu.multiblock.large_boiler.heat_time_tooltip",
-                                maxTemperature / heatSpeed / 20),
+                                FormattingUtil.formatNumbers(maxTemperature / (double) heatSpeed / 20)),
                         Component.translatable("gtceu.multiblock.large_boiler.explosion_tooltip")
                                 .withStyle(ChatFormatting.DARK_RED))
                 .register();
@@ -625,7 +629,7 @@ public class GTMachineUtils {
                                                 .filter(t -> t >= tier)
                                                 .toArray())
                                         .addTooltips(Component.translatable(
-                                                "gtceu.multiblock.pattern.error.limited.1", GTValues.VN[tier])))
+                                                "gtceu.multiblock.pattern.min_tier", GTValues.VNF[tier])))
                         .where('A',
                                 blocks(intake.get())
                                         .addTooltips(Component.translatable("gtceu.multiblock.pattern.clear_amount_1")))
@@ -636,14 +640,15 @@ public class GTMachineUtils {
                                 ChemicalHelper.getItemOrThrow(TagPrefix.dustTiny, GTMaterials.Ash) })
                 .workableCasingModel(casingTexture, overlayModel)
                 .tooltips(
-                        Component.translatable("gtceu.universal.tooltip.base_production_eut", V[tier]),
+                        Component.translatable("gtceu.universal.tooltip.base_production_eut",
+                                FormattingUtil.formatNumbers(V[tier])),
                         Component.translatable("gtceu.universal.tooltip.uses_per_hour_lubricant",
-                                FluidType.BUCKET_VOLUME),
+                                LargeCombustionEngineMachine.TICKS_PER_LUBRICANT),
                         tier > EV ?
                                 Component.translatable("gtceu.machine.large_combustion_engine.tooltip.boost_extreme",
-                                        V[tier] * 4) :
+                                        FormattingUtil.formatNumbers(V[tier] * 4)) :
                                 Component.translatable("gtceu.machine.large_combustion_engine.tooltip.boost_regular",
-                                        V[tier] * 3))
+                                        FormattingUtil.formatNumbers(V[tier] * 3)))
                 .register();
     }
 
@@ -690,7 +695,8 @@ public class GTMachineUtils {
                                 ChemicalHelper.getItemOrThrow(TagPrefix.dustTiny, GTMaterials.Ash) })
                 .workableCasingModel(casingTexture, overlayModel)
                 .tooltips(
-                        Component.translatable("gtceu.universal.tooltip.base_production_eut", V[tier] * 2),
+                        Component.translatable("gtceu.universal.tooltip.base_production_eut",
+                                FormattingUtil.formatNumbers(V[tier] * 2)),
                         Component.translatable("gtceu.multiblock.turbine.efficiency_tooltip", VNF[tier]))
                 .register();
     }
@@ -708,8 +714,7 @@ public class GTMachineUtils {
                 .contents(builder -> builder.append(PartAbility.ROTOR_HOLDER.getName()))
                 .toMultiPredicate()
                 .addTooltips(Component.translatable("gtceu.multiblock.pattern.clear_amount_3"))
-                // todo lang: must be of tier %s
-                .addTooltips(Component.literal("Can only be of tier: %s".formatted(VN[tier])));
+                .addTooltips(Component.translatable("gtceu.multiblock.pattern.rotor_holder_tier", VNF[tier]));
     }
 
     // Tooltips

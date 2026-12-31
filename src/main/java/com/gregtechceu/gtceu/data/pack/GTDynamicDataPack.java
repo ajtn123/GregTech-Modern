@@ -170,7 +170,7 @@ public class GTDynamicDataPack implements PackResources {
     @Override
     public @Nullable <T> T getMetadataSection(MetadataSectionType<T> metaReader) {
         if (metaReader.name().equals(PackMetadataSection.SERVER_TYPE.name())) {
-            return (T) new PackMetadataSection(Component.literal("GTCEu dynamic data"),
+            return (T) new PackMetadataSection(Component.translatable("pack.gtceu.dynamic_data.description"),
                     new InclusiveRange<>(SharedConstants.getCurrentVersion().packVersion(PackType.SERVER_DATA)));
         }
         return null;

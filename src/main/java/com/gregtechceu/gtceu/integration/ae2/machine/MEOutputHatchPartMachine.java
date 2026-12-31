@@ -135,7 +135,7 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
                                 if (index >= list.size()) return row;
                                 var entry = list.get(index);
                                 return row
-                                        .child(Text.str("%sB %s", FormattingUtil.formatNumbers(entry.amount()),
+                                        .child(Text.str("%s mB %s", FormattingUtil.formatNumbers(entry.amount()),
                                                 entry.what().getDisplayName()).asWidget());
                             }));
                     return col;

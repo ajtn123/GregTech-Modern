@@ -21,8 +21,6 @@ import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
-import static com.gregtechceu.gtceu.utils.GTUtil.formatLongNumber;
-import static com.gregtechceu.gtceu.utils.GTUtil.getStringRemainTime;
 
 public class BatteryStorageInfoProvider extends MachineInfoProvider<BatteryBufferMachine, CompoundTag> {
 
@@ -57,10 +55,10 @@ public class BatteryStorageInfoProvider extends MachineInfoProvider<BatteryBuffe
         if (changed > 0L) {
             tooltip.add(Component
                     .translatable("gtceu.jade.remaining_charge_time",
-                            getStringRemainTime((capacity - stored) / changed)));
+                            GTUtil.formatDuration((capacity - stored) / changed)));
         } else if (changed < 0L) {
             tooltip.add(Component.translatable("gtceu.jade.remaining_discharge_time",
-                    getStringRemainTime((stored) / -changed)));
+                    GTUtil.formatDuration(stored / -changed)));
         }
         if (GTUtil.isShiftDown()) {
             CustomItemStackHandler handler = new CustomItemStackHandler();
@@ -72,8 +70,8 @@ public class BatteryStorageInfoProvider extends MachineInfoProvider<BatteryBuffe
                     IElectricItem item = GTCapabilityHelper.getElectricItem(stack);
                     if (item == null) continue;
                     tooltip.append(Component.literal(
-                            GTValues.VNF[item.getTier()] + "§r " + formatLongNumber(item.getCharge()) +
-                                    " / " + formatLongNumber(item.getMaxCharge()) + " EU"));
+                            GTValues.VNF[item.getTier()] + "§r " + FormattingUtil.formatNumbers(item.getCharge()) +
+                                    " / " + FormattingUtil.formatNumbers(item.getMaxCharge()) + " EU"));
                 }
             }
         }

@@ -85,9 +85,9 @@ public class GTMachines {
                     .workableSteamHullModel(pressure, GTCEu.id("block/generators/boiler/coal"))
                     .themeId((i) -> i > 0 ? GTGuiTheme.STEEL.getId() : GTGuiTheme.BRONZE.getId())
                     .tooltips(Component.translatable("gtceu.universal.tooltip.produces_fluid",
-                            (pressure ? ConfigHolder.INSTANCE.machines.smallBoilers.hpSolidBoilerBaseOutput :
-                                    ConfigHolder.INSTANCE.machines.smallBoilers.solidBoilerBaseOutput) *
-                                    FluidType.BUCKET_VOLUME / 20000))
+                            FormattingUtil.formatNumbers(
+                                    (pressure ? ConfigHolder.INSTANCE.machines.smallBoilers.hpSolidBoilerBaseOutput :
+                                            ConfigHolder.INSTANCE.machines.smallBoilers.solidBoilerBaseOutput) / 20.0)))
                     .register());
 
     public static final Pair<MachineEntry<MachineDefinition>, MachineEntry<MachineDefinition>> STEAM_LIQUID_BOILER = registerSteamMachines(
@@ -100,9 +100,10 @@ public class GTMachines {
                     .workableSteamHullModel(pressure, GTCEu.id("block/generators/boiler/lava"))
                     .themeId((i) -> i > 0 ? GTGuiTheme.STEEL.getId() : GTGuiTheme.BRONZE.getId())
                     .tooltips(Component.translatable("gtceu.universal.tooltip.produces_fluid",
-                            (pressure ? ConfigHolder.INSTANCE.machines.smallBoilers.hpLiquidBoilerBaseOutput :
-                                    ConfigHolder.INSTANCE.machines.smallBoilers.liquidBoilerBaseOutput) *
-                                    FluidType.BUCKET_VOLUME / 20000))
+                            FormattingUtil.formatNumbers(
+                                    (pressure ? ConfigHolder.INSTANCE.machines.smallBoilers.hpLiquidBoilerBaseOutput :
+                                            ConfigHolder.INSTANCE.machines.smallBoilers.liquidBoilerBaseOutput) /
+                                            20.0)))
                     .register());
 
     public static final Pair<MachineEntry<MachineDefinition>, MachineEntry<MachineDefinition>> STEAM_SOLAR_BOILER = registerSteamMachines(
@@ -115,9 +116,9 @@ public class GTMachines {
                     .workableSteamHullModel(pressure, GTCEu.id("block/generators/boiler/solar"))
                     .themeId((i) -> i > 0 ? GTGuiTheme.STEEL.getId() : GTGuiTheme.BRONZE.getId())
                     .tooltips(Component.translatable("gtceu.universal.tooltip.produces_fluid",
-                            (pressure ? ConfigHolder.INSTANCE.machines.smallBoilers.hpSolarBoilerBaseOutput :
-                                    ConfigHolder.INSTANCE.machines.smallBoilers.solarBoilerBaseOutput) *
-                                    FluidType.BUCKET_VOLUME / 20000))
+                            FormattingUtil.formatNumbers(
+                                    (pressure ? ConfigHolder.INSTANCE.machines.smallBoilers.hpSolarBoilerBaseOutput :
+                                            ConfigHolder.INSTANCE.machines.smallBoilers.solarBoilerBaseOutput) / 20.0)))
                     .register());
 
     public static final Pair<MachineEntry<MachineDefinition>, MachineEntry<MachineDefinition>> STEAM_EXTRACTOR = registerSimpleSteamMachines(
@@ -161,10 +162,9 @@ public class GTMachines {
                     .rotationState(RotationState.NON_Y_AXIS)
                     .recipeType(DUMMY_RECIPES)
                     .tooltips(Component.translatable("gtceu.machine.steam_miner.tooltip"),
-                            Component.translatable("gtceu.universal.tooltip.uses_per_tick_steam", isHP ? 32 : 16)
-                                    .append(ChatFormatting.GRAY + ", ")
-                                    .append(Component.translatable("gtceu.machine.miner.per_block",
-                                            isHP ? 240 / 20 : 280 / 20)))
+                            Component.translatable("gtceu.universal.tooltip.uses_per_tick_steam", isHP ? 32 : 16),
+                            Component.translatable("gtceu.machine.miner.per_block",
+                                    FormattingUtil.formatNumbers((isHP ? 240 : 320) / 20.0)))
                     .tooltipBuilder((item, tooltip) -> {
                         int maxArea = IMiner.getWorkingArea(isHP ? 6 : 4);
                         tooltip.add(Component.translatable("gtceu.universal.tooltip.working_area", maxArea, maxArea));
@@ -448,7 +448,8 @@ public class GTMachines {
                     .model(createFisherModel())
                     .langValue("%s Fisher %s".formatted(VLVH[tier], VLVT[tier]))
                     .tooltips(Component.translatable("gtceu.machine.fisher.tooltip"),
-                            Component.translatable("gtceu.machine.fisher.speed", FisherMachine.calcMaxProgress(tier)),
+                            Component.translatable("gtceu.machine.fisher.speed",
+                                    FormattingUtil.formatNumbers(FisherMachine.calcMaxProgress(tier))),
                             Component.translatable("gtceu.machine.fisher.requirement", FisherMachine.WATER_CHECK_SIZE,
                                     FisherMachine.WATER_CHECK_SIZE),
                             Component.translatable("gtceu.universal.tooltip.voltage_in",
@@ -490,9 +491,10 @@ public class GTMachines {
                         long energyPerTick = GTValues.V[tier - 1];
                         int tickSpeed = ConfigHolder.INSTANCE.machines.minerSpeed / (tier * 2);
                         tooltip.add(Component.translatable("gtceu.machine.miner.tooltip", maxArea, maxArea));
-                        tooltip.add(Component.translatable("gtceu.universal.tooltip.uses_per_tick", energyPerTick)
-                                .append(Component.literal(", ").withStyle(ChatFormatting.GRAY))
-                                .append(Component.translatable("gtceu.machine.miner.per_block", tickSpeed / 20)));
+                        tooltip.add(Component.translatable("gtceu.universal.tooltip.uses_per_tick",
+                                FormattingUtil.formatNumbers(energyPerTick)));
+                        tooltip.add(Component.translatable("gtceu.machine.miner.per_block",
+                                FormattingUtil.formatNumbers(tickSpeed / 20.0)));
                         tooltip.add(Component.translatable("gtceu.universal.tooltip.voltage_in",
                                 FormattingUtil.formatNumbers(GTValues.V[tier]),
                                 GTValues.VNF[tier]));
@@ -575,7 +577,8 @@ public class GTMachines {
                                     BufferMachine.getInventorySize(tier)),
                             Component.translatable(
                                     "gtceu.universal.tooltip.fluid_storage_capacity_mult",
-                                    BufferMachine.getTankSize(tier), BufferMachine.getTankCapacity(tier)))
+                                    FormattingUtil.formatNumbers(BufferMachine.getTankSize(tier)),
+                                    FormattingUtil.formatNumbers(BufferMachine.getTankCapacity(tier))))
                     .register(),
             BUFFER_TIERS);
 
@@ -666,7 +669,7 @@ public class GTMachines {
             "Titanium Crate");
     public static final MachineEntry<MachineDefinition> TUNGSTENSTEEL_CRATE = registerCrate(REGISTRATE,
             GTMaterials.TungstenSteel, 144, 16,
-            "Tungstensteel Crate");
+            "Tungsten Steel Crate");
 
     public static final MachineEntry<MachineDefinition> WOODEN_DRUM = registerDrum(REGISTRATE, GTMaterials.Wood, true,
             (16 * FluidType.BUCKET_VOLUME),
@@ -689,7 +692,7 @@ public class GTMachines {
             (512 * FluidType.BUCKET_VOLUME), "Titanium Drum");
     public static final MachineEntry<MachineDefinition> TUNGSTENSTEEL_DRUM = registerDrum(REGISTRATE,
             GTMaterials.TungstenSteel,
-            (1024 * FluidType.BUCKET_VOLUME), "Tungstensteel Drum");
+            (1024 * FluidType.BUCKET_VOLUME), "Tungsten Steel Drum");
 
     //////////////////////////////////////
     // ********** Part **********//
@@ -920,7 +923,7 @@ public class GTMachines {
             "muffler_hatch",
             MufflerPartMachine::new,
             (tier, builder) -> builder
-                    .langValue("Muffler Hatch " + VNF[tier])
+                    .langValue(VNF[tier] + "§r Muffler Hatch")
                     .rotationState(RotationState.ALL)
                     .abilities(PartAbility.MUFFLER)
                     .modelProperty(IS_FORMED, false)
@@ -969,7 +972,7 @@ public class GTMachines {
             .overlaySteamHullModel("steam_hatch")
             .themeId(GTGuiTheme.BRONZE.getId())
             .tooltips(Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity",
-                    SteamHatchPartMachine.INITIAL_TANK_CAPACITY),
+                    FormattingUtil.formatNumbers(SteamHatchPartMachine.INITIAL_TANK_CAPACITY)),
                     Component.translatable("gtceu.machine.steam.steam_hatch.tooltip"))
             .allowCoverOnFront(true)
             .register();
@@ -1096,8 +1099,8 @@ public class GTMachines {
                             Component.translatable(
                                     "gtceu.universal.tooltip.fluid_storage_capacity_mult",
                                     tier,
-                                    DualHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY,
-                                            tier)),
+                                    FormattingUtil.formatNumbers(DualHatchPartMachine.getTankCapacity(
+                                            DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier))),
                             Component.translatable("gtceu.part_sharing.enabled"))
                     .register(),
             DUAL_HATCH_TIERS);
@@ -1119,8 +1122,8 @@ public class GTMachines {
                             Component.translatable(
                                     "gtceu.universal.tooltip.fluid_storage_capacity_mult",
                                     tier,
-                                    DualHatchPartMachine.getTankCapacity(
-                                            DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier)),
+                                    FormattingUtil.formatNumbers(DualHatchPartMachine.getTankCapacity(
+                                            DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier))),
                             Component.translatable("gtceu.part_sharing.enabled"))
                     .register(),
             DUAL_HATCH_TIERS);

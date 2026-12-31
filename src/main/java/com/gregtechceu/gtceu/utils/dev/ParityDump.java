@@ -109,7 +109,7 @@ public final class ParityDump {
             m.add("recipe_types", types);
             machines.add(def.getId().toString(), m);
         }
-        save(dir, "machines", machines);
+        save(dir, "Machines", machines);
 
         JsonObject covers = new JsonObject();
         GTRegistries.COVERS.keySet().forEach(k -> covers.add(k.toString(), new JsonObject()));
@@ -133,7 +133,7 @@ public final class ParityDump {
                 recipes.add(holder.id().identifier().toString(), recipe(recipe));
             }
         }
-        save(dir, "recipes", recipes);
+        save(dir, "Recipes", recipes);
 
         save(dir, "config", reflect(ConfigHolder.INSTANCE, 0));
 

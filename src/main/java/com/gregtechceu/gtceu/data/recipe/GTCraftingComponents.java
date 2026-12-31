@@ -700,7 +700,7 @@ public class GTCraftingComponents {
                 .add(UV, GTMachines.SUPER_CHEST[1].asStack())
                 .add(UHV, GTMachines.SUPER_CHEST[2].asStack());
 
-        DRUM = CraftingComponent.of("drum", Tags.Items.GLASS_BLOCKS)
+        DRUM = CraftingComponent.of("Drum", Tags.Items.GLASS_BLOCKS)
                 .add(ULV, Tags.Items.GLASS_BLOCKS)
                 .add(LV, GTMachines.WOODEN_DRUM.asStack())
                 .add(MV, GTMachines.BRONZE_DRUM.asStack())

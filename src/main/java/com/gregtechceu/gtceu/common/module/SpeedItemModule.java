@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.module;
 import com.gregtechceu.gtceu.api.item.armor.ArmorUtils;
 import com.gregtechceu.gtceu.api.item.module.*;
 import com.gregtechceu.gtceu.api.item.module.ui.ItemModuleSettingsBuilder;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -20,6 +21,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
 
+import java.util.Locale;
 import java.util.Objects;
 
 public class SpeedItemModule extends TieredItemModule {
@@ -67,13 +69,13 @@ public class SpeedItemModule extends TieredItemModule {
                         value -> context.setData(context.getData(SpeedModuleData.class).withOmnidirectional(value)))
                 .num(Text.lang("gui.gtceu.item_module.power"), () -> getStrength(context),
                         value -> setStrength(context, (float) value), 0, 1,
-                        value -> "+%.2f%%".formatted(value * getTier() * 25));
+                        value -> String.format(Locale.ROOT, "+%.2f%%", value * getTier() * 25));
     }
 
     @Override
     public Component getInfo() {
         return Component.translatable(getDescriptionLanguageKey(), getTier() * 25,
-                ArmorUtils.getModuleEnergyCost(getTier()));
+                FormattingUtil.formatNumbers(ArmorUtils.getModuleEnergyCost(getTier())));
     }
 
     @Override
@@ -113,7 +115,7 @@ public class SpeedItemModule extends TieredItemModule {
 
         // spotless:off
         public static final MapCodec<SpeedModuleData> CODEC = RecordCodecBuilder.mapCodec(instance -> baseCodec(instance).and(instance.group(
-                Codec.floatRange(0, 1).optionalFieldOf("strength", 1f).forGetter(SpeedModuleData::getStrength),
+                Codec.floatRange(0, 1).optionalFieldOf("Strength", 1f).forGetter(SpeedModuleData::getStrength),
                 Codec.BOOL.optionalFieldOf("omnidirectional", true).forGetter(SpeedModuleData::isOmnidirectional)
         )).apply(instance, SpeedModuleData::new));
         //spotless:on

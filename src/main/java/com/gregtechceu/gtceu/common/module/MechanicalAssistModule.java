@@ -11,6 +11,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
+
 /**
  * Adds damage to the wearer's bare-handed melee hits, paying energy for each hit. From the GTO edition's armour
  * (b4d2cb0b6), where grade II, III and IV chestplates add 10, 15 and 20. Here the bonus is 2.5 per tier, which gives
@@ -33,7 +35,8 @@ public class MechanicalAssistModule extends TieredItemModule {
 
     @Override
     public Component getInfo() {
-        return Component.translatable(getDescriptionLanguageKey(), getBonusDamage(), getEnergyCost());
+        return Component.translatable(getDescriptionLanguageKey(), formatNumbers(getBonusDamage()),
+                formatNumbers(getEnergyCost()));
     }
 
     /**

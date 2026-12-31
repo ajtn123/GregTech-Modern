@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.module;
 import com.gregtechceu.gtceu.api.item.armor.ArmorUtils;
 import com.gregtechceu.gtceu.api.item.module.ItemModule;
 import com.gregtechceu.gtceu.api.item.module.ModuleContext;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -22,7 +23,7 @@ public class RegenerationModule extends ItemModule {
 
     @Override
     public Component getInfo() {
-        return Component.translatable(getDescriptionLanguageKey(), ENERGY_PER_HEALTH);
+        return Component.translatable(getDescriptionLanguageKey(), FormattingUtil.formatNumbers(ENERGY_PER_HEALTH));
     }
 
     /** Three heals every 80 ticks, 26 or 27 ticks apart. */

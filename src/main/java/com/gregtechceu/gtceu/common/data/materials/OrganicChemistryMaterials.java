@@ -38,6 +38,7 @@ public class OrganicChemistryMaterials {
                 .components(Carbon, 5, Hydrogen, 8));
 
         RawStyreneButadieneRubber = REGISTRATE.material("raw_styrene_butadiene_rubber", builder -> builder
+                .lang("Raw Styrene-Butadiene Rubber")
                 .dust()
                 .color(0x54403D).secondaryColor(0x241520)
                 .flags(DISABLE_DECOMPOSITION, FLAMMABLE)
@@ -45,6 +46,7 @@ public class OrganicChemistryMaterials {
                 .formula("(C4H6)3C8H8", true));
 
         StyreneButadieneRubber = REGISTRATE.material("styrene_butadiene_rubber", builder -> builder
+                .lang("Styrene-Butadiene Rubber")
                 .polymer()
                 .liquid(new FluidBuilder().temperature(1000))
                 .toolStats(
@@ -418,6 +420,7 @@ public class OrganicChemistryMaterials {
                 .components(Carbon, 8, Hydrogen, 18));
 
         EthylTertButylEther = REGISTRATE.material("ethyl_tertbutyl_ether", builder -> builder
+                .lang("Ethyl tert-Butyl Ether")
                 .fluid()
                 .flags(DISABLE_DECOMPOSITION)
                 .color(0xB15C06)

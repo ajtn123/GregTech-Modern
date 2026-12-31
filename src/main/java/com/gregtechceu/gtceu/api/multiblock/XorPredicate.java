@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.multiblock.error.PatternStringError;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.predicates.PredicateSettings;
 import com.gregtechceu.gtceu.api.multiblock.predicates.TestType;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -77,13 +78,8 @@ public class XorPredicate extends MultiPredicate {
     }
 
     private static void xorError(PredicateContext context, BasePredicate predicate, PassedPredicate passedPredicate) {
-        MutableComponent found = Component.literal(predicate + " present in multiblock");
-        Component passed = passedPredicate.toComponent();
-        MutableComponent expected = Component
-                .literal("expected only: " + passed.getString());
-        context.appendError(
-                PatternStringError.literal("XOR error\n" + found.getString() + "\n" + expected.getString())
-                        .pos(context.pos()));
+        context.appendError(PatternStringError.translatable("gtceu.pattern_error.not_together", predicate.describe(),
+                passedPredicate.toComponent()).pos(context.pos()));
         context.skipFlipCheck();
     }
 
@@ -144,12 +140,13 @@ public class XorPredicate extends MultiPredicate {
         }
 
         public Component toComponent() {
+            MutableComponent names = Component.empty();
             if (this.predicate != null) {
-                return Component.literal(this.predicate.toString());
+                names.append(this.predicate.describe());
             } else if (this.multiPredicate != null) {
-                return Component.literal(this.multiPredicate.toString());
+                this.multiPredicate.forEach(child -> FormattingUtil.combineComponents(names, child.describe()));
             }
-            return Component.empty();
+            return names;
         }
     }
 }

@@ -291,7 +291,7 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
                                 .margin(8, 0, 8, 0))
                         .child(Text.dynamic(
                                 () -> Component.literal(
-                                        FormattingUtil.formatBuckets(bucketSyncer.getLongValue()))
+                                        FormattingUtil.formatNumbers(bucketSyncer.getLongValue()) + " mB")
                                         .withStyle(ChatFormatting.WHITE))
                                 .asWidget()
                                 .margin(8, 0, 18, 0))

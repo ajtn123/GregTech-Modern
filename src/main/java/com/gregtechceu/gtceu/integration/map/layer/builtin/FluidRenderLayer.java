@@ -5,7 +5,6 @@ import com.gregtechceu.gtceu.integration.map.GenericMapRenderer;
 import com.gregtechceu.gtceu.integration.map.layer.MapRenderLayer;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.ChunkPos;
 
 import java.util.ArrayList;
@@ -28,13 +27,12 @@ public class FluidRenderLayer extends MapRenderLayer {
     public static List<Component> getTooltip(Component name, ProspectorMode.FluidInfo entry) {
         final List<Component> tooltip = new ArrayList<>();
 
-        MutableComponent title = name.copy();
         if (entry.left() <= 0) {
-            title.append(" (").append(Component.translatable("gtceu.minimap.ore_vein.depleted")).append(")");
+            tooltip.add(name.copy().append(Component.translatable("gtceu.universal.padded_parentheses",
+                    Component.translatable("gtceu.minimap.ore_vein.depleted"))));
         } else {
-            title.append(" --- %s (%s%%)".formatted(entry.yield(), entry.left()));
+            tooltip.add(entry.describe(name));
         }
-        tooltip.add(title);
 
         return tooltip;
     }

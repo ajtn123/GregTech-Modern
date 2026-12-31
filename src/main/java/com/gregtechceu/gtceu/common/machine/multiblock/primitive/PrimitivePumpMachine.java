@@ -147,7 +147,7 @@ public class PrimitivePumpMachine extends MultiblockControllerMachine implements
 
         widgets.add(Text.dynamic(() -> Text
                 .lang("gtceu.top.primitive_pump_production",
-                        FormattingUtil.formatNumbers(fluidProduction.getIntValue())))
+                        FormattingUtil.formatNumbers(fluidProduction.getIntValue() / 20.0)))
                 .asWidget()
                 .setEnabledIf((widget) -> isFormed.getBoolValue()));
 

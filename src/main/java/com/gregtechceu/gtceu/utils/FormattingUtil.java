@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.PlainTextContents;
 
+import com.google.common.math.IntMath;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -15,6 +16,7 @@ import org.joml.Runtime;
 
 import java.math.BigInteger;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
 import java.util.Arrays;
 import java.util.HexFormat;
@@ -27,11 +29,11 @@ import static net.minecraft.ChatFormatting.YELLOW;
 public class FormattingUtil {
 
     private static final NumberFormat NUMBER_FORMAT = NumberFormat.getInstance(Locale.ROOT);
-    public static final DecimalFormat DECIMAL_FORMAT_0F = new DecimalFormat(",###");
-    public static final DecimalFormat DECIMAL_FORMAT_1F = new DecimalFormat("#,##0.#");
-    public static final DecimalFormat DECIMAL_FORMAT_2F = new DecimalFormat("#,##0.##");
-    public static final DecimalFormat DECIMAL_FORMAT_SIC = new DecimalFormat("0E00");
-    public static final DecimalFormat DECIMAL_FORMAT_SIC_2F = new DecimalFormat("0.00E00");
+    public static final DecimalFormat DECIMAL_FORMAT_0F = decimalFormat(",###");
+    public static final DecimalFormat DECIMAL_FORMAT_1F = decimalFormat("#,##0.#");
+    public static final DecimalFormat DECIMAL_FORMAT_2F = decimalFormat("#,##0.##");
+    public static final DecimalFormat DECIMAL_FORMAT_SIC = decimalFormat("0E00");
+    public static final DecimalFormat DECIMAL_FORMAT_SIC_2F = decimalFormat("0.00E00");
     public static final HexFormat HEX_FORMAT = HexFormat.of().withUpperCase();
 
     private static final int SMALL_DOWN_NUMBER_BASE = '\u2080';
@@ -40,6 +42,11 @@ public class FormattingUtil {
     private static final int SMALL_UP_NUMBER_TWO = '\u00B2';
     private static final int SMALL_UP_NUMBER_THREE = '\u00B3';
     private static final int NUMBER_BASE = '0';
+
+    /** All texts write 1,234.5, so numbers do too, whatever the region of the computer is. */
+    private static DecimalFormat decimalFormat(String pattern) {
+        return new DecimalFormat(pattern, DecimalFormatSymbols.getInstance(Locale.ROOT));
+    }
 
     public static String toSmallUpNumbers(String string) {
         return checkNumbers(string, SMALL_UP_NUMBER_BASE);
@@ -172,7 +179,7 @@ public class FormattingUtil {
     }
 
     public static String formatPercent(double number) {
-        return String.format("%,.2f", number);
+        return String.format(Locale.ROOT, "%,.2f", number);
     }
 
     /** To avoids (un)boxing. */
@@ -270,13 +277,26 @@ public class FormattingUtil {
         return DECIMAL_FORMAT_2F.format(number);
     }
 
+    /** Writes a chance as a percentage, or as a fraction such as "1/9" if the percentage would be rounded. */
+    public static String formatChance(int chance, int maxChance) {
+        long thousandths = 100_000L * chance;
+        if (thousandths % maxChance == 0) return formatNumbers(thousandths / maxChance / 1000.0) + "%";
+        int divisor = IntMath.gcd(chance, maxChance);
+        return formatNumbers(chance / divisor) + "/" + formatNumbers(maxChance / divisor);
+    }
+
     public static Component formatPercentage2Places(String langKey, float percentage) {
         return Component.translatable(langKey, formatNumber2Places(percentage)).withStyle(YELLOW);
     }
 
+    /** Writes a value after the text of a language key, such as "Insufficient Inputs: Energy". */
+    public static MutableComponent labeled(String langKey, Component value) {
+        return Component.translatable("gtceu.universal.label", Component.translatable(langKey), value);
+    }
+
     public static void combineComponents(MutableComponent c1, Component c2) {
         if (!isEmptyComponent(c1) && !isEmptyComponent(c2)) {
-            c1.append(", ").append(c2);
+            c1.append(Component.translatable("gtceu.universal.list_separator")).append(c2);
         } else {
             c1.append(c2);
         }

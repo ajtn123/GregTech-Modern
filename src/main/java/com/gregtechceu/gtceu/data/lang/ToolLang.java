@@ -23,14 +23,14 @@ public class ToolLang {
         provider.add("death.attack.gtceu.hoe", "%s had their head tilled by %s");
         provider.add("death.attack.gtceu.hammer", "%s was squashed by %s");
         provider.add("death.attack.gtceu.mallet", "%s was hammered to death by %s");
-        provider.add("death.attack.gtceu.mining_hammer", "%s was mistaken for Ore by %s");
+        provider.add("death.attack.gtceu.mining_hammer", "%s was mistaken for ore by %s");
         provider.add("death.attack.gtceu.spade", "%s was excavated by %s");
-        provider.add("death.attack.gtceu.wrench", "%s gave %s a whack with the Wrench!");
+        provider.add("death.attack.gtceu.wrench", "%2$s gave %1$s a whack with the wrench!");
         provider.add("death.attack.gtceu.file", "%s has been filed D for 'Dead' by %s");
         provider.add("death.attack.gtceu.crowbar", "%s lost half a life to %s");
         provider.add("death.attack.gtceu.screwdriver", "%s has screwed with %s for the last time!");
         provider.add("death.attack.gtceu.mortar", "%s was ground to dust by %s");
-        provider.add("death.attack.gtceu.wire_cutter", "%s has cut the cable for the Life Support Machine of %s");
+        provider.add("death.attack.gtceu.wire_cutter", "%2$s has cut the cable for the life support machine of %1$s");
         provider.add("death.attack.gtceu.scythe", "%s had their soul taken by %s");
         provider.add("death.attack.gtceu.knife", "%s was gently poked by %s");
         provider.add("death.attack.gtceu.butchery_knife", "%s was butchered by %s");

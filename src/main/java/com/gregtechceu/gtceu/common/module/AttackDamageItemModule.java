@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.module;
 import com.gregtechceu.gtceu.api.item.armor.ArmorUtils;
 import com.gregtechceu.gtceu.api.item.module.ModuleContext;
 import com.gregtechceu.gtceu.api.item.module.TieredAttributeItemModule;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -24,8 +25,9 @@ public class AttackDamageItemModule extends TieredAttributeItemModule {
 
     @Override
     public Component getInfo() {
-        return Component.translatable("module.gtceu.attack_damage.description", getMaxAttributeAmount() * 100,
-                getEnergyCost());
+        return Component.translatable("module.gtceu.attack_damage.description",
+                FormattingUtil.formatNumbers(getMaxAttributeAmount() * 100),
+                FormattingUtil.formatNumbers(getEnergyCost()));
     }
 
     @Override

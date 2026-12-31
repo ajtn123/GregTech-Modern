@@ -234,7 +234,7 @@ public class GTDynamicResourcePack implements PackResources {
     @Override
     public @Nullable <T> T getMetadataSection(MetadataSectionType<T> metaReader) {
         if (metaReader.name().equals(PackMetadataSection.CLIENT_TYPE.name())) {
-            return (T) new PackMetadataSection(Component.literal("GTCEu dynamic assets"),
+            return (T) new PackMetadataSection(Component.translatable("pack.gtceu.dynamic_assets.description"),
                     new InclusiveRange<>(SharedConstants.getCurrentVersion().packVersion(PackType.CLIENT_RESOURCES)));
         }
         return null;

@@ -40,7 +40,7 @@ public class CCTweakedPlugin {
                         if (!(ctx.cover() instanceof IPlaceholderInfoProviderCover cover))
                             throw new NotSupportedException();
                         int i = PlaceholderUtils.toInt(args.get(0));
-                        PlaceholderUtils.checkRange("line number", 1, 100, i);
+                        PlaceholderUtils.checkRange("line", 1, 100, i);
                         return MultiLineComponent.of(cover.getComputerCraftTextBuffer().get(i - 1));
                     }
                 });

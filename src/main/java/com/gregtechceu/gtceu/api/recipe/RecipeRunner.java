@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 
@@ -132,9 +133,8 @@ public class RecipeRunner {
         if (recipeContents.isEmpty()) return ActionResult.SUCCESS;
         if (!capabilityProxies.containsKey(io)) {
             return ActionResult.fail(
-                    Component.translatable("gtceu.recipe_logic.no_capabilities")
-                            .append(Component.literal(": "))
-                            .append(Component.translatable(io.getTooltip())),
+                    FormattingUtil.labeled("gtceu.recipe_logic.no_capabilities",
+                            Component.translatable(io.getTooltip())),
                     null, io);
         }
 

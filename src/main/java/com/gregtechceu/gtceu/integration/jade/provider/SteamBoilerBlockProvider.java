@@ -61,15 +61,14 @@ public class SteamBoilerBlockProvider extends MachineInfoProvider<SteamBoilerMac
         if (makingSteam) {
             // Producing some amount of steam
             extra = Component.translatable("gtceu.machine.boiler.info.production.data",
-                    Component.literal(FormattingUtil.formatNumbers(production / 10))
-                            .withStyle(ChatFormatting.GREEN));
+                    FormattingUtil.formatNumbers(production / 10.0)).withStyle(ChatFormatting.GREEN);
             if (root != null) {
                 // append some nice separation here to the root
-                extra = Component.literal(" | ").append(extra);
+                extra = Component.literal(" · ").append(extra);
             }
         } else if (temperature > 0 && temperature < 100) {
             // Still warming up (or cooling down)
-            extra = Component.literal(String.format(" (%s%%)", temperature))
+            extra = Component.translatable("gtceu.universal.padded_parentheses", temperature + "%")
                     // Either heating up or cooling down
                     .withStyle(isBurning ? ChatFormatting.RED : ChatFormatting.BLUE);
         } else {

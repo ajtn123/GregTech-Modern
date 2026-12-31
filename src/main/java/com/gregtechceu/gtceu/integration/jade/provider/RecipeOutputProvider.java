@@ -21,7 +21,6 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -36,12 +35,13 @@ import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.fluid.JadeFluidObject;
-import snownee.jade.util.FluidTextHelper;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
+
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
 
 @ExtensionMethod(SizedIngredientExtensions.class)
 @ParametersAreNonnullByDefault
@@ -206,16 +206,14 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
             }
             ItemStack icon = itemOutput.getItems()[0].copyWithCount(1);
             MutableComponent text = CommonComponents.space();
-            if (itemOutput.ingredient().getCustomIngredient() instanceof IntProviderFluidIngredient provider) {
+            if (itemOutput.ingredient().getCustomIngredient() instanceof IntProviderIngredient provider) {
                 text.append(Component.translatable("gtceu.gui.content.range",
-                        provider.getCountProvider().minInclusive(),
-                        provider.getCountProvider().maxInclusive()));
+                        formatNumbers(provider.getCountProvider().minInclusive()),
+                        formatNumbers(provider.getCountProvider().maxInclusive())));
             } else {
-                text.append(String.valueOf(itemOutput.count()));
+                text.append(formatNumbers(itemOutput.count()));
             }
-            text.append(Component.translatable("gtceu.gui.content.times_item",
-                    getItemName(icon))
-                    .withStyle(ChatFormatting.WHITE));
+            text.append(" × ").append(getItemName(icon)).withStyle(ChatFormatting.WHITE);
 
             iTooltip.add(GTElementHelper.smallItem(icon));
             iTooltip.append(text);
@@ -231,14 +229,12 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
             MutableComponent text = CommonComponents.space();
             if (fluidOutput.ingredient() instanceof IntProviderFluidIngredient provider) {
                 text.append(Component.translatable("gtceu.gui.content.range",
-                        FluidTextHelper.getMillibuckets(provider.getCountProvider().minInclusive(), true),
-                        FluidTextHelper.getMillibuckets(provider.getCountProvider().maxInclusive(), true)));
+                        formatNumbers(provider.getCountProvider().minInclusive()),
+                        formatNumbers(provider.getCountProvider().maxInclusive())));
             } else {
-                text.append(FluidTextHelper.getMillibuckets(fluidOutput.amount(), true));
+                text.append(formatNumbers(fluidOutput.amount()));
             }
-            text.append(CommonComponents.space())
-                    .append(getFluidName(fluid))
-                    .withStyle(ChatFormatting.WHITE);
+            text.append(" mB ").append(fluid.getHoverName()).withStyle(ChatFormatting.WHITE);
 
             iTooltip.add(GTElementHelper.smallFluid(getFluid(fluid)));
             iTooltip.append(text);
@@ -249,9 +245,6 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
         return stack.getHoverName().copy().withStyle(ChatFormatting.WHITE);
     }
 
-    private Component getFluidName(FluidStack stack) {
-        return ComponentUtils.wrapInSquareBrackets(stack.getHoverName()).withStyle(ChatFormatting.WHITE);
-    }
 
     private JadeFluidObject getFluid(FluidStack stack) {
         return JadeFluidObject.of(stack.getFluid(), stack.getAmount());

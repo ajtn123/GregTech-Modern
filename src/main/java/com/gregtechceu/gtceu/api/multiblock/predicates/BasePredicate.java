@@ -3,8 +3,10 @@ package com.gregtechceu.gtceu.api.multiblock.predicates;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 
 import dev.latvian.mods.rhino.util.HideFromJS;
@@ -15,6 +17,9 @@ import java.util.*;
 import java.util.function.UnaryOperator;
 
 public abstract class BasePredicate implements SettingsHolder<BasePredicate> {
+
+    /// a list of blocks in a message ends after this many names
+    private static final int DESCRIBED_BLOCKS = 4;
 
     private boolean mutable = true;
 
@@ -66,6 +71,16 @@ public abstract class BasePredicate implements SettingsHolder<BasePredicate> {
         return Optional.of(getCandidates())
                 .filter(c -> !c.isEmpty())
                 .map(c -> c.get(0));
+    }
+
+    /// @return the names of the blocks that this predicate accepts, for players
+    public Component describe() {
+        MutableComponent names = Component.empty();
+        List<ItemStack> stacks = getCandidateStacks();
+        stacks.stream().map(ItemStack::getHoverName).distinct().limit(DESCRIBED_BLOCKS)
+                .forEach(name -> FormattingUtil.combineComponents(names, name));
+        if (stacks.size() > DESCRIBED_BLOCKS) FormattingUtil.combineComponents(names, Component.literal("…"));
+        return names;
     }
 
     /// the type of this predicate

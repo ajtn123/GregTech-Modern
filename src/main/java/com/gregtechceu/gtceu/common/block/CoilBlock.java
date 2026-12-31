@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.block.ICoilType;
 import com.gregtechceu.gtceu.api.block.ITooltipBlock;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.Holder;
@@ -35,10 +36,11 @@ public class CoilBlock extends ActiveBlock implements ITooltipBlock {
                                 TooltipFlag flag) {
         if (GTUtil.isShiftDown()) {
             int coilTier = coilType.getTier();
-            tooltip.add(Component.translatable("block.gtceu.wire_coil.tooltip_heat", coilType.getCoilTemperature()));
+            tooltip.add(Component.translatable("block.gtceu.wire_coil.tooltip_heat",
+                    FormattingUtil.formatNumbers(coilType.getCoilTemperature())));
             tooltip.add(Component.translatable("block.gtceu.wire_coil.tooltip_smelter"));
-            tooltip.add(
-                    Component.translatable("block.gtceu.wire_coil.tooltip_parallel_smelter", coilType.getLevel() * 32));
+            tooltip.add(Component.translatable("block.gtceu.wire_coil.tooltip_parallel_smelter",
+                    FormattingUtil.formatNumbers(coilType.getLevel() * 32)));
             tooltip.add(Component.translatable("block.gtceu.wire_coil.tooltip_energy_smelter",
                     Math.max(1, 16 / coilType.getEnergyDiscount())));
             tooltip.add(Component.translatable("block.gtceu.wire_coil.tooltip_pyro"));

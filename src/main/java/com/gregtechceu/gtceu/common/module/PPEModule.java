@@ -19,7 +19,7 @@ public class PPEModule extends ItemModule {
 
     @Override
     public Component getInfo() {
-        return Component.translatable("module.gtceu.ppe");
+        return Component.translatable(getDescriptionLanguageKey());
     }
 
     @Override

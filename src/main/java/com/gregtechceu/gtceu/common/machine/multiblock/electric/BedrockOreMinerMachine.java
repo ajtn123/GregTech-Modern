@@ -111,7 +111,7 @@ public class BedrockOreMinerMachine extends WorkableElectricMultiblockMachine im
 
         widgets.add(Text.dynamic(() -> Component.translatable("gtceu.multiblock.ore_rig.ore_amount",
                 Component.literal(FormattingUtil.formatNumbers(
-                        oreAmount.getIntValue() * 20L / BedrockOreMinerLogic.MAX_PROGRESS) + "/s")
+                        oreAmount.getIntValue() * 20.0 / BedrockOreMinerLogic.MAX_PROGRESS) + "/s")
                         .withStyle(ChatFormatting.BLUE)))
                 .asWidget());
 

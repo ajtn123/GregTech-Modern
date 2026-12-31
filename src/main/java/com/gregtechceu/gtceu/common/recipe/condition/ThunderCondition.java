@@ -16,6 +16,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
+
 @NoArgsConstructor
 public class ThunderCondition extends RecipeCondition<ThunderCondition> {
 
@@ -44,7 +46,7 @@ public class ThunderCondition extends RecipeCondition<ThunderCondition> {
 
     @Override
     public Component getTooltips() {
-        return Component.translatable("recipe.condition.thunder.tooltip", level);
+        return Component.translatable("recipe.condition.thunder.tooltip", formatNumbers(level));
     }
 
     @Override

@@ -603,7 +603,7 @@ public class GTBlocks {
 
     public static final BlockEntry<PowderbarrelBlock> POWDERBARREL = REGISTRATE
             .block("powderbarrel", PowderbarrelBlock::new)
-            .lang("Powderbarrel")
+            .lang("Powder Barrel")
             .properties(p -> p.destroyTime(0.5F).sound(SoundType.WOOD).mapColor(MapColor.STONE)
                     .pushReaction(PushReaction.BLOCK))
             .tag(BlockTags.MINEABLE_WITH_AXE)

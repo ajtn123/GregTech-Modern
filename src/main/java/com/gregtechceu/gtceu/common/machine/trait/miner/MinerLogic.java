@@ -20,6 +20,7 @@ import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
@@ -243,8 +244,8 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
             } else {
                 // the miner cannot drain, therefore it is inactive
                 if (this.isWorking()) {
-                    setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_out").append(": ")
-                            .append(ItemRecipeCapability.CAP.getName()));
+                    setWaiting(FormattingUtil.labeled("gtceu.recipe_logic.insufficient_out",
+                            ItemRecipeCapability.CAP.getName()));
                 }
             }
 
@@ -801,10 +802,12 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
     public Component getCustomProgressLine() {
         if (MiningDriver.installed()) {
             return planTotal == 0 ? Component.translatable(MiningDriver.prompt()) :
-                    Component.translatable("gtceu.machine.miner.progress", planProgress, planTotal);
+                    Component.translatable("gtceu.machine.miner.progress", FormattingUtil.formatNumbers(planProgress),
+                            FormattingUtil.formatNumbers(planTotal));
         }
-        return Component.translatable("gtceu.machine.miner.progress", blocksToMineOriginalCount - blocksToMine.size(),
-                blocksToMineOriginalCount);
+        return Component.translatable("gtceu.machine.miner.progress",
+                FormattingUtil.formatNumbers(blocksToMineOriginalCount - blocksToMine.size()),
+                FormattingUtil.formatNumbers(blocksToMineOriginalCount));
     }
 
     /** GTO leaves the recipe lock off here. */

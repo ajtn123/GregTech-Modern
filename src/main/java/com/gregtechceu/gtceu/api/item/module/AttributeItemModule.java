@@ -18,6 +18,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Locale;
 import java.util.Objects;
 
 public abstract class AttributeItemModule extends ItemModule {
@@ -76,8 +77,8 @@ public abstract class AttributeItemModule extends ItemModule {
 
     protected String getSliderString(ModuleContext moduleContext, double value) {
         return switch (getModifierOperation()) {
-            case ADD_VALUE -> "+%.2f".formatted(value);
-            case ADD_MULTIPLIED_BASE, ADD_MULTIPLIED_TOTAL -> "+%.2f%%".formatted(value * 100);
+            case ADD_VALUE -> String.format(Locale.ROOT, "+%.2f", value);
+            case ADD_MULTIPLIED_BASE, ADD_MULTIPLIED_TOTAL -> String.format(Locale.ROOT, "+%.2f%%", value * 100);
         };
     }
 

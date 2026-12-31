@@ -43,6 +43,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Locale;
 
 @ExtensionMethod(SizedIngredientExtensions.class)
 public class PowerlessJetpack implements IArmorLogic, IJetpack, IItemHUDProvider {
@@ -135,7 +136,7 @@ public class PowerlessJetpack implements IArmorLogic, IJetpack, IItemHUDProvider
         IFluidHandler tank = FluidUtil.getFluidHandler(item).orElse(null);
         if (tank != null) {
             if (tank.getFluidInTank(0).getAmount() == 0) return;
-            String formated = String.format("%.1f",
+            String formated = String.format(Locale.ROOT, "%.1f",
                     (tank.getFluidInTank(0).getAmount() * 100.0F / tank.getTankCapacity(0)));
             hud.newLine(Component.translatable("hud.gtceu.armor.fuel_lvl", formated + "%"));
             GTArmor data = item.get(GTDataComponents.ARMOR_DATA);

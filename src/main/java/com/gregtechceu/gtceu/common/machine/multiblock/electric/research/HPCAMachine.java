@@ -229,15 +229,13 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
                 return true;
             } else {
                 this.hasNotEnoughEnergy = true;
-                getRecipeLogic()
-                        .setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_in")
-                                .append(": ").append(EURecipeCapability.CAP.getName()));
+                getRecipeLogic().setWaiting(FormattingUtil.labeled("gtceu.recipe_logic.insufficient_in",
+                        EURecipeCapability.CAP.getName()));
             }
         } else {
             this.hasNotEnoughEnergy = true;
-            getRecipeLogic()
-                    .setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_in")
-                            .append(": ").append(EURecipeCapability.CAP.getName()));
+            getRecipeLogic().setWaiting(FormattingUtil.labeled("gtceu.recipe_logic.insufficient_in",
+                    EURecipeCapability.CAP.getName()));
         }
         return false;
     }
@@ -311,14 +309,15 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
 
         // CWU/t
         widgets.add(Text.dynamic(() -> {
-            Component cwutInfo = Component.literal(currentCWU.getIntValue() + " / " + maxCWU.getIntValue() + " CWU/t")
-                    .withStyle(ChatFormatting.AQUA);
+            Component cwutInfo = Component.literal(FormattingUtil.formatNumbers(currentCWU.getIntValue()) + " / " +
+                    FormattingUtil.formatNumbers(maxCWU.getIntValue()) + " CWU/t").withStyle(ChatFormatting.AQUA);
             return Component.translatable("gtceu.multiblock.hpca.computation", cwutInfo);
         }).asWidget());
 
         // Temperature
         widgets.add(Text.dynamic(() -> {
-            Component tempInfo = Component.literal(Math.round(temperature.getDoubleValue() / 10.0D) + " °C")
+            Component tempInfo = Component
+                    .literal(FormattingUtil.formatNumbers(temperature.getDoubleValue() / 10.0D) + " °C")
                     .withStyle(getDisplayTemperatureColor(temperature.getDoubleValue()));
             return Component.translatable("gtceu.multiblock.hpca.temperature", tempInfo);
         }).asWidget());
@@ -340,8 +339,8 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
             MutableComponent data;
 
             if (fluidCoolantDemand.getIntValue() > 0) {
-                data = Component.translatable("gtceu.universal.liters", fluidCoolantDemand.getIntValue())
-                        .withStyle(ChatFormatting.YELLOW).append(" ");
+                data = Component.literal(FormattingUtil.formatNumbers(fluidCoolantDemand.getIntValue()) + " mB/t ")
+                        .withStyle(ChatFormatting.YELLOW);
                 Component coolantName = Component.translatable("gtceu.multiblock.hpca.info_coolant_name")
                         .withStyle(ChatFormatting.YELLOW);
                 data.append(coolantName);

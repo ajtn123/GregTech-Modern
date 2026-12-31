@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.item.module.ui.ItemModuleSettingsBuilder;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.item.armor.Jetpack;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -32,7 +33,8 @@ public class JetpackModule extends ArmorLogicItemModule implements ITieredItemMo
 
     @Override
     public Component getInfo() {
-        return Component.translatable(getDescriptionLanguageKey(), JETPACK.getEnergyPerUse());
+        return Component.translatable(getDescriptionLanguageKey(),
+                FormattingUtil.formatNumbers(JETPACK.getEnergyPerUse()));
     }
 
     @Override

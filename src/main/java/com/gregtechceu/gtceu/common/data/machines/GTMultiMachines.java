@@ -144,8 +144,7 @@ public class GTMultiMachines {
                             .or(builder("SnowPredicate")
                                     .predicate(ctx -> GTUtil.isBlockSnow(ctx.state()))
                                     .toMultiPredicate()
-                                    // todo lang
-                                    .addTooltips(Component.literal("Can be snow"))))
+                                    .addTooltips(Component.translatable("gtceu.multiblock.pattern.snow"))))
                     .where('Y', controller(blocks(definition.getBlock())))
                     .build())
             .themeId((i) -> GTGuiTheme.PRIMITIVE.getId())
@@ -297,7 +296,8 @@ public class GTMultiMachines {
             .recipeModifiers(GTRecipeModifiers::multiSmelterParallel, BATCH_MODE)
             .appearanceBlock(CASING_INVAR_HEATPROOF)
             .tooltips(Component.translatable("gtceu.machine.available_recipe_map_2.tooltip",
-                    Component.translatable("gtceu.electric_furnace"), Component.translatable("gtceu.alloy_smelter")))
+                    Component.translatable("recipe_type.gtceu.electric_furnace"),
+                    Component.translatable("recipe_type.gtceu.alloy_smelter")))
             .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
                     .slice("XXX", "CCC", "XXX")
                     .slice("XXX", "C#C", "XMX")
@@ -564,7 +564,8 @@ public class GTMultiMachines {
                     .recipeModifiers(FusionReactorMachine::recipeModifier, BATCH_MODE)
                     .tooltips(
                             Component.translatable("gtceu.machine.fusion_reactor.capacity",
-                                    FusionReactorMachine.calculateEnergyStorageFactor(tier, 16) / 1000000L),
+                                    FormattingUtil.formatNumbers(
+                                            FusionReactorMachine.calculateEnergyStorageFactor(tier, 16))),
                             Component.translatable("gtceu.machine.fusion_reactor.overclocking"),
                             Component.translatable("gtceu.multiblock.%s_fusion_reactor.description"
                                     .formatted(VNL[tier])))
@@ -814,7 +815,7 @@ public class GTMultiMachines {
                             PowerSubstationMachine.MAX_BATTERY_LAYERS),
                     Component.translatable("gtceu.machine.power_substation.tooltip.3"),
                     Component.translatable("gtceu.machine.power_substation.tooltip.4",
-                            PowerSubstationMachine.PASSIVE_DRAIN_MAX_PER_STORAGE / 1000))
+                            FormattingUtil.formatNumbers(PowerSubstationMachine.PASSIVE_DRAIN_MAX_PER_STORAGE)))
             .tooltipBuilder(
                     (stack,
                      components) -> components.add(Component.translatable("gtceu.machine.power_substation.tooltip.5")

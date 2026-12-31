@@ -71,7 +71,7 @@ public class ThermalFluidStats implements IItemComponent, IComponentCapability, 
         FluidUtil.getFluidContained(stack).ifPresentOrElse(tank -> {
             tooltipComponents
                     .add(Component.translatable("gtceu.universal.tooltip.fluid_stored", tank.getHoverName(),
-                            tank.getAmount()));
+                            FormattingUtil.formatNumbers(tank.getAmount())));
             TooltipsHandler.appendFluidTooltips(tank, tooltipComponents::add, isAdvanced, context);
         }, () -> {
             tooltipComponents.add(Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity",

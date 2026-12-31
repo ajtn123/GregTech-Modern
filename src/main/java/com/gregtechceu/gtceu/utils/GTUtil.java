@@ -80,7 +80,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey.HAZARD;
-import static com.gregtechceu.gtceu.utils.FormattingUtil.DECIMAL_FORMAT_SIC_2F;
 
 public class GTUtil {
 
@@ -447,38 +446,19 @@ public class GTUtil {
         return false;
     }
 
-    public static String formatLongNumber(long number, long threshold) {
-        return (number > threshold) ? DECIMAL_FORMAT_SIC_2F.format(number) : String.valueOf(number);
-    }
-
-    public static String formatLongNumber(long number) {
-        return formatLongNumber(number, 10000);
-    }
-
-    public static String getStringRemainTime(long time, long threshold) {
-        String s = Component.translatable("gtceu.jade.seconds", time % 60).getString();
-        time /= 60;
-        if (time > 0) {
-            s = Component.translatable("gtceu.jade.minutes", time % 60).getString() + " " + s;
-            time /= 60;
-            if (time > 0) {
-                s = Component.translatable("gtceu.jade.hours", time % 60).getString() + " " + s;
-                time /= 60;
-                if (time > 0) {
-                    s = Component.translatable("gtceu.jade.days", time % 24).getString() + " " + s;
-                    time /= 24;
-                    if (time > 0) {
-                        s = Component.translatable("gtceu.jade.years", formatLongNumber(time, threshold)).getString() +
-                                " " + s;
-                    }
-                }
-            }
+    /** Writes a time in seconds with every unit it needs, such as "2 h 5 min 0 s". */
+    public static MutableComponent formatDuration(long seconds) {
+        MutableComponent text = Component.empty();
+        long[] units = { 365 * 24 * 60 * 60, 24 * 60 * 60, 60 * 60, 60, 1 };
+        String[] names = { "years", "days", "h", "min", "s" };
+        for (int i = 0; i < units.length; i++) {
+            if (seconds < units[i] && i < units.length - 1 && text.getSiblings().isEmpty()) continue;
+            if (!text.getSiblings().isEmpty()) text.append(" ");
+            text.append(Component.translatable("gtceu.jade." + names[i],
+                    FormattingUtil.formatNumbers(seconds / units[i])));
+            seconds %= units[i];
         }
-        return s;
-    }
-
-    public static String getStringRemainTime(long time) {
-        return getStringRemainTime(time, 10000);
+        return text;
     }
 
     public static boolean isFluidStackAmountDivisible(FluidStack fluidStack, int divisor) {

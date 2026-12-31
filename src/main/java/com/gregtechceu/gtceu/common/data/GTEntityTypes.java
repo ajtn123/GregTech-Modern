@@ -25,7 +25,7 @@ public class GTEntityTypes {
 
     public static final EntityEntry<PowderbarrelEntity> POWDERBARREL = REGISTRATE
             .<PowderbarrelEntity>entity("powderbarrel", PowderbarrelEntity::new, MobCategory.MISC)
-            .lang("Powderbarrel")
+            .lang("Powder Barrel")
             .properties(builder -> builder.noLootTable().sized(0.98F, 0.98F).fireImmune().clientTrackingRange(10).updateInterval(10))
             .register();
 

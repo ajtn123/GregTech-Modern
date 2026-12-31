@@ -18,7 +18,7 @@ public abstract class MismatchError<T> extends PatternError {
     private final T expected;
     @Getter
     private final T actual;
-    private Function<T, String> stringify = Object::toString;
+    private Function<T, Component> describe = value -> Component.literal(value.toString());
 
     public MismatchError(BlockPos pos, T expected, T actual) {
         super(pos);
@@ -26,20 +26,19 @@ public abstract class MismatchError<T> extends PatternError {
         this.actual = actual;
     }
 
-    protected void valueToString(Function<T, String> stringify) {
-        this.stringify = stringify;
+    protected void valueToComponent(Function<T, Component> describe) {
+        this.describe = describe;
     }
 
     /// @return the lang key string used in {@link #lang()}
     protected abstract String langKey();
 
-    /// See {@link #valueToString(Function)} to customize how the values are stringified
-    /// @return a translatable component with
-    /// stringified expected and actual values at a given BlockPos
+    /// See {@link #valueToComponent(Function)} to customize how the values are shown
+    /// @return a translatable component with the names of the expected and actual values at a given BlockPos
     public Component lang() {
         return Component.translatable(langKey(),
-                stringify.apply(expected),
-                stringify.apply(actual),
+                describe.apply(expected),
+                describe.apply(actual),
                 pos.getX(), pos.getY(), pos.getZ());
     }
 

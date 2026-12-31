@@ -107,7 +107,8 @@ public class FluidPipeBlock extends MaterialPipeBlock<FluidPipeType, FluidPipePr
                                 TooltipFlag flag) {
         FluidPipeProperties properties = createProperties(defaultBlockState(), stack);
 
-        tooltip.add(Component.translatable("gtceu.universal.tooltip.fluid_transfer_rate", properties.getThroughput()));
+        tooltip.add(Component.translatable("gtceu.universal.tooltip.fluid_transfer_rate",
+                FormattingUtil.formatNumbers(properties.getThroughput())));
         tooltip.add(Component.translatable("gtceu.fluid_pipe.max_temperature",
                 FormattingUtil.formatTemperature(properties.getMaxFluidTemperature())));
 

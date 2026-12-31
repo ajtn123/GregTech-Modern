@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.api.item.spoilage;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.GTCapability;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -162,8 +163,7 @@ public class SpoilableBehavior {
             }).tooltip(stack -> {
                 EntityType<? extends Mob> type = entityType.get();
                 MutableComponent component = type.getDescription().copy();
-                Component previous = previousTooltip.apply(stack);
-                if (!previous.getString().isEmpty()) component.append(", ").append(previous);
+                FormattingUtil.combineComponents(component, previousTooltip.apply(stack));
                 return component;
             });
         }
@@ -178,12 +178,7 @@ public class SpoilableBehavior {
                     if (ItemStack.isSameItemSameComponents(total, temp)) total.grow(temp.getCount());
                 }
                 return total;
-            }).tooltip(stack -> {
-                MutableComponent component = Component.literal("(");
-                component.append(previousTooltip.apply(stack));
-                component.append(") x").append(Integer.toString(mult));
-                return component;
-            });
+            }).tooltip(stack -> previousTooltip.apply(stack).copy().append(" × " + mult));
         }
 
         @Tolerate

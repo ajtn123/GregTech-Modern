@@ -13,7 +13,7 @@ public class GTCapes {
     public static final Identifier GREEN_CAPE = GTCEu.id("green");
     public static final Identifier YELLOW_CAPE = GTCEu.id("yellow");
     public static final Identifier RED_CAPE = GTCEu.id("red");
-    public static final Identifier DEBUG_CAPE = GTCEu.id("debug");
+    public static final Identifier DEBUG_CAPE = GTCEu.id("Debug");
 
     public static final Identifier RAINBOW_CAPE = GTCEu.id("rainbow");
     public static final Identifier ACE_CAPE = GTCEu.id("ace");

@@ -254,7 +254,7 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IMuiMa
     }
 
     private Component getFluidAmountText() {
-        return Component.literal(FormattingUtil.formatBuckets(this.tank.getFluidInTank(0).getAmount()));
+        return Component.literal(FormattingUtil.formatNumbers(this.tank.getFluidInTank(0).getAmount()) + " mB");
     }
 
     private Component getFluidText() {
@@ -262,7 +262,7 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IMuiMa
     }
 
     public String getFormattedFluidAmount(FluidStack fluidStack) {
-        return String.format("%,d", fluidStack.isEmpty() ? 0 : fluidStack.getAmount());
+        return FormattingUtil.formatNumbers(fluidStack.getAmount());
     }
 
     @Override
@@ -285,7 +285,7 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IMuiMa
                     .name("lockedFluid")
                     .syncHandler(new FluidSlotSyncHandler(lockableFluidTank.getLockedFluid()).phantom(true))
                     .alwaysShowFull(true)
-                    .tooltip(t -> t.addLine("Locked Fluid"));
+                    .tooltip(t -> t.addLine(Component.translatable("gtceu.gui.fluid_lock.locked_fluid")));
 
             lockButtonSupplier = () -> new ToggleButton()
                     .syncHandler("locked")

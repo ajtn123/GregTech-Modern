@@ -988,8 +988,9 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                         IntCircuitBehaviour.getCircuitConfiguration(circuitStack);
 
                 Component groupName = circuitConfiguration != -1 ?
-                        Component.translatable(controllerDefinition.getDescriptionId())
-                                .append(" - " + circuitConfiguration) :
+                        Component.translatable("gtceu.machine.me_pattern_buffer.group",
+                                Component.translatable(controllerDefinition.getDescriptionId()),
+                                circuitConfiguration) :
                         Component.translatable(controllerDefinition.getDescriptionId());
 
                 return new PatternContainerGroup(

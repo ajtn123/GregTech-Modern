@@ -15,6 +15,7 @@ import com.gregtechceu.gtceu.common.item.datacomponents.DataItem;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -139,7 +140,8 @@ public final class ResearchManager {
             if (recipes == null || recipes.isEmpty()) {
                 return;
             }
-            tooltipAdder.accept(Component.translatable("behavior.data_item.title", recipeType().getName()));
+            tooltipAdder.accept(Component.translatable("behavior.data_item.title", recipeType().getName())
+                    .withStyle(ChatFormatting.UNDERLINE));
 
             Collection<ItemStack> added = new ObjectOpenHashSet<>();
             outer:
@@ -150,7 +152,8 @@ public final class ResearchManager {
                     if (output.is(item.getItem())) continue outer;
                 }
                 if (added.add(output)) {
-                    tooltipAdder.accept(Component.translatable("behavior.data_item.data", output.getHoverName()));
+                    tooltipAdder.accept(Component.translatable("behavior.data_item.data",
+                            output.getHoverName().copy().withStyle(ChatFormatting.GREEN)));
                 }
             }
         }

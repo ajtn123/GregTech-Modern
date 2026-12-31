@@ -15,6 +15,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
+
 @NoArgsConstructor
 public class RainingCondition extends RecipeCondition<RainingCondition> {
 
@@ -42,7 +44,7 @@ public class RainingCondition extends RecipeCondition<RainingCondition> {
 
     @Override
     public Component getTooltips() {
-        return Component.translatable("recipe.condition.rain.tooltip", level);
+        return Component.translatable("recipe.condition.rain.tooltip", formatNumbers(level));
     }
 
     public float getLevel() {

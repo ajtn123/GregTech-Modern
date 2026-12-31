@@ -20,6 +20,8 @@ import lombok.Getter;
 
 import java.util.List;
 
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
+
 public class SinglePredicateError extends PatternError {
 
     // spotless:off
@@ -140,13 +142,13 @@ public class SinglePredicateError extends PatternError {
         private Component getComponent(SinglePredicateError error) {
             return switch (this) {
                 case MAX_COUNT -> Component.translatable("gtceu.multiblock.pattern.error.limited.max_count",
-                        error.predMaxCount, error.actualCount);
+                        formatNumbers(error.predMaxCount), formatNumbers(error.actualCount));
                 case MIN_COUNT -> Component.translatable("gtceu.multiblock.pattern.error.limited.min_count",
-                        error.predMinCount, error.actualCount);
+                        formatNumbers(error.predMinCount), formatNumbers(error.actualCount));
                 case MAX_LAYER_COUNT -> Component.translatable("gtceu.multiblock.pattern.error.limited.max_layer_count",
-                        error.predMaxLayerCount, error.actualCount);
+                        formatNumbers(error.predMaxLayerCount), formatNumbers(error.actualCount));
                 case MIN_LAYER_COUNT -> Component.translatable("gtceu.multiblock.pattern.error.limited.min_layer_count",
-                        error.predMinLayerCount, error.actualCount);
+                        formatNumbers(error.predMinLayerCount), formatNumbers(error.actualCount));
             };
         }
     }

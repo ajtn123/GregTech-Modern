@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.item.module.AttributeItemModule;
 import com.gregtechceu.gtceu.api.item.module.ITieredItemModule;
 import com.gregtechceu.gtceu.api.item.module.ModuleContext;
 import com.gregtechceu.gtceu.api.item.module.ui.ItemModuleSettingsBuilder;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -39,7 +40,7 @@ public class CreativeFlightModule extends AttributeItemModule implements ITiered
 
     @Override
     public Component getInfo() {
-        return Component.translatable(getDescriptionLanguageKey(), ENERGY_PER_TICK);
+        return Component.translatable(getDescriptionLanguageKey(), FormattingUtil.formatNumbers(ENERGY_PER_TICK));
     }
 
     private boolean isFlying(LivingEntity entity) {

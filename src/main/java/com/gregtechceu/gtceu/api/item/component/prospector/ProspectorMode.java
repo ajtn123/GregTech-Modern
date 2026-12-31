@@ -177,7 +177,8 @@ public abstract class ProspectorMode<T> {
                 }
             }
             counter.forEach((item, count) -> tooltips
-                    .add(Component.empty().append(getDescription(item)).append(" --- %s".formatted(count))));
+                    .add(Component.empty().append(getDescription(item))
+                            .append(" · " + FormattingUtil.formatNumbers(count))));
         }
     };
 
@@ -195,6 +196,12 @@ public abstract class ProspectorMode<T> {
 
         public FluidStack asStack() {
             return new FluidStack(this.fluid, this.yield);
+        }
+
+        /** The yield is drilled once every 20 ticks. */
+        public Component describe(Component name) {
+            return Component.translatable("gtceu.prospector.fluid_vein", name,
+                    FormattingUtil.formatNumbers(this.yield / 20.0), this.left);
         }
 
         public static FluidInfo fromNbt(CompoundTag tag) {
@@ -283,8 +290,7 @@ public abstract class ProspectorMode<T> {
         public void appendTooltips(List<FluidInfo[]> items, List<Component> tooltips, String selected) {
             for (var array : items) {
                 for (FluidInfo item : array) {
-                    tooltips.add(Component.empty().append(getDescription(item))
-                            .append(" --- %s (%s%%)".formatted(item.yield, item.left)));
+                    tooltips.add(item.describe(getDescription(item)));
                 }
             }
         }
@@ -380,12 +386,10 @@ public abstract class ProspectorMode<T> {
             for (var array : items) {
                 int totalWeight = Arrays.stream(array).mapToInt(BedrockOreInfo::weight).sum();
                 for (BedrockOreInfo item : array) {
-                    float chance = (float) item.weight / totalWeight * 100;
-                    tooltips.add(Component.empty().append(getDescription(item))
-                            .append(" (")
-                            .append(Component.translatable("gtceu.gui.content.chance_base",
-                                    FormattingUtil.formatNumber2Places(chance)))
-                            .append(") --- %s (%s%%)".formatted(item.yield, item.left)));
+                    // the yield is mined once every 20 ticks
+                    tooltips.add(Component.translatable("gtceu.prospector.bedrock_ore_vein", getDescription(item),
+                            FormattingUtil.formatNumbers(100.0 * item.weight / totalWeight),
+                            FormattingUtil.formatNumbers(item.yield), item.left));
                 }
             }
         }

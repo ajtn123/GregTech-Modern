@@ -44,7 +44,7 @@ public class GTEarlyConfig {
         enableIfModPresent("client.bloom.sodium", "sodium");
 
         // hidden rules for dev-only mixins
-        addHiddenRule("dev", !FMLEnvironment.isProduction());
+        addHiddenRule("Development", !FMLEnvironment.isProduction());
         addHiddenRule("dev.datagen", !FMLEnvironment.isProduction() && isDataLaunchTarget());
 
         // bind non-empty parents

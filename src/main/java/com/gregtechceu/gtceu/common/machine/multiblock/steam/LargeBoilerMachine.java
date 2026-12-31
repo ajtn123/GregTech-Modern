@@ -18,6 +18,7 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.Direction;
@@ -239,14 +240,15 @@ public class LargeBoilerMachine extends WorkableMultiblockMachine implements IMu
         widgets.add(Text.dynamic(() -> {
             if (!isFormed.getBoolValue()) return Component.empty();
             return Component.translatable("gtceu.multiblock.large_boiler.temperature",
-                    currentTemperature.getIntValue() + 274, maxTemperature.getIntValue() + 274);
+                    FormattingUtil.formatNumbers(currentTemperature.getIntValue() + 274),
+                    FormattingUtil.formatNumbers(maxTemperature.getIntValue() + 274));
         })
                 .asWidget()
                 .setEnabledIf((w) -> isFormed.getBoolValue()));
         widgets.add(Text.dynamic(() -> {
             if (!isFormed.getBoolValue()) return Component.empty();
             return Component.translatable("gtceu.multiblock.large_boiler.steam_output",
-                    steamGenerated.getIntValue() / TICKS_PER_STEAM_GENERATION);
+                    FormattingUtil.formatNumbers(steamGenerated.getIntValue() / (double) TICKS_PER_STEAM_GENERATION));
         })
                 .asWidget()
                 .setEnabledIf((w) -> isFormed.getBoolValue()));

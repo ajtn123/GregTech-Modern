@@ -11,7 +11,6 @@ import com.gregtechceu.gtceu.integration.ae2.gui.ScrollPreservingGrid;
 import com.gregtechceu.gtceu.integration.ae2.utils.KeyStorage;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -130,8 +129,7 @@ public class MEOutputBusPartMachine extends MEBusPartMachine {
                                 var entry = list.get(index);
                                 return row
                                         .child(Text.comp(Component
-                                                .literal(FormattingUtil.formatNumbers(entry.amount()) + "x")
-                                                .append(CommonComponents.SPACE)
+                                                .literal(FormattingUtil.formatNumbers(entry.amount()) + " × ")
                                                 .append(entry.what().getDisplayName()))
                                                 .asWidget()
                                                 .width(140)

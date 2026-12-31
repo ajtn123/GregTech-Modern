@@ -34,6 +34,7 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.*;
 import net.minecraft.core.component.*;
+import net.minecraft.ChatFormatting;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -586,9 +587,10 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
             String harvestName = "item.gtceu.tool.harvest_level." + harvestLevel;
             if (Language.getInstance().has(harvestName)) { // if there's a defined name for the harvest level, use it
                 tooltip.add(Component.translatable("item.gtceu.tool.tooltip.harvest_level_extra", harvestLevel,
-                        Component.translatable(harvestName)));
+                        Component.translatable(harvestName)).withStyle(ChatFormatting.YELLOW));
             } else {
-                tooltip.add(Component.translatable("item.gtceu.tool.tooltip.harvest_level", harvestLevel));
+                tooltip.add(Component.translatable("item.gtceu.tool.tooltip.harvest_level", harvestLevel)
+                        .withStyle(ChatFormatting.YELLOW));
             }
         }
 
@@ -662,7 +664,7 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
                 if (!repairItems.isEmpty()) {
                     tooltip.add(Component.translatable("item.gtceu.tool.tooltip.repair_material", repairItems.stream()
                             .collect(Component::empty, FormattingUtil::combineComponents,
-                                    FormattingUtil::combineComponents)));
+                                    FormattingUtil::combineComponents).withStyle(ChatFormatting.GREEN)));
                 }
             } else {
                 tooltip.add(Component.translatable("item.gtceu.tool.tooltip.repair_info"));

@@ -212,6 +212,7 @@ public class SecondDegreeMaterials {
                 .components(Sodium, 1, Magnesium, 6, Silicon, 12, Hydrogen, 6, Water, 5, Oxygen, 36));
 
         FullersEarth = REGISTRATE.material("fullers_earth", builder -> builder
+                .lang("Fuller's Earth")
                 .dust()
                 .ore(2, 1).oreByproducts(Aluminium, Silicon, Magnesium)
                 .color(0xf3efbb).secondaryColor(0xb8d066).iconSet(FINE)
@@ -416,6 +417,7 @@ public class SecondDegreeMaterials {
                 .components(SiliconDioxide, 2, Gold, 3));
 
         PalladiumRaw = REGISTRATE.material("palladium_raw", builder -> builder
+                .lang("Raw Palladium")
                 .dust()
                 .color(0x5d4e1a).secondaryColor(0x33352d).iconSet(METALLIC)
                 .flags(DISABLE_DECOMPOSITION)

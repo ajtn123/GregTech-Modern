@@ -51,6 +51,7 @@ import java.lang.reflect.Modifier;
 import java.util.List;
 import java.util.function.Supplier;
 
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
 import static net.minecraft.world.level.block.AbstractCandleBlock.LIT;
 
 public class LighterBehavior implements IDurabilityBar, IInteractionItem, IAddInformation, IAbilityItem {
@@ -258,7 +259,7 @@ public class LighterBehavior implements IDurabilityBar, IInteractionItem, IAddIn
                 .translatable(usesFluid ? "behaviour.lighter.fluid.tooltip" : "behaviour.lighter.tooltip.description"));
         tooltipComponents.add(Component.translatable("behaviour.lighter.tooltip.usage"));
         if (hasMultipleUses && !usesFluid) {
-            tooltipComponents.add(Component.translatable("behaviour.lighter.uses", getUsesLeft(stack)));
+            tooltipComponents.add(Component.translatable("behaviour.lighter.uses", formatNumbers(getUsesLeft(stack))));
         }
     }
 

@@ -17,6 +17,7 @@ import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.network.packets.CPacketTerminalSettings;
+import com.gregtechceu.gtceu.common.recipe.condition.DimensionCondition;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockPreviewWidget;
 
 import net.minecraft.ChatFormatting;
@@ -172,7 +173,7 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
         }
 
         if (level.isClientSide()) {
-            player.sendSystemMessage(Component.literal("Loaded controller information"));
+            player.sendSystemMessage(Component.translatable("behavior.terminal.controller_loaded"));
         } else {
             itemStack.set(GTDataComponents.TERMINAL_CONTROLLER_INFO, new ControllerInfo(controller));
             itemStack.remove(GTDataComponents.MULTI_SCHEMA_INFO);
@@ -189,7 +190,7 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
                                  InteractionHand usedHand) {
         if (!shouldOpenUI(player.getItemInHand(usedHand))) {
             if (level.isClientSide())
-                player.sendSystemMessage(Component.literal("No controller information loaded"));
+                player.sendSystemMessage(Component.translatable("behavior.terminal.no_controller"));
             return InteractionResult.PASS;
         }
 
@@ -277,9 +278,9 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
         }
 
         if (aeBinding != null) {
-            tooltipComponents.add(Component.translatable("gtceu.terminal.network_bound", aeBinding.dimension(),
-                    aeBinding.pos().getX(), aeBinding.pos().getY(), aeBinding.pos().getZ())
-                    .withStyle(ChatFormatting.GOLD));
+            tooltipComponents.add(Component.translatable("gtceu.terminal.network_bound",
+                    aeBinding.pos().getX(), aeBinding.pos().getY(), aeBinding.pos().getZ(),
+                    DimensionCondition.getDimensionName(aeBinding.dimension())).withStyle(ChatFormatting.GOLD));
         }
     }
 

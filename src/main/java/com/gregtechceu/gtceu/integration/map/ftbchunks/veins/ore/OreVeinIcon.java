@@ -87,7 +87,8 @@ public class OreVeinIcon implements MapIcon {
     private void openContextMenu(LargeMapScreen screen) {
         MutableComponent title = getName().copy();
         if (veinMetadata.depleted()) {
-            title.append(" (").append(Component.translatable("gtceu.minimap.ore_vein.depleted")).append(")");
+            title.append(Component.translatable("gtceu.universal.padded_parentheses",
+                    Component.translatable("gtceu.minimap.ore_vein.depleted")));
         }
         ContextMenuItem markDepleted = new ContextMenuItem(Component.translatable("button.gtceu.mark_as_depleted.name"),
                 Icons.REMOVE,

@@ -55,6 +55,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
+
 public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IAddInformation {
 
     // vanilla
@@ -164,7 +166,7 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
         } else {
             tooltipComponents.add(Component.translatable("behaviour.paintspray.solvent.tooltip"));
         }
-        tooltipComponents.add(Component.translatable("behaviour.paintspray.uses", remainingUses));
+        tooltipComponents.add(Component.translatable("behaviour.paintspray.uses", formatNumbers(remainingUses)));
     }
 
     @Override

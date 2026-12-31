@@ -17,6 +17,7 @@ import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.TagUtil;
 
@@ -275,8 +276,8 @@ public class RecipeHelper {
                     Component.translatable(io.getTooltip()).getString(), recipe, holder);
         }
         String key = "gtceu.recipe_logic.insufficient_" + (io == IO.IN ? "in" : "out");
-        return ActionResult.fail(Component.translatable(key)
-                .append(": ").append(result.capability().getName()), result.capability(), io, result.score());
+        return ActionResult.fail(FormattingUtil.labeled(key, result.capability().getName()), result.capability(), io,
+                result.score());
     }
 
     public static ActionResult matchContents(IRecipeCapabilityHolder holder, GTRecipe recipe) {
@@ -300,24 +301,23 @@ public class RecipeHelper {
             if (condition.isOr()) {
                 or.computeIfAbsent(condition.getType(), type -> new ArrayList<>()).add(condition);
             } else if (!condition.check(recipe, recipeLogic)) {
-                return ActionResult.fail(Component.translatable("gtceu.recipe_logic.condition_fails")
-                        .append(": ")
-                        .append(condition.getTooltips()), null, null);
+                return ActionResult.fail(FormattingUtil.labeled("gtceu.recipe_logic.condition_fails",
+                        condition.getTooltips()), null, null);
             }
         }
 
         for (List<RecipeCondition<?>> conditions : or.values()) {
             boolean passed = conditions.isEmpty();
-            MutableComponent component = Component.translatable("gtceu.recipe_logic.condition_fails")
-                    .append(": ");
+            MutableComponent failed = Component.empty();
             for (RecipeCondition<?> condition : conditions) {
                 passed = condition.check(recipe, recipeLogic);
                 if (passed) break;
-                else component.append(condition.getTooltips());
+                else FormattingUtil.combineComponents(failed, condition.getTooltips());
             }
 
             if (!passed) {
-                return ActionResult.fail(component, null, null);
+                return ActionResult.fail(FormattingUtil.labeled("gtceu.recipe_logic.condition_fails", failed), null,
+                        null);
             }
         }
         return ActionResult.SUCCESS;

@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.machine.owner;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
@@ -98,7 +99,8 @@ public non-sealed class FTBOwner extends MachineOwner {
     @Override
     public void displayInfo(List<Component> compList) {
         super.displayInfo(compList);
-        compList.add(Component.translatable("behavior.portable_scanner.team_name", getName()));
+        compList.add(Component.translatable("behavior.portable_scanner.team_name", getName())
+                .withStyle(ChatFormatting.DARK_GREEN));
         MachineOwner.displayPlayerInfo(compList, playerUUID);
     }
 

@@ -12,7 +12,7 @@ public interface GTCEuServerEvents {
 
     EventGroup GROUP = EventGroup.of("GTCEuServerEvents");
 
-    EventHandler ORE_VEIN_MODIFICATION = GROUP.server("oreVeins", () -> GTOreVeinEventJS.class);
+    EventHandler ORE_VEIN_MODIFICATION = GROUP.server("Ore Veins", () -> GTOreVeinEventJS.class);
     EventHandler FLUID_VEIN_MODIFICATION = GROUP.server("fluidVeins", () -> GTBedrockFluidVeinEventJS.class);
     EventHandler BEDROCK_ORE_VEIN_MODIFICATION = GROUP.server("bedrockOreVeins", () -> GTBedrockOreVeinEventJS.class);
 

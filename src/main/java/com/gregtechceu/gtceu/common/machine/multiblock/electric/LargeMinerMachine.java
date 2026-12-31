@@ -12,7 +12,7 @@ import com.gregtechceu.gtceu.api.machine.feature.IDataInfoProvider;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
-import com.gregtechceu.gtceu.api.multiblock.Predicates;
+import com.gregtechceu.gtceu.api.multiblock.error.PatternStringError;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 import com.gregtechceu.gtceu.api.transfer.fluid.FluidHandlerList;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
@@ -23,6 +23,7 @@ import com.gregtechceu.gtceu.common.machine.trait.miner.LargeMinerLogic;
 import com.gregtechceu.gtceu.common.machine.trait.miner.MiningDriver;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
@@ -123,7 +124,7 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
     public PatternState checkStructurePattern(String name) {
         var patternState = super.checkStructurePattern(name);
         if (this.getUpwardsFacing() != Direction.UP && this.getUpwardsFacing() != Direction.DOWN) {
-            patternState.setError(Predicates.PLACEHOLDER);
+            patternState.setError(PatternStringError.translatable("gtceu.pattern_error.turned_sideways"));
         }
         return patternState;
     }
@@ -309,7 +310,8 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
                 .setEnabledIf((w) -> isFormed.getBoolValue() && done.getBoolValue()));
 
         widgets.add(Text.dynamic(() -> Component.translatable("gtceu.machine.miner.progress",
-                mineProgress.getIntValue(), totalMine.getIntValue())).asWidget()
+                FormattingUtil.formatNumbers(mineProgress.getIntValue()),
+                FormattingUtil.formatNumbers(totalMine.getIntValue()))).asWidget()
                 .setEnabledIf(w -> isFormed.getBoolValue()));
 
         return widgets;

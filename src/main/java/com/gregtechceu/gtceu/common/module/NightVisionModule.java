@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.item.module.ItemModule;
 import com.gregtechceu.gtceu.api.item.module.ModuleContext;
 import com.gregtechceu.gtceu.api.item.module.ModuleData;
 import com.gregtechceu.gtceu.data.lang.LangUtils;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.input.SyncedKeyMappings;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -49,7 +50,7 @@ public class NightVisionModule extends ItemModule implements IHUDProviderItemMod
 
     @Override
     public Component getInfo() {
-        return Component.translatable(getDescriptionLanguageKey(), ENERGY_PER_TICK);
+        return Component.translatable(getDescriptionLanguageKey(), FormattingUtil.formatNumbers(ENERGY_PER_TICK));
     }
 
     @Override

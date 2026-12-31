@@ -37,6 +37,7 @@ public class UnknownCompositionMaterials {
                 .liquid(new FluidBuilder().customStill()).color(0x00FF00));
 
         BioDiesel = REGISTRATE.material("bio_diesel", builder -> builder
+                .lang("Biodiesel")
                 .fluid().color(0xFF8000)
                 .flags(FLAMMABLE, EXPLOSIVE));
 
@@ -61,6 +62,7 @@ public class UnknownCompositionMaterials {
                 .liquid(new FluidBuilder().customStill()));
 
         McGuffium239 = REGISTRATE.material("mc_guffium_239", builder -> builder
+                .lang("McGuffium-239")
                 .liquid(new FluidBuilder().customStill()));
 
         IndiumConcentrate = REGISTRATE.material("indium_concentrate", builder -> builder
@@ -361,6 +363,7 @@ public class UnknownCompositionMaterials {
                 .flags(NO_SMASHING, NO_SMELTING, GENERATE_LENS));
 
         Endstone = REGISTRATE.material("endstone", builder -> builder
+                .lang("End Stone")
                 .dust(1)
                 .color(0xf6fabd).secondaryColor(0xc5be8b).iconSet(ROUGH)
                 .flags(NO_SMASHING));

@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.data.medicalcondition.Symptom;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.capability.MedicalConditionTracker;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -117,11 +118,9 @@ public class MedicalConditionCommands {
             } else {
                 langKey = "command.gtceu.medical_condition.get.element.permanent";
             }
-            float time = entry.getFloatValue();
-            source.sendSuccess(() -> {
-                return Component.translatable(langKey,
-                        entry.getKey().getAffectedName(), (int) (time / 60), (int) (time % 60));
-            }, false);
+            Component duration = GTUtil.formatDuration((long) entry.getFloatValue());
+            source.sendSuccess(() -> Component.translatable(langKey, entry.getKey().getAffectedName(), duration),
+                    false);
         }
         return conditions;
     }

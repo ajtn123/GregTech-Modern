@@ -8,6 +8,8 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
+
 /**
  * Draws a multiblock's part positions in the world: green boxes where a part can replace a block, blue boxes around
  * parts already placed. From the GTO edition (c3691a08).
@@ -46,7 +48,7 @@ public final class PartPositionsHighlight {
         player.sendSystemMessage(Component.translatable("gtceu.gui.part_positions.legend"));
         if (open.length + filled.length < total) {
             player.sendSystemMessage(Component.translatable("gtceu.gui.part_positions.truncated",
-                    open.length + filled.length, total).withStyle(ChatFormatting.YELLOW));
+                    formatNumbers(open.length + filled.length), formatNumbers(total)).withStyle(ChatFormatting.YELLOW));
         }
     }
 

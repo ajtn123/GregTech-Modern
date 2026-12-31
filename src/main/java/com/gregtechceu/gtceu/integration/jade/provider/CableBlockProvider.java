@@ -4,8 +4,10 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.common.block.CableBlock;
 import com.gregtechceu.gtceu.common.blockentity.CableBlockEntity;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -17,7 +19,6 @@ import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
-import static com.gregtechceu.gtceu.utils.FormattingUtil.DECIMAL_FORMAT_1F;
 
 public class CableBlockProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
 
@@ -40,14 +41,15 @@ public class CableBlockProvider implements IBlockComponentProvider, IServerDataP
 
                 iTooltip.add(Component.translatable("gtceu.top.cable_amperage"));
                 if (amperage != 0) {
-                    iTooltip.append(Component.literal(DECIMAL_FORMAT_1F.format(amperage) + "A / "));
+                    iTooltip.append(Component.literal(FormattingUtil.formatNumbers(amperage) + " / "));
                 }
                 iTooltip.append(Component.translatable("gtceu.jade.amperage_use",
-                        DECIMAL_FORMAT_1F.format(tag.getDoubleOr("maxAmperage", 0D))));
+                        FormattingUtil.formatNumbers(tag.getDoubleOr("maxAmperage", 0D))));
 
                 if (temperature != CableBlockEntity.getDefaultTemp()) {
                     iTooltip.add(Component.translatable("gtceu.top.cable_overloaded", progressToFailure(
-                            CableBlockEntity.getDefaultTemp(), CableBlockEntity.getMeltTemp(), temperature)));
+                            CableBlockEntity.getDefaultTemp(), CableBlockEntity.getMeltTemp(), temperature))
+                            .withStyle(ChatFormatting.DARK_RED));
                 }
             }
         }

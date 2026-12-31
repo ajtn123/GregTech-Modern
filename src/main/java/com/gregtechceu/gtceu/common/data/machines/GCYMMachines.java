@@ -60,13 +60,7 @@ public class GCYMMachines {
             "parallel_hatch",
             ParallelHatchPartMachine::new,
             (tier, builder) -> builder
-                    .langValue(switch (tier) {
-                        case 5 -> "Elite";
-                        case 6 -> "Master";
-                        case 7 -> "Ultimate";
-                        case 8 -> "Super";
-                        default -> "Simple"; // Should never be hit.
-                    } + " Parallel Control Hatch")
+                    .langValue(VN[tier] + " Parallel Control Hatch")
                     .rotationState(RotationState.ALL)
                     .abilities(PartAbility.PARALLEL_HATCH)
                     .modelProperty(IS_FORMED, false)
@@ -257,7 +251,7 @@ public class GCYMMachines {
             .langValue("Large Packaging Machine")
             .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
             .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.packer")))
+                    Component.translatable("recipe_type.gtceu.packer")))
             .rotationState(RotationState.ALL)
             .recipeType(GTRecipeTypes.PACKER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -284,7 +278,7 @@ public class GCYMMachines {
             .langValue("Large Assembling Factory")
             .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
             .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.assembler")))
+                    Component.translatable("recipe_type.gtceu.assembler")))
             .tooltips(Component.translatable("gtceu.multiblock.exact_hatch_1.tooltip"))
             .rotationState(RotationState.ALL)
             .recipeType(ASSEMBLER_RECIPES)

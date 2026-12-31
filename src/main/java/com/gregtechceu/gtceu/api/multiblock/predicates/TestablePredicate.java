@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
@@ -22,6 +23,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
 
 class TestablePredicate extends BasePredicate {
 
@@ -62,15 +65,19 @@ class TestablePredicate extends BasePredicate {
         int minCount = getMinCount();
         int maxCount = getMaxCount();
         if (minCount == maxCount && maxCount != -1) {
-            tooltips.add(Component.translatable("gtceu.multiblock.pattern.exact_count", minCount));
+            tooltips.add(Component.translatable("gtceu.multiblock.pattern.exact_count", formatNumbers(minCount))
+                    .withStyle(ChatFormatting.RED));
         } else if (minCount != maxCount && minCount != -1 && maxCount != -1) {
-            tooltips.add(Component.translatable("gtceu.multiblock.pattern.between_count", minCount, maxCount));
+            tooltips.add(Component.translatable("gtceu.multiblock.pattern.between_count", formatNumbers(minCount),
+                    formatNumbers(maxCount)).withStyle(ChatFormatting.RED));
         } else {
             if (minCount > 0) {
-                tooltips.add(Component.translatable("gtceu.multiblock.pattern.min_count", minCount));
+                tooltips.add(Component.translatable("gtceu.multiblock.pattern.min_count", formatNumbers(minCount))
+                        .withStyle(ChatFormatting.RED));
             }
             if (maxCount != -1) {
-                tooltips.add(Component.translatable("gtceu.multiblock.pattern.max_count", maxCount));
+                tooltips.add(Component.translatable("gtceu.multiblock.pattern.max_count", formatNumbers(maxCount))
+                        .withStyle(ChatFormatting.RED));
             }
         }
         if (root.isSingle()) {

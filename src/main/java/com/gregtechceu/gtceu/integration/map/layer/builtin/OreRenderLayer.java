@@ -67,7 +67,8 @@ public class OreRenderLayer extends MapRenderLayer {
         final List<Component> tooltip = new ArrayList<>();
         MutableComponent title = name.copy();
         if (vein.depleted()) {
-            title.append(" (").append(Component.translatable("gtceu.minimap.ore_vein.depleted")).append(")");
+            title.append(Component.translatable("gtceu.universal.padded_parentheses",
+                    Component.translatable("gtceu.minimap.ore_vein.depleted")));
         }
         tooltip.add(title);
 

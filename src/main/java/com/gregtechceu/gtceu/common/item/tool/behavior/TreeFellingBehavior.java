@@ -71,7 +71,7 @@ public class TreeFellingBehavior implements IToolBehavior<TreeFellingBehavior> {
         }
         ToolBehaviors component = ToolHelper.getBehaviorsComponent(held);
         component.withBehavior(new TreeFellingBehavior(!this.enabled));
-        player.sendSystemMessage(Component.translatable("item.gtceu.tool.behavior.tree_felling").append(" - ")
+        player.sendSystemMessage(Component.translatable("item.gtceu.tool.behavior.tree_felling").append(" · ")
                 .append(Component.translatable("cover.voiding.label." + (!enabled ? "enabled" : "disabled"))));
         return InteractionResult.SUCCESS.heldItemTransformedTo(held);
     }

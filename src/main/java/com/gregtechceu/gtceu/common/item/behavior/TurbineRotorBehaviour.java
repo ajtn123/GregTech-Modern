@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.item.component.IMaterialPartItem;
 import com.gregtechceu.gtceu.api.item.component.ISubItemHandler;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -20,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.turbineBlade;
+import static com.gregtechceu.gtceu.utils.FormattingUtil.formatNumbers;
 
 public class TurbineRotorBehaviour implements IMaterialPartItem, ISubItemHandler {
 
@@ -85,8 +87,10 @@ public class TurbineRotorBehaviour implements IMaterialPartItem, ISubItemHandler
                                 List<Component> tooltipComponents, TooltipFlag isAdvanced) {
         IMaterialPartItem.super.appendHoverText(stack, context, tooltipComponents, isAdvanced);
         tooltipComponents
-                .add(Component.translatable("metaitem.tool.tooltip.rotor.efficiency", getRotorEfficiency(stack)));
-        tooltipComponents.add(Component.translatable("metaitem.tool.tooltip.rotor.power", getRotorPower(stack)));
+                .add(Component.translatable("metaitem.tool.tooltip.rotor.efficiency",
+                        formatNumbers(getRotorEfficiency(stack))).withStyle(ChatFormatting.BLUE));
+        tooltipComponents.add(Component.translatable("metaitem.tool.tooltip.rotor.power",
+                formatNumbers(getRotorPower(stack))).withStyle(ChatFormatting.BLUE));
     }
 
     @Nullable
