@@ -41,7 +41,7 @@ public class MachineLang {
                 "§7Place water and lava horizontally adjacent");
         provider.add("gtceu.machine.hp_steam_rock_crusher.tooltip",
                 "§7Place water and lava horizontally adjacent");
-        provider.add("gtceu.machine.steam_miner.tooltip", "§7Mines ores below the Miner!");
+        provider.add("gtceu.machine.steam_miner.tooltip", "§7Mines ores below the miner!");
 
         provider.add("gtceu.machine.combustion_generator.tooltip", "§7Requires flammable liquids");
         provider.add("gtceu.machine.steam_turbine.tooltip", "§7Converts steam into EU");
@@ -62,8 +62,8 @@ public class MachineLang {
 
         provider.add("gtceu.machine.lv_macerator.tooltip", "§7Shredding your ores without byproducts");
         provider.add("gtceu.machine.mv_macerator.tooltip", "§7Shredding your ores without byproducts");
-        provider.add("gtceu.machine.hv_macerator.tooltip", "§7Shredding your Ores with Byproducts");
-        provider.add("gtceu.machine.ev_macerator.tooltip", "§7Shredding your Ores with Byproducts");
+        provider.add("gtceu.machine.hv_macerator.tooltip", "§7Shredding your ores with byproducts");
+        provider.add("gtceu.machine.ev_macerator.tooltip", "§7Shredding your ores with byproducts");
         provider.add("gtceu.machine.iv_macerator.tooltip", "§7Blend-O-Matic 9001");
         provider.add("gtceu.machine.luv_macerator.tooltip", "§7Blend-O-Matic 9002");
         provider.add("gtceu.machine.zpm_macerator.tooltip", "§7Blend-O-Matic 9003");
@@ -78,10 +78,10 @@ public class MachineLang {
         provider.add("gtceu.machine.zpm_centrifuge.tooltip", "§7Molecular Cyclone");
         provider.add("gtceu.machine.uv_centrifuge.tooltip", "§7Molecular Tornado");
 
-        provider.add("gtceu.machine.lv_laser_engraver.tooltip", "§7Don't look directly at the Laser");
-        provider.add("gtceu.machine.mv_laser_engraver.tooltip", "§7Don't look directly at the Laser");
-        provider.add("gtceu.machine.hv_laser_engraver.tooltip", "§7Don't look directly at the Laser");
-        provider.add("gtceu.machine.ev_laser_engraver.tooltip", "§7Don't look directly at the Laser");
+        provider.add("gtceu.machine.lv_laser_engraver.tooltip", "§7Don't look directly at the laser");
+        provider.add("gtceu.machine.mv_laser_engraver.tooltip", "§7Don't look directly at the laser");
+        provider.add("gtceu.machine.hv_laser_engraver.tooltip", "§7Don't look directly at the laser");
+        provider.add("gtceu.machine.ev_laser_engraver.tooltip", "§7Don't look directly at the laser");
         provider.add("gtceu.machine.iv_laser_engraver.tooltip", "§7With the power of 2.04 MW");
         provider.add("gtceu.machine.luv_laser_engraver.tooltip", "§7With the power of 8.16 MW");
         provider.add("gtceu.machine.zpm_laser_engraver.tooltip", "§7With the power of 32.64 MW");
@@ -137,7 +137,7 @@ public class MachineLang {
 
         standardTooltips(provider, "gtceu.machine",
                 "arc_furnace",
-                "Who needs a Blast Furnace?",
+                "Who needs a blast furnace?",
                 "Discharge Heater",
                 "Short Circuit Heater");
 
@@ -162,7 +162,7 @@ public class MachineLang {
         standardTooltips(provider, "gtceu.machine",
                 "brewery",
                 "Compact and efficient potion brewing",
-                "Brewing your Drinks",
+                "Brewing your drinks",
                 "Brew Rusher");
 
         standardTooltips(provider, "gtceu.machine",
@@ -308,11 +308,11 @@ public class MachineLang {
         provider.add("gtceu.creative_tooltip.3", "§7 to use this");
         provider.add("gtceu.machine.hull.tooltip",
                 "§7You just need §5I§dm§4a§cg§ei§an§ba§3t§7i§1o§5n§7 to use this");
-        provider.add("gtceu.battery_buffer.average_input", "Average input: %s EU/t");
-        provider.add("gtceu.battery_buffer.average_output", "Average output: %s EU/t");
+        provider.add("gtceu.battery_buffer.average_input", "Average Input: %s EU/t");
+        provider.add("gtceu.battery_buffer.average_output", "Average Output: %s EU/t");
         provider.add("gtceu.machine.transformer.description", "§7Transforms energy between voltage tiers");
         provider.add("gtceu.machine.transformer.tooltip_tool_usage",
-                "Starts as §fTransform Down§7, use a Screwdriver to change it");
+                "Starts as §fTransform Down§7, use a screwdriver to change it");
         provider.add("gtceu.machine.transformer.tooltip_transform_down",
                 "§aTransform Down: §f%d A %s EU/t (%s§f) → %d A %s EU/t (%s§f)");
         provider.add("gtceu.machine.transformer.message_transform_down",
@@ -324,20 +324,20 @@ public class MachineLang {
 
         provider.add("gtceu.machine.diode.message", "Max Amperage: %s A");
         provider.add("gtceu.machine.diode.tooltip_tool_usage",
-                "Right-click with a Soft Mallet to change the amperage");
+                "Right-click with a soft mallet to change the amperage");
         provider.add("gtceu.machine.diode.tooltip_general",
-                "Allows energy flow in one direction and limits the amperage");
-        provider.add("gtceu.machine.diode.tooltip_starts_at", "Starts at §f1 A§7, use a Soft Mallet to change it");
+                "§7Allows energy flow in one direction and limits the amperage");
+        provider.add("gtceu.machine.diode.tooltip_starts_at", "Starts at §f1 A§7, use a soft mallet to change it");
         provider.add("gtceu.machine.pump.tooltip", "§7The best way to empty oceans!");
-        provider.add("gtceu.machine.pump.tooltip_buckets", "§71000 mB every §f%d§7 ticks");
+        provider.add("gtceu.machine.pump.tooltip_buckets", "§f1000 mB§7 every §f%d ticks");
         provider.add("gtceu.machine.item_collector.gui.collect_range",
-                "Collect within an area of %sx%s blocks");
-        provider.add("gtceu.machine.item_collector.tooltip", "Collects items around itself");
+                "§7Collect within an area of §f%sx%s§7 blocks");
+        provider.add("gtceu.machine.item_collector.tooltip", "§7Collects items around itself");
         provider.add("gtceu.machine.quantum_chest.tooltip", "§7Better than Storage Drawers");
         provider.add("gtceu.machine.quantum_chest.items_stored", "Item Amount:");
         provider.add("gtceu.machine.quantum_tank.tooltip", "§7Compact place to store all your fluids");
 
-        provider.add("gtceu.machine.buffer.tooltip", "A small buffer to store items and fluids");
+        provider.add("gtceu.machine.buffer.tooltip", "§7A small buffer to store items and fluids");
         // Gas Collector
         provider.add("gtceu.machine.lv_gas_collector.tooltip",
                 "§7Collects gas from the air depending on the dimension");
@@ -380,17 +380,17 @@ public class MachineLang {
         provider.add("gtceu.machine.uxv_rock_crusher.tooltip", "§7Volcanic Formation Chamber");
         provider.add("gtceu.machine.opv_rock_crusher.tooltip", "§7Volcanic Formation Chamber");
         // Fisher
-        provider.add("gtceu.machine.fisher.tooltip", "Costs string to fish, one each time");
-        provider.add("gtceu.machine.fisher.speed", "Catches something every %d ticks");
+        provider.add("gtceu.machine.fisher.tooltip", "§7Costs string to fish, one each time");
+        provider.add("gtceu.machine.fisher.speed", "§7Catches something every §f%d ticks");
         provider.add("gtceu.machine.fisher.requirement",
-                "Requires a %dx%d centered square of water directly below.");
+                "§7Requires a §f%dx%d§7 centered square of water directly below");
         // World Accelerator
         provider.add("gtceu.machine.world_accelerator.description",
-                "Accelerates nearby blocks in one of two modes: §fBlock Entity§7 or §fRandom Tick§7. Use a Screwdriver to change the mode.");
+                "Accelerates nearby blocks in one of two modes: §fBlock Entity§7 or §fRandom Tick§7. Use a screwdriver to change the mode.");
         provider.add("gtceu.machine.world_accelerator.working_area", "§bWorking Area:");
         provider.add("gtceu.machine.world_accelerator.working_area_tile",
-                "  Block Entity Mode: §fAdjacent Blocks");
-        provider.add("gtceu.machine.world_accelerator.working_area_random", "  Random Tick Mode: §f%dx%d");
+                "§7  Block Entity Mode: §fAdjacent Blocks");
+        provider.add("gtceu.machine.world_accelerator.working_area_random", "§7  Random Tick Mode: §f%dx%d");
         provider.add("gtceu.machine.world_accelerator.mode_tile", "Block Entity Mode");
         provider.add("gtceu.machine.world_accelerator.mode_entity", "Random Tick Mode");
 
@@ -441,7 +441,7 @@ public class MachineLang {
         multiLang(provider, "gtceu.machine.electric_blast_furnace.tooltip",
                 "For every §f900 K§7 above the recipe temperature, the energy use is multiplied by §f95%%§7 before overclocking",
                 "For every §f1800 K§7 above the recipe temperature, one overclock becomes §f100%% efficient§7 (perfect overclock)",
-                "For every voltage tier above §bMV§7, the temperature is increased by §f100 K");
+                "§7Each voltage tier above §bMV§7 raises the temperature by §f100 K");
 
         provider.add("gtceu.machine.coke_oven_hatch.tooltip", "§7Allows automation access for the Coke Oven.");
 
@@ -449,25 +449,22 @@ public class MachineLang {
                 "You can fill and empty any fluid containers with the Fluid Canner (for example, buckets or fluid cells)");
 
         provider.add("gtceu.machine.large_combustion_engine.tooltip.boost_regular",
-                "Supply §f1 mB/t§7 of §bOxygen§7 to produce up to §f%s EU/t§7 at §f2x§7 fuel consumption");
+                "Supply §f1 mB/t§7 of §boxygen§7 to produce up to §f%s EU/t§7 at §f2x§7 fuel consumption");
         provider.add("gtceu.machine.large_combustion_engine.tooltip.boost_extreme",
-                "Supply §f4 mB/t§7 of §9Liquid Oxygen§7 to produce up to §f%s EU/t§7 at §f2x§7 fuel consumption");
+                "Supply §f4 mB/t§7 of §9liquid oxygen§7 to produce up to §f%s EU/t§7 at §f2x§7 fuel consumption");
 
-        provider.add("gtceu.machine.fusion_reactor.capacity", "§7Maximum Energy Storage: %s EU");
+        provider.add("gtceu.machine.fusion_reactor.capacity", "§cEnergy Capacity: §f%s EU");
         provider.add("gtceu.machine.fusion_reactor.overclocking",
-                "Overclocks double the energy use and halve the duration");
+                "§7Overclocks double the energy use and halve the duration");
         // Miner
-        provider.add("gtceu.machine.miner.tooltip", "§7Mines ores below the Miner! Starts with a §f%sx%s§7 area");
+        provider.add("gtceu.machine.miner.tooltip", "§7Mines ores below the miner! Starts with a §f%sx%s§7 area");
         provider.add("gtceu.machine.miner.per_block", "§7Takes §f%d s§7 per block");
-        provider.add("gtceu.machine.miner.multi.modes", "Has silk touch and chunk-aligned modes");
+        provider.add("gtceu.machine.miner.multi.modes", "Has Silk Touch and chunk-aligned modes");
         provider.add("gtceu.machine.miner.multi.production",
                 "Produces §f3x§7 as much crushed ore as a §fMacerator");
         provider.add("gtceu.machine.miner.fluid_usage", "Uses §f%d mB/t§7 of §f%s§7, doubled per overclock");
         provider.add("gtceu.machine.miner.multi.description",
                 "A multiblock mining machine that covers a large area and produces huge quantities of ore");
-        provider.add("gtceu.machine.miner.x", "sX: %d, mX: %d");
-        provider.add("gtceu.machine.miner.y", "sY: %d, mY: %d");
-        provider.add("gtceu.machine.miner.z", "sZ: %d, mZ: %d");
         provider.add("gtceu.machine.miner.radius", "Radius: %d");
         provider.add("gtceu.machine.miner.chunkradius", "Chunk Radius: %d");
         provider.add("gtceu.machine.miner.progress", "Progress: %d / %d");
@@ -485,20 +482,20 @@ public class MachineLang {
 
         // Cleanroom
         multiLang(provider, "gtceu.machine.cleanroom.tooltip",
-                "Place machines inside to run cleanroom recipes",
+                "§7Place machines inside to run cleanroom recipes",
                 "Uses §f15/16 A§7 at its voltage tier when dirty and §f3/16 A§7 when clean, but at least §f8 EU/t",
-                "Overclocking increases cleaning per cycle.",
+                "§7Overclocking increases cleaning per cycle",
                 "§bSize: §f5x5x5 to 15x15x15",
                 "Requires §fFilter Casings§7 in the ceiling, excluding the edges",
                 "Accepts up to §ffour doors§7! Remains clean when a door is open.",
-                "Generators, mufflers, drills and primitive machines are too dirty for the cleanroom!",
-                "Send power through §fHulls§7 or §fDiodes§7 in the walls");
+                "§7Generators, mufflers, drills and primitive machines are too dirty for the cleanroom!",
+                "Send power through §fhulls§7 or §fdiodes§7 in the walls");
         provider.add("gtceu.machine.cleanroom.tooltip.hold_ctrl",
-                "Hold Ctrl to show additional structure information");
+                "§7Hold Ctrl to show more structure info");
         provider.add("gtceu.machine.cleanroom.tooltip.ae2.channels",
-                "Send up to §f8 AE2 channels§7 through §fHulls§7 in the walls");
+                "Send up to §f8 AE2 channels§7 through §fhulls§7 in the walls");
         provider.add("gtceu.machine.cleanroom.tooltip.ae2.no_channels",
-                "Send §aAE2 networks§7 through §fHulls§7 in the walls");
+                "Send §aAE2 networks§7 through §fhulls§7 in the walls");
         provider.add("gtceu.multiblock.cleanroom.clean_state", "Status: §aCLEAN");
         provider.add("gtceu.multiblock.cleanroom.dirty_state", "Status: §4CONTAMINATED");
         provider.add("gtceu.multiblock.cleanroom.clean_amount", "§fCleanliness: %s%%");
@@ -506,8 +503,8 @@ public class MachineLang {
                 "  §c§lWidth§r: %s, §a§lHeight§r: %s, §9§lDepth§r: %s");
 
         multiLang(provider, "gtceu.machine.charcoal_pile.tooltip",
-                "Turns logs into §aCharcoal§7 when §cignited§7",
-                "Right-click with a fire-starting item to start",
+                "Turns logs into §acharcoal§7 when §cignited§7",
+                "§7Right-click with a fire-starting item to start",
                 "Pyrolysis occurs in a space of up to §b9x6x9§7 beneath",
                 "Logs must not be exposed to §eair§7!");
         multilineLang(provider, "gtceu.multiblock.charcoal_pile.description",
@@ -521,22 +518,22 @@ public class MachineLang {
                 "Monitors machines proxied by the Digital Interface Cover. You can easily monitor the fluids, items, energy and states of machines proxied in the energy network.",
                 "The screen of the Central Monitor can be built from 3x2 to %dx%d (width x height).",
                 "The default height is 3. You can adjust the screen height in the GUI before the structure is formed.",
-                "Energy use: %d EU/t for each screen.");
+                "Energy Use: %d EU/t for each screen");
         multiLang(provider, "gtceu.multiblock.monitor_screen.tooltip",
                 "Right-click with a screwdriver to open the GUI",
                 "The proxy mode of the Digital Interface Cover can delegate a machine's capabilities and GUI. (Yes, you can connect pipes directly to the screen.)",
                 "The screen also supports plugins.");
 
         provider.add("gtceu.multiblock.steam_grinder.description",
-                "A multiblock Macerator of the Steam Age. Requires at least 14 Bronze Casings to form. Cannot use normal Input or Output Buses, nor fluid hatches other than the Steam Hatch.");
-        provider.add("gtceu.multiblock.steam.low_steam", "Not enough Steam to run!");
+                "A multiblock Macerator of the Steam Age. Requires at least 14 Steam Machine Casings to form. Cannot use normal input or output buses, nor fluid hatches other than the Steam Hatch.");
+        provider.add("gtceu.multiblock.steam.low_steam", "Not enough steam to run!");
         provider.add("gtceu.multiblock.steam.steam_stored", "Steam: %s / %s mB");
         provider.add("gtceu.multiblock.steam.duration_modifier",
                 "Takes §f1.5x§7 the base duration to process, not affected by the number of items");
         provider.add("gtceu.machine.steam.steam_hatch.tooltip", "§eAccepted Fluid: §fSteam");
-        provider.add("gtceu.machine.steam_bus.tooltip", "Does not work with non-steam multiblocks");
+        provider.add("gtceu.machine.steam_bus.tooltip", "§7Does not work with non-steam multiblocks");
         provider.add("gtceu.multiblock.steam_oven.description",
-                "A Multi Smelter of the Steam Age. Requires at least six Bronze Casings to form. Cannot use normal Input or Output Buses, nor fluid hatches other than the Steam Hatch. The Steam Hatch must be on the bottom layer, no more than one.");
+                "A Multi Smelter of the Steam Age. Requires at least six Steam Machine Casings to form. Cannot use normal input or output buses, nor fluid hatches other than the Steam Hatch. The Steam Hatch must be on the bottom layer, no more than one.");
         provider.add("gtceu.multiblock.require_steam_parts", "Requires Steam Hatches and Buses!");
 
         provider.add("gtceu.multiblock.title", "Multiblock Pattern");
@@ -570,11 +567,11 @@ public class MachineLang {
         provider.add("gtceu.multiblock.assembly_line.description",
                 "The Assembly Line is a large multiblock structure consisting of 5 to 16 \"slices\". In theory, it's a large Assembling Machine, used for creating advanced crafting components.");
         provider.add("gtceu.multiblock.luv_fusion_reactor.description",
-                "The Fusion Reactor MK I is a large multiblock structure used for fusing elements into heavier ones. It can only use LuV, ZPM and UV Energy Hatches. Each hatch increases its buffer by 10000000 EU, up to a maximum of 160000000 EU.");
+                "§7The Fusion Reactor MK I is a large multiblock structure used for fusing elements into heavier ones. It can only use LuV, ZPM and UV energy hatches. Each hatch increases its buffer by 10,000,000 EU, up to a maximum of 160,000,000 EU.");
         provider.add("gtceu.multiblock.zpm_fusion_reactor.description",
-                "The Fusion Reactor MK II is a large multiblock structure used for fusing elements into heavier ones. It can only use ZPM and UV Energy Hatches. Each hatch increases its buffer by 20000000 EU, up to a maximum of 320000000 EU.");
+                "§7The Fusion Reactor MK II is a large multiblock structure used for fusing elements into heavier ones. It can only use ZPM and UV energy hatches. Each hatch increases its buffer by 20,000,000 EU, up to a maximum of 320,000,000 EU.");
         provider.add("gtceu.multiblock.uv_fusion_reactor.description",
-                "The Fusion Reactor MK III is a large multiblock structure used for fusing elements into heavier ones. It can only use UV Energy Hatches. Each hatch increases its buffer by 40000000 EU, up to a maximum of 640000000 EU.");
+                "§7The Fusion Reactor MK III is a large multiblock structure used for fusing elements into heavier ones. It can only use UV energy hatches. Each hatch increases its buffer by 40,000,000 EU, up to a maximum of 640,000,000 EU.");
         provider.add("gtceu.multiblock.fusion_reactor.heat", "Heat: %s EU");
         provider.add("gtceu.multiblock.fusion_reactor.stored", "Stored: %s EU");
         provider.add("gtceu.multiblock.fusion_reactor.capacity", "Capacity: %s EU");
@@ -589,31 +586,31 @@ public class MachineLang {
                 "Hatch Multipliers:\n  Pump Hatch: 1x\n  ULV Output Hatch: 2x\n  LV Output Hatch: 4x\n\nWhile it rains in the pump's biome, the total water production is increased by 50%%.");
 
         // Parallel
-        provider.add("gtceu.multiblock.parallelizable.tooltip", "Can parallelize with Parallel Control Hatches.");
+        provider.add("gtceu.multiblock.parallelizable.tooltip", "§7Can parallelize with Parallel Control Hatches");
 
-        provider.add("gtceu.machine.parallel_hatch_mk5.tooltip", "Allows running up to 4 recipes in parallel");
-        provider.add("gtceu.machine.parallel_hatch_mk6.tooltip", "Allows running up to 16 recipes in parallel");
-        provider.add("gtceu.machine.parallel_hatch_mk7.tooltip", "Allows running up to 64 recipes in parallel");
+        provider.add("gtceu.machine.parallel_hatch_mk5.tooltip", "§7Allows running up to 4 recipes in parallel");
+        provider.add("gtceu.machine.parallel_hatch_mk6.tooltip", "§7Allows running up to 16 recipes in parallel");
+        provider.add("gtceu.machine.parallel_hatch_mk7.tooltip", "§7Allows running up to 64 recipes in parallel");
         provider.add("gtceu.machine.parallel_hatch_mk8.tooltip",
-                "Allows running up to 256 recipes in parallel");
+                "§7Allows running up to 256 recipes in parallel");
         // Hatch Limits - Mostly for GCYM Multiblocks that are Hardcoded into GTCEU
-        provider.add("gtceu.multiblock.exact_hatch_1.tooltip", "§fAccepts exactly §6one§f Energy Hatch");
+        provider.add("gtceu.multiblock.exact_hatch_1.tooltip", "§fAccepts exactly §6one§f energy hatch");
         // More tooltips
-        provider.add("gtceu.machine.primitive_water_pump.tooltip", "Endervoir at Home");
+        provider.add("gtceu.machine.primitive_pump.tooltip", "§7Endervoir at Home");
         provider.add("gtceu.machine.primitive_blast_furnace.bronze.tooltip", "Making your first steel");
-        provider.add("gtceu.machine.electric_blast_furnace.tooltip", "Where's the electric smoker?");
-        provider.add("gtceu.machine.vacuum_freezer.tooltip", "Aluminium Ice Box");
-        provider.add("gtceu.machine.implosion_compressor.tooltip", "The only machine you want to go boom");
-        provider.add("gtceu.machine.pyrolyse_oven.tooltip", "Electric Coke Oven");
+        provider.add("gtceu.machine.electric_blast_furnace.tooltip", "§7Where's the electric smoker?");
+        provider.add("gtceu.machine.vacuum_freezer.tooltip", "§7Aluminium Ice Box");
+        provider.add("gtceu.machine.implosion_compressor.tooltip", "§7The only machine you want to go boom");
+        provider.add("gtceu.machine.pyrolyse_oven.tooltip", "§7Electric Coke Oven");
         provider.add("gtceu.machine.pyrolyse_oven.tooltip.1",
-                "§6Cupronickel§7 coils are §f25%%§7 slower. Every coil after §bKanthal§7 increases speed by §f50%%§7.");
-        provider.add("gtceu.machine.distillation_tower.tooltip", "Fluid Refinery");
-        provider.add("gtceu.machine.multi_furnace.tooltip", "Just like the Oven at Home");
-        provider.add("gtceu.machine.large_combustion_engine.tooltip", "Fuel Ignition Chamber");
-        provider.add("gtceu.machine.extreme_combustion_engine.tooltip", "Extreme Chemical Energy Releaser");
-        provider.add("gtceu.machine.cracker.tooltip", "Makes Oil useful");
+                "§6Cupronickel§7 coils are §f25%%§7 slower. Every coil after §bkanthal§7 increases speed by §f50%%§7.");
+        provider.add("gtceu.machine.distillation_tower.tooltip", "§7Fluid Refinery");
+        provider.add("gtceu.machine.multi_smelter.tooltip", "§7Just like the oven at home");
+        provider.add("gtceu.machine.large_combustion_engine.tooltip", "§7Fuel Ignition Chamber");
+        provider.add("gtceu.machine.extreme_combustion_engine.tooltip", "§7Extreme Chemical Energy Releaser");
+        provider.add("gtceu.machine.cracker.tooltip", "§7Makes oil useful");
         provider.add("gtceu.machine.cracker.tooltip.1",
-                "Each coil tier above §6Cupronickel§7 cuts energy use by §f10%%§7, up to §f80%%§7");
+                "Each coil tier above §6cupronickel§7 cuts energy use by §f10%%§7, up to §f80%%§7");
         provider.add("gtceu.machine.large_turbine.steam.tooltip", "Do not put your head in it");
         provider.add("gtceu.machine.large_turbine.gas.tooltip", "Not a jet engine");
         provider.add("gtceu.machine.large_turbine.plasma.tooltip", "Plasma Energy Siphon");
@@ -621,43 +618,43 @@ public class MachineLang {
         provider.add("gtceu.machine.large_boiler.steel.tooltip", "Charcoal Incinerator");
         provider.add("gtceu.machine.large_boiler.titanium.tooltip", "Where's the magic super fuel?");
         provider.add("gtceu.machine.large_boiler.tungstensteel.tooltip", "How do you even fuel this thing?");
-        provider.add("gtceu.machine.coke_oven.tooltip", "Making better fuels for Steel and Power");
-        provider.add("gtceu.machine.assembly_line.tooltip", "Not a multiblock Assembling Machine!");
+        provider.add("gtceu.machine.coke_oven.tooltip", "§7Making better fuels for steel and power");
+        provider.add("gtceu.machine.assembly_line.tooltip", "§7Not a multiblock Assembling Machine!");
         provider.add("gtceu.machine.fusion_reactor.luv.tooltip", "Atomic Alloy Smelter");
         provider.add("gtceu.machine.fusion_reactor.zpm.tooltip", "A SUN DOWN ON EARTH");
         provider.add("gtceu.machine.fusion_reactor.uv.tooltip", "A WHITE DWARF DOWN ON YOUR BASE");
-        provider.add("gtceu.machine.large_chemical_reactor.tooltip", "Black Box Reactor");
-        provider.add("gtceu.machine.steam_oven.tooltip", "Not to be confused with the Multi Smelter");
-        provider.add("gtceu.machine.steam_grinder.tooltip", "A multiblock Macerator without the byproducts");
-        provider.add("gtceu.machine.large_miner.ev.tooltip", "Digging ore instead of you");
-        provider.add("gtceu.machine.large_miner.iv.tooltip", "Biome excavator");
-        provider.add("gtceu.machine.large_miner.luv.tooltip", "Terrestrial harvester");
-        provider.add("gtceu.machine.central_monitor.tooltip", "But can it run Doom?");
+        provider.add("gtceu.machine.large_chemical_reactor.tooltip", "§7Black Box Reactor");
+        provider.add("gtceu.machine.steam_oven.tooltip", "§7Not to be confused with the Multi Smelter");
+        provider.add("gtceu.machine.steam_grinder.tooltip", "§7A multiblock Macerator without the byproducts");
+        provider.add("gtceu.machine.large_miner.ev.tooltip", "§7Digging ore instead of you");
+        provider.add("gtceu.machine.large_miner.iv.tooltip", "§7Biome excavator");
+        provider.add("gtceu.machine.large_miner.luv.tooltip", "§7Terrestrial harvester");
+        provider.add("gtceu.machine.central_monitor.tooltip", "§7But can it run Doom?");
         provider.add("gtceu.machine.processing_array.tooltip", "When a few machines just don't cut it");
         provider.add("gtceu.machine.advanced_processing_array.tooltip", "Parallelize the World");
-        provider.add("gtceu.machine.mv_fluid_drilling_rig.tooltip", "Oil Extraction Pump");
-        provider.add("gtceu.machine.hv_fluid_drilling_rig.tooltip", "Does not perform Fracking");
-        provider.add("gtceu.machine.ev_fluid_drilling_rig.tooltip", "Well Drainer");
-        provider.add("gtceu.machine.cleanroom.tooltip", "Keeping those pesky particles out");
+        provider.add("gtceu.machine.mv_fluid_drilling_rig.tooltip", "§7Oil Extraction Pump");
+        provider.add("gtceu.machine.hv_fluid_drilling_rig.tooltip", "§7Does not perform fracking");
+        provider.add("gtceu.machine.ev_fluid_drilling_rig.tooltip", "§7Well Drainer");
+        provider.add("gtceu.machine.cleanroom.tooltip", "§7Keeping those pesky particles out");
         provider.add("gtceu.machine.charcoal_pile.tooltip", "Underground fuel bakery");
 
         multiLang(provider, "gtceu.machine.data_bank.tooltip",
-                "Your Personal NAS",
-                "Bulk data storage. Transfer with Optical Cables.",
-                "Data Banks can be chained together.",
+                "§7Your Personal NAS",
+                "§7Bulk data storage. Transfer with Optical Cables.",
+                "§7Data Banks can be chained together",
                 "Normally uses §f%s EU/t§7 per data or optical hatch",
                 "Uses §f%s EU/t§7 per data or optical hatch when chained");
         provider.add("gtceu.multiblock.data_bank.description",
                 "The Data Bank is a multiblock structure used for sharing Assembly Line research data between multiple Assembly Lines. Additionally, it enables Assembly Lines to read more complex research data on Data Modules.");
 
         multiLang(provider, "gtceu.machine.power_substation.tooltip",
-                "The heart of a centralized power grid",
+                "§7The heart of a centralized power grid",
                 "§fCapacitors§7 do not need to be all the same tier",
-                "Allows up to §f%d capacitor layers",
+                "§7Allows up to §f%d capacitor layers",
                 "Loses energy equal to §f1%%§7 of the total capacity every §f24 hours",
                 "Capped at §f%s EU/t§7 of passive loss per capacitor block",
-                "Can use",
-                " Laser Hatches§7");
+                "§7Can use",
+                " Laser Hatches");
 
         multiLang(provider, "gtceu.machine.active_transformer.tooltip",
                 "§7Transformers: Lasers in Disguise",
@@ -667,19 +664,19 @@ public class MachineLang {
 
         provider.add("gtceu.machine.laser_hatch.source.tooltip", "§7Transmitting power at distance");
         provider.add("gtceu.machine.laser_hatch.target.tooltip", "§7Receiving power from distance");
-        provider.add("gtceu.machine.laser_hatch.both.tooltip", "§cLaser Pipes must be in a straight line!");
+        provider.add("gtceu.machine.laser_hatch.both.tooltip", "§cLaser pipes must be in a straight line!");
 
         multiLang(provider, "gtceu.machine.research_station.tooltip",
-                "More than just a multiblock Scanner",
+                "§7More than just a multiblock scanner",
                 "Used to scan onto §fData Orbs§7 and §fData Modules§7.",
                 "Requires §fcomputation§7 to work",
-                "Providing more computation allows the recipe to run faster");
+                "§7Providing more computation allows the recipe to run faster");
         provider.add("gtceu.multiblock.research_station.description",
                 "The Research Station is a multiblock structure used for researching much more complex Assembly Line research data. Any research requiring a Data Orb or Data Module must be scanned in the Research Station. Requires Compute Work Units (CWU/t) to research recipes, which are supplied by High-Performance Computation Arrays (HPCAs).");
         provider.add("gtceu.machine.research_station.researching", "Researching…");
 
         multiLang(provider, "gtceu.machine.network_switch.tooltip",
-                "Ethernet Hub",
+                "§7Ethernet Hub",
                 "Used to route and distribute §fcomputation§7",
                 "Can combine any number of computation §freceivers§7 into any number of computation §ftransmitters§7",
                 "Uses §f%s EU/t§7 per computation data hatch");
@@ -687,7 +684,7 @@ public class MachineLang {
                 "The Network Switch is a multiblock structure used for distributing computation from many sources to many destinations. It can accept any number of Computation Data Reception or Transmission Hatches. It is necessary for research data that requires much more computation, as the Research Station can only accept one Computation Data Reception Hatch. HPCAs must have a Bridge Component for the Network Switch to be able to access their computation.");
 
         multiLang(provider, "gtceu.machine.high_performance_computation_array.tooltip",
-                "Just your average supercomputer",
+                "§7Just your average supercomputer",
                 "Used to generate §fcomputation§7 (and heat)",
                 "Requires HPCA components to generate §fCWU/t§7 (Compute Work Units)");
         provider.add("gtceu.multiblock.hpca.description",
@@ -695,21 +692,21 @@ public class MachineLang {
 
         multiLang(provider, "gtceu.machine.laser_source_hatch.tooltip",
                 "Transmitting power at distance",
-                "§cLaser Pipes must be in a straight line!");
+                "§cLaser pipes must be in a straight line!");
 
         multiLang(provider, "gtceu.machine.laser_target_hatch.tooltip",
                 "Receiving power from distance",
-                "§cLaser Pipes must be in a straight line!");
+                "§cLaser pipes must be in a straight line!");
 
         provider.add("gtceu.bus.collapse_true", "Bus will collapse items");
         provider.add("gtceu.bus.collapse_false", "Bus will not collapse items");
         provider.add("gtceu.bus.collapse.error", "The bus must be part of a formed multiblock first");
 
         // Hatch tooltips
-        provider.add("gtceu.machine.item_bus.import.tooltip", "Item Input for Multiblocks");
-        provider.add("gtceu.machine.item_bus.export.tooltip", "Item Output for Multiblocks");
-        provider.add("gtceu.machine.fluid_hatch.import.tooltip", "Fluid Input for Multiblocks");
-        provider.add("gtceu.machine.fluid_hatch.export.tooltip", "Fluid Output for Multiblocks");
+        provider.add("gtceu.machine.item_bus.import.tooltip", "§7Item Input for Multiblocks");
+        provider.add("gtceu.machine.item_bus.export.tooltip", "§7Item Output for Multiblocks");
+        provider.add("gtceu.machine.fluid_hatch.import.tooltip", "§7Fluid Input for Multiblocks");
+        provider.add("gtceu.machine.fluid_hatch.export.tooltip", "§7Fluid Output for Multiblocks");
         provider.add("block.gtceu.pattern_buffer.desc.0",
                 "§fStores §6AE2 patterns§f directly for GregTech multiblocks");
         provider.add("block.gtceu.pattern_buffer.desc.1",
@@ -734,39 +731,39 @@ public class MachineLang {
         provider.add("gui.gtceu.rename.desc", "Rename Pattern Buffer");
         provider.add("gui.gtceu.refund_all.desc", "Return Stored Contents to AE2");
 
-        provider.add("gtceu.machine.dual_hatch.import.tooltip", "Item and Fluid Input for Multiblocks");
-        provider.add("gtceu.machine.dual_hatch.export.tooltip", "Item and Fluid Output for Multiblocks");
-        provider.add("gtceu.machine.energy_hatch.input.tooltip", "Energy Input for Multiblocks");
+        provider.add("gtceu.machine.dual_hatch.import.tooltip", "§7Item and Fluid Input for Multiblocks");
+        provider.add("gtceu.machine.dual_hatch.export.tooltip", "§7Item and Fluid Output for Multiblocks");
+        provider.add("gtceu.machine.energy_hatch.input.tooltip", "§7Energy Input for Multiblocks");
         provider.add("gtceu.machine.energy_hatch.input_hi_amp.tooltip",
-                "Multi-Ampere Energy Input for Multiblocks");
-        provider.add("gtceu.machine.substation_hatch.input.tooltip", "Energy Input for the Power Substation");
-        provider.add("gtceu.machine.energy_hatch.output.tooltip", "Energy Output for Multiblocks");
+                "§7Multi-Ampere Energy Input for Multiblocks");
+        provider.add("gtceu.machine.substation_hatch.input.tooltip", "§7Energy Input for the Power Substation");
+        provider.add("gtceu.machine.energy_hatch.output.tooltip", "§7Energy Output for Multiblocks");
         provider.add("gtceu.machine.energy_hatch.output_hi_amp.tooltip",
-                "Multi-Ampere Energy Output for Multiblocks");
-        provider.add("gtceu.machine.substation_hatch.output.tooltip", "Energy Output for the Power Substation");
+                "§7Multi-Ampere Energy Output for Multiblocks");
+        provider.add("gtceu.machine.substation_hatch.output.tooltip", "§7Energy Output for the Power Substation");
 
         // ME parts
-        provider.add("gtceu.machine.me.item_export.tooltip", "Stores items directly into an ME network.");
-        provider.add("gtceu.machine.me.fluid_export.tooltip", "Stores fluids directly into an ME network.");
+        provider.add("gtceu.machine.me.item_export.tooltip", "§7Stores items directly into an ME network");
+        provider.add("gtceu.machine.me.fluid_export.tooltip", "§7Stores fluids directly into an ME network");
         provider.add("gtceu.machine.me.fluid_import.tooltip",
-                "Fetches fluids from an ME network automatically.");
-        provider.add("gtceu.machine.me.item_import.tooltip", "Fetches items from an ME network automatically.");
+                "§7Fetches fluids from an ME network automatically");
+        provider.add("gtceu.machine.me.item_import.tooltip", "§7Fetches items from an ME network automatically");
         provider.add("gtceu.machine.me.export.tooltip",
-                "Has infinite capacity before connecting to an ME network");
-        multiLang(provider, "gtceu.machine.me.stocking_item.tooltip", "Retrieves items directly from the ME network",
-                "Auto-pull automatically stocks the first 16 items in the ME network, updated every 40 ticks by default");
-        multiLang(provider, "gtceu.machine.me.stocking_fluid.tooltip", "Retrieves fluids directly from the ME network",
-                "Auto-pull automatically stocks the first 16 fluids in the ME network, updated every 40 ticks by default");
+                "§7Has infinite capacity before connecting to an ME network");
+        multiLang(provider, "gtceu.machine.me.stocking_item.tooltip", "§7Retrieves items directly from the ME network",
+                "§7Auto-pull automatically stocks the first 16 items in the ME network, updated every 40 ticks by default");
+        multiLang(provider, "gtceu.machine.me.stocking_fluid.tooltip", "§7Retrieves fluids directly from the ME network",
+                "§7Auto-pull automatically stocks the first 16 fluids in the ME network, updated every 40 ticks by default");
         provider.add("gtceu.machine.me_import_item_hatch.configs.tooltip",
-                "Keeps 16 item types in stock");
+                "§7Keeps 16 item types in stock");
         provider.add("gtceu.machine.me_import_fluid_hatch.configs.tooltip",
-                "Keeps 16 fluid types in stock");
+                "§7Keeps 16 fluid types in stock");
         provider.add("gtceu.machine.me.stocking_auto_pull_enabled",
                 "Auto-Pull Enabled");
         provider.add("gtceu.machine.me.stocking_auto_pull_disabled",
                 "Auto-Pull Disabled");
         provider.add("gtceu.machine.me.copy_paste.tooltip",
-                "Sneak-right-click with a Data Stick to copy the settings, right-click to apply them");
+                "§7Sneak-right-click with a Data Stick to copy the settings, right-click to apply them");
         provider.add("gtceu.machine.me.import_copy_settings",
                 "Saved settings to Data Stick");
         provider.add("gtceu.machine.me.import_paste_settings",
@@ -791,17 +788,17 @@ public class MachineLang {
         provider.add("gtceu.gui.adv_stocking_config.title",
                 "Configure Automatic Stocking");
 
-        multiLang(provider, "gtceu.machine.rotor_holder.tooltip", "Holds the rotor of a multiblock",
-                "in place so it will not fly away");
+        multiLang(provider, "gtceu.machine.rotor_holder.tooltip", "§7Holds the rotor of a multiblock",
+                "§7in place so it will not fly away");
 
         // Maintenance tooltips
-        provider.add("gtceu.machine.maintenance_hatch.tooltip", "For maintaining multiblocks");
+        provider.add("gtceu.machine.maintenance_hatch.tooltip", "§7For maintaining multiblocks");
         multilineLang(provider, "gtceu.machine.maintenance_hatch_configurable.tooltip",
-                "For finer control over multiblocks\nStarts with no maintenance problems!");
+                "§7For finer control over multiblocks\n§7Starts with no maintenance problems!");
         provider.add("gtceu.machine.maintenance_hatch_full_auto.tooltip",
-                "For automatically maintaining multiblocks");
+                "§7For automatically maintaining multiblocks");
         multiLang(provider, "gtceu.machine.maintenance_hatch_cleanroom_auto.tooltip",
-                "For automatically maintaining multiblocks, with cleaning!", "Cleans as:");
+                "§7For automatically maintaining multiblocks, with cleaning!", "§7Cleans as:");
         provider.add("gtceu.machine.maintenance_hatch_tool_slot.tooltip",
                 "Click the slot with an empty hand while the required tools are in your inventory to solve problems");
         provider.add("gtceu.machine.maintenance_hatch_tape_slot.tooltip", "Insert tape to prevent problems");
@@ -817,17 +814,17 @@ public class MachineLang {
         provider.add("gtceu.maintenance.configurable_time.changed_description",
                 "Maintenance problems occur at %sx the normal rate.");
 
-        multiLang(provider, "gtceu.machine.muffler_hatch.tooltip", "Recovers waste from machines",
+        multiLang(provider, "gtceu.machine.muffler_hatch.tooltip", "§7Recovers waste from machines",
                 "§lDO NOT OBSTRUCT THE OUTPUT!");
         provider.add("gtceu.muffler.recovery_tooltip", "§bRecovery Chance: §f%d%%");
-        provider.add("gtceu.machine.pump_hatch.tooltip", "Primitive fluid output for the water pump");
+        provider.add("gtceu.machine.pump_hatch.tooltip", "§7Primitive fluid output for the water pump");
         provider.add("gtceu.machine.machine_hatch.locked", "Machine Interface Locked");
         provider.add("gtceu.machine.machine_hatch.tooltip",
                 "Specialized Access Bus that only holds valid items");
         provider.add("gtceu.machine.machine_hatch.processing_array",
                 "When in the §eProcessing Array§7, only holds machines that work in the §eProcessing Array");
         provider.add("gtceu.machine.control_hatch.tooltip",
-                "Allows controlling multiblock operation via redstone signals input into the front face.");
+                "§7Allows controlling multiblock operation via redstone signals input into the front face");
         provider.add("gtceu.machine.control_hatch.min_strength", "Min Redstone Strength");
         provider.add("gtceu.machine.control_hatch.min_strength.tooltip",
                 "Signal strength (1–15) required at the front face to trigger control");
@@ -840,15 +837,15 @@ public class MachineLang {
         provider.add("gtceu.machine.fluid_tank.max_multiblock", "Max Multiblock Size: %dx%dx%d");
         provider.add("gtceu.machine.fluid_tank.fluid", "Contains %s mB of %s");
 
-        multiLang(provider, "gtceu.machine.data_access_hatch.tooltip", "Data Access for Multiblocks",
-                "Adds §a%s§7 slots for data items");
-        provider.add("gtceu.machine.data_receiver_hatch.tooltip", "Research Data Input for Multiblocks");
-        provider.add("gtceu.machine.data_transmitter_hatch.tooltip", "Research Data Output for Multiblocks");
+        multiLang(provider, "gtceu.machine.data_access_hatch.tooltip", "§7Data Access for Multiblocks",
+                "§7Adds %s slots for data items");
+        provider.add("gtceu.machine.data_receiver_hatch.tooltip", "§7Research Data Input for Multiblocks");
+        provider.add("gtceu.machine.data_transmitter_hatch.tooltip", "§7Research Data Output for Multiblocks");
         provider.add("gtceu.machine.computation_transmitter_hatch.tooltip",
-                "Computation Data Output for Multiblocks");
+                "§7Computation Data Output for Multiblocks");
         provider.add("gtceu.machine.computation_receiver_hatch.tooltip",
-                "Computation Data Input for Multiblocks");
-        provider.add("gtceu.machine.object_holder.tooltip", "Advanced holding mechanism for the Research Station");
+                "§7Computation Data Input for Multiblocks");
+        provider.add("gtceu.machine.object_holder.tooltip", "§7Advanced holding mechanism for the Research Station");
         provider.add("gtceu.machine.data_access_hatch.missing_research", "Missing Research Data!");
 
         // Multiblock tooltips
@@ -868,15 +865,15 @@ public class MachineLang {
         provider.add("gtceu.multiblock.large_combustion_engine.oxygen_amount", "Oxygen Amount: %s mB");
         provider.add("gtceu.multiblock.large_combustion_engine.liquid_oxygen_amount",
                 "Liquid Oxygen Amount: %s mB");
-        provider.add("gtceu.multiblock.large_combustion_engine.oxygen_boosted", "§bBoosted with Oxygen");
+        provider.add("gtceu.multiblock.large_combustion_engine.oxygen_boosted", "§bBoosted with oxygen");
         provider.add("gtceu.multiblock.large_combustion_engine.liquid_oxygen_boosted",
-                "§9Boosted with Liquid Oxygen");
+                "§9Boosted with liquid oxygen");
         provider.add("gtceu.multiblock.large_combustion_engine.boost_disallowed",
                 "§bUpgrade the Dynamo Hatch to enable Oxygen Boosting.");
         provider.add("gtceu.multiblock.large_combustion_engine.supply_oxygen_to_boost",
-                "Supply §bOxygen§r to boost");
+                "Supply §boxygen§r to boost");
         provider.add("gtceu.multiblock.large_combustion_engine.supply_liquid_oxygen_to_boost",
-                "Supply §9Liquid Oxygen§r to boost");
+                "Supply §9liquid oxygen§r to boost");
         provider.add("gtceu.multiblock.large_combustion_engine.output", "Producing %s EU/t");
         provider.add("gtceu.multiblock.large_combustion_engine.obstructed", "Engine Intakes Obstructed");
         provider.add("gtceu.multiblock.large_combustion_engine.no_lubricant", "Machine needs lubricant to run");
@@ -889,10 +886,10 @@ public class MachineLang {
         provider.add("gtceu.multiblock.turbine.no_rotor", "Missing Rotor");
         provider.add("gtceu.multiblock.turbine.obstructed", "Turbine Face Obstructed");
         provider.add("gtceu.multiblock.turbine.efficiency_tooltip",
-                "§7Each Rotor Holder tier above %s§7 adds §f10%%§7 efficiency and doubles the EU/t");
+                "§7Each rotor holder tier above %s§7 adds §f10%%§7 efficiency and doubles the EU/t");
         provider.add("gtceu.multiblock.turbine.fuel_needed", "Consumes %s per %s ticks");
         provider.add("gtceu.multiblock.large_boiler.max_temperature",
-                "Max Temperature: %s K · Steam Production: %s mB/t");
+                "§7Max Temperature: §f%s K§7 · Steam Production: §f%s mB/t");
         provider.add("gtceu.multiblock.large_boiler.efficiency", "Efficiency: %s");
         provider.add("gtceu.multiblock.large_boiler.temperature", "Temperature: %s / %s K");
         provider.add("gtceu.multiblock.large_boiler.steam_output", "Steam Output: %s mB/t");
@@ -901,7 +898,7 @@ public class MachineLang {
                 "Boiler can output less steam and consume less fuel (efficiency is not lost, does not affect heat-up time)");
         provider.add("gtceu.multiblock.large_boiler.throttle_modify", "Modify Throttle:");
         provider.add("gtceu.multiblock.large_boiler.rate_tooltip",
-                "§7Produces §f%d mB§7 of steam from §f1 Coal");
+                "§7Produces §f%d mB§7 of steam from §f1 coal");
         provider.add("gtceu.multiblock.large_boiler.heat_time_tooltip", "§7Takes §f%s seconds§7 to heat up");
         provider.add("gtceu.multiblock.large_boiler.explosion_tooltip",
                 "Will explode if provided with fuel but no water");
@@ -927,10 +924,10 @@ public class MachineLang {
         provider.add("gtceu.multiblock.power_substation.stored", "§7Stored: %s §7EU");
         provider.add("gtceu.multiblock.power_substation.capacity", "§7Capacity: %s §7EU");
         provider.add("gtceu.multiblock.power_substation.passive_drain", "§7Passive Drain: %s §7EU/t");
-        provider.add("gtceu.multiblock.power_substation.average_in", "§7Avg. Input: %s §7EU/t");
+        provider.add("gtceu.multiblock.power_substation.average_in", "§7Average Input: %s §7EU/t");
         provider.add("gtceu.multiblock.power_substation.average_in_hover",
                 "The average EU inserted into the Power Substation's internal energy bank");
-        provider.add("gtceu.multiblock.power_substation.average_out", "§7Avg. Output: %s §7EU/t");
+        provider.add("gtceu.multiblock.power_substation.average_out", "§7Average Output: %s §7EU/t");
         provider.add("gtceu.multiblock.power_substation.average_out_hover",
                 "The average EU extracted from the Power Substation's internal energy bank");
         provider.add("gtceu.multiblock.power_substation.time_to_fill", "§7Time to Fill: %s");
@@ -943,8 +940,8 @@ public class MachineLang {
         provider.add("gtceu.multiblock.power_substation.time_forever", "Forever");
         provider.add("gtceu.multiblock.power_substation.under_one_hour_left",
                 "Less than 1 hour until fully drained!");
-        provider.add("gtceu.multiblock.active_transformer.average_in", "§bAvg. Input: §f%s EU/t");
-        provider.add("gtceu.multiblock.active_transformer.average_out", "§bAvg. Output: §f%s EU/t");
+        provider.add("gtceu.multiblock.active_transformer.average_in", "§bAverage Input: §f%s EU/t");
+        provider.add("gtceu.multiblock.active_transformer.average_out", "§bAverage Output: §f%s EU/t");
         provider.add("gtceu.multiblock.active_transformer.max_input", "§aMax Input: §f%s EU/t");
         provider.add("gtceu.multiblock.active_transformer.max_output", "§cMax Output: §f%s EU/t");
         provider.add("gtceu.multiblock.active_transformer.danger_enabled", "§cDANGER: Explosive");
@@ -988,7 +985,7 @@ public class MachineLang {
         provider.add("gtceu.creative.computation.average", "Average CWU/t: %d");
         provider.add("gtceu.creative.computation.max_usage", "Max CWU/t:");
         provider.add("gtceu.creative.activity.on", "Active");
-        provider.add("gtceu.creative.activity.off", "Not active");
+        provider.add("gtceu.creative.activity.off", "Inactive");
     }
 
     public static void standardTooltips(RegistrateLangProvider provider, String root, String machine,

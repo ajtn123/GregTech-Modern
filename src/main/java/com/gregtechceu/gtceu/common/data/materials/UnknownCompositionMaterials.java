@@ -327,6 +327,7 @@ public class UnknownCompositionMaterials {
                 .components(Saltpeter, 2, Sulfur, 1, Carbon, 3));
 
         Oilsands = REGISTRATE.material("oilsands", builder -> builder
+                .lang("Oil Sands")
                 .dust(1).ore()
                 .color(0xe3c78a).secondaryColor(0x161e22).iconSet(SAND)
                 .flags(FLAMMABLE));

@@ -262,12 +262,12 @@ public class MachineControllerCover extends CoverBehavior implements IMuiCover {
                         // Controlling selector
                         .child(coverUIRow()
                                 .child(modeButton(controllerModeValue, ControllerMode.MACHINE).bottom(0))
-                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_UP, Text.str("U")))
-                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_DOWN, Text.str("D")))
-                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_NORTH, Text.str("N")))
-                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_SOUTH, Text.str("S")))
-                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_EAST, Text.str("E")))
-                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_WEST, Text.str("W")))),
+                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_UP))
+                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_DOWN))
+                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_NORTH))
+                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_SOUTH))
+                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_EAST))
+                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_WEST))),
                         syncManager))
                 .bindPlayerInventory();
     }
@@ -283,9 +283,10 @@ public class MachineControllerCover extends CoverBehavior implements IMuiCover {
         return 0;
     }
 
-    private Flow modeColumn(EnumSyncValue<ControllerMode> syncValue, ControllerMode mode, Text title) {
+    private Flow modeColumn(EnumSyncValue<ControllerMode> syncValue, ControllerMode mode) {
         return Flow.column().width(18).height(28)
-                .child(title.asWidget().height(10).leftRel(0.5f))
+                .child(Text.lang("cover.machine_controller.side." + mode.side.getSerializedName()).asWidget()
+                        .height(10).leftRel(0.5f))
                 .child(modeButton(syncValue, mode).bottom(0));
     }
 

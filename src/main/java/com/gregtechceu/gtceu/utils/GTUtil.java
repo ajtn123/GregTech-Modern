@@ -450,7 +450,7 @@ public class GTUtil {
     public static MutableComponent formatDuration(long seconds) {
         MutableComponent text = Component.empty();
         long[] units = { 365 * 24 * 60 * 60, 24 * 60 * 60, 60 * 60, 60, 1 };
-        String[] names = { "years", "days", "h", "min", "s" };
+        String[] names = { "years", "days", "hours", "minutes", "seconds" };
         for (int i = 0; i < units.length; i++) {
             if (seconds < units[i] && i < units.length - 1 && text.getSiblings().isEmpty()) continue;
             if (!text.getSiblings().isEmpty()) text.append(" ");

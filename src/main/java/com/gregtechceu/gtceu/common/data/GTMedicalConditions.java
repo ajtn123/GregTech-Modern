@@ -47,7 +47,7 @@ public class GTMedicalConditions {
     // the effect ramps up in 6 "stages", getting progressively worse every stage. It caps out at Weak Poison 10.
     // does NOT heal automatically
     public static final RegistryEntry<MedicalCondition, MedicalCondition> WEAK_POISON = REGISTRATE.medicalCondition("weak_poison")
-            .lang("Weakly Poisonous", "Minor poisoning")
+            .lang("Weakly Poisonous", "Weak poisoning")
             .color(0x6D7917).maxProgression(1800).progressionRate(0)
             .recipeModifier(builder -> builder.outputFluids(NitricOxide.getFluid(1000)))
             .symptom(Symptom.WEAK_POISONING, 6, 1800)

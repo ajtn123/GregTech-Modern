@@ -345,7 +345,7 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
                         .withStyle(ChatFormatting.YELLOW);
                 data.append(coolantName);
             } else {
-                data = Component.literal("0").withStyle(ChatFormatting.GREEN);
+                data = Component.literal("0 mB/t").withStyle(ChatFormatting.GREEN);
             }
             return Component.translatable("gtceu.multiblock.hpca.info_max_coolant_required", data);
         }).asWidget());

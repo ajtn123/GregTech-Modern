@@ -14,7 +14,6 @@ import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.GenericStack;
 
 import java.util.List;
-import java.util.Locale;
 
 public final class AEGuiHelper {
 
@@ -57,14 +56,7 @@ public final class AEGuiHelper {
     }
 
     public static String formatAmount(long amount) {
-        if (amount >= 1_000_000_000) {
-            return String.format(Locale.ROOT, "%.1fG", amount / 1_000_000_000.0);
-        } else if (amount >= 1_000_000) {
-            return String.format(Locale.ROOT, "%.1fM", amount / 1_000_000.0);
-        } else if (amount >= 10_000) {
-            return String.format(Locale.ROOT, "%.1fK", amount / 1_000.0);
-        }
-        return String.valueOf(amount);
+        return amount >= 10_000 ? FormattingUtil.formatNumberReadable(amount) : String.valueOf(amount);
     }
 
     public static long parseAmount(String text) {

@@ -17,7 +17,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
 
-import java.util.Locale;
 import java.util.Objects;
 
 public class JumpBoostItemModule extends TieredItemModule implements IJumpBoostItemModule {
@@ -75,7 +74,7 @@ public class JumpBoostItemModule extends TieredItemModule implements IJumpBoostI
                         x -> setJumpBoost(moduleContext, (float) x),
                         0, getMaxJumpBoost(),
                         value -> Component.translatable("gui.gtceu.item_module.jump_height_value",
-                                String.format(Locale.ROOT, "%.2f", value)).getString());
+                                FormattingUtil.formatNumbers(value)).getString());
     }
 
     public static class JumpBoostModuleData extends ModuleData {

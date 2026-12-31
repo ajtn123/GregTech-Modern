@@ -25,7 +25,6 @@ import com.gregtechceu.gtceu.common.machine.multiblock.part.DataAccessHatchMachi
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ObjectHolderMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.OpticalComputationHatchMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.OpticalDataHatchMachine;
-import com.gregtechceu.gtceu.data.lang.LangHandler;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
@@ -57,7 +56,10 @@ public class GTResearchMachines {
             .rotationState(RotationState.NON_Y_AXIS)
             .recipeType(GTRecipeTypes.RESEARCH_STATION_RECIPES)
             .appearanceBlock(ADVANCED_COMPUTER_CASING)
-            .tooltips(LangHandler.getMultiLang("gtceu.machine.research_station.tooltip"))
+            .tooltips(Component.translatable("gtceu.machine.research_station.tooltip.0"),
+                    Component.translatable("gtceu.machine.research_station.tooltip.1"),
+                    Component.translatable("gtceu.machine.research_station.tooltip.2"),
+                    Component.translatable("gtceu.machine.research_station.tooltip.3"))
             .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
                     .slice("XXX", "VVV", "PPP", "PPP", "PPP", "VVV", "XXX")
                     .slice("XXX", "VAV", "AAA", "AAA", "AAA", "VAV", "XXX")
@@ -161,7 +163,9 @@ public class GTResearchMachines {
             // good API addition for packdevs
             .appearanceBlock(COMPUTER_CASING)
             .recipeType(GTRecipeTypes.DUMMY_RECIPES)
-            .tooltips(LangHandler.getMultiLang("gtceu.machine.high_performance_computation_array.tooltip"))
+            .tooltips(Component.translatable("gtceu.machine.high_performance_computation_array.tooltip.0"),
+                    Component.translatable("gtceu.machine.high_performance_computation_array.tooltip.1"),
+                    Component.translatable("gtceu.machine.high_performance_computation_array.tooltip.2"))
             .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
                     .slice("AA", "CC", "CC", "CC", "AA")
                     .slice("VA", "XV", "XV", "XV", "VA")

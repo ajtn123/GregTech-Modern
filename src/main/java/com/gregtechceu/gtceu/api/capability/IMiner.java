@@ -4,6 +4,8 @@ import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.common.machine.trait.EnchantmentSlotTrait;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.Tags;
@@ -36,5 +38,10 @@ public interface IMiner extends IRecipeLogicMachine {
 
     static int getWorkingArea(int maximumRadius) {
         return maximumRadius * 2 + 1;
+    }
+
+    /** Writes one of the miner's positions, which are unknown until it starts. */
+    static MutableComponent position(String key, int x, int y, int z) {
+        return Component.translatable(key, x == Integer.MAX_VALUE ? "—" : x + ", " + y + ", " + z);
     }
 }

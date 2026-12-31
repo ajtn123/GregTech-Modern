@@ -639,7 +639,8 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                     }
                 };
 
-                textField.tooltip(r -> r.addLine(Component.literal(RelativeDirection.values()[index].name())))
+                textField.tooltip(r -> r.addLine(Component.translatable("gtceu.direction.tooltip." +
+                        RelativeDirection.values()[index].name().toLowerCase(Locale.ROOT))))
                         .value(new StringValue.Dynamic(() -> String.valueOf(syncValue.getIntValue()), $ -> {}));
 
                 (i < 3 ? topRow : bottomRow).child(textField.width(20));

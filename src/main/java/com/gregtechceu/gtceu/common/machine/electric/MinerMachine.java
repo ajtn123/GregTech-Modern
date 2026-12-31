@@ -157,18 +157,10 @@ public class MinerMachine extends WorkableTieredMachine
                         .dynamic(() -> Objects.requireNonNull(
                                 getRecipeLogic().getCustomProgressLine().copy()))
                         .asWidget())
-                .child(Text.dynamic(
-                        () -> Component.translatable("gtceu.machine.miner.x", startX.getIntValue(),
-                                mineX.getIntValue()))
-                        .asWidget())
-                .child(Text.dynamic(
-                        () -> Component.translatable("gtceu.machine.miner.y", startY.getIntValue(),
-                                mineY.getIntValue()))
-                        .asWidget())
-                .child(Text.dynamic(
-                        () -> Component.translatable("gtceu.machine.miner.z", startZ.getIntValue(),
-                                mineZ.getIntValue()))
-                        .asWidget())
+                .child(Text.dynamic(() -> IMiner.position("gtceu.machine.miner.start",
+                        startX.getIntValue(), startY.getIntValue(), startZ.getIntValue())).asWidget())
+                .child(Text.dynamic(() -> IMiner.position("gtceu.machine.miner.position",
+                        mineX.getIntValue(), mineY.getIntValue(), mineZ.getIntValue())).asWidget())
                 .child(Text
                         .dynamic(() -> Component.translatable("gtceu.universal.tooltip.working_area",
                                 workingArea.getIntValue(), workingArea.getIntValue()))

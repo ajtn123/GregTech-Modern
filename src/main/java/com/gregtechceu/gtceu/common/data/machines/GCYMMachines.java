@@ -467,8 +467,8 @@ public class GCYMMachines {
                 return Collections.singletonList(Text
                         .dynamic(() -> Component.translatable("gtceu.multiblock.blast_furnace.max_temperature",
                                 Component.literal(
-                                        FormattingUtil.formatNumbers(coilTemperature.getIntValue() +
-                                                100L * Math.max(0, machineTier.getIntValue() - GTValues.MV)) + "K")
+                                        FormattingUtil.formatTemperature(coilTemperature.getIntValue() +
+                                                100 * Math.max(0, machineTier.getIntValue() - GTValues.MV)))
                                         .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))))
                         .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
             })
@@ -856,8 +856,8 @@ public class GCYMMachines {
                 return Collections.singletonList(Text
                         .dynamic(() -> Component.translatable("gtceu.multiblock.blast_furnace.max_temperature",
                                 Component.literal(
-                                        FormattingUtil.formatNumbers(coilTemperature.getIntValue() +
-                                                100L * Math.max(0, machineTier.getIntValue() - GTValues.MV)) + "K")
+                                        FormattingUtil.formatTemperature(coilTemperature.getIntValue() +
+                                                100 * Math.max(0, machineTier.getIntValue() - GTValues.MV)))
                                         .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))))
                         .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
             })

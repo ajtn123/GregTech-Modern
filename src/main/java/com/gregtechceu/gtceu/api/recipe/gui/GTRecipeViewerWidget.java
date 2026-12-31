@@ -27,6 +27,7 @@ import brachy.modularui.value.DoubleValue;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widget.WidgetTree;
 import brachy.modularui.widgets.ButtonWidget;
+import brachy.modularui.widgets.TextWidget;
 import brachy.modularui.widgets.layout.Flow;
 import org.lwjgl.glfw.GLFW;
 
@@ -38,6 +39,9 @@ import static com.gregtechceu.gtceu.api.GTValues.ULV;
 import static com.gregtechceu.gtceu.api.GTValues.V;
 
 public class GTRecipeViewerWidget extends ParentWidget<GTRecipeViewerWidget> {
+
+    /** Pages with many slots are wider. */
+    private static final int MIN_WIDTH = 150;
 
     private final GTRecipe baseRecipe;
 
@@ -74,11 +78,11 @@ public class GTRecipeViewerWidget extends ParentWidget<GTRecipeViewerWidget> {
         this.minTier = RecipeHelper.getRecipeEUtTier(recipe);
         this.tier = minTier;
 
-        Flow mainColumn = Flow.col().widthRel(1f).coverChildrenHeight();
+        Flow mainColumn = Flow.col().coverChildrenWidth(MIN_WIDTH).coverChildrenHeight();
 
         child(mainColumn);
         margin(2, 2, 2, 1);
-        coverChildrenWidth(150);
+        coverChildrenWidth(MIN_WIDTH);
         coverChildrenHeight(60);
 
         // Attach duration here so it is always the first text row
@@ -194,6 +198,11 @@ public class GTRecipeViewerWidget extends ParentWidget<GTRecipeViewerWidget> {
         }
 
         uiLayout.getRecipeUIModifiers().forEach(v -> v.buildRecipeUI(baseRecipe, this));
+
+        // Texts are measured before the page has its width, so long lines need a limit to break at
+        for (var line : textComponents.getChildren()) {
+            if (line instanceof TextWidget<?> text && text.getMaxWidth() < 0) text.maxWidth(MIN_WIDTH);
+        }
     }
 
     private void attachDebugRecipeIDButton() {

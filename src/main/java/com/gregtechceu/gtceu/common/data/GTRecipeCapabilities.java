@@ -13,8 +13,8 @@ public class GTRecipeCapabilities {
     public final static RegistryEntry<RecipeCapability<?>, ItemRecipeCapability> ITEM = register(ItemRecipeCapability.CAP, "Item");
     public final static RegistryEntry<RecipeCapability<?>, FluidRecipeCapability> FLUID = register(FluidRecipeCapability.CAP, "Fluid");
     public final static RegistryEntry<RecipeCapability<?>, BlockStateRecipeCapability> BLOCK_STATE = register(BlockStateRecipeCapability.CAP, "Block State");
-    public final static RegistryEntry<RecipeCapability<?>, EURecipeCapability> EU = register(EURecipeCapability.CAP, "GTCEu Energy");
-    public final static RegistryEntry<RecipeCapability<?>, CWURecipeCapability> CWU = register(CWURecipeCapability.CAP, "Computation Work Units");
+    public final static RegistryEntry<RecipeCapability<?>, EURecipeCapability> EU = register(EURecipeCapability.CAP, "Energy");
+    public final static RegistryEntry<RecipeCapability<?>, CWURecipeCapability> CWU = register(CWURecipeCapability.CAP, "Computation");
     public final static RegistryEntry<RecipeCapability<?>, ManaRecipeCapability> MANA = register(ManaRecipeCapability.CAP, "Mana");
     //spotless:on
 

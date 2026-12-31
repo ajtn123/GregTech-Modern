@@ -199,12 +199,12 @@ public class GTOreByProduct {
         // centrifuge impure -> dust
         addToOutputs(material, TagPrefix.dust, 1);
         addToOutputs(byproducts[0], TagPrefix.dust, 1);
-        addChance(1111);
+        addChance(1, 9);
 
         // ore wash crushed -> crushed purified
         addToOutputs(material, TagPrefix.crushedPurified, 1);
         addToOutputs(byproducts[0], TagPrefix.dust, 1);
-        addChance(3333);
+        addChance(1, 3);
         FluidTagList tagList = new FluidTagList();
         tagList.add(GTMaterials.Water.getFluidTag(), 1000, DataComponentPatch.EMPTY);
         tagList.add(GTMaterials.DistilledWater.getFluidTag(), 100, DataComponentPatch.EMPTY);
@@ -213,7 +213,7 @@ public class GTOreByProduct {
         // TC crushed/crushed purified -> centrifuged
         addToOutputs(material, TagPrefix.crushedRefined, 1);
         addToOutputs(byproducts[1], TagPrefix.dust, byproductMultiplier);
-        addChance(3333);
+        addChance(1, 3);
 
         // macerate centrifuged -> dust
         addToOutputs(material, TagPrefix.dust, 1);
@@ -228,7 +228,7 @@ public class GTOreByProduct {
         // centrifuge purified -> dust
         addToOutputs(material, TagPrefix.dust, 1);
         addToOutputs(byproducts[1], TagPrefix.dust, 1);
-        addChance(1111);
+        addChance(1, 9);
 
         // cauldron/simple washer
         addToOutputs(material, TagPrefix.crushed, 1);
@@ -352,10 +352,13 @@ public class GTOreByProduct {
         itemInputs.add(ItemStackList.of(stack));
     }
 
-    private void addChance(int base) {
+    private void addChance(int chance) {
+        addChance(chance, ChanceLogic.getMaxChancedValue());
+    }
+
+    private void addChance(int chance, int maxChance) {
         // this is solely for the chance overlay and tooltip, neither of which care about the ItemStack
-        chances.put(currentSlot - 1,
-                new Content(ItemStack.EMPTY, base, ChanceLogic.getMaxChancedValue()));
+        chances.put(currentSlot - 1, new Content(ItemStack.EMPTY, chance, maxChance));
     }
 
     // make the code less :weary:

@@ -92,7 +92,7 @@ public class ItemLang {
         provider.add("item.gtceu.empty_spray_can.tooltip", "§7Can be filled with sprays of various colors");
         provider.add("fluid_cell.empty", "Empty");
         provider.add("item.gtceu.tool.matchbox.tooltip", "§7This is not a car");
-        provider.add("item.gtceu.tool.lighter.platinum.tooltip", "§7A known Prank Master is engraved on it");
+        provider.add("item.gtceu.tool.lighter.platinum.tooltip", "§7A known prank master is engraved on it");
         provider.add("item.gtceu.lv_battery_hull.tooltip", "§7An empty §7LV §7Battery Hull");
         provider.add("item.gtceu.mv_battery_hull.tooltip", "§7An empty §bMV §7Battery Hull");
         provider.add("item.gtceu.hv_battery_hull.tooltip", "§7An empty §6HV §7Battery Hull");
@@ -135,7 +135,7 @@ public class ItemLang {
         provider.add("item.gtceu.data_stick.tooltip", "§7Low-capacity data storage");
         provider.add("item.gtceu.data_orb.tooltip", "§7High-capacity data storage");
         multilineLang(provider, "item.gtceu.programmed_circuit.tooltip",
-                "Right-click to open its settings\nSneak-right-click a machine\nwith a circuit slot to set it to\nthis circuit's value.");
+                "§7Right-click to open its settings\n§7Sneak-right-click a machine\n§7with a circuit slot to set it to\n§7this circuit's value");
         provider.add("item.gtceu.circuit.integrated.gui", "§7Programmed Circuit Configuration");
         // multilineLang(provider, "item.gtceu.circuit.integrated.jei_description", "JEI is only showing recipes for the
         // given configuration.\n\nYou can select a configuration in the Programmed Circuit configuration tab.");
@@ -154,7 +154,7 @@ public class ItemLang {
         provider.add("item.gtceu.epoxy_circuit_board.tooltip", "§7An Advanced Board");
         provider.add("item.gtceu.fiber_reinforced_circuit_board.tooltip", "§7An Extreme Board");
         provider.add("item.gtceu.multilayer_fiber_reinforced_circuit_board.tooltip", "§7An Elite Board");
-        provider.add("item.gtceu.wetware_circuit_board.tooltip", "§7The Board that keeps life");
+        provider.add("item.gtceu.wetware_circuit_board.tooltip", "§7The board that keeps life");
         provider.add("item.gtceu.resin_printed_circuit_board.tooltip", "§7A Basic Circuit Board");
         provider.add("item.gtceu.phenolic_printed_circuit_board.tooltip", "§7A Good Circuit Board");
         provider.add("item.gtceu.plastic_printed_circuit_board.tooltip", "§7A Good Circuit Board");
@@ -162,7 +162,7 @@ public class ItemLang {
         provider.add("item.gtceu.fiber_reinforced_printed_circuit_board.tooltip", "§7A More Advanced Circuit Board");
         provider.add("item.gtceu.multilayer_fiber_reinforced_printed_circuit_board.tooltip",
                 "§7An Elite Circuit Board");
-        provider.add("item.gtceu.wetware_printed_circuit_board.tooltip", "§7The Board that keeps life");
+        provider.add("item.gtceu.wetware_printed_circuit_board.tooltip", "§7The board that keeps life");
         multilineLang(provider, "item.gtceu.vacuum_tube.tooltip", "§7Technically a Diode\n§cULV-Tier Circuit");
         provider.add("item.gtceu.diode.tooltip", "§7Basic Electronic Component");
         provider.add("item.gtceu.resistor.tooltip", "§7Basic Electronic Component");
@@ -243,13 +243,13 @@ public class ItemLang {
         multilineLang(provider, "item.gtceu.nano_processor_mainframe.tooltip",
                 "§7Smaller than ever\n§bLuV-Tier Circuit");
         multilineLang(provider, "item.gtceu.quantum_processor.tooltip",
-                "§7Quantum Computing comes to life!\n§aEV-Tier Circuit");
+                "§7Quantum computing comes to life!\n§aEV-Tier Circuit");
         multilineLang(provider, "item.gtceu.quantum_processor_assembly.tooltip",
-                "§7Quantum Computing comes to life!\n§aIV-Tier Circuit");
+                "§7Quantum computing comes to life!\n§aIV-Tier Circuit");
         multilineLang(provider, "item.gtceu.quantum_processor_computer.tooltip",
-                "§7Quantum Computing comes to life!\n§aLuV-Tier Circuit");
+                "§7Quantum computing comes to life!\n§aLuV-Tier Circuit");
         multilineLang(provider, "item.gtceu.quantum_processor_mainframe.tooltip",
-                "§7Quantum Computing comes to life!\n§aZPM-Tier Circuit");
+                "§7Quantum computing comes to life!\n§aZPM-Tier Circuit");
         multilineLang(provider, "item.gtceu.crystal_processor.tooltip",
                 "§7Taking Advantage of Crystal Engraving\n§9IV-Tier Circuit");
         multilineLang(provider, "item.gtceu.crystal_processor_assembly.tooltip",
@@ -263,9 +263,9 @@ public class ItemLang {
         multilineLang(provider, "item.gtceu.wetware_processor_assembly.tooltip",
                 "§7Can run Minecraft\n§4ZPM-Tier Circuit");
         multilineLang(provider, "item.gtceu.wetware_processor_computer.tooltip",
-                "§7Ultimate fusion of Flesh and Machine\n§4UV-Tier Circuit");
+                "§7Ultimate fusion of flesh and machine\n§4UV-Tier Circuit");
         multilineLang(provider, "item.gtceu.wetware_processor_mainframe.tooltip",
-                "§7The best Man has ever seen\n§4UHV-Tier Circuit");
+                "§7The best man has ever seen\n§4UHV-Tier Circuit");
         provider.add("item.gtceu.stem_cells.tooltip", "§7Raw Intelligence");
         provider.add("item.gtceu.neuro_processing_unit.tooltip", "§7Neuro CPU");
         provider.add("item.gtceu.petri_dish.tooltip", "§7For cultivating cells");
@@ -303,13 +303,13 @@ public class ItemLang {
         provider.add("item.gtceu.advanced_energy_detector_cover.tooltip",
                 "§7As a §fcover§7, emits a redstone signal based on the §fstored energy§7 through an §fRS latch§7");
         multilineLang(provider, "item.gtceu.fluid_voiding_cover.tooltip",
-                "§7As a §fcover§7, voids §ffluids§7\n§7Activate it with a §fSoft Mallet§7 after placing it");
+                "§7As a §fcover§7, voids §ffluids§7\n§7Activate it with a §fsoft mallet§7 after placing it");
         multilineLang(provider, "item.gtceu.advanced_fluid_voiding_cover.tooltip",
-                "§7As a §fcover§7, voids §ffluids§7 with amount control\n§7Activate it with a §fSoft Mallet§7 after placing it");
+                "§7As a §fcover§7, voids §ffluids§7 with amount control\n§7Activate it with a §fsoft mallet§7 after placing it");
         multilineLang(provider, "item.gtceu.item_voiding_cover.tooltip",
-                "§7As a §fcover§7, voids §fitems§7\n§7Activate it with a §fSoft Mallet§7 after placing it");
+                "§7As a §fcover§7, voids §fitems§7\n§7Activate it with a §fsoft mallet§7 after placing it");
         multilineLang(provider, "item.gtceu.advanced_item_voiding_cover.tooltip",
-                "§7As a §fcover§7, voids §fitems§7 with amount control\n§7Activate it with a §fSoft Mallet§7 after placing it");
+                "§7As a §fcover§7, voids §fitems§7 with amount control\n§7Activate it with a §fsoft mallet§7 after placing it");
         multilineLang(provider, "item.gtceu.facade_cover.tooltip",
                 "§7A decorative §fcover§7\n§7Crafted from an iron plate and any block");
         provider.add("item.gtceu.computer_monitor_cover.tooltip", "§7As a §fcover§7, displays §fdata§7");
@@ -320,17 +320,17 @@ public class ItemLang {
         provider.add("item.gtceu.infinite_water_cover.tooltip",
                 "§7As a §fcover§7, fills the attached container with §9water§7");
         provider.add("item.gtceu.ender_fluid_link_cover.tooltip",
-                "§7As a §fcover§7, transfers §ffluids§7 through a §fwireless §dEnder§f connection§7");
+                "§7As a §fcover§7, transfers §ffluids§7 through a §fwireless §dender§f connection§7");
         provider.add("item.gtceu.gelled_toluene.tooltip", "§7Raw Explosive");
         provider.add("item.gtceu.bottle.purple.drink.tooltip",
                 "§7How about Lemonade. Or some Ice Tea? I got Purple Drink!");
         multilineLang(provider, "item.gtceu.foam_sprayer.tooltip",
-                "§7Sprays construction foam\nUse on a frame to foam connected frames\nFoam can be colored");
+                "§7Sprays construction foam\n§7Use on a frame to foam connected frames\n§7Foam can be colored");
         provider.add("item.gtceu.firebrick.tooltip", "§7Heat-resistant");
         provider.add("item.gtceu.basic_tape.tooltip",
                 "§7Not strong enough for mechanical issues\nCan be used to pick up crates without dropping their items");
         provider.add("item.gtceu.terminal.tooltip",
-                "Sneak-right-click a controller to build the multiblock automatically");
+                "§7Sneak-right-click a controller to build the multiblock automatically");
 
         provider.add("item.gtceu.sus_record.desc", "sussy!");
     }

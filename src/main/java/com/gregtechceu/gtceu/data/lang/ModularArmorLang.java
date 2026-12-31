@@ -50,11 +50,11 @@ public class ModularArmorLang {
         provider.add("gui.gtceu.item_module.empty_module_slot", "Empty");
         provider.add("gui.gtceu.module_slot.universal", "Universal");
         provider.add("gui.gtceu.module_slot.tiered", "Tiered (%s)");
-        provider.add("gui.gtceu.max_module_tier", "Max Module Tier: %s");
-        provider.add("gui.gtceu.module_slots", "Module Slots:");
+        provider.add("gui.gtceu.max_module_tier", "§7Max Module Tier: %s");
+        provider.add("gui.gtceu.module_slots", "§7Module Slots:");
         provider.add("gui.gtceu.modules", "Modules");
 
-        provider.add("tooltip.gtceu.armor.built_in_traits", "Built-in Traits:");
+        provider.add("tooltip.gtceu.armor.built_in_traits", "§7Built-in Traits:");
         provider.add("tooltip.gtceu.armor.trait.fall_protection", "Fall damage protection");
         provider.add("tooltip.gtceu.armor.trait.fire_protection", "Fire protection");
         provider.add("tooltip.gtceu.armor.trait.freeze_protection", "Freezing protection");
@@ -114,10 +114,10 @@ public class ModularArmorLang {
         provider.add("module.gtceu.liquid_fuel_jetpack", "Liquid-Fueled Thruster");
         provider.add("module.gtceu.liquid_fuel_jetpack.description",
                 "Provides thrust using liquid fuel (requires a fluid storage module, does not work with Creative Flight Modules)");
-        provider.add("module.gtceu.jetpack", "Electric Thruster");
+        provider.add("module.gtceu.jetpack", "Power Thruster");
         provider.add("module.gtceu.jetpack.description",
                 "Provides thrust for %s EU/t. Sprint during Creative Flight for 1.3x speed (requires a battery module).");
-        provider.add("module.gtceu.advanced_jetpack", "Advanced Electric Thruster");
+        provider.add("module.gtceu.advanced_jetpack", "Advanced Power Thruster");
         provider.add("module.gtceu.advanced_jetpack.description",
                 "Provides thrust for %1$s EU/t, or %2$s EU/t while sprinting. Sprint during Creative Flight for 2.4x speed (requires a battery module).");
         provider.add("module.gtceu.sensor", "Explosion Reporting Module (%s)");

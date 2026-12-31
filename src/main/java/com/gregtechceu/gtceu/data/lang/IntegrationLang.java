@@ -38,6 +38,7 @@ public class IntegrationLang {
             String name = id.getPath();
             provider.add(id.toLanguageKey("ore_vein"), RegistrateLangProvider.toEnglishName(name));
         }
+        LangHandler.replace(provider, "ore_vein.gtceu.oilsands", "Oil Sands");
         for (ResourceKey<BedrockFluidDefinition> key : GTBedrockFluids.ALL_KEYS) {
             Identifier id = key.identifier();
             String name = id.getPath();
@@ -52,8 +53,8 @@ public class IntegrationLang {
         provider.add("gtceu.top.working_disabled", "Working Disabled");
         provider.add("gtceu.top.energy_consumption", "Energy Use");
         provider.add("gtceu.top.energy_production", "Energy Production");
-        provider.add("gtceu.top.transform_up", "§cStep Up§r %s");
-        provider.add("gtceu.top.transform_down", "§aStep Down§r %s");
+        provider.add("gtceu.top.transform_up", "§cTransform Up:§r %s → %s");
+        provider.add("gtceu.top.transform_down", "§aTransform Down:§r %s → %s");
         provider.add("gtceu.top.transform_input", "§6Input:§r %s");
         provider.add("gtceu.top.transform_output", "§9Output:§r %s");
         provider.add("gtceu.top.convert_eu", "Converting §eEU§r → §cFE§r");
@@ -91,7 +92,7 @@ public class IntegrationLang {
         provider.add("gtceu.top.exhaust_vent_blocked", "Blocked");
         provider.add("gtceu.top.tick_time", "Tick Time: %s/t");
         provider.add("gtceu.top.machine_mode", "Machine Mode: ");
-        provider.add("gtceu.top.stained", "Colored: %s");
+        provider.add("gtceu.top.stained", "Color: %s");
         provider.add("gtceu.top.buffer_not_bound", "Not Bound to a Buffer");
         provider.add("gtceu.top.buffer_bound_pos", "Bound to X: %s, Y: %s, Z: %s");
         provider.add("gtceu.top.proxies_bound", "Buffer Proxies Bound: %s");
@@ -104,15 +105,15 @@ public class IntegrationLang {
         provider.add("gtceu.jade.fluid_use", "%s mB/t");
         provider.add("gtceu.jade.amperage_use", "%s A");
         provider.add("gtceu.jade.at", " @ ");
-        provider.add("gtceu.jade.remaining_charge_time", "Until charged: %s");
-        provider.add("gtceu.jade.remaining_discharge_time", "Until empty: %s");
+        provider.add("gtceu.jade.remaining_charge_time", "Time until Charged: %s");
+        provider.add("gtceu.jade.remaining_discharge_time", "Time until Empty: %s");
         provider.add("gtceu.jade.changes_eu_tick", "%s EU/t");
         provider.add("gtceu.jade.seconds", "%s s");
         provider.add("gtceu.jade.minutes", "%s min");
         provider.add("gtceu.jade.hours", "%s h");
         provider.add("gtceu.jade.days", "%s d");
         provider.add("gtceu.jade.years", "%s y");
-        provider.add("gtceu.jade.generator.too_small", "Energy Output too small!");
+        provider.add("gtceu.jade.generator.too_small", "Energy output too small!");
 
         provider.add("gtceu.top.energy_stored", " / %d EU");
         provider.add("gtceu.top.progress_computation", " / %s CWU");
@@ -133,7 +134,7 @@ public class IntegrationLang {
         provider.add("button.gtceu.mark_as_depleted.name", "Mark as Depleted");
         provider.add("button.gtceu.toggle_waypoint.name", "Toggle Waypoint");
 
-        provider.add("gtceu.journeymap.options.layers", "Prospection layers");
+        provider.add("gtceu.journeymap.options.layers", "Prospection Layers");
 
         provider.add("gtceu.button.ore_veins", "Show Ore Veins");
         provider.add("gtceu.button.bedrock_fluids", "Show Bedrock Fluid Veins");

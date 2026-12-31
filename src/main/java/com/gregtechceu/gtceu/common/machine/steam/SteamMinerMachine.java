@@ -174,18 +174,12 @@ public class SteamMinerMachine extends SteamWorkableMachine implements IControll
                         .dynamic(() -> Objects.requireNonNull(
                                 getRecipeLogic().getCustomProgressLine().copy().withStyle(ChatFormatting.WHITE)))
                         .asWidget())
-                .child(Text.dynamic(
-                        () -> Component.translatable("gtceu.machine.miner.x", startX.getIntValue(), mineX.getIntValue())
-                                .withStyle(ChatFormatting.WHITE))
-                        .asWidget())
-                .child(Text.dynamic(
-                        () -> Component.translatable("gtceu.machine.miner.y", startY.getIntValue(), mineY.getIntValue())
-                                .withStyle(ChatFormatting.WHITE))
-                        .asWidget())
-                .child(Text.dynamic(
-                        () -> Component.translatable("gtceu.machine.miner.z", startZ.getIntValue(), mineZ.getIntValue())
-                                .withStyle(ChatFormatting.WHITE))
-                        .asWidget())
+                .child(Text.dynamic(() -> IMiner.position("gtceu.machine.miner.start",
+                        startX.getIntValue(), startY.getIntValue(), startZ.getIntValue())
+                        .withStyle(ChatFormatting.WHITE)).asWidget())
+                .child(Text.dynamic(() -> IMiner.position("gtceu.machine.miner.position",
+                        mineX.getIntValue(), mineY.getIntValue(), mineZ.getIntValue())
+                        .withStyle(ChatFormatting.WHITE)).asWidget())
                 .child(Text
                         .dynamic(() -> Component.translatable("gtceu.universal.tooltip.working_area",
                                 workingArea.getIntValue(), workingArea.getIntValue()).withStyle(ChatFormatting.WHITE))

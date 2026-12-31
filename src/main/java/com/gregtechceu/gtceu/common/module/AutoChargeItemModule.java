@@ -108,7 +108,7 @@ public class AutoChargeItemModule extends TieredItemModule {
                         value -> GTValues.VNF[value]));
         IPanelHandler amperages = psm.syncedPanel("charger_amps_" + id, false,
                 (manager, handler) -> createSelector("charger_amps_" + id, handler, amps, 1, 16,
-                        value -> value + "A"));
+                        value -> value + " A"));
         settings.add(Flow.row().coverChildren().childPadding(5)
                 .child(Text.lang("gtceu.top.cable_voltage").asWidget())
                 .child(new ButtonWidget<>().size(50, 18)

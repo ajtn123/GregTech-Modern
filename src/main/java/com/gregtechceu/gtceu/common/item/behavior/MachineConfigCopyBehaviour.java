@@ -17,6 +17,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -40,8 +41,6 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
 
     private static final Component ENABLED = Component.translatable("behaviour.memory_card.enabled");
     private static final Component DISABLED = Component.translatable("behaviour.memory_card.disabled");
-    private static final String[] DIRECTION_STRINGS = { "§eDown§r", "§eUp§r", "§eNorth§r", "§eSouth§r", "§eWest§r",
-            "§eEast§r" };
 
     public static String directionToString(@Nullable Direction direction) {
         if (direction == null) return NONE_DIRECTION;
@@ -54,14 +53,18 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
     }
 
     public static Component directionListComponent(int directions) {
-        List<String> dirStrings = new ArrayList<>();
-        if ((directions & (1)) > 0) dirStrings.add(DIRECTION_STRINGS[0]);
-        if ((directions & (1 << 1)) > 0) dirStrings.add(DIRECTION_STRINGS[1]);
-        if ((directions & (1 << 2)) > 0) dirStrings.add(DIRECTION_STRINGS[2]);
-        if ((directions & (1 << 3)) > 0) dirStrings.add(DIRECTION_STRINGS[3]);
-        if ((directions & (1 << 4)) > 0) dirStrings.add(DIRECTION_STRINGS[4]);
-        if ((directions & (1 << 5)) > 0) dirStrings.add(DIRECTION_STRINGS[5]);
-        return Component.literal(String.join(", ", dirStrings));
+        MutableComponent list = Component.empty();
+        for (Direction side : GTUtil.DIRECTIONS) {
+            if ((directions & (1 << side.ordinal())) != 0) {
+                FormattingUtil.combineComponents(list, directionComponent(side));
+            }
+        }
+        return list;
+    }
+
+    private static Component directionComponent(Direction side) {
+        return Component.translatable("gtceu.gui.side_overview.direction." + side.getName())
+                .withStyle(ChatFormatting.YELLOW);
     }
 
     @Override
@@ -80,8 +83,8 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
         if (context.isSecondaryUseActive()) {
 
             if (blockEntity instanceof ICopyable copyable) {
-                configTag.putString(COPY_SOURCE,
-                        (new ItemStack(blockEntity.getBlockState().getBlock().asItem())).getDisplayName().getString());
+                configTag.put(COPY_SOURCE, GTUtil.saveItemStack(
+                        new ItemStack(blockEntity.getBlockState().getBlock()), context.getLevel().registryAccess()));
                 copyable.copyConfig(configTag);
 
                 ListTag itemsTag = new ListTag();
@@ -143,7 +146,8 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
     private static void addConfigTooltips(List<Component> tooltip, CompoundTag tag, Item.TooltipContext context) {
         if (context.level() == null) return;
 
-        tooltip.add(Component.translatable("behaviour.memory_card.copy_target", tag.getStringOr(COPY_SOURCE, "")));
+        ItemStack source = GTUtil.loadItemStack(context.level().registryAccess(), tag.getCompoundOrEmpty(COPY_SOURCE));
+        tooltip.add(Component.translatable("behaviour.memory_card.copy_target", source.getHoverName()));
         tooltip.add(Component.empty());
 
         if (tag.contains(PIPE_CONNECTIONS) && tag.getIntOr(PIPE_CONNECTIONS, 0) != 0)
@@ -153,44 +157,15 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
             tooltip.add(Component.translatable("behaviour.setting.tooltip.pipe_blocked_connections",
                     directionListComponent(tag.getIntOr(PIPE_BLOCKED_CONNECTIONS, 0))));
 
-        if (tag.contains(ITEM_OUTPUT_SIDE) && tag.contains(ITEM_AUTO_OUTPUT) && tag.contains(ALLOW_ITEM_IN_FROM_OUT)) {
-            Component outputMode;
-            if (tag.getBooleanOr(ITEM_AUTO_OUTPUT, false) && tag.getBooleanOr(ALLOW_ITEM_IN_FROM_OUT, false))
-                outputMode = Component.translatable("behaviour.setting.tooltip.auto_output_allow_input");
-            else if (tag.getBooleanOr(ITEM_AUTO_OUTPUT, false))
-                outputMode = Component.translatable("behaviour.setting.tooltip.auto_output");
-            else if (tag.getBooleanOr(ALLOW_ITEM_IN_FROM_OUT, false))
-                outputMode = Component.translatable("behaviour.setting.tooltip.allow_input");
-            else outputMode = Component.empty();
-
-            Direction dir = stringToDirection(tag.getStringOr(ITEM_OUTPUT_SIDE, ""));
-            if (dir == null) return;
-
-            tooltip.add(Component.translatable("behaviour.setting.tooltip.item_io",
-                    Component.literal(DIRECTION_STRINGS[dir.ordinal()]), outputMode));
-        }
-
-        if (tag.contains(FLUID_OUTPUT_SIDE) && tag.contains(FLUID_AUTO_OUTPUT) &&
-                tag.contains(ALLOW_FLUID_IN_FROM_OUT)) {
-            Component outputMode;
-            if (tag.getBooleanOr(FLUID_AUTO_OUTPUT, false) && tag.getBooleanOr(ALLOW_FLUID_IN_FROM_OUT, false))
-                outputMode = Component.translatable("behaviour.setting.tooltip.auto_output_allow_input");
-            else if (tag.getBooleanOr(FLUID_AUTO_OUTPUT, false))
-                outputMode = Component.translatable("behaviour.setting.tooltip.auto_output");
-            else if (tag.getBooleanOr(ALLOW_FLUID_IN_FROM_OUT, false))
-                outputMode = Component.translatable("behaviour.setting.tooltip.allow_input");
-            else outputMode = Component.empty();
-
-            Direction dir = stringToDirection(tag.getStringOr(FLUID_OUTPUT_SIDE, ""));
-            if (dir == null) return;
-
-            tooltip.add(Component.translatable("behaviour.setting.tooltip.fluid_io",
-                    Component.literal(DIRECTION_STRINGS[dir.ordinal()]), outputMode));
-        }
+        addOutputTooltip(tooltip, tag, "behaviour.setting.tooltip.item_io",
+                ITEM_OUTPUT_SIDE, ITEM_AUTO_OUTPUT, ALLOW_ITEM_IN_FROM_OUT);
+        addOutputTooltip(tooltip, tag, "behaviour.setting.tooltip.fluid_io",
+                FLUID_OUTPUT_SIDE, FLUID_AUTO_OUTPUT, ALLOW_FLUID_IN_FROM_OUT);
 
         if (tag.contains(MUFFLED)) tooltip.add(Component.translatable("behaviour.setting.tooltip.muffled",
                 tag.getBooleanOr(MUFFLED, false) ? ENABLED : DISABLED));
         if (tag.contains(CIRCUIT)) tooltip.add(Component.translatable("behaviour.setting.tooltip.circuit_config")
+                .withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(Integer.toString(tag.getIntOr(CIRCUIT, 0))).withStyle(ChatFormatting.YELLOW)));
 
         if (tag.contains(ITEMS_TO_PASTE)) {
@@ -210,6 +185,22 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
                         .append(item.getHoverName()).withStyle(ChatFormatting.DARK_GREEN));
             }
         }
+    }
+
+    private static void addOutputTooltip(List<Component> tooltip, CompoundTag tag, String langKey,
+                                         String sideKey, String autoOutputKey, String allowInputKey) {
+        Direction side = stringToDirection(tag.getStringOr(sideKey, ""));
+        if (side == null) return;
+
+        boolean autoOutput = tag.getBooleanOr(autoOutputKey, false);
+        boolean allowInput = tag.getBooleanOr(allowInputKey, false);
+        Component mode = Component.empty();
+        if (autoOutput || allowInput) {
+            mode = Component.translatable("gtceu.universal.padded_parentheses",
+                    Component.translatable("behaviour.setting.tooltip." + (autoOutput && allowInput ?
+                            "auto_output_allow_input" : autoOutput ? "auto_output" : "allow_input")));
+        }
+        tooltip.add(Component.translatable(langKey, directionComponent(side), mode));
     }
 
     @Override

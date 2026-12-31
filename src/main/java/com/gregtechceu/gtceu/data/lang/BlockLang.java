@@ -11,9 +11,9 @@ public class BlockLang {
     }
 
     private static void initCasingLang(RegistrateLangProvider provider) {
-        provider.add("block.gtceu.lamp.tooltip.inverted", "Inverted");
-        provider.add("block.gtceu.lamp.tooltip.no_bloom", "No Bloom");
-        provider.add("block.gtceu.lamp.tooltip.no_light", "No Light");
+        provider.add("block.gtceu.lamp.tooltip.inverted", "§7Inverted");
+        provider.add("block.gtceu.lamp.tooltip.no_bloom", "§7No Bloom");
+        provider.add("block.gtceu.lamp.tooltip.no_light", "§7No Light");
 
         // Coils
         replace(provider, "block.gtceu.hssg_coil_block", "HSS-G Coil Block");
@@ -26,7 +26,7 @@ public class BlockLang {
         replace(provider, "block.gtceu.wire_coil.tooltip_energy_smelter", "  §aEnergy Use: §f%s EU/t §8per recipe");
         replace(provider, "block.gtceu.wire_coil.tooltip_pyro", "§8Pyrolyse Oven:");
         replace(provider, "block.gtceu.wire_coil.tooltip_speed_pyro", "  §bProcessing Speed: §f%s%%");
-        replace(provider, "block.gtceu.wire_coil.tooltip_cracking", "§8Cracking Unit:");
+        replace(provider, "block.gtceu.wire_coil.tooltip_cracking", "§8Cracker:");
         replace(provider, "block.gtceu.wire_coil.tooltip_energy_cracking", "  §aEnergy Use: §f%s%%");
 
         // Substation capacitors
@@ -39,7 +39,7 @@ public class BlockLang {
         replace(provider, "block.gtceu.heatproof_machine_casing", "Heat-Proof Invar Machine Casing");
         replace(provider, "block.gtceu.frostproof_machine_casing", "Frost-Proof Aluminium Machine Casing");
         replace(provider, "block.gtceu.steel_machine_casing", "Steel Machine Casing");
-        replace(provider, "block.gtceu.solid_machine_casing", "Steel Machine Casing");
+        replace(provider, "block.gtceu.solid_machine_casing", "Solid Steel Machine Casing");
         replace(provider, "block.gtceu.tungstensteel_firebox_casing", "Tungsten Steel Firebox Casing");
         replace(provider, "block.gtceu.corrosion_proof_casing", "Corrosion-Proof Casing");
         replace(provider, "block.gtceu.shock_proof_cutting_casing", "Shock-Proof Cutting Casing");
@@ -93,11 +93,11 @@ public class BlockLang {
         provider.add("block.gtceu.sterilizing_filter_casing.tooltip", "Creates a §asterilized§7 environment");
 
         provider.add("block.gtceu.explosive.breaking_tooltip",
-                "Goes off when mined. Sneak while mining to pick it back up.");
-        provider.add("block.gtceu.explosive.lighting_tooltip", "Cannot be lit with redstone");
+                "§7Goes off when mined. Sneak while mining to pick it back up.");
+        provider.add("block.gtceu.explosive.lighting_tooltip", "§7Cannot be lit with redstone");
         provider.add("block.gtceu.powderbarrel.drops_tooltip",
-                "A slightly larger explosion than TNT that drops all destroyed blocks as items");
-        provider.add("block.gtceu.itnt.drops_tooltip", "A much larger explosion than TNT that drops all destroyed blocks as items");
+                "§7A slightly larger explosion than TNT that drops all destroyed blocks as items");
+        provider.add("block.gtceu.itnt.drops_tooltip", "§7A much larger explosion than TNT that drops all destroyed blocks as items");
 
         provider.add("block.gtceu.normal_laser_pipe.tooltip",
                 "§7Transmits power with §fno loss§7 in straight lines");

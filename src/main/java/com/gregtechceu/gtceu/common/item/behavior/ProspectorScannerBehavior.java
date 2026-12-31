@@ -96,7 +96,7 @@ public class ProspectorScannerBehavior implements IItemUIHolder, IInteractionIte
         tooltipComponents.add(Component.translatable("behavior.prospector.tooltip.radius", this.radius));
         tooltipComponents.add(Component.translatable("behavior.prospector.tooltip.modes"));
         for (ProspectorMode<?> mode : this.modes) {
-            tooltipComponents.add(Component.literal(" -")
+            tooltipComponents.add(Component.literal(" - ")
                     .append(Component.translatable(mode.unlocalizedName))
                     .withStyle(ChatFormatting.RED));
         }

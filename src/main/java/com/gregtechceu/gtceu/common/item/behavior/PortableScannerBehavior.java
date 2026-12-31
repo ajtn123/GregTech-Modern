@@ -453,6 +453,7 @@ public class PortableScannerBehavior implements IInteractionItem, IAddInformatio
                                 TooltipFlag isAdvanced) {
         tooltipComponents.add(Component.translatable("metaitem.behavior.mode_switch.tooltip"));
         tooltipComponents.add(Component.translatable("behavior.portable_scanner.mode.caption",
-                Component.translatable(getMode(stack).getLangKey()).withStyle(ChatFormatting.AQUA)));
+                Component.translatable(getMode(stack).getLangKey()).withStyle(ChatFormatting.AQUA))
+                .withStyle(ChatFormatting.GRAY));
     }
 }

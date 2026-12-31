@@ -95,10 +95,10 @@ public class LangHandler {
         provider.add("metaitem.generic.electric_item.stored", "%d / %d EU (%s)");
         provider.add("metaitem.electric.discharge_mode.enabled", "§eDischarge Mode Enabled");
         provider.add("metaitem.electric.discharge_mode.disabled", "§eDischarge Mode Disabled");
-        provider.add("metaitem.electric.discharge_mode.tooltip", "Sneak-right-click to toggle discharge mode");
-        provider.add("metaitem.dust.tooltip.purify", "Right-click a water cauldron to get clean dust");
-        provider.add("metaitem.crushed.tooltip.purify", "Right-click a water cauldron to get Purified Ore");
-        provider.add("metaitem.int_circuit.configuration", "Configuration: %d");
+        provider.add("metaitem.electric.discharge_mode.tooltip", "§7Sneak-right-click to toggle discharge mode");
+        provider.add("metaitem.dust.tooltip.purify", "§7Right-click a water cauldron to get clean dust");
+        provider.add("metaitem.crushed.tooltip.purify", "§7Right-click a water cauldron to get Purified Ore");
+        provider.add("metaitem.int_circuit.configuration", "§7Configuration: %d");
 
         provider.add("metaitem.machine_configuration.mode", "§aConfiguration Mode:§r %s");
         provider.add("gtceu.mode.fluid", "§9Fluid§r");
@@ -187,8 +187,8 @@ public class LangHandler {
         provider.add("symptom.gtceu.poisoning", "Poisoning");
         provider.add("symptom.gtceu.hunger", "Increased appetite");
 
-        provider.add("tooltip.gtceu.hazard_trigger", "Caused by:");
-        provider.add("tooltip.gtceu.hazard_trigger.protection", "Protects from:");
+        provider.add("tooltip.gtceu.hazard_trigger", "§7Caused by:");
+        provider.add("tooltip.gtceu.hazard_trigger.protection", "§7Protects from:");
         provider.add("tooltip.gtceu.hazard_trigger.inhalation", "Inhalation");
         provider.add("tooltip.gtceu.hazard_trigger.any", "Any contact");
         provider.add("tooltip.gtceu.hazard_trigger.skin_contact", "Skin contact");
@@ -197,13 +197,13 @@ public class LangHandler {
         provider.add("tooltip.gtceu.antidote.description", "§aAntidote §7Hold Shift to show details");
         provider.add("tooltip.gtceu.antidote.description_shift", "§aCures these conditions:");
         provider.add("tooltip.gtceu.antidote.description.effect_removed",
-                "Removes %s%% of current conditions' effects");
+                "§7Removes §f%s%%§7 of current conditions' effects");
         provider.add("tooltip.gtceu.antidote.description.effect_removed.all",
-                "Removes all of current conditions' effects");
+                "§7Removes all of current conditions' effects");
 
         provider.add("gtceu.multiblock.dimension", "§eDimensions: §r%sx%sx%s");
 
-        provider.add("item.gtceu.tool.replace_tool_head", "Craft with a new tool head to replace it");
+        provider.add("item.gtceu.tool.replace_tool_head", "§7Craft with a new tool head to replace it");
         provider.add("item.gtceu.tool.usable_as", "§8Usable as: §f%s");
         provider.add("item.gtceu.tool.behavior.silk_ice", "§bIce Cutter: §fHarvests ice intact");
         provider.add("item.gtceu.tool.behavior.torch_place", "§eSpelunker: §fPlaces torches on right-click");
@@ -238,7 +238,7 @@ public class LangHandler {
         provider.add("item.gtceu.tool.hammer.tooltip", "§8Crushes blocks instead of harvesting them");
         replace(provider, "item.gtceu.tool.mallet", "%s Soft Mallet");
         multilineLang(provider, "gtceu.gui.enchantment_slot.tooltip",
-                "§fEnchantment Slot§r\n§7Place an §6Enchanted Book§7 here.\n" +
+                "§fEnchantment Slot§r\n§7Place an §6enchanted book§7 here\n" +
                         "§7§6Fortune§7 above the miner's own adds drops, §6Efficiency§7 speeds up mining.\n" +
                         "§7§6Unbreaking§7 lowers energy use\n" +
                         "§7The first two use §cextra energy§7 in proportion\n" +
@@ -318,10 +318,10 @@ public class LangHandler {
         provider.add("item.gtceu.armor.leggings", "%s Leggings");
         provider.add("item.gtceu.armor.boots", "%s Boots");
 
-        provider.add("item.gtceu.turbine_rotor.tooltip", "Turbine rotors for your power station");
+        provider.add("item.gtceu.turbine_rotor.tooltip", "§7Turbine rotors for your power station");
         provider.add("metaitem.clipboard.tooltip",
                 "Can be written on without any writing instrument. Right-click a wall to place it, sneak-right-click to remove it.");
-        provider.add("metaitem.behavior.mode_switch.tooltip", "Sneak-right-click to switch modes");
+        provider.add("metaitem.behavior.mode_switch.tooltip", "§7Sneak-right-click to switch modes");
         provider.add("metaitem.behavior.mode_switch.mode_switched", "§eMode set to: %s");
         provider.add("metaitem.behavior.mode_switch.current_mode", "Mode: %s");
         provider.add("metaitem.tool.tooltip.primary_material", "§fMaterial: %s");
@@ -332,13 +332,13 @@ public class LangHandler {
         provider.add("behaviour.infinite_spray_can.solvent", "Solvent");
         // GTO: coated turbine rotors, English from GTOCore
         provider.add("metaitem.tool.tooltip.rotor.coating_durability", "Coating Durability: %s / %s");
-        provider.add("metaitem.tool.tooltip.rotor.coating", "Coating Material: %s");
+        provider.add("metaitem.tool.tooltip.rotor.coating", "§7Coating Material: %s");
         provider.add("metaitem.tool.tooltip.rotor.efficiency_formula", "§7Efficiency: %s");
         provider.add("metaitem.tool.tooltip.rotor.coating.ench.unbreaking",
-                "Durability Loss Prevented by Unbreaking: %s%%");
+                "Durability Loss with Unbreaking: 1/%s");
         provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.0", "§6Coating Mechanism:");
         provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.1",
-                "§bThe coating is a barrier that absorbs rotor wear. When rotor A has coating B, the durability of coating B is §d4 × max(B / 10, min(B - A, B / 2))");
+                "§bThe coating is a barrier that absorbs rotor wear. When rotor A has coating B, the durability of coating B is §d4 × max(B / 10, min(B - A, B / 2)).");
         provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.2",
                 "§bEach time the rotor is damaged, there is a 95% chance that the coating's durability is used first. Once it is used up, the rotor's own durability is used");
         provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.0.magic",
@@ -359,23 +359,23 @@ public class LangHandler {
                 "§bMending lets a running large turbine repair the rotor and its coating with experience fluid, up to 10 durability per level every 20 ticks. Each point of durability takes 100 mB, ten times the usual cost");
         provider.add("metaitem.tool.tooltip.rotor.coating.tooltip.8.magic",
                 "§bPower increases turbine power by 5% per level (multiplied separately), up to level 5");
-        provider.add("item.gtceu.ulv_voltage_coil.tooltip", "Primitive Coil");
-        provider.add("item.gtceu.lv_voltage_coil.tooltip", "Basic Coil");
-        provider.add("item.gtceu.mv_voltage_coil.tooltip", "Good Coil");
-        provider.add("item.gtceu.hv_voltage_coil.tooltip", "Advanced Coil");
-        provider.add("item.gtceu.ev_voltage_coil.tooltip", "Extreme Coil");
-        provider.add("item.gtceu.iv_voltage_coil.tooltip", "Elite Coil");
-        provider.add("item.gtceu.luv_voltage_coil.tooltip", "Master Coil");
-        provider.add("item.gtceu.zpm_voltage_coil.tooltip", "Super Coil");
-        provider.add("item.gtceu.uv_voltage_coil.tooltip", "Ultimate Coil");
-        provider.add("item.gtceu.uhv_voltage_coil.tooltip", "Ultra Coil");
-        provider.add("item.gtceu.uev_voltage_coil.tooltip", "Unreal Coil");
-        provider.add("item.gtceu.uiv_voltage_coil.tooltip", "Insane Coil");
-        provider.add("item.gtceu.uxv_voltage_coil.tooltip", "Epic Coil");
-        provider.add("item.gtceu.opv_voltage_coil.tooltip", "Legendary Coil");
-        provider.add("item.gtceu.max_voltage_coil.tooltip", "Maximum Coil");
+        provider.add("item.gtceu.ulv_voltage_coil.tooltip", "§7Primitive Coil");
+        provider.add("item.gtceu.lv_voltage_coil.tooltip", "§7Basic Coil");
+        provider.add("item.gtceu.mv_voltage_coil.tooltip", "§7Good Coil");
+        provider.add("item.gtceu.hv_voltage_coil.tooltip", "§7Advanced Coil");
+        provider.add("item.gtceu.ev_voltage_coil.tooltip", "§7Extreme Coil");
+        provider.add("item.gtceu.iv_voltage_coil.tooltip", "§7Elite Coil");
+        provider.add("item.gtceu.luv_voltage_coil.tooltip", "§7Master Coil");
+        provider.add("item.gtceu.zpm_voltage_coil.tooltip", "§7Super Coil");
+        provider.add("item.gtceu.uv_voltage_coil.tooltip", "§7Ultimate Coil");
+        provider.add("item.gtceu.uhv_voltage_coil.tooltip", "§7Ultra Coil");
+        provider.add("item.gtceu.uev_voltage_coil.tooltip", "§7Unreal Coil");
+        provider.add("item.gtceu.uiv_voltage_coil.tooltip", "§7Insane Coil");
+        provider.add("item.gtceu.uxv_voltage_coil.tooltip", "§7Epic Coil");
+        provider.add("item.gtceu.opv_voltage_coil.tooltip", "§7Legendary Coil");
+        provider.add("item.gtceu.max_voltage_coil.tooltip", "§7Maximum Coil");
         provider.add("metaitem.record.sus.tooltip", "§7Leonz - Among Us Drip");
-        provider.add("item.gtceu.nan_certificate.tooltip", "Challenge Accepted!");
+        provider.add("item.gtceu.nan_certificate.tooltip", "§7Challenge Accepted!");
         provider.add("item.gtceu.blacklight.tooltip", "§7Long-wave §dultraviolet§7 light source");
         provider.add("gui.widget.incrementButton.default_tooltip",
                 "Hold Shift, Ctrl or both to change the amount");
@@ -415,7 +415,7 @@ public class LangHandler {
         provider.add("cover.tag_filter.matches_not", "Item does not match");
         provider.add("cover.fluid_filter.title", "Fluid Filter");
         multilineLang(provider, "cover.fluid_filter.config_amount",
-                "Scroll up to increase the amount, scroll down to decrease it\nShift: §6x10§r · Ctrl: §ex100§r · Shift + Ctrl: §ax1000\nRight-click to increase the amount, left-click to decrease it\nHold Shift to double or halve it\nMiddle-click to clear");
+                "Scroll up to increase the amount, scroll down to decrease it\nShift: §610x§r · Ctrl: §e100x§r · Shift + Ctrl: §a1000x\nRight-click to increase the amount, left-click to decrease it\nHold Shift to double or halve it\nMiddle-click to clear");
         provider.add("cover.fluid_filter.mode.filter_fill", "Filter Fill");
         provider.add("cover.fluid_filter.mode.filter_drain", "Filter Drain");
         provider.add("cover.fluid_filter.mode.filter_both", "Filter Fill and Drain");
@@ -528,11 +528,11 @@ public class LangHandler {
         provider.add("cover.recipe_handler_control.min_strength.tooltip",
                 "0 ignores redstone, so only the switch decides.");
         provider.add("item.gtceu.recipe_handler_control_cover.tooltip.0",
-                "Controls whether the item bus or fluid hatch it is attached to takes part in recipes");
+                "§7Controls whether the item bus or fluid hatch it is attached to takes part in recipes");
         provider.add("item.gtceu.recipe_handler_control_cover.tooltip.1",
-                "A disabled hatch supplies nothing, consumes nothing and accepts no outputs; automation keeps working");
+                "§7A disabled hatch supplies nothing, consumes nothing and accepts no outputs; automation keeps working");
         provider.add("item.gtceu.recipe_handler_control_cover.tooltip.2",
-                "Minimum signal 0 ignores redstone; higher values cut recipe handling while the signal forbids it and restore it afterwards");
+                "§7Minimum signal 0 ignores redstone; higher values cut recipe handling while the signal forbids it and restore it afterwards");
         provider.add("gtceu.machine.recipe_handling.enabled",
                 "Recipe Handling: Enabled. This hatch takes part in recipes; click to disable it.");
         provider.add("gtceu.machine.recipe_handling.disabled",
@@ -555,11 +555,11 @@ public class LangHandler {
         provider.add("cover.advanced_machine_controller.delay", "Restart Delay (s)");
         provider.add("cover.advanced_machine_controller.delay.tooltip", "0 restarts on the next tick.");
         provider.add("item.gtceu.advanced_machine_controller_cover.tooltip.0",
-                "Includes every function of the Machine Controller");
+                "§7Includes every function of the Machine Controller Cover");
         provider.add("item.gtceu.advanced_machine_controller_cover.tooltip.1",
-                "Restarts a multiblock after it suspends itself for lack of power, after a delay of 0 to 3600 s");
+                "§7Restarts a multiblock after it suspends itself for lack of power, after a delay of 0 to 3,600 s");
         provider.add("item.gtceu.advanced_machine_controller_cover.tooltip.2",
-                "Machines turned off by hand or kept off by redstone are not restarted");
+                "§7Machines turned off by hand or kept off by redstone are not restarted");
         provider.add("cover.machine_controller.mode.machine", "Control Machine");
         provider.add("cover.machine_controller.mode.cover_up", "Control Cover (Top)");
         provider.add("cover.machine_controller.mode.cover_down", "Control Cover (Bottom)");
@@ -601,7 +601,7 @@ public class LangHandler {
         multilineLang(provider, "cover.advanced_detector.latch.disabled",
                 "Behavior: Continuous\n\n" + detectorLatchDescription);
 
-        provider.add("cover.advanced_energy_detector.label", "Advanced Energy Detector");
+        provider.add("cover.advanced_energy_detector.label", "Advanced Energy Detector Cover");
         provider.add("cover.advanced_energy_detector.min", "Min");
         provider.add("cover.advanced_energy_detector.max", "Max");
 
@@ -616,7 +616,7 @@ public class LangHandler {
         multilineLang(provider, "cover.advanced_energy_detector.use_percent.disabled",
                 "Mode: EU Values\n\n" + advancedEnergyDetectorModeDescription);
 
-        provider.add("cover.advanced_fluid_detector.label", "Advanced Fluid Detector");
+        provider.add("cover.advanced_fluid_detector.label", "Advanced Fluid Detector Cover");
         var advancedFluidDetectorInvertDescription = "Toggle to invert the redstone logic\nBy default, emits redstone while the fluid amount is between the minimum and maximum, and stops below the minimum";
         multilineLang(provider, "cover.advanced_fluid_detector.invert.enabled",
                 "Output: Inverted\n\n" + advancedFluidDetectorInvertDescription);
@@ -625,7 +625,7 @@ public class LangHandler {
         provider.add("cover.advanced_fluid_detector.max", "Max Fluid (mB)");
         provider.add("cover.advanced_fluid_detector.min", "Min Fluid (mB)");
 
-        provider.add("cover.advanced_item_detector.label", "Advanced Item Detector");
+        provider.add("cover.advanced_item_detector.label", "Advanced Item Detector Cover");
         var advancedItemDetectorInvertDescription = "Toggle to invert the redstone logic\nBy default, emits redstone while the item amount is between the minimum and maximum, and stops below the minimum";
         multilineLang(provider, "cover.advanced_item_detector.invert.enabled",
                 "Output: Inverted\n\n" + advancedItemDetectorInvertDescription);
@@ -633,8 +633,8 @@ public class LangHandler {
                 "Output: Normal\n\n" + advancedItemDetectorInvertDescription);
         provider.add("cover.advanced_item_detector.max", "Max Items");
         provider.add("cover.advanced_item_detector.min", "Min Items");
-        provider.add("cover.shutter.message.enabled", "Closed shutter");
-        provider.add("cover.shutter.message.disabled", "Opened shutter");
+        provider.add("cover.shutter.message.enabled", "Shutter Closed");
+        provider.add("cover.shutter.message.disabled", "Shutter Opened");
 
         provider.add("item.gtceu.bucket", "%s Bucket");
 
@@ -794,32 +794,32 @@ public class LangHandler {
         provider.add("behaviour.soft_hammer.disabled", "Working Disabled");
         provider.add("behaviour.soft_hammer.disabled_cycle", "Working Disabled After Current Cycle");
         provider.add("behaviour.soft_hammer.ignored", "Machine Cannot Be Disabled");
-        provider.add("behaviour.lighter.tooltip.description", "Can light things on fire");
-        provider.add("behaviour.lighter.tooltip.usage", "Sneak-right-click to open or close");
-        provider.add("behaviour.lighter.fluid.tooltip", "Can light things on fire with butane or propane");
-        provider.add("behaviour.lighter.uses", "Remaining uses: %d");
-        provider.add("behavior.toggle_energy_consumer.tooltip", "Right-click to switch modes");
+        provider.add("behaviour.lighter.tooltip.description", "§7Can light things on fire");
+        provider.add("behaviour.lighter.tooltip.usage", "§7Sneak-right-click to open or close");
+        provider.add("behaviour.lighter.fluid.tooltip", "§7Can light things on fire with butane or propane");
+        provider.add("behaviour.lighter.uses", "§7Remaining Uses: %d");
+        provider.add("behavior.toggle_energy_consumer.tooltip", "§7Right-click to switch modes");
         provider.add("behaviour.hammer", "Right-click a machine to turn sound muffling on or off");
         provider.add("behaviour.wrench", "Right-click a block to rotate it");
         provider.add("behaviour.boor.by", "by %s");
-        provider.add("behaviour.paintspray.solvent.tooltip", "Can remove color from things");
-        provider.add("behaviour.paintspray.white.tooltip", "Can paint things in White");
-        provider.add("behaviour.paintspray.orange.tooltip", "Can paint things in Orange");
-        provider.add("behaviour.paintspray.magenta.tooltip", "Can paint things in Magenta");
-        provider.add("behaviour.paintspray.light_blue.tooltip", "Can paint things in Light Blue");
-        provider.add("behaviour.paintspray.yellow.tooltip", "Can paint things in Yellow");
-        provider.add("behaviour.paintspray.lime.tooltip", "Can paint things in Lime");
-        provider.add("behaviour.paintspray.pink.tooltip", "Can paint things in Pink");
-        provider.add("behaviour.paintspray.gray.tooltip", "Can paint things in Gray");
-        provider.add("behaviour.paintspray.light_gray.tooltip", "Can paint things in Light Gray");
-        provider.add("behaviour.paintspray.cyan.tooltip", "Can paint things in Cyan");
-        provider.add("behaviour.paintspray.purple.tooltip", "Can paint things in Purple");
-        provider.add("behaviour.paintspray.blue.tooltip", "Can paint things in Blue");
-        provider.add("behaviour.paintspray.brown.tooltip", "Can paint things in Brown");
-        provider.add("behaviour.paintspray.green.tooltip", "Can paint things in Green");
-        provider.add("behaviour.paintspray.red.tooltip", "Can paint things in Red");
-        provider.add("behaviour.paintspray.black.tooltip", "Can paint things in Black");
-        provider.add("behaviour.paintspray.uses", "Remaining uses: %d");
+        provider.add("behaviour.paintspray.solvent.tooltip", "§7Can remove color from things");
+        provider.add("behaviour.paintspray.white.tooltip", "§7Can paint things in white");
+        provider.add("behaviour.paintspray.orange.tooltip", "§7Can paint things in orange");
+        provider.add("behaviour.paintspray.magenta.tooltip", "§7Can paint things in magenta");
+        provider.add("behaviour.paintspray.light_blue.tooltip", "§7Can paint things in light blue");
+        provider.add("behaviour.paintspray.yellow.tooltip", "§7Can paint things in yellow");
+        provider.add("behaviour.paintspray.lime.tooltip", "§7Can paint things in lime");
+        provider.add("behaviour.paintspray.pink.tooltip", "§7Can paint things in pink");
+        provider.add("behaviour.paintspray.gray.tooltip", "§7Can paint things in gray");
+        provider.add("behaviour.paintspray.light_gray.tooltip", "§7Can paint things in light gray");
+        provider.add("behaviour.paintspray.cyan.tooltip", "§7Can paint things in cyan");
+        provider.add("behaviour.paintspray.purple.tooltip", "§7Can paint things in purple");
+        provider.add("behaviour.paintspray.blue.tooltip", "§7Can paint things in blue");
+        provider.add("behaviour.paintspray.brown.tooltip", "§7Can paint things in brown");
+        provider.add("behaviour.paintspray.green.tooltip", "§7Can paint things in green");
+        provider.add("behaviour.paintspray.red.tooltip", "§7Can paint things in red");
+        provider.add("behaviour.paintspray.black.tooltip", "§7Can paint things in black");
+        provider.add("behaviour.paintspray.uses", "§7Remaining Uses: %d");
         provider.add("behaviour.prospecting", "Usable for Prospecting");
 
         provider.add("behaviour.memory_card.tooltip.copy",
@@ -831,31 +831,31 @@ public class LangHandler {
         provider.add("behaviour.memory_card.client_msg.pasted", "Applied machine configuration");
         provider.add("behaviour.memory_card.client_msg.missing_items", "Missing items required to paste configuration");
         provider.add("behaviour.memory_card.tooltip.items_to_paste",
-                "The following items are needed to paste this configuration:");
+                "§7The following items are needed to paste this configuration:");
         provider.add("behaviour.memory_card.enabled", "§aEnabled§r");
         provider.add("behaviour.memory_card.disabled", "§cDisabled§r");
-        provider.add("behaviour.memory_card.copy_target", "Copying: %s");
+        provider.add("behaviour.memory_card.copy_target", "§7Copied from: %s");
 
-        provider.add("behaviour.setting.tooltip.item_io", "Item Output: %s (%s)");
-        provider.add("behaviour.setting.tooltip.fluid_io", "Fluid Output: %s (%s)");
+        provider.add("behaviour.setting.tooltip.item_io", "§7Item Output: %s%s");
+        provider.add("behaviour.setting.tooltip.fluid_io", "§7Fluid Output: %s%s");
         provider.add("behaviour.setting.tooltip.auto_output", "§2Auto-Output§r");
         provider.add("behaviour.setting.tooltip.allow_input", "§2Allow Input§r");
         provider.add("behaviour.setting.tooltip.auto_output_allow_input", "§2Auto-Output/Allow Input§r");
-        provider.add("behaviour.setting.tooltip.pipe_connections", "Connected pipe sides: %s");
-        provider.add("behaviour.setting.tooltip.pipe_blocked_connections", "Shuttered pipe sides: %s");
-        provider.add("behaviour.setting.tooltip.muffled", "Muffling %s");
+        provider.add("behaviour.setting.tooltip.pipe_connections", "§7Connected Pipe Sides: %s");
+        provider.add("behaviour.setting.tooltip.pipe_blocked_connections", "§7Shuttered Pipe Sides: %s");
+        provider.add("behaviour.setting.tooltip.muffled", "§7Muffling: %s");
         provider.add("behaviour.setting.tooltip.circuit_config", "Programmed Circuit: ");
         provider.add("enchantment.damage.disjunction", "Disjunction");
         provider.add("enchantment.gtceu.disjunction.description",
-                "Applies Weakness and Slowness to Ender-related mobs");
+                "Applies Weakness and Slowness to ender-related mobs");
         provider.add("enchantment.hard_hammer", "Hammering");
         provider.add("enchantment.gtceu.hard_hammer.description",
                 "Breaks blocks as if they were mined with a GregTech Hammer");
         provider.add("behavior.prospector.mode.ores", "§aOre Prospection Mode");
         provider.add("behavior.prospector.mode.fluid", "§bFluid Prospection Mode");
         provider.add("behavior.prospector.mode.bedrock_ore", "§bBedrock Ore Prospection Mode");
-        provider.add("behavior.prospector.tooltip.radius", "Scans resources in a %s-chunk radius");
-        provider.add("behavior.prospector.tooltip.modes", "Available Modes:");
+        provider.add("behavior.prospector.tooltip.radius", "§7Scans resources in a %s-chunk radius");
+        provider.add("behavior.prospector.tooltip.modes", "§7Available Modes:");
         provider.add("behavior.prospector.not_enough_energy", "Not Enough Energy!");
         provider.add("behavior.prospector.added_waypoint", "Created waypoint named %s!");
         provider.add("metaitem.tricorder_scanner.tooltip", "Tricorder");
@@ -868,7 +868,7 @@ public class LangHandler {
         provider.add("behavior.portable_scanner.block_hardness", "Hardness: %s · Blast Resistance: %s");
         provider.add("behavior.portable_scanner.block_name", "Name: %s · Metadata: %s");
         provider.add("behavior.portable_scanner.debug_cpu_load",
-                "Average CPU load: %s ns over %s ticks, worst: %s ns");
+                "Average CPU Load: %s ns over %s ticks, worst: %s ns");
         provider.add("behavior.portable_scanner.debug_cpu_load_seconds", "This is %s seconds");
         provider.add("behavior.portable_scanner.debug_lag_count",
                 "Caused %s lag spike warnings on the server (anything longer than %s ms)");
@@ -905,7 +905,7 @@ public class LangHandler {
         provider.add("behavior.portable_scanner.workable_production", "Probably Produces: %s EU/t at %s A");
         provider.add("behavior.portable_scanner.workable_progress", "Progress: %s / %s s");
         provider.add("behavior.portable_scanner.workable_stored_energy", "Stored Energy: %s / %s EU");
-        provider.add("behavior.portable_scanner.mode.caption", "Display mode: %s");
+        provider.add("behavior.portable_scanner.mode.caption", "Display Mode: %s");
         provider.add("behavior.portable_scanner.mode.show_all_info", "Show all info (excluding internal info)");
         provider.add("behavior.portable_scanner.mode.show_block_info", "Show block info");
         provider.add("behavior.portable_scanner.mode.show_machine_info", "Show machine info");
@@ -925,12 +925,12 @@ public class LangHandler {
                 "Plugins can be added to the screen for more functionality.");
         provider.add("metaitem.plugin.proxy.tooltips.1", "(Please adjust to proxy mode in the screen)");
         provider.add("metaitem.cover.digital.tooltip",
-                "Connects machines over §fPower Cables§7 to the §fCentral Monitor§7 as §fCover§7.");
+                "§7As a §fcover§7, connects machines to the §fCentral Monitor§7 over §fpower cables§7");
 
         provider.add("gtceu.machine.drum.enable_output", "Will drain fluid into the tank below");
         provider.add("gtceu.machine.drum.disable_output", "Will not drain fluid");
         provider.add("gtceu.machine.locked_safe.malfunctioning", "§cMalfunctioning!");
-        provider.add("gtceu.machine.locked_safe.requirements", "§7Replacements required:");
+        provider.add("gtceu.machine.locked_safe.requirements", "§7Replacements Required:");
 
         multilineLang(provider, "gtceu.machine.workbench.tooltip",
                 "Better than Forestry\nHas item storage and tool storage, pulls from adjacent inventories and saves recipes");
@@ -953,23 +953,23 @@ public class LangHandler {
         provider.add("gtceu.machine.parallel_limit", "Can run up to §b%d§7 recipes at once");
 
         provider.add("gtceu.machine.multiblock.tank.tooltip",
-                "Fill and drain through the controller or tank valves.");
+                "§7Fill and drain through the controller or tank valves");
         provider.add("gtceu.machine.tank_valve.tooltip",
-                "Used to fill and drain multiblock tanks. Auto-outputs when facing down.");
+                "§7Used to fill and drain multiblock tanks. Auto-outputs when facing down.");
 
         provider.add("metaitem.cover.digital.mode.proxy.disabled", "Click to enable Proxy Mode");
-        provider.add("metaitem.cover.digital.mode.proxy.enabled", "Proxy Mode enabled");
+        provider.add("metaitem.cover.digital.mode.proxy.enabled", "Proxy Mode Enabled");
         provider.add("metaitem.cover.digital.mode.machine.disabled", "Click to enable Machine Mode");
-        provider.add("metaitem.cover.digital.mode.machine.enabled", "Machine Mode enabled");
+        provider.add("metaitem.cover.digital.mode.machine.enabled", "Machine Mode Enabled");
         provider.add("metaitem.cover.digital.mode.energy.disabled", "Click to enable Energy Mode");
-        provider.add("metaitem.cover.digital.mode.energy.enabled", "Energy Mode enabled");
+        provider.add("metaitem.cover.digital.mode.energy.enabled", "Energy Mode Enabled");
         provider.add("metaitem.cover.digital.mode.item.disabled", "Click to enable Item Mode");
-        provider.add("metaitem.cover.digital.mode.item.enabled", "Item Mode enabled");
+        provider.add("metaitem.cover.digital.mode.item.enabled", "Item Mode Enabled");
         provider.add("metaitem.cover.digital.mode.fluid.disabled", "Click to enable Fluid Mode");
-        provider.add("metaitem.cover.digital.mode.fluid.enabled", "Fluid Mode enabled");
+        provider.add("metaitem.cover.digital.mode.fluid.enabled", "Fluid Mode Enabled");
 
-        provider.add("gtceu.part_sharing.disabled", "Multiblock Sharing: §cDisabled");
-        provider.add("gtceu.part_sharing.enabled", "Multiblock Sharing: §aEnabled");
+        provider.add("gtceu.part_sharing.disabled", "§7Multiblock Sharing: §cDisabled");
+        provider.add("gtceu.part_sharing.enabled", "§7Multiblock Sharing: §aEnabled");
         provider.add("gtceu.universal.liters", "%s mB");
         provider.add("gtceu.universal.kiloliters", "%s B");
         provider.add("gtceu.universal.parentheses", "(%s)");
@@ -997,7 +997,7 @@ public class LangHandler {
         provider.add("gtceu.universal.tooltip.item_transfer_rate_stacks", "§bTransfer Rate: §f%d stacks/s");
         provider.add("gtceu.universal.tooltip.fluid_storage_capacity", "§9Fluid Capacity: §f%d mB");
         provider.add("gtceu.universal.tooltip.fluid_storage_capacity_mult",
-                "§9Fluid Capacity: §f%d§7 tanks, §f%d mB§7 each");
+                "§9Fluid Capacity: §f%d§7 × §f%d mB");
         provider.add("gtceu.universal.tooltip.fluid_stored", "§2Fluid Stored: §f%s, %d mB");
         provider.add("gtceu.universal.tooltip.fluid_transfer_rate", "§bTransfer Rate: §f%d mB/t");
         provider.add("gtceu.universal.tooltip.parallel", "§dParallel Limit: §f%d");
@@ -1008,16 +1008,16 @@ public class LangHandler {
         provider.add("gtceu.universal.tooltip.working_area_max", "§bMax Working Area: §f%dx%d");
         provider.add("gtceu.universal.tooltip.working_area_chunks_max", "§bMax Working Area: §f%dx%d chunks");
         provider.add("gtceu.universal.tooltip.uses_per_tick", "§7Uses §f%d EU/t§7 while working");
-        provider.add("gtceu.universal.tooltip.uses_per_tick_steam", "§7Uses §f%d mB/t§7 of §fSteam§7 while working");
+        provider.add("gtceu.universal.tooltip.uses_per_tick_steam", "§7Uses §f%d mB/t§7 of §fsteam§7 while working");
         provider.add("gtceu.universal.tooltip.uses_per_hour_lubricant",
-                "§7Uses §f1 mB§7 of §6Lubricant§7 every §f%d§7 ticks while working");
+                "§7Uses §f1 mB§7 of §6lubricant§7 every §f%d ticks§7 while working");
         provider.add("gtceu.universal.tooltip.uses_per_second", "§7Uses §f%d EU/t§7 while working");
         provider.add("gtceu.universal.tooltip.uses_per_op", "§7Uses §f%d EU§7 per operation");
         provider.add("gtceu.universal.tooltip.base_production_eut", "§eBase Production: §f%d EU/t");
         provider.add("gtceu.universal.tooltip.base_production_fluid", "§eBase Production: §f%d mB/t");
         provider.add("gtceu.universal.tooltip.produces_fluid", "§eProduces: §f%d mB/t");
         provider.add("gtceu.universal.tooltip.terrain_resist",
-                "This machine will not explode when exposed to the elements");
+                "§7This machine will not explode when exposed to the elements");
         provider.add("gtceu.universal.tooltip.requires_redstone", "§4Requires a redstone signal");
         provider.add("gtceu.universal.tooltip.deprecated",
                 "§4§lWARNING:§4 Deprecated, will be removed in a future version");
@@ -1042,8 +1042,8 @@ public class LangHandler {
         provider.add("gtceu.recipe.research", "Requires Research");
         provider.add("gtceu.recipe.scan_for_research", "Scan for Assembly Line");
         provider.add("gtceu.recipe.computation_per_tick", "Min Computation: %s CWU/t");
-        provider.add("gtceu.recipe.mana_input", "Mana input: %s");
-        provider.add("gtceu.recipe.mana_output", "Mana output: %s");
+        provider.add("gtceu.recipe.mana_input", "Mana Input: %s");
+        provider.add("gtceu.recipe.mana_output", "Mana Output: %s");
         provider.add("gtceu.recipe.total_computation", "Computation: %s CWU");
         provider.add("gtceu.recipe.byproduct_tier", "Byproducts from %s§r+");
         provider.add("gtceu.fluid.click_to_fill",
@@ -1054,23 +1054,23 @@ public class LangHandler {
                 "§7Click with a fluid container to §cempty§7 the tank (Shift + click for a full stack)");
         provider.add("gtceu.tool_action.show_tooltips", "§7Hold Shift to show tool info");
         provider.add("gtceu.tool_action.screwdriver.auto_output_covers",
-                "§8Use Screwdriver to Allow Input from Output Side or access Covers");
+                "§8Use a screwdriver to allow input from the output side or access covers");
         provider.add("gtceu.tool_action.screwdriver.toggle_mode_covers",
-                "§8Use Screwdriver to toggle Modes or access Covers");
-        provider.add("gtceu.tool_action.screwdriver.access_covers", "§8Use Screwdriver to access Covers");
+                "§8Use a screwdriver to toggle modes or access covers");
+        provider.add("gtceu.tool_action.screwdriver.access_covers", "§8Use a screwdriver to access covers");
         provider.add("gtceu.tool_action.screwdriver.auto_collapse",
-                "§8Use Screwdriver to toggle Item collapsing");
-        provider.add("gtceu.tool_action.screwdriver.auto_output", "§8Use Screwdriver to toggle Auto-Output");
-        provider.add("gtceu.tool_action.screwdriver.toggle_mode", "§8Use Screwdriver to toggle Modes");
-        provider.add("gtceu.tool_action.wrench.set_facing", "§8Use Wrench to set Facing");
+                "§8Use a screwdriver to toggle item collapsing");
+        provider.add("gtceu.tool_action.screwdriver.auto_output", "§8Use a screwdriver to toggle auto-output");
+        provider.add("gtceu.tool_action.screwdriver.toggle_mode", "§8Use a screwdriver to toggle modes");
+        provider.add("gtceu.tool_action.wrench.set_facing", "§8Use a wrench to set the facing");
         provider.add("gtceu.tool_action.wrench.connect",
-                "§8Use Wrench to set Connections, sneak to block Connections");
-        provider.add("gtceu.tool_action.wire_cutter.connect", "§8Use Wire Cutter to set Connections");
-        provider.add("gtceu.tool_action.soft_mallet.reset", "§8Use Soft Mallet to toggle Working");
-        provider.add("gtceu.tool_action.soft_mallet.toggle_mode", "§8Use Soft Mallet to toggle Modes");
-        provider.add("gtceu.tool_action.hammer", "§8Use Hard Hammer to muffle Sounds");
-        provider.add("gtceu.tool_action.crowbar", "§8Use Crowbar to remove Covers");
-        provider.add("gtceu.tool_action.tape", "§8Use Tape to fix Maintenance Problems");
+                "§8Use a wrench to set connections, sneak to block them");
+        provider.add("gtceu.tool_action.wire_cutter.connect", "§8Use a wire cutter to set connections");
+        provider.add("gtceu.tool_action.soft_mallet.reset", "§8Use a soft mallet to turn the machine on or off");
+        provider.add("gtceu.tool_action.soft_mallet.toggle_mode", "§8Use a soft mallet to toggle modes");
+        provider.add("gtceu.tool_action.hammer", "§8Use a hard hammer to muffle sounds");
+        provider.add("gtceu.tool_action.crowbar", "§8Use a crowbar to remove covers");
+        provider.add("gtceu.tool_action.tape", "§8Use tape to fix maintenance problems");
         provider.add("gtceu.fluid.liquid_generic", "Liquid %s");
         provider.add("gtceu.fluid.generic", "%s");
         provider.add("gtceu.fluid.gas_generic", "%s Gas");
@@ -1109,7 +1109,7 @@ public class LangHandler {
         multilineLang(provider, "gtceu.gui.charger_slot.tooltip",
                 "§fCharger Slot§r\n§7Draws power from %s§7 batteries\n§7Charges %s§7 tools and batteries");
         provider.add("gtceu.machine.wireless_charger.tooltip",
-                "Wirelessly charges EU and FE items carried by you and your team, including equipment.");
+                "§7Wirelessly charges EU and FE items carried by you and your team, including equipment");
         provider.add("gtceu.machine.wireless_charger.range.standard",
                 "§7Standard: %s-block range, 1 A input, charges each item every 20 ticks");
         provider.add("gtceu.machine.wireless_charger.range.turbo",
@@ -1154,7 +1154,7 @@ public class LangHandler {
         provider.add("gtceu.jei.ore.biome_weighting_title", "§dModified Biome Total Weights:");
         provider.add("gtceu.jei.ore.biome_weighting", "§d%s Weight: §3%d");
         provider.add("gtceu.jei.ore.biome_weighting_no_spawn", "§d%s Weight: §cCannot Spawn");
-        provider.add("gtceu.jei.ore.ore_weight", "Weight in vein: %d%%");
+        provider.add("gtceu.jei.ore.ore_weight", "Weight in Vein: %d%%");
         multiLang(provider, "gtceu.jei.ore.primary", "Top Ore", "Spawns in the top %d layers of the vein");
         multiLang(provider, "gtceu.jei.ore.secondary", "Bottom Ore",
                 "Spawns in the bottom %d layers of the vein");
@@ -1180,9 +1180,9 @@ public class LangHandler {
         provider.add("gtceu.jei.fluid.dep_amount_hover", "The amount by which the vein is depleted");
         provider.add("gtceu.jei.fluid.dep_yield_hover",
                 "The maximum yield of the vein when it is fully depleted");
-        provider.add("gtceu.jei.materials.average_mass", "Average mass: %d");
-        provider.add("gtceu.jei.materials.average_protons", "Average protons: %d");
-        provider.add("gtceu.jei.materials.average_neutrons", "Average neutrons: %d");
+        provider.add("gtceu.jei.materials.average_mass", "Average Mass: %d");
+        provider.add("gtceu.jei.materials.average_protons", "Average Protons: %d");
+        provider.add("gtceu.jei.materials.average_neutrons", "Average Neutrons: %d");
         provider.add("gtceu.item_filter.empty_item", "Empty (No Item)");
         provider.add("gtceu.item_filter.footer", "§eClick with an item to override it");
         provider.add("gtceu.cable.voltage", "§aMax Voltage: §f%d EU/t (%s§f)");
@@ -1203,7 +1203,7 @@ public class LangHandler {
         provider.add("gtceu.multiblock.idling", "§6Idling");
         provider.add("gtceu.multiblock.research_station.researching", "§6Researching…");
         provider.add("gtceu.multiblock.not_enough_energy", "WARNING: Machine needs more energy");
-        provider.add("gtceu.multiblock.not_enough_energy_output", "WARNING: Dynamo Hatch tier too low!");
+        provider.add("gtceu.multiblock.not_enough_energy_output", "WARNING: Dynamo hatch tier too low!");
         provider.add("gtceu.multiblock.waiting", "WARNING: Machine is waiting");
         provider.add("gtceu.multiblock.total_runs", "Performing %d recipes at once");
         provider.add("gtceu.multiblock.batch_enabled", "- %dx from Batching");
@@ -1238,17 +1238,17 @@ public class LangHandler {
         provider.add("gtceu.multiblock.universal.problem.hard_hammer", "§7Plating is dented (§aHard Hammer§7)");
         provider.add("gtceu.multiblock.universal.problem.wire_cutter", "§7Wires burned out (§aWire Cutter§7)");
         provider.add("gtceu.multiblock.universal.problem.crowbar", "§7That doesn't belong there (§aCrowbar§7)");
-        provider.add("gtceu.multiblock.universal.muffler_obstructed", "Muffler Hatch is Obstructed!");
+        provider.add("gtceu.multiblock.universal.muffler_obstructed", "Muffler hatch is obstructed!");
         provider.add("gtceu.multiblock.universal.muffler_obstructed.tooltip",
-                "The Muffler Hatch must have a block of airspace in front of it");
+                "The muffler hatch must have a block of airspace in front of it");
         provider.add("gtceu.multiblock.universal.rotor_obstructed", "Rotor is Obstructed!");
         provider.add("gtceu.multiblock.universal.distinct", "Distinct Buses:");
 
-        provider.add("gtceu.multiblock.universal.distinct.enabled", "Distinct Buses: §eEnabled");
-        provider.add("gtceu.multiblock.universal.distinct.disabled", "Distinct Buses: §eDisabled");
+        provider.add("gtceu.multiblock.universal.distinct.enabled", "Distinct Buses: §aEnabled");
+        provider.add("gtceu.multiblock.universal.distinct.disabled", "Distinct Buses: §cDisabled");
 
         provider.add("gtceu.multiblock.universal.distinct.info",
-                "If enabled, each Item Input Bus is treated as fully distinct from the others for recipe lookup. Useful for things like Programmed Circuits and Extruder Molds.");
+                "If enabled, each item input bus is treated as fully distinct from the others for recipe lookup. Useful for things like Programmed Circuits and Extruder Molds.");
         provider.add("gtceu.multiblock.parallel", "Performing up to %d recipes in parallel");
         provider.add("gtceu.multiblock.parallel.exact", "- %dx from Parallels");
         provider.add("gtceu.multiblock.multiple_recipemaps.header", "Machine Mode:");
@@ -1262,8 +1262,8 @@ public class LangHandler {
         provider.add("gtceu.multiblock.preview.select", "Right-click a block to see its alternatives");
         provider.add("gtceu.multiblock.pattern.exact_count", "Exactly: %d");
         provider.add("gtceu.multiblock.pattern.between_count", "Between %d and %d");
-        provider.add("gtceu.multiblock.pattern.min_count", "At least: %d");
-        provider.add("gtceu.multiblock.pattern.max_count", "At most: %d");
+        provider.add("gtceu.multiblock.pattern.min_count", "Minimum: %d");
+        provider.add("gtceu.multiblock.pattern.max_count", "Maximum: %d");
         multilineLang(provider, "gtceu.multiblock.pattern.error", "Expected components at:\n  X: %s, Y: %s, Z: %s");
         provider.add("gtceu.multiblock.invalid.message", "Multiblock %s at (%s) in %s is not formed!");
         provider.add("gtceu.multiblock.pattern.error.limited.exact", "§cExactly: %d§r");
@@ -1314,7 +1314,7 @@ public class LangHandler {
                 "Monitoring Inverted Progress Status");
 
         multiLang(provider, "metaitem.cover.digital.wireless.tooltip",
-                "§fWirelessly§7 connects machines to the §fCentral Monitor§7 as §fCover§7.",
+                "§7As a §fcover§7, connects machines to the §fCentral Monitor§7 §fwirelessly§7",
                 "§fRight-click§7 the §fCentral Monitor§7 to bind to it remotely",
                 "§fSneak-right-click§7 to remove the current binding",
                 "§aBinding: §f%s");
@@ -1448,10 +1448,10 @@ public class LangHandler {
         provider.add("gtceu.gui.machinemode.title", "Current Machine Mode");
         provider.add("gtceu.gui.machinemode", "Current Machine Mode: %s");
         provider.add("gtceu.gui.machinemode.tab_tooltip", "Change the current machine mode");
-        provider.add("gtceu.machine.available_recipe_map_1.tooltip", "Available Recipe Types: %s");
-        provider.add("gtceu.machine.available_recipe_map_2.tooltip", "Available Recipe Types: %s, %s");
-        provider.add("gtceu.machine.available_recipe_map_3.tooltip", "Available Recipe Types: %s, %s, %s");
-        provider.add("gtceu.machine.available_recipe_map_4.tooltip", "Available Recipe Types: %s, %s, %s, %s");
+        provider.add("gtceu.machine.available_recipe_map_1.tooltip", "§7Available Recipe Types: %s");
+        provider.add("gtceu.machine.available_recipe_map_2.tooltip", "§7Available Recipe Types: %s, %s");
+        provider.add("gtceu.machine.available_recipe_map_3.tooltip", "§7Available Recipe Types: %s, %s, %s");
+        provider.add("gtceu.machine.available_recipe_map_4.tooltip", "§7Available Recipe Types: %s, %s, %s, %s");
 
         provider.add("gtceu.gui.content.chance_nc", "§cNot Consumed§r");
         provider.add("gtceu.gui.content.chance_nc_short", "§cNC§r");
@@ -1563,9 +1563,9 @@ public class LangHandler {
         provider.add("gtceu.tooltip.status.trinary.unknown", "Unknown");
 
         provider.add("gtceu.tooltip.wireless_transmitter_bind",
-                "Bound to the transmitter cover at %s, %s, %s facing %s in %s");
-        provider.add("gtceu.tooltip.computer_monitor_config", "Stores the configuration of a Computer Monitor Cover");
-        provider.add("gtceu.tooltip.computer_monitor_data", "Stored data: %s");
+                "§7Bound to the transmitter cover at %s, %s, %s facing %s in %s");
+        provider.add("gtceu.tooltip.computer_monitor_config", "§7Stores the configuration of a Computer Monitor Cover");
+        provider.add("gtceu.tooltip.computer_monitor_data", "§7Stored Data: %s");
 
         provider.add("gtceu.display_source.computer_monitor_cover", "Computer Monitor Cover");
         provider.add("gtceu.display_target.computer_monitor_cover", "Computer Monitor Cover");
@@ -1632,7 +1632,7 @@ public class LangHandler {
                 "Returns the redstone signal strength or sets the redstone output strength",
                 "Usage:",
                 "  {redstone get <up|down|north|south|east|west>} -> redstone signal strength (0-15) at the specified side",
-                "  {redstone get link <slot_index> <freq_slot_index>} -> redstone signal strength of a Create redstone link frequency specified by a linked controller in the slot slot_index. freq_slot_index is the index of the frequency inside the controller (from left to right, 0-6)",
+                "  {redstone get link <slot_index> <freq_slot_index>} -> redstone signal strength of a Create redstone link frequency specified by a linked controller in the slot slot_index. freq_slot_index is the index of the frequency inside the controller (from left to right, 0-6).",
                 "  {redstone set <power>} -> empty string, sets the redstone output strength from this cover's side",
                 "  {redstone set link <slot_index> <freq_slot_index> <power>} -> empty string, broadcasts the specified redstone power on the specified Create redstone link frequency");
         multiLang(provider, "gtceu.placeholder_info.fluidCount",
@@ -1754,7 +1754,7 @@ public class LangHandler {
                 "Usage:",
                 "  {fromAscii <char_code>} -> a character");
         multiLang(provider, "gtceu.gui.computer_monitor_cover.placeholder_reference",
-                "All placeholders:",
+                "All Placeholders:",
                 "(hover for more info)");
         multiLang(provider, "gtceu.placeholder_info.subList",
                 "Returns the arguments with indexes from left (inclusive) to right (exclusive), starting from 0",
@@ -1848,15 +1848,15 @@ public class LangHandler {
                 "  {setTargetSlot <slot>} -> empty string");
         provider.add("gtceu.ender_item_link_cover.title", "Ender Item Link");
         provider.add("gtceu.ender_item_link_cover.tooltip",
-                "§7Transports §fItems§7 with a §fWireless §dEnder§f Connection§7 as §fCover§7.");
+                "§7As a §fcover§7, transfers §fitems§7 through a §fwireless §dender§f connection§7");
         provider.add("gtceu.ender_redstone_link_cover.title", "Ender Redstone Link");
-        provider.add("gtceu.ender_redstone_link_cover.label", "Redstone power: %d");
+        provider.add("gtceu.ender_redstone_link_cover.label", "Redstone Power: %d");
         provider.add("gtceu.ender_redstone_link_cover.tooltip",
-                "§7Transmits §fRedstone signals§7 with a §fWireless §dEnder§f Connection§7 as §fCover§7.");
+                "§7As a §fcover§7, transmits §fredstone signals§7 through a §fwireless §dender§f connection§7");
         provider.add("gtceu.gui.computer_monitor_cover.update_interval", "Update Interval (ticks)");
-        provider.add("gtceu.gui.computer_monitor_cover.edit_blank_placeholders", "Edit blank placeholders");
-        provider.add("gtceu.gui.computer_monitor_cover.edit_displayed_text", "Edit displayed text");
-        provider.add("gtceu.gui.central_monitor.text_scale", "Text scale");
+        provider.add("gtceu.gui.computer_monitor_cover.edit_blank_placeholders", "Edit Blank Placeholders");
+        provider.add("gtceu.gui.computer_monitor_cover.edit_displayed_text", "Edit Displayed Text");
+        provider.add("gtceu.gui.central_monitor.text_scale", "Text Scale");
         provider.add("gtceu.gui.central_monitor.group", "Group: %s");
         provider.add("gtceu.gui.central_monitor.group_default_name", "Group #%d");
         provider.add("gtceu.gui.central_monitor.pause",
@@ -1894,12 +1894,12 @@ public class LangHandler {
                         Select a target in the monitor group editing window. See the help page there for more info.
                         This example displays some energy info and sends a redstone signal when the energy is below 50%:
                         """);
-        provider.add("gtceu.gui.central_monitor.url", "Input image URL:");
+        provider.add("gtceu.gui.central_monitor.url", "Image URL:");
         provider.add("gtceu.gui.central_monitor.gui_module_info",
                 "To select a block to get the GUI from, select a target in the monitor group editor.");
         provider.add("gtceu.gui.central_monitor.module_editor_disabled",
                 "You recently changed the module. Reopen this GUI to edit it.");
-        provider.add("gtceu.gui.central_monitor.module_editor_button", "Edit module");;
+        provider.add("gtceu.gui.central_monitor.module_editor_button", "Edit Module");;
         provider.add("gtceu.item.tooltip.image_url", "Image URL: %s");
         provider.add("gtceu.placeholder_editor.unclosed_bracket", "Unclosed bracket (\"}\")");
         provider.add("gtceu.placeholder_editor.unclosed_brackets", "%d brackets (\"}\") are unclosed");
@@ -1935,7 +1935,7 @@ public class LangHandler {
         provider.add("gtceu.gui.computer_monitor_cover.slot_tooltip",
                 """
                         A slot for items that some placeholders can reference
-                        Slot number: %d
+                        Slot Number: %d
                         """);
         multiLang(provider, "gtceu.gui.computer_monitor_cover.second_page_textbox_tooltip",
                 "Input the placeholder that replaces %s \"{}\" here.",
@@ -1946,31 +1946,31 @@ public class LangHandler {
         provider.add("gtceu.computer_monitor_cover.error.no_ae", "Cover holder does not have an AE2 network!");
         provider.add("gtceu.computer_monitor_cover.error.not_supported",
                 "This feature is not supported by this block/cover!");
-        provider.add("gtceu.central_monitor.gui.monitor_groups", "Monitor groups");
-        provider.add("gtceu.central_monitor.gui.group_editor", "Editing monitor group");
+        provider.add("gtceu.central_monitor.gui.monitor_groups", "Monitor Groups");
+        provider.add("gtceu.central_monitor.gui.group_editor", "Editing Monitor Group");
         provider.add("gtceu.central_monitor.gui.group_name", "Name:");
         provider.add("gtceu.central_monitor.gui.data_slot", "Set the slot number of the Data Stick");
-        provider.add("gtceu.central_monitor.gui.create_group", "Create group");
-        provider.add("gtceu.central_monitor.gui.remove_from_group", "Remove from group");
-        provider.add("gtceu.central_monitor.gui.set_target", "Set target");
-        provider.add("gtceu.central_monitor.gui.currently_editing", "Currently editing: %s");
+        provider.add("gtceu.central_monitor.gui.create_group", "Create Group");
+        provider.add("gtceu.central_monitor.gui.remove_from_group", "Remove from Group");
+        provider.add("gtceu.central_monitor.gui.set_target", "Set Target");
+        provider.add("gtceu.central_monitor.gui.currently_editing", "Currently Editing: %s");
         multiLang(provider, "gtceu.central_monitor.info_tooltip",
                 "To use monitors, first split them into groups. Each group can only have one module in it.",
-                "Left-click to select them, then click \"Create group\".",
+                "Left-click to select them, then click \"Create Group\"",
                 "Then you can insert a module in the settings page of the group and configure it in the same page.",
-                "To delete a group, select all of its components and click \"Remove from group\".",
+                "To delete a group, select all of its components and click \"Remove from Group\"",
                 "You can quickly select all components of a group by clicking its name. Click again to unselect.",
                 "Some modules may display things depending on the block they target. To set a target for a group, select any component of that group and right-click the target component.",
                 "You may wish to select a target that is not in the multiblock. Use the Wireless Transmitter cover for that.",
                 "Place the cover on the target block, right-click it with a Data Stick and put that Data Stick into a Data Access Hatch in the multiblock.",
                 "Then select the Data Access Hatch as the target, and set the slot number of your Data Stick in the number field that appears.");
 
-        provider.add("gtceu.tooltip.player_bind", "Bound to player: %s");
+        provider.add("gtceu.tooltip.player_bind", "§7Bound to Player: %s");
         provider.add("gtceu.gui.item_collector.range", "Range: ");
-        provider.add("gtceu.tooltip.spoil_time_remaining", "Time until spoiled: %s");
-        provider.add("gtceu.tooltip.spoil_time_total", "Total time until spoiled: %s");
-        provider.add("gtceu.tooltip.spoils_into", "Spoils into: %s");
-        provider.add("gtceu.tooltip.creation_tick", "Created on overworld tick %d");
+        provider.add("gtceu.tooltip.spoil_time_remaining", "§7Time until Spoiled: %s");
+        provider.add("gtceu.tooltip.spoil_time_total", "§7Total Time until Spoiled: %s");
+        provider.add("gtceu.tooltip.spoils_into", "§7Spoils into: %s");
+        provider.add("gtceu.tooltip.creation_tick", "§7Created on overworld tick %d");
         provider.add("gtceu.tooltip.spoil_imminent", "Imminent");
     }
 

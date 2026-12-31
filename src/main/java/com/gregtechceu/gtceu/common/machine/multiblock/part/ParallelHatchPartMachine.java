@@ -66,13 +66,13 @@ public class ParallelHatchPartMachine extends TieredPartMachine implements IMuiM
                         .overlay(new DynamicDrawable(() -> {
                             MouseData mouseData = MouseData.create(-1);
                             if (mouseData.ctrl() && mouseData.shift()) {
-                                return Text.str("/16");
+                                return Text.str("1/16x");
                             } else if (mouseData.ctrl()) {
-                                return Text.str("/8");
+                                return Text.str("1/8x");
                             } else if (mouseData.shift()) {
-                                return Text.str("/4");
+                                return Text.str("1/4x");
                             } else {
-                                return Text.str("/2");
+                                return Text.str("1/2x");
                             }
                         }))
                         .width(32)
@@ -105,13 +105,13 @@ public class ParallelHatchPartMachine extends TieredPartMachine implements IMuiM
                         .overlay(new DynamicDrawable(() -> {
                             MouseData mouseData = MouseData.create(-1);
                             if (mouseData.ctrl() && mouseData.shift()) {
-                                return Text.str("x16");
+                                return Text.str("16x");
                             } else if (mouseData.ctrl()) {
-                                return Text.str("x8");
+                                return Text.str("8x");
                             } else if (mouseData.shift()) {
-                                return Text.str("x4");
+                                return Text.str("4x");
                             } else {
-                                return Text.str("x2");
+                                return Text.str("2x");
                             }
                         }))
                         .width(32)

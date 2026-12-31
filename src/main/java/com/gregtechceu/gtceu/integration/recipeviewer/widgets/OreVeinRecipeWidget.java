@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
+import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.WeightedMaterial;
 import com.gregtechceu.gtceu.api.data.worldgen.ores.OreGenerationProvider;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.config.ConfigHolder;
@@ -14,6 +15,7 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.NonNullList;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -41,7 +43,7 @@ import java.util.stream.Stream;
 
 public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
 
-    private final String nameLang;
+    private final Component name;
     private final int weight;
     private final @Nullable Component range;
     private final @Nullable Set<ResourceKey<Level>> dimensionFilter;
@@ -49,11 +51,11 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
     private final @Nullable Component depleted;
     public final static int WIDTH = 120;
 
-    private OreVeinRecipeWidget(int width, int height, String nameLang, int weight, @Nullable Component range,
+    private OreVeinRecipeWidget(int width, int height, Component name, int weight, @Nullable Component range,
                                 @Nullable Set<ResourceKey<Level>> dimensionFilter, @Nullable Component veinYield,
                                 @Nullable Component depleted) {
         size(width, height);
-        this.nameLang = nameLang;
+        this.name = name;
         this.weight = weight;
         this.range = range;
         this.dimensionFilter = dimensionFilter;
@@ -69,7 +71,7 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
     }
 
     public OreVeinRecipeWidget(GTOreDefinition oreDefinition) {
-        this(WIDTH, 160, getOreName(oreDefinition), oreDefinition.weight(), range(oreDefinition),
+        this(WIDTH, 160, Component.translatable(getOreName(oreDefinition)), oreDefinition.weight(), range(oreDefinition),
                 oreDefinition.dimensionFilter(), null, null);
 
         var items = getRawMaterialList(oreDefinition);
@@ -85,9 +87,9 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
                 var slot = RecipeViewerSlotWidget.create(ItemStack.class).value(items.get(i))
                         .recipeSlotRole(RecipeSlotRole.OUTPUT);
                 slot.tooltipBuilder(r -> {
-                    r.add(Text.lang("gtceu.jei.ore_vein_diagram.weight",
+                    r.addLine(Text.lang("gtceu.jei.ore_vein_diagram.weight",
                             FormattingUtil.formatNumbers(oreWeight)).style(ChatFormatting.YELLOW));
-                    for (var line : hints) r.add(Text.str(line.getString()));
+                    hints.forEach(r::addLine);
                 });
                 row.child(slot);
             }
@@ -111,7 +113,7 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
                     .value(containedOresAsItemStacks.get(i))
                     .recipeSlotRole(RecipeSlotRole.OUTPUT);
             String chance = FormattingUtil.formatChance(weights.getInt(i), totalWeight);
-            oreSlot.tooltipBuilder(r -> r.add(Text.lang("gtceu.jei.ore_vein_diagram.chance", chance)
+            oreSlot.tooltipBuilder(r -> r.addLine(Text.lang("gtceu.jei.ore_vein_diagram.chance", chance)
                     .withStyle(ChatFormatting.YELLOW)));
             slots.child(oreSlot);
         }
@@ -120,7 +122,7 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
 
     private void drawUI(Flow contentsRow) {
         var col = Flow.col().sizeRel(1f)
-                .child(Text.lang(nameLang).asWidget().marginBottom(3))
+                .child(Text.of(name).asWidget().marginBottom(3))
                 .child(contentsRow.marginBottom(3))
                 .childIf(range != null,
                         () -> Text.lang("gtceu.jei.ore_vein_diagram.spawn_range").asWidget().marginBottom(1))
@@ -218,16 +220,26 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
         return id.toLanguageKey("ore_vein");
     }
 
-    public static String getFluidName(BedrockFluidDefinition fluid) {
+    /** The deposit's own name, or one after its fluid. */
+    public static Component getFluidName(BedrockFluidDefinition fluid) {
         Identifier id = Minecraft.getInstance().level.registryAccess()
                 .lookupOrThrow(GTRegistries.Keys.BEDROCK_FLUID).getKey(fluid);
-        return "gtceu.jei.bedrock_fluid." + id.getPath();
+        return depositName(id.toLanguageKey("bedrock_fluid"),
+                new FluidStack(fluid.getStoredFluid(), 1).getHoverName());
     }
 
-    public static String getBedrockOreName(BedrockOreDefinition oreDefinition) {
+    /** The deposit's own name, or one after its most common material. */
+    public static Component getBedrockOreName(BedrockOreDefinition oreDefinition) {
         Identifier id = Minecraft.getInstance().level.registryAccess()
                 .lookupOrThrow(GTRegistries.Keys.BEDROCK_ORE).getKey(oreDefinition);
-        return "gtceu.jei.bedrock_ore." + id.getPath();
+        return depositName(id.toLanguageKey("bedrock_ore"), oreDefinition.materials().stream()
+                .max(Comparator.comparingInt(WeightedMaterial::weight))
+                .map(entry -> (Component) entry.material().getLocalizedName()).orElse(Component.empty()));
+    }
+
+    private static Component depositName(String key, Component content) {
+        return Language.getInstance().has(key) ? Component.translatable(key) :
+                Component.translatable("gtceu.jei.deposit", content);
     }
 
     // the drills work once every 20 ticks

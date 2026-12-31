@@ -214,7 +214,7 @@ public class GTMultiblockTextUtil {
     public static Component buildAmpVoltComponent(LongSyncValue energyUsage, LongSyncValue voltage) {
         long EUt = energyUsage.getLongValue();
         long V = voltage.getLongValue();
-        float minAmperage = (V == 0 ? 0 : (float) EUt / V);
+        float minAmperage = V <= 0 ? 0 : (float) EUt / V;
         int tier = GTUtil.getTierByVoltage(V);
 
         return Component.translatable("gtceu.multiblock.general.amp_volt", // A @ V

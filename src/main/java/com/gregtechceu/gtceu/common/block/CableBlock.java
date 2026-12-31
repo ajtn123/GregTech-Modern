@@ -116,7 +116,7 @@ public class CableBlock extends MaterialPipeBlock<Insulation, WireProperties, Le
         WireProperties wireProperties = createProperties(defaultBlockState(), stack);
         int tier = GTUtil.getTierByVoltage(wireProperties.getVoltage());
         if (wireProperties.isSuperconductor())
-            tooltip.add(Component.translatable("gtceu.cable.superconductor", GTValues.VN[tier]));
+            tooltip.add(Component.translatable("gtceu.cable.superconductor", GTValues.VNF[tier]));
         tooltip.add(Component.translatable("gtceu.cable.voltage",
                 FormattingUtil.formatNumbers(wireProperties.getVoltage()), GTValues.VNF[tier]));
         tooltip.add(Component.translatable("gtceu.cable.amperage",

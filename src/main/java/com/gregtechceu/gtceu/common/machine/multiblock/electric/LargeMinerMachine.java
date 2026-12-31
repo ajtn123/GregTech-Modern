@@ -45,7 +45,6 @@ import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.LongSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.ToggleButton;
 import lombok.Getter;
@@ -244,33 +243,18 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
                 () -> new BooleanSyncValue(() -> getRecipeLogic().isDone()));
         IntSyncValue workingArea = syncManager.getOrCreateSyncHandler("workingArea", IntSyncValue.class,
                 () -> new IntSyncValue(() -> getRecipeLogic().getCurrentRadius()));
-        LongSyncValue x = syncManager.getOrCreateSyncHandler("x", LongSyncValue.class, () -> new LongSyncValue(() -> {
-            if (getRecipeLogic().getX() == Integer.MAX_VALUE) return 0;
-            return getRecipeLogic().getX();
-        }));
-        LongSyncValue y = syncManager.getOrCreateSyncHandler("y", LongSyncValue.class, () -> new LongSyncValue(() -> {
-            if (getRecipeLogic().getY() == Integer.MAX_VALUE) return 0;
-            return getRecipeLogic().getY();
-        }));
-        LongSyncValue z = syncManager.getOrCreateSyncHandler("z", LongSyncValue.class, () -> new LongSyncValue(() -> {
-            if (getRecipeLogic().getZ() == Integer.MAX_VALUE) return 0;
-            return getRecipeLogic().getZ();
-        }));
-        LongSyncValue startX = syncManager.getOrCreateSyncHandler("startx", LongSyncValue.class,
-                () -> new LongSyncValue(() -> {
-                    if (getRecipeLogic().getStartX() == Integer.MAX_VALUE) return 0;
-                    return getRecipeLogic().getStartX();
-                }));
-        LongSyncValue startY = syncManager.getOrCreateSyncHandler("starty", LongSyncValue.class,
-                () -> new LongSyncValue(() -> {
-                    if (getRecipeLogic().getStartY() == Integer.MAX_VALUE) return 0;
-                    return getRecipeLogic().getStartY();
-                }));
-        LongSyncValue startZ = syncManager.getOrCreateSyncHandler("startz", LongSyncValue.class,
-                () -> new LongSyncValue(() -> {
-                    if (getRecipeLogic().getStartZ() == Integer.MAX_VALUE) return 0;
-                    return getRecipeLogic().getStartZ();
-                }));
+        IntSyncValue x = syncManager.getOrCreateSyncHandler("x", IntSyncValue.class,
+                () -> new IntSyncValue(() -> getRecipeLogic().getX()));
+        IntSyncValue y = syncManager.getOrCreateSyncHandler("y", IntSyncValue.class,
+                () -> new IntSyncValue(() -> getRecipeLogic().getY()));
+        IntSyncValue z = syncManager.getOrCreateSyncHandler("z", IntSyncValue.class,
+                () -> new IntSyncValue(() -> getRecipeLogic().getZ()));
+        IntSyncValue startX = syncManager.getOrCreateSyncHandler("startx", IntSyncValue.class,
+                () -> new IntSyncValue(() -> getRecipeLogic().getStartX()));
+        IntSyncValue startY = syncManager.getOrCreateSyncHandler("starty", IntSyncValue.class,
+                () -> new IntSyncValue(() -> getRecipeLogic().getStartY()));
+        IntSyncValue startZ = syncManager.getOrCreateSyncHandler("startz", IntSyncValue.class,
+                () -> new IntSyncValue(() -> getRecipeLogic().getStartZ()));
         BooleanSyncValue chunk = syncManager.getOrCreateSyncHandler("chunk", BooleanSyncValue.class,
                 () -> new BooleanSyncValue(() -> getRecipeLogic().isChunkMode(),
                         (v) -> getRecipeLogic().setChunkMode(v)).allowC2S());
@@ -283,15 +267,11 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
                 () -> new BooleanSyncValue(this::isFormed));
 
         widgets.add(Text
-                .dynamic(() -> Component.translatable("gtceu.machine.miner.x", x.getLongValue(), startX.getLongValue()))
+                .dynamic(() -> IMiner.position("gtceu.machine.miner.start", startX.getIntValue(), startY.getIntValue(), startZ.getIntValue()))
                 .asWidget()
                 .setEnabledIf(w -> isFormed.getBoolValue()));
         widgets.add(Text
-                .dynamic(() -> Component.translatable("gtceu.machine.miner.y", y.getLongValue(), startY.getLongValue()))
-                .asWidget()
-                .setEnabledIf(w -> isFormed.getBoolValue()));
-        widgets.add(Text
-                .dynamic(() -> Component.translatable("gtceu.machine.miner.z", z.getLongValue(), startZ.getLongValue()))
+                .dynamic(() -> IMiner.position("gtceu.machine.miner.position", x.getIntValue(), y.getIntValue(), z.getIntValue()))
                 .asWidget()
                 .setEnabledIf(w -> isFormed.getBoolValue()));
 

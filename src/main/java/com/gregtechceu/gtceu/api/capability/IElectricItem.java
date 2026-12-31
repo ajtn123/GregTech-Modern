@@ -221,8 +221,8 @@ public interface IElectricItem {
         }
 
         if (showTimeRemaining) {
-            String unit = currentChargeTime <= 60 ? "second" : currentChargeTime <= 3600 ? "minute" : "hour";
-            int unitSeconds = currentChargeTime <= 60 ? 1 : currentChargeTime <= 3600 ? 60 : 3600;
+            String unit = maxChargeTime <= 60 ? "second" : maxChargeTime <= 3600 ? "minute" : "hour";
+            int unitSeconds = maxChargeTime <= 60 ? 1 : maxChargeTime <= 3600 ? 60 : 3600;
             tooltip.add(Component.translatable("item.gtceu.battery.charge_detailed",
                     FormattingUtil.formatNumbers(currentCharge), FormattingUtil.formatNumbers(maxCharge),
                     GTValues.VNF[tier],

@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.integration.jade.provider;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.DiodePartMachine;
 
 import net.minecraft.core.Direction;
@@ -36,11 +35,11 @@ public class DiodeModeProvider extends MachineInfoProvider<DiodePartMachine, Com
                 Direction.from3DDataValue(data.getIntOr("side", 0))) {
             tooltip.add(Component.translatable(
                     "gtceu.top.transform_output",
-                    (GTValues.VNF[data.getIntOr("voltage", 0)] + " §r(" + data.getIntOr("amps", 0) + "A)")));
+                    TransformerBlockProvider.power(data.getIntOr("voltage", 0), data.getIntOr("amps", 0))));
         } else {
             tooltip.add(Component.translatable(
                     "gtceu.top.transform_input",
-                    (GTValues.VNF[data.getIntOr("voltage", 0)] + " §r(16A)")));
+                    TransformerBlockProvider.power(data.getIntOr("voltage", 0), 16)));
         }
     }
 }

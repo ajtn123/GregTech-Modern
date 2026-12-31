@@ -1494,14 +1494,14 @@ public class GTItems {
 
     public static ItemEntry<ComponentItem> COVER_MACHINE_CONTROLLER = REGISTRATE
             .item("machine_controller_cover", ComponentItem::new)
-            .lang("Machine Controller")
+            .lang("Machine Controller Cover")
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.MACHINE_CONTROLLER)))
             .register();
 
     // GTO edition
     public static ItemEntry<ComponentItem> COVER_ADVANCED_MACHINE_CONTROLLER = REGISTRATE
             .item("advanced_machine_controller_cover", ComponentItem::new)
-            .lang("Advanced Machine Controller")
+            .lang("Advanced Machine Controller Cover")
             .onRegister(attach(new TooltipBehavior(lines -> {
                 lines.add(Component.translatable("item.gtceu.advanced_machine_controller_cover.tooltip.0"));
                 lines.add(Component.translatable("item.gtceu.advanced_machine_controller_cover.tooltip.1"));
@@ -1511,7 +1511,7 @@ public class GTItems {
 
     public static ItemEntry<ComponentItem> COVER_RECIPE_HANDLER_CONTROL = REGISTRATE
             .item("recipe_handler_control_cover", ComponentItem::new)
-            .lang("Recipe Handler Control")
+            .lang("Recipe Handler Control Cover")
             .onRegister(attach(new TooltipBehavior(lines -> {
                 lines.add(Component.translatable("item.gtceu.recipe_handler_control_cover.tooltip.0"));
                 lines.add(Component.translatable("item.gtceu.recipe_handler_control_cover.tooltip.1"));
@@ -1521,53 +1521,53 @@ public class GTItems {
 
     public static ItemEntry<ComponentItem> COVER_ACTIVITY_DETECTOR = REGISTRATE
             .item("activity_detector_cover", ComponentItem::new)
-            .lang("Activity Detector")
+            .lang("Activity Detector Cover")
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.ACTIVITY_DETECTOR)))
             .register();
     public static ItemEntry<ComponentItem> COVER_ACTIVITY_DETECTOR_ADVANCED = REGISTRATE
             .item("advanced_activity_detector_cover", ComponentItem::new)
-            .lang("Advanced Activity Detector")
+            .lang("Advanced Activity Detector Cover")
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.ACTIVITY_DETECTOR_ADVANCED)))
             .register();
     public static ItemEntry<ComponentItem> COVER_FLUID_DETECTOR = REGISTRATE
             .item("fluid_detector_cover", ComponentItem::new)
-            .lang("Fluid Detector")
+            .lang("Fluid Detector Cover")
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.FLUID_DETECTOR)))
             .register();
     public static ItemEntry<ComponentItem> COVER_FLUID_DETECTOR_ADVANCED = REGISTRATE
             .item("advanced_fluid_detector_cover", ComponentItem::new)
-            .lang("Advanced Fluid Detector")
+            .lang("Advanced Fluid Detector Cover")
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.FLUID_DETECTOR_ADVANCED)))
             .register();
     public static ItemEntry<ComponentItem> COVER_ITEM_DETECTOR = REGISTRATE
             .item("item_detector_cover", ComponentItem::new)
-            .lang("Item Detector")
+            .lang("Item Detector Cover")
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.ITEM_DETECTOR)))
             .register();
     public static ItemEntry<ComponentItem> COVER_ITEM_DETECTOR_ADVANCED = REGISTRATE
             .item("advanced_item_detector_cover", ComponentItem::new)
-            .lang("Advanced Item Detector")
+            .lang("Advanced Item Detector Cover")
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.ITEM_DETECTOR_ADVANCED)))
             .register();
     public static ItemEntry<ComponentItem> COVER_ENERGY_DETECTOR = REGISTRATE
             .item("energy_detector_cover", ComponentItem::new)
-            .lang("Energy Detector")
+            .lang("Energy Detector Cover")
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.ENERGY_DETECTOR)))
             .register();
     public static ItemEntry<ComponentItem> COVER_ENERGY_DETECTOR_ADVANCED = REGISTRATE
             .item("advanced_energy_detector_cover", ComponentItem::new)
-            .lang("Advanced Energy Detector")
+            .lang("Advanced Energy Detector Cover")
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.ENERGY_DETECTOR_ADVANCED)))
             .register();
     public static ItemEntry<ComponentItem> COVER_MAINTENANCE_DETECTOR = REGISTRATE
             .item("maintenance_detector_cover", ComponentItem::new)
-            .lang("Maintenance Detector")
+            .lang("Maintenance Detector Cover")
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.MAINTENANCE_DETECTOR)))
             .register();
 
     public static ItemEntry<ComponentItem> COVER_SCREEN = REGISTRATE
             .item("computer_monitor_cover", ComponentItem::new)
-            .lang("Computer Monitor")
+            .lang("Computer Monitor Cover")
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.COMPUTER_MONITOR)))
             .register();
     public static ItemEntry<ComponentItem> COVER_STORAGE = REGISTRATE
@@ -1590,18 +1590,18 @@ public class GTItems {
 
     public static ItemEntry<ComponentItem> COVER_ENDER_FLUID_LINK = REGISTRATE
             .item("ender_fluid_link_cover", ComponentItem::new)
-            .lang("Ender Fluid Link")
+            .lang("Ender Fluid Link Cover")
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.ENDER_FLUID_LINK)))
             .register();
 
     public static ItemEntry<ComponentItem> COVER_ENDER_ITEM_LINK = REGISTRATE
             .item("ender_item_link_cover", ComponentItem::new)
-            .lang("Ender Item Link")
+            .lang("Ender Item Link Cover")
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.ENDER_ITEM_LINK)))
             .register();
     public static ItemEntry<ComponentItem> COVER_ENDER_REDSTONE_LINK = REGISTRATE
             .item("ender_redstone_link_cover", ComponentItem::new)
-            .lang("Ender Redstone Link")
+            .lang("Ender Redstone Link Cover")
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.ENDER_REDSTONE_LINK)))
             .register();
 

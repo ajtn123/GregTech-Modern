@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.api.item.module.ui;
 
+import com.gregtechceu.gtceu.utils.FormattingUtil;
+
 import net.minecraft.network.chat.Component;
 
 import brachy.modularui.api.drawable.Text;
@@ -23,6 +25,7 @@ import brachy.modularui.widgets.textfield.TextFieldWidget;
 
 import java.util.ArrayList;
 import java.util.function.*;
+import java.util.stream.IntStream;
 
 public final class ItemModuleSettingsBuilder extends ArrayList<IWidget> {
 
@@ -99,22 +102,25 @@ public final class ItemModuleSettingsBuilder extends ArrayList<IWidget> {
 
     public ItemModuleSettingsBuilder num(Text label, DoubleSupplier getter, DoubleConsumer setter, double min,
                                          double max) {
-        return num(label, getter, setter, min, max, "%.2f"::formatted);
+        return num(label, getter, setter, min, max, FormattingUtil::formatNumbers);
     }
 
     public ItemModuleSettingsBuilder num(Text label, DoubleSupplier getter, DoubleConsumer setter, double min,
                                          double max,
                                          DoubleFunction<String> sliderLabel) {
+        double step = (max - min) / 10;
+        // The label of a stop in between, such as 0.5, can be wider than those at the ends.
+        int width = IntStream.rangeClosed(0, 10)
+                .map(stop -> Text.str(sliderLabel.apply(min + stop * step)).getDefaultWidth()).max().orElseThrow();
         addSetting(label, new SliderWidget()
                 .value(SyncHandlers.doubleNumber(getter, setter).allowC2S())
                 .bounds(min, max)
                 .width(50)
-                .stopper((max - min) / 10))
+                .stopper(step))
                 .<Flow>last()
                 .child(new TextWidget<>(
                         Text.dynamic(() -> Component.literal(sliderLabel.apply(getter.getAsDouble()))))
-                        .width(Math.max(Text.str(sliderLabel.apply(min)).getDefaultWidth(),
-                                Text.str(sliderLabel.apply(max)).getDefaultWidth())));
+                        .width(width));
         return this;
     }
 

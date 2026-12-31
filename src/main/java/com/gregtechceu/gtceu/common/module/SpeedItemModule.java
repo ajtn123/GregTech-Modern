@@ -21,7 +21,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
 
-import java.util.Locale;
 import java.util.Objects;
 
 public class SpeedItemModule extends TieredItemModule {
@@ -69,7 +68,7 @@ public class SpeedItemModule extends TieredItemModule {
                         value -> context.setData(context.getData(SpeedModuleData.class).withOmnidirectional(value)))
                 .num(Text.lang("gui.gtceu.item_module.power"), () -> getStrength(context),
                         value -> setStrength(context, (float) value), 0, 1,
-                        value -> String.format(Locale.ROOT, "+%.2f%%", value * getTier() * 25));
+                        value -> "+" + FormattingUtil.formatNumbers(value * getTier() * 25) + "%");
     }
 
     @Override

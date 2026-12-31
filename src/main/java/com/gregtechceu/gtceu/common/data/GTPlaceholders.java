@@ -29,6 +29,7 @@ import com.gregtechceu.gtceu.common.registry.GTRegistration;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.integration.ae2.GTAEPlaceholders;
 import com.gregtechceu.gtceu.integration.cctweaked.CCTweakedPlugin;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.GTStringUtils;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
@@ -894,19 +895,8 @@ public class GTPlaceholders {
             public MultiLineComponent apply(PlaceholderContext ctx,
                                             List<MultiLineComponent> args) throws PlaceholderException {
                 PlaceholderUtils.checkArgs(args, 1);
-                long n = PlaceholderUtils.toLong(args.getFirst());
-                Map<Long, String> suffixes = Map.of(
-                        1L, "",
-                        1000L, "K",
-                        1000000L, "M",
-                        1000000000L, "B",
-                        1000000000000L, "T");
-                long max = 1;
-                for (long i : suffixes.keySet()) {
-                    if (n >= i && max < i) max = i;
-                }
-                return MultiLineComponent.literal(String.format(Locale.ROOT, "%.2f%s",
-                        ((double) n) / max, suffixes.get(max)));
+                return MultiLineComponent.literal(FormattingUtil.formatNumberReadable2F(
+                        PlaceholderUtils.toLong(args.getFirst()), false));
             }
 
             @Override

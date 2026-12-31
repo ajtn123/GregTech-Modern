@@ -255,7 +255,7 @@ public class CoatedTurbineRotorBehaviour extends TurbineRotorBehaviour implement
             int unbreaking = Math.min(enchantmentLevel(stack, Enchantments.UNBREAKING), 3);
             if (unbreaking > 0) {
                 tooltip.add(Component.translatable("metaitem.tool.tooltip.rotor.coating.ench.unbreaking",
-                        FormattingUtil.formatNumber2Places(100f / (unbreaking + 1))));
+                        unbreaking + 1));
             }
         }
         if (!GTUtil.isShiftDown()) {
