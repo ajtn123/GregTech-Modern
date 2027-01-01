@@ -2,12 +2,12 @@ package com.gregtechceu.gtceu.api.misc.virtualregistry.entries;
 
 import com.gregtechceu.gtceu.api.misc.virtualregistry.EntryTypes;
 import com.gregtechceu.gtceu.api.misc.virtualregistry.VirtualEntry;
+import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import lombok.Getter;
 
@@ -17,12 +17,12 @@ public class VirtualTank extends VirtualEntry {
     protected static final String CAPACITY_KEY = "capacity";
     protected static final String FLUID_KEY = "fluid";
     @Getter
-    private final FluidTank fluidTank;
+    private final CustomFluidTank fluidTank;
     private int capacity;
 
     public VirtualTank(int capacity) {
         this.capacity = capacity;
-        fluidTank = new FluidTank(this.capacity);
+        fluidTank = new CustomFluidTank(this.capacity);
     }
 
     public VirtualTank() {

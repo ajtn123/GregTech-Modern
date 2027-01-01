@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.common.cover;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.transfer.resource.StackTransfer;
 import com.gregtechceu.gtceu.common.cover.ender.EnderFluidLinkCover;
 import com.gregtechceu.gtceu.common.cover.ender.EnderItemLinkCover;
 import com.gregtechceu.gtceu.common.cover.ender.EnderRedstoneLinkCover;
@@ -24,7 +25,8 @@ import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.testframework.annotation.ForEachTest;
 import net.neoforged.testframework.annotation.TestHolder;
 import net.neoforged.testframework.gametest.EmptyTemplate;
@@ -49,11 +51,10 @@ public class EnderCoversTest {
                 GTItems.COVER_ENDER_FLUID_LINK.asStack(), Direction.UP);
         cover1.setIo(IO.IN);
         cover2.setIo(IO.OUT);
-        tank1.getFluidHandlerCap(null, false).fill(new FluidStack(Fluids.WATER, 1000),
-                IFluidHandler.FluidAction.EXECUTE);
+        StackTransfer.fill(tank1.getFluidHandlerCap(null, false), new FluidStack(Fluids.WATER, 1000), false);
         helper.runAtTickTime(20, () -> {
             helper.assertTrue(TestUtils.isFluidStackEqual(
-                    tank2.getFluidHandlerCap(null, false).getFluidInTank(0),
+                    FluidUtil.getStack(tank2.getFluidHandlerCap(null, false), 0),
                     new FluidStack(Fluids.WATER, 1000)),
                     "ender fluid link cover didn't transfer fluid");
             helper.succeed();
@@ -76,7 +77,7 @@ public class EnderCoversTest {
         cover1.setIo(IO.IN);
         cover2.setIo(IO.OUT);
         ItemStack stack = new ItemStack(Items.DIAMOND, 64);
-        chest1.getItemHandlerCap(null, false).insertItem(0, stack, false);
+        ItemUtil.insertItemReturnRemaining(chest1.getItemHandlerCap(null, false), 0, stack, false, null);
         helper.runAtTickTime(20, () -> {
             helper.assertTrue(
                     ItemStack.isSameItem(chest2.getStored(), stack) && chest2.getStoredAmount() == stack.getCount(),

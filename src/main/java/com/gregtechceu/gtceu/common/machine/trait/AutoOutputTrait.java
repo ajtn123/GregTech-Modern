@@ -32,8 +32,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import brachy.modularui.drawable.UITexture;
 import brachy.modularui.screen.ModularPanel;
@@ -57,9 +58,9 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
                              IAttachConfiguratorsTrait {
 
     @Getter
-    protected final List<IItemHandler> itemHandlers;
+    protected final List<ResourceHandler<ItemResource>> itemHandlers;
     @Getter
-    protected final List<IFluidHandler> fluidHandlers;
+    protected final List<ResourceHandler<FluidResource>> fluidHandlers;
 
     @SaveField
     @SyncToClient
@@ -95,32 +96,32 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
     protected List<ISubscription> fluidSubs = new ArrayList<>();
     private final boolean useDefaultToolHandlers;
 
-    public AutoOutputTrait(List<IItemHandler> itemHandlers, List<IFluidHandler> fluidHandlers,
+    public AutoOutputTrait(List<ResourceHandler<ItemResource>> itemHandlers, List<ResourceHandler<FluidResource>> fluidHandlers,
                            boolean useDefaultToolHandlers) {
         super();
 
         this.itemHandlers = itemHandlers.stream().filter(h -> {
-            if (h.getSlots() == 0) return false;
+            if (h.size() == 0) return false;
             if (h instanceof ICapabilityTrait cap) return cap.canCapOutput();
             return true;
         }).toList();
         this.fluidHandlers = fluidHandlers.stream().filter(h -> {
-            if (h.getTanks() == 0) return false;
+            if (h.size() == 0) return false;
             if (h instanceof ICapabilityTrait cap) return cap.canCapOutput();
             return true;
         }).toList();
         this.useDefaultToolHandlers = useDefaultToolHandlers;
     }
 
-    public AutoOutputTrait(List<IItemHandler> itemHandlers, List<IFluidHandler> fluidHandlers) {
+    public AutoOutputTrait(List<ResourceHandler<ItemResource>> itemHandlers, List<ResourceHandler<FluidResource>> fluidHandlers) {
         this(itemHandlers, fluidHandlers, true);
     }
 
-    public static AutoOutputTrait ofItems(IItemHandler... itemHandlers) {
+    public static AutoOutputTrait ofItems(ResourceHandler<ItemResource>... itemHandlers) {
         return new AutoOutputTrait(Arrays.asList(itemHandlers), List.of());
     }
 
-    public static AutoOutputTrait ofFluids(IFluidHandler... fluidHandlers) {
+    public static AutoOutputTrait ofFluids(ResourceHandler<FluidResource>... fluidHandlers) {
         return new AutoOutputTrait(List.of(), Arrays.asList(fluidHandlers));
     }
 
@@ -300,10 +301,10 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
     }
 
     // the neighbours on the output sides, kept between output cycles
-    private @Nullable CachedCapability<?, IItemHandler> itemTarget;
-    private @Nullable CachedCapability<?, IFluidHandler> fluidTarget;
+    private @Nullable CachedCapability<ResourceHandler<ItemResource>> itemTarget;
+    private @Nullable CachedCapability<ResourceHandler<FluidResource>> fluidTarget;
 
-    private @Nullable IItemHandler adjacentItems(Direction facing) {
+    private @Nullable ResourceHandler<ItemResource> adjacentItems(Direction facing) {
         var level = getLevel();
         var pos = getBlockPos();
         if (itemTarget == null || !itemTarget.matches(level, pos.relative(facing), facing.getOpposite())) {
@@ -312,7 +313,7 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
         return itemTarget.get();
     }
 
-    private @Nullable IFluidHandler adjacentFluids(Direction facing) {
+    private @Nullable ResourceHandler<FluidResource> adjacentFluids(Direction facing) {
         var level = getLevel();
         var pos = getBlockPos();
         if (fluidTarget == null || !fluidTarget.matches(level, pos.relative(facing), facing.getOpposite())) {
@@ -325,13 +326,13 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
         return !getMachine().isRemoved();
     }
 
-    private void exportFluidToNearby(IFluidHandler handler) {
+    private void exportFluidToNearby(ResourceHandler<FluidResource> handler) {
         var filter = getMachine().getFluidCapFilter(getFluidOutputDirection(), IO.OUT);
         var adj = adjacentFluids(getFluidOutputDirection());
         if (adj != null) GTTransferUtils.transferFluidsFiltered(handler, adj, filter);
     }
 
-    private void exportItemToNearby(IItemHandler handler) {
+    private void exportItemToNearby(ResourceHandler<ItemResource> handler) {
         var filter = getMachine().getItemCapFilter(getItemOutputDirection(), IO.OUT);
         var adj = adjacentItems(getItemOutputDirection());
         if (adj != null) GTTransferUtils.transferItemsFiltered(handler, adj, filter);

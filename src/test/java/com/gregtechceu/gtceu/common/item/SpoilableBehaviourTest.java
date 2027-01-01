@@ -35,7 +35,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 import com.tterrag.registrate.util.entry.ItemEntry;
 import org.jspecify.annotations.NonNull;
@@ -95,17 +95,16 @@ public class SpoilableBehaviourTest {
     @GameTest(template = "empty_5x5", batch = "spoilageTests")
     public static void itemSpoilsInChest(GameTestHelper helper) {
         helper.setBlock(1, 1, 1, Blocks.CHEST);
-        IItemHandlerModifiable itemHandler = SpoilUtils.getSpoilableItemHandler(helper.getLevel(),
-                helper.absolutePos(new BlockPos(1, 1, 1)), null);
+        var itemHandler = TestUtils.getItemHandler(helper, new BlockPos(1, 1, 1));
 
         var newStack = SPOILABLE_4.get().getDefaultInstance().copyWithCount(23);
         SpoilUtils.update(newStack, SpoilContext.EMPTY);
 
         helper.startSequence()
-                .thenExecute(() -> itemHandler.insertItem(0, newStack, false))
+                .thenExecute(() -> ItemUtil.insertItemReturnRemaining(itemHandler, 0, newStack, false, null))
                 .thenIdle(9)
                 .thenExecute(() -> {
-                    ItemStack stack = itemHandler.getStackInSlot(0);
+                    ItemStack stack = ItemUtil.getStack(itemHandler, 0);
                     helper.assertTrue(TestUtils.isItemStackEqual(
                             SPOILABLE_4.get().getDefaultInstance().copyWithCount(23),
                             stack), "item spoiled 1 tick earlier");
@@ -120,7 +119,7 @@ public class SpoilableBehaviourTest {
                 .thenIdle(15)
                 .thenExecute(() -> helper.assertTrue(TestUtils.isItemStackEqual(
                         SPOILABLE_5.get().getDefaultInstance().copyWithCount(23),
-                        TestUtils.getItemHandler(helper, new BlockPos(1, 1, 1)).getStackInSlot(0)),
+                        ItemUtil.getStack(itemHandler, 0)),
                         "item didn't spoil when should have"))
                 .thenSucceed();
     }
@@ -128,26 +127,21 @@ public class SpoilableBehaviourTest {
     @GameTest(template = "empty_5x5", batch = "spoilageTests")
     public static void itemSpoilsRecursively(GameTestHelper helper) {
         helper.setBlock(1, 1, 1, Blocks.CHEST);
-        IItemHandlerModifiable itemHandler = SpoilUtils.getSpoilableItemHandler(helper.getLevel(),
-                helper.absolutePos(new BlockPos(1, 1, 1)), null);
+        var itemHandler = TestUtils.getItemHandler(helper, new BlockPos(1, 1, 1));
 
         helper.startSequence()
                 .thenExecute(() -> {
                     ItemStack in = SPOILABLE_1.get().getDefaultInstance().copyWithCount(41);
                     SpoilUtils.update(in, SpoilContext.EMPTY);
-                    itemHandler.insertItem(0, in, false);
-
-                    SpoilUtils.update(in, new SpoilContext(
-                            helper.getLevel(),
-                            helper.absolutePos(new BlockPos(1, 1, 1)),
-                            itemHandler, 0));
+                    ItemUtil.insertItemReturnRemaining(itemHandler, 0, in, false, null);
+                    SpoilUtils.updateBlock(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1)));
                 })
                 .thenIdle(80)
                 .thenExecute(() -> helper.assertTrue(TestUtils.isItemStackEqual(
                         SPOILABLE_5.get().getDefaultInstance().copyWithCount(41),
-                        itemHandler.getStackInSlot(0)),
+                        ItemUtil.getStack(itemHandler, 0)),
                         "item didn't spoil recursively (expected spoilable 1 -> 2 -> ... -> 5), got " +
-                                itemHandler.getStackInSlot(0) + " instead"))
+                                ItemUtil.getStack(itemHandler, 0) + " instead"))
                 .thenSucceed();
     }
 
@@ -248,7 +242,8 @@ public class SpoilableBehaviourTest {
         helper.startSequence()
                 .thenExecute(() -> {
                     ItemStack input = new ItemStack(SPOILABLE_4.get());
-                    SpoilUtils.update(input, new SpoilContext(inputBus.getLevel(), inputBus.getBlockPos(), inputBus.getInventory(), 0));
+                    SpoilUtils.update(input, new SpoilContext(inputBus.getLevel(), inputBus.getBlockPos(), null,
+                            stack -> inputBus.getInventory().setStackInSlot(0, stack)));
                     Objects.requireNonNull(GTCapabilityHelper.getSpoilable(input)).setTicksUntilSpoiled(8);
                     inputBus.getInventory().setStackInSlot(0, input);
                 })
@@ -276,7 +271,8 @@ public class SpoilableBehaviourTest {
         helper.startSequence()
                 .thenExecute(() -> {
                     ItemStack input = new ItemStack(SPOILABLE_1.get());
-                    SpoilUtils.update(input, new SpoilContext(inputBus.getLevel(), inputBus.getBlockPos(), inputBus.getInventory(), 0));
+                    SpoilUtils.update(input, new SpoilContext(inputBus.getLevel(), inputBus.getBlockPos(), null,
+                            stack -> inputBus.getInventory().setStackInSlot(0, stack)));
                     Objects.requireNonNull(GTCapabilityHelper.getSpoilable(input)).setTicksUntilSpoiled(8);
                     inputBus.getInventory().setStackInSlot(0, input);
                 })

@@ -15,13 +15,14 @@ import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
+import com.gregtechceu.gtceu.api.transfer.item.ItemInventory;
 import com.gregtechceu.gtceu.common.machine.trait.EnvironmentalExplosionTrait;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -31,7 +32,6 @@ import org.jspecify.annotations.NullMarked;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
@@ -155,7 +155,7 @@ public class NotifiableEnergyContainer extends NotifiableRecipeHandlerTrait<Ener
     }
 
     // the neighbours this container outputs to, by side, kept between ticks
-    private final @Nullable CachedCapability<?, IEnergyContainer>[] neighbours = new CachedCapability[6];
+    private final @Nullable CachedCapability<IEnergyContainer>[] neighbours = new CachedCapability[6];
 
     private @Nullable IEnergyContainer adjacent(Direction side) {
         var level = getLevel();
@@ -193,9 +193,9 @@ public class NotifiableEnergyContainer extends NotifiableRecipeHandlerTrait<Ener
         }
     }
 
-    public boolean dischargeOrRechargeEnergyContainers(IItemHandlerModifiable itemHandler, int slotIndex,
+    public boolean dischargeOrRechargeEnergyContainers(ItemInventory itemHandler, int slotIndex,
                                                        boolean simulate) {
-        var stackInSlot = itemHandler.getStackInSlot(slotIndex).copy();
+        var stackInSlot = ItemUtil.getStack(itemHandler, slotIndex);
         if (stackInSlot.isEmpty()) { // no stack to charge/discharge
             return false;
         }

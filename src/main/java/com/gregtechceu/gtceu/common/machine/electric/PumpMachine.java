@@ -22,15 +22,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.wrappers.BucketPickupHandlerWrapper;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
@@ -52,7 +52,6 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
@@ -192,17 +191,9 @@ public class PumpMachine extends TieredEnergyMachine implements IMuiMachine {
 
             // If it's not a fluid of the right type, we stop
             if ((fluidState = state.getFluidState()).getFluidType() == fluidType &&
-                    state.getBlock() instanceof LiquidBlock liquidBlock) {
-                // Remember all the sources we find
-                boolean isSource = fluidState.isSource();
-                if (isSource) {
-                    var fluidHandler = new BucketPickupHandlerWrapper(null, liquidBlock, level, check);
-                    FluidStack drainStack = fluidHandler.drain(Integer.MAX_VALUE, FluidAction.SIMULATE);
-                    if (!drainStack.isEmpty()) {
-                        return new SearchResult(check, true);
-                    }
-                }
-                return new SearchResult(check, false);
+                    state.getBlock() instanceof LiquidBlock) {
+                // BucketPickup changes the world even when the surrounding transaction aborts.
+                return new SearchResult(check, fluidState.isSource() && fluidState.getType().getBucket() != Items.AIR);
             }
         }
 
@@ -438,21 +429,16 @@ public class PumpMachine extends TieredEnergyMachine implements IMuiMachine {
                 if (sourceState != null && pos.equals(sourceState.pos())) {
                     states.removeLast();
                     FluidState fluidState = sourceState.state().getFluidState();
-                    if (sourceState.state().getBlock() instanceof LiquidBlock liquidBlock && fluidState.isSource()) {
-                        var fluidHandler = new BucketPickupHandlerWrapper(null, liquidBlock, getLevel(), pos);
-                        FluidStack drainStack = fluidHandler.drain(Integer.MAX_VALUE, FluidAction.SIMULATE);
-                        if (!drainStack.isEmpty() &&
-                                cache.fillInternal(drainStack, FluidAction.SIMULATE) == drainStack.getAmount()) {
-                            cache.fillInternal(drainStack, FluidAction.EXECUTE);
-                            fluidHandler.drain(drainStack, FluidAction.EXECUTE);
-                            getLevel().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-                            pumped = true;
-                            pumps--;
-                        } else if (!drainStack.isEmpty()) {
-                            // In this case we just couldn't fill the internal tank, it's most likely full
-                            // So we add back to the pump path and return
+                    if (sourceState.state().getBlock() instanceof LiquidBlock && fluidState.isSource()) {
+                        var bucket = new FluidStack(fluidState.getType(), FluidType.BUCKET_VOLUME);
+                        if (cache.fillInternal(bucket, true) < bucket.getAmount()) {
                             pumpPath.add(pos);
                             return;
+                        }
+                        if (!FluidUtil.tryPickupFluid(cache.internalStorage(), null, getLevel(), pos,
+                                (TransactionContext) null).isEmpty()) {
+                            pumped = true;
+                            pumps--;
                         } else {
                             // drain stack is empty even though it's a fluid source, probably something went wrong
                             // ignore block for a while

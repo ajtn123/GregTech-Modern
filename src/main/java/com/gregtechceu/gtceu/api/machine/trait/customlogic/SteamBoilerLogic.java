@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.IRecipeCapabilityHolder;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.transfer.item.ItemInventory;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
@@ -18,9 +19,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.util.ItemStackMap;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
+import net.neoforged.neoforge.transfer.CombinedResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -77,11 +79,11 @@ public abstract class SteamBoilerLogic implements GTRecipeType.ICustomRecipeLogi
     @Override
     public @Nullable GTRecipe createCustomRecipe(@NonNull IRecipeCapabilityHolder holder) {
         var itemInputs = holder.getCapabilitiesFlat(IO.IN, ItemRecipeCapability.CAP).stream()
-                .filter(IItemHandlerModifiable.class::isInstance).map(IItemHandlerModifiable.class::cast)
-                .toArray(IItemHandlerModifiable[]::new);
-        var inputs = new CombinedInvWrapper(itemInputs);
-        for (int i = 0; i < inputs.getSlots(); ++i) {
-            ItemStack input = inputs.getStackInSlot(i);
+                .filter(ItemInventory.class::isInstance).map(ItemInventory.class::cast)
+                .toList();
+        var inputs = new CombinedResourceHandler<ItemResource>(itemInputs);
+        for (int i = 0; i < inputs.size(); ++i) {
+            ItemStack input = ItemUtil.getStack(inputs, i);
             GTRecipe cached = recipeCache.get(input);
             if (cached == emptyMarker.get()) {
                 continue;
@@ -89,7 +91,7 @@ public abstract class SteamBoilerLogic implements GTRecipeType.ICustomRecipeLogi
                 return cached;
             }
 
-            if (input.isEmpty() || FluidUtil.getFluidContained(input).isPresent()) {
+            if (input.isEmpty() || !FluidUtil.getFirstStackContained(input).isEmpty()) {
                 recipeCache.put(input, emptyMarker.get());
                 continue;
             }
@@ -109,7 +111,7 @@ public abstract class SteamBoilerLogic implements GTRecipeType.ICustomRecipeLogi
     public void buildRepresentativeRecipes() {
         for (Item item : BuiltInRegistries.ITEM) {
             ItemStack input = item.getDefaultInstance();
-            if (input.isEmpty() || FluidUtil.getFluidContained(input).isPresent()) {
+            if (input.isEmpty() || !FluidUtil.getFirstStackContained(input).isEmpty()) {
                 continue;
             }
             int burnTime = GTUtil.getItemBurnTime(input);

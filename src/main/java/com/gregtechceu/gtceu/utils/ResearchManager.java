@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeSerializer;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
+import com.gregtechceu.gtceu.api.transfer.item.ItemInventory;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
@@ -27,8 +28,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipProvider;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
+import net.neoforged.neoforge.transfer.CombinedResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -167,16 +169,16 @@ public final class ResearchManager {
         @Override
         public @Nullable GTRecipe createCustomRecipe(IRecipeCapabilityHolder holder) {
             var itemInputs = holder.getCapabilitiesFlat(IO.IN, ItemRecipeCapability.CAP).stream()
-                    .filter(IItemHandlerModifiable.class::isInstance)
-                    .map(IItemHandlerModifiable.class::cast)
-                    .toArray(IItemHandlerModifiable[]::new);
-            var inputs = new CombinedInvWrapper(itemInputs);
-            if (inputs.getSlots() > 1) {
+                    .filter(ItemInventory.class::isInstance)
+                    .map(ItemInventory.class::cast)
+                    .toList();
+            var inputs = new CombinedResourceHandler<ItemResource>(itemInputs);
+            if (inputs.size() > 1) {
                 // try the data recipe both ways, prioritizing overwriting the first
-                GTRecipe recipe = createDataRecipe(inputs.getStackInSlot(0), inputs.getStackInSlot(1));
+                GTRecipe recipe = createDataRecipe(ItemUtil.getStack(inputs, 0), ItemUtil.getStack(inputs, 1));
                 if (recipe != null) return recipe;
 
-                return createDataRecipe(inputs.getStackInSlot(1), inputs.getStackInSlot(0));
+                return createDataRecipe(ItemUtil.getStack(inputs, 1), ItemUtil.getStack(inputs, 0));
             }
             return null;
         }

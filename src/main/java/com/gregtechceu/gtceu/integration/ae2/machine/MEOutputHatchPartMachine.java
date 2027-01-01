@@ -13,11 +13,13 @@ import com.gregtechceu.gtceu.integration.ae2.gui.AEStackDisplayWidget;
 import com.gregtechceu.gtceu.integration.ae2.gui.ScrollPreservingGrid;
 import com.gregtechceu.gtceu.integration.ae2.utils.KeyStorage;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
-import com.gregtechceu.gtceu.utils.GTMath;
 
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import appeng.api.config.Actionable;
 import appeng.api.stacks.AEFluidKey;
@@ -39,7 +41,6 @@ import org.jspecify.annotations.NullMarked;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ExtensionMethod(SizedIngredientExtensions.class)
@@ -166,6 +167,11 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
         }
 
         @Override
+        public ResourceHandler<FluidResource> internalStorage() {
+            return storage;
+        }
+
+        @Override
         public int getTanks() {
             return 128;
         }
@@ -207,7 +213,6 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
         public List<SizedFluidIngredient> handleRecipeInner(IO io, GTRecipe recipe, List<SizedFluidIngredient> left,
                                                             boolean simulate) {
             if (io != IO.OUT) return left;
-            FluidAction action = simulate ? FluidAction.SIMULATE : FluidAction.EXECUTE;
             for (var it = left.listIterator(); it.hasNext();) {
                 var ingredient = it.next();
                 if (ingredient.ingredient().hasNoFluids()) {
@@ -226,7 +231,7 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
                     continue;
                 }
                 FluidStack output = fluids[0];
-                int remainingAmount = ingredient.amount() - storage.fill(output, action);
+                int remainingAmount = ingredient.amount() - storage.fill(output.copyWithAmount(ingredient.amount()), simulate);
 
                 if (remainingAmount > 0) it.set(new SizedFluidIngredient(ingredient.ingredient(), remainingAmount));
                 else it.remove();
@@ -252,16 +257,8 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
-            var key = AEFluidKey.of(resource);
-            int amount = resource.getAmount();
-            int oldValue = GTMath.saturatedCast(internalBuffer.storage.getOrDefault(key, 0));
-            int changeValue = Math.min(Integer.MAX_VALUE - oldValue, amount);
-            if (changeValue > 0 && action.execute()) {
-                internalBuffer.storage.put(key, oldValue + changeValue);
-                internalBuffer.onChanged();
-            }
-            return changeValue;
+        public int insert(int index, FluidResource resource, int amount, TransactionContext tx) {
+            return internalBuffer.insert(AEFluidKey.of(resource.toStack(1)), amount, Integer.MAX_VALUE, tx);
         }
 
         @Override

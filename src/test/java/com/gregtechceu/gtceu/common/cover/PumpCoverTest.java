@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.cover;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.transfer.resource.StackTransfer;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.machine.storage.BufferMachine;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.neoforged.testframework.annotation.ForEachTest;
 import net.neoforged.testframework.annotation.TestHolder;
 import net.neoforged.testframework.gametest.EmptyTemplate;
@@ -42,7 +44,7 @@ public class PumpCoverTest {
         setupCrates(helper);
         BufferMachine crate1 = (BufferMachine) TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0));
         BufferMachine crate2 = (BufferMachine) TestUtils.getBlockEntity(helper, new BlockPos(0, 2, 0));
-        crate1.getFluidHandlerCap(Direction.NORTH, false).setFluidInTank(0, new FluidStack(Fluids.WATER, 1000));
+        StackTransfer.fill(crate1.getFluidHandlerCap(Direction.NORTH, false), new FluidStack(Fluids.WATER, 1000), false);
         // LV Cover
         PumpCover cover = (PumpCover) TestUtils.placeCover(helper, crate2, GTItems.ELECTRIC_PUMP_LV.asStack(),
                 Direction.DOWN);
@@ -50,7 +52,7 @@ public class PumpCoverTest {
 
         helper.succeedWhen(() -> helper.assertTrue(
                 TestUtils.isFluidStackEqual(
-                        crate2.getFluidHandlerCap(Direction.NORTH, false).getFluidInTank(0),
+                        FluidUtil.getStack(crate2.getFluidHandlerCap(Direction.NORTH, false), 0),
                         new FluidStack(Fluids.WATER, 1000)),
                 "Pump transferred didn't transfer fluid"));
         TestUtils.succeedAfterTest(helper);
@@ -65,7 +67,7 @@ public class PumpCoverTest {
         setupCrates(helper);
         BufferMachine crate1 = (BufferMachine) TestUtils.getBlockEntity(helper, new BlockPos(0, 1, 0));
         BufferMachine crate2 = (BufferMachine) TestUtils.getBlockEntity(helper, new BlockPos(0, 2, 0));
-        crate1.getFluidHandlerCap(Direction.NORTH, false).setFluidInTank(0, new FluidStack(Fluids.WATER, 1000));
+        StackTransfer.fill(crate1.getFluidHandlerCap(Direction.NORTH, false), new FluidStack(Fluids.WATER, 1000), false);
         // LV Cover
         PumpCover cover = (PumpCover) TestUtils.placeCover(helper, crate2, GTItems.ELECTRIC_PUMP_LV.asStack(),
                 Direction.DOWN);
@@ -75,7 +77,7 @@ public class PumpCoverTest {
 
         helper.onEachTick(() -> helper.assertFalse(
                 TestUtils.isFluidStackEqual(
-                        crate2.getFluidHandlerCap(Direction.NORTH, false).getFluidInTank(0),
+                        FluidUtil.getStack(crate2.getFluidHandlerCap(Direction.NORTH, false), 0),
                         new FluidStack(Fluids.WATER, 1000)),
                 "Pump transferred when it shouldn't have"));
         TestUtils.succeedAfterTest(helper);

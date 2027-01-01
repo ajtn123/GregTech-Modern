@@ -10,9 +10,8 @@ import com.gregtechceu.gtceu.api.machine.ConditionalSubscriptionHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
-import com.gregtechceu.gtceu.api.transfer.fluid.FluidHandlerDelegate;
-import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
-import com.gregtechceu.gtceu.api.transfer.fluid.ModifiableFluidHandlerWrapper;
+import com.gregtechceu.gtceu.api.transfer.fluid.FluidInventory;
+import com.gregtechceu.gtceu.api.transfer.resource.FilteredHandler;
 import com.gregtechceu.gtceu.common.cover.data.BucketMode;
 import com.gregtechceu.gtceu.common.cover.data.ManualIOMode;
 import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
@@ -28,7 +27,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.SidedPosGuiData;
@@ -46,7 +46,6 @@ import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
@@ -111,11 +110,11 @@ public class PumpCover extends CoverBehavior implements IIOCover, IMuiCover, ICo
         return isWorkingEnabled() && getAdjacentFluidHandler() != null;
     }
 
-    protected @Nullable IFluidHandlerModifiable getOwnFluidHandler() {
+    protected @Nullable ResourceHandler<FluidResource> getOwnFluidHandler() {
         return coverHolder.getFluidHandlerCap(attachedSide, false);
     }
 
-    protected @Nullable IFluidHandler getAdjacentFluidHandler() {
+    protected @Nullable ResourceHandler<FluidResource> getAdjacentFluidHandler() {
         return GTTransferUtils.getAdjacentFluidHandler(coverHolder.getLevel(), coverHolder.getBlockPos(), attachedSide)
                 .orElse(null);
     }
@@ -197,26 +196,24 @@ public class PumpCover extends CoverBehavior implements IIOCover, IMuiCover, ICo
 
     private int doTransferFluids(int platformTransferLimit) {
         var adjacent = getAdjacentFluidHandler();
-        var adjacentModifiable = adjacent instanceof IFluidHandlerModifiable modifiable ? modifiable :
-                new ModifiableFluidHandlerWrapper(adjacent);
         var ownFluidHandler = getOwnFluidHandler();
 
         if (adjacent != null && ownFluidHandler != null) {
             return switch (io) {
-                case IN -> doTransferFluidsInternal(adjacentModifiable, ownFluidHandler, platformTransferLimit);
-                case OUT -> doTransferFluidsInternal(ownFluidHandler, adjacentModifiable, platformTransferLimit);
+                case IN -> doTransferFluidsInternal(adjacent, ownFluidHandler, platformTransferLimit);
+                case OUT -> doTransferFluidsInternal(ownFluidHandler, adjacent, platformTransferLimit);
                 default -> 0;
             };
         }
         return 0;
     }
 
-    protected int doTransferFluidsInternal(IFluidHandlerModifiable source, IFluidHandlerModifiable destination,
+    protected int doTransferFluidsInternal(ResourceHandler<FluidResource> source, ResourceHandler<FluidResource> destination,
                                            int platformTransferLimit) {
         return transferAny(source, destination, platformTransferLimit);
     }
 
-    protected int transferAny(IFluidHandlerModifiable source, IFluidHandlerModifiable destination,
+    protected int transferAny(ResourceHandler<FluidResource> source, ResourceHandler<FluidResource> destination,
                               int platformTransferLimit) {
         return GTTransferUtils.transferFluidsFiltered(source, destination, filterHandler.getFilter(),
                 platformTransferLimit);
@@ -227,26 +224,27 @@ public class PumpCover extends CoverBehavior implements IIOCover, IMuiCover, ICo
         EXTRACT
     }
 
-    protected Object2LongMap<FluidStack> enumerateDistinctFluids(IFluidHandlerModifiable fluidHandler,
+    protected Object2LongMap<FluidResource> enumerateDistinctFluids(ResourceHandler<FluidResource> fluidHandler,
                                                                  TransferDirection direction) {
         // Long map because we could have multiple tanks of the same fluid summing up to > Integer.MAX_VALUE
-        var summedFluids = new Object2LongOpenHashMap<FluidStack>();
-        for (int tank = 0; tank < fluidHandler.getTanks(); tank++) {
+        var summedFluids = new Object2LongOpenHashMap<FluidResource>();
+        for (int tank = 0; tank < fluidHandler.size(); tank++) {
             if (!canTransfer(fluidHandler, direction, tank)) continue;
 
-            FluidStack fluidStack = fluidHandler.getFluidInTank(tank);
+            var fluidStack = fluidHandler.getResource(tank);
             if (fluidStack.isEmpty()) continue;
 
-            summedFluids.addTo(fluidStack, fluidStack.getAmount());
+            summedFluids.addTo(fluidStack, fluidHandler.getAmountAsLong(tank));
         }
 
         return summedFluids;
     }
 
-    private static boolean canTransfer(IFluidHandlerModifiable fluidHandler, TransferDirection direction, int tank) {
+    private static boolean canTransfer(ResourceHandler<FluidResource> fluidHandler, TransferDirection direction, int tank) {
+        if (!(fluidHandler instanceof FluidInventory port)) return true;
         return switch (direction) {
-            case INSERT -> fluidHandler.supportsFill(tank);
-            case EXTRACT -> fluidHandler.supportsDrain(tank);
+            case INSERT -> port.supportsFill(tank);
+            case EXTRACT -> port.supportsDrain(tank);
         };
     }
 
@@ -289,57 +287,28 @@ public class PumpCover extends CoverBehavior implements IIOCover, IMuiCover, ICo
     // *** CAPABILITY OVERRIDE ***//
     /////////////////////////////////////
 
-    private @Nullable CoverableFluidHandlerWrapper fluidHandlerWrapper;
+    private @Nullable FilteredHandler<FluidResource> fluidHandlerWrapper;
 
     @Nullable
     @Override
-    public IFluidHandlerModifiable getFluidHandlerCap(@Nullable IFluidHandlerModifiable defaultValue) {
+    public ResourceHandler<FluidResource> getFluidHandlerCap(@Nullable ResourceHandler<FluidResource> defaultValue) {
         if (defaultValue == null) {
             return null;
         }
-        if (fluidHandlerWrapper == null || fluidHandlerWrapper.delegate != defaultValue) {
-            this.fluidHandlerWrapper = new CoverableFluidHandlerWrapper(defaultValue);
+        if (fluidHandlerWrapper == null || fluidHandlerWrapper.getDelegate() != defaultValue) {
+            this.fluidHandlerWrapper = new FilteredHandler<>(defaultValue,
+                    (resource, amount) -> allows(IO.OUT, resource.toStack(amount)),
+                    (resource, amount) -> allows(IO.IN, resource.toStack(amount)));
         }
         return fluidHandlerWrapper;
     }
 
-    private class CoverableFluidHandlerWrapper extends FluidHandlerDelegate {
-
-        public CoverableFluidHandlerWrapper(IFluidHandlerModifiable delegate) {
-            super(delegate);
+    private boolean allows(IO reverse, FluidStack stack) {
+        if (io == reverse) {
+            if (manualIOMode == ManualIOMode.DISABLED) return false;
+            if (manualIOMode == ManualIOMode.UNFILTERED) return true;
         }
-
-        @Override
-        public int fill(FluidStack resource, FluidAction action) {
-            if (io == IO.OUT) {
-                if (manualIOMode == ManualIOMode.DISABLED) {
-                    return 0;
-                }
-                if (manualIOMode == ManualIOMode.UNFILTERED) {
-                    return super.fill(resource, action);
-                }
-            }
-            if (!filterHandler.test(resource)) {
-                return 0;
-            }
-            return super.fill(resource, action);
-        }
-
-        @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            if (io == IO.IN) {
-                if (manualIOMode == ManualIOMode.DISABLED) {
-                    return FluidStack.EMPTY;
-                }
-                if (manualIOMode == ManualIOMode.UNFILTERED) {
-                    return super.drain(resource, action);
-                }
-            }
-            if (!filterHandler.test(resource)) {
-                return FluidStack.EMPTY;
-            }
-            return super.drain(resource, action);
-        }
+        return filterHandler.test(stack);
     }
 
     @Override

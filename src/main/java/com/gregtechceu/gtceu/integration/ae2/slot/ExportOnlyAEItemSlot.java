@@ -1,15 +1,16 @@
 package com.gregtechceu.gtceu.integration.ae2.slot;
 
+import com.gregtechceu.gtceu.api.transfer.item.ItemInventory;
 import com.gregtechceu.gtceu.integration.ae2.utils.AEUtil;
 
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
 import org.jetbrains.annotations.Nullable;
 
-public class ExportOnlyAEItemSlot extends ExportOnlyAESlot implements IItemHandlerModifiable {
+public class ExportOnlyAEItemSlot extends ExportOnlyAESlot implements ItemInventory {
 
     public ExportOnlyAEItemSlot() {
         super();
@@ -43,54 +44,48 @@ public class ExportOnlyAEItemSlot extends ExportOnlyAESlot implements IItemHandl
     }
 
     @Override
-    public int getSlots() {
+    public ItemStack getStackInSlot(int slot) {
+        return slot == 0 && stock != null ? AEUtil.toItemStack(stock) : ItemStack.EMPTY;
+    }
+
+    @Override
+    public int size() {
         return 1;
     }
 
     @Override
-    public void setStackInSlot(int slot, ItemStack stack) {
-        // NO-OP
+    public ItemResource getResource(int index) {
+        return ItemResource.of(getStackInSlot(0));
     }
 
     @Override
-    public ItemStack getStackInSlot(int slot) {
-        if (slot == 0 && this.stock != null) {
-            return AEUtil.toItemStack(stock);
-        }
-        return ItemStack.EMPTY;
+    public long getAmountAsLong(int index) {
+        return stock == null ? 0 : stock.amount();
     }
 
     @Override
-    public int getSlotLimit(int slot) {
+    public long getCapacityAsLong(int index, ItemResource resource) {
         return Integer.MAX_VALUE;
     }
 
     @Override
-    public boolean isItemValid(int slot, ItemStack stack) {
+    public void set(int index, ItemResource resource, int amount) {
+        // Only ME configuration and network synchronisation can replace the stock.
+    }
+
+    @Override
+    public boolean isValid(int index, ItemResource resource) {
         return false;
     }
 
     @Override
-    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        return stack;
+    public int insert(int index, ItemResource resource, int amount, TransactionContext tx) {
+        return 0;
     }
 
     @Override
-    public ItemStack extractItem(int slot, int amount, boolean simulate) {
-        if (slot == 0 && this.stock != null) {
-            int extracted = (int) Math.min(this.stock.amount(), amount);
-            if (!(this.stock.what() instanceof AEItemKey itemKey)) return ItemStack.EMPTY;
-            ItemStack result = itemKey.toStack(extracted);
-            if (!simulate) {
-                this.stock = ExportOnlyAESlot.copy(this.stock, this.stock.amount() - extracted);
-                if (this.stock.amount() == 0) {
-                    this.stock = null;
-                }
-            }
-            onContentsChanged();
-            return result;
-        }
-        return ItemStack.EMPTY;
+    public int extract(int index, ItemResource resource, int amount, TransactionContext tx) {
+        return index == 0 && resource.matches(getStackInSlot(0)) ? extractStored(amount, tx) : 0;
     }
 
     public void onContentsChanged() {

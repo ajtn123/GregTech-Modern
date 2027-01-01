@@ -3,11 +3,12 @@ package com.gregtechceu.gtceu.common.item;
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.item.datacomponents.LargeItemContent;
+import com.gregtechceu.gtceu.api.transfer.resource.StackTransfer;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
+import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -40,18 +41,18 @@ public class QuantumChestMachineItem extends SuperStorageMachineItem {
         }
         // Only a single container, so a stack of containers cannot duplicate its contents
         if (source.getCount() != 1) return source;
-        for (int slot = 0; slot < container.getSlots(); slot++) {
-            var preview = container.extractItem(slot, Integer.MAX_VALUE, true);
+        for (int slot = 0; slot < container.size(); slot++) {
+            var preview = StackTransfer.extractItem(container, slot, Integer.MAX_VALUE, true);
             if (preview.isEmpty()) continue;
             int fits = fits(stack, preview);
             if (fits == 0) continue;
-            var extracted = container.extractItem(slot, fits, false);
+            var extracted = StackTransfer.extractItem(container, slot, fits, false);
             int stored = fits(stack, extracted);
             store(stack, stored);
             extracted.shrink(stored);
             if (!extracted.isEmpty()) {
-                ItemHandlerHelper.giveItemToPlayer(player,
-                        ItemHandlerHelper.insertItemStacked(container, extracted, false));
+                player.getInventory().placeItemBackInInventory(
+                        GTTransferUtils.insertItem(container, extracted, false));
             }
         }
         return source;

@@ -6,6 +6,9 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.neoforged.neoforge.transfer.transaction.RootCommitJournal;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import appeng.api.config.Actionable;
 import appeng.api.networking.security.IActionSource;
@@ -60,6 +63,33 @@ public class KeyStorage implements INBTSerializable<ListTag>,
         if (changed) {
             onChanged();
         }
+    }
+
+    private final RootCommitJournal changed = new RootCommitJournal(this::onChanged);
+
+    /** Journal only the inserted amount. NeoForge can revert separate entries in insertion order,
+     * so restoring an absolute balance would put a rolled-back earlier insert back into the buffer. */
+    public int insert(AEKey key, int amount, long limit, TransactionContext tx) {
+        if (amount <= 0) return 0;
+        long previous = storage.getLong(key);
+        int inserted = (int) Math.min(amount, Math.max(0L, limit - previous));
+        if (inserted == 0) return 0;
+        new SnapshotJournal<Integer>() {
+            @Override
+            protected Integer createSnapshot() {
+                return inserted;
+            }
+
+            @Override
+            protected void revertToSnapshot(Integer delta) {
+                long remaining = storage.getLong(key) - delta;
+                if (remaining == 0L) storage.removeLong(key);
+                else storage.put(key, remaining);
+            }
+        }.updateSnapshots(tx);
+        changed.updateSnapshots(tx);
+        storage.put(key, previous + inserted);
+        return inserted;
     }
 
     public void onChanged() {

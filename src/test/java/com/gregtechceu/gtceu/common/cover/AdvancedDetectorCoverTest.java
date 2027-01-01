@@ -22,6 +22,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.testframework.annotation.TestHolder;
 
 import org.apache.commons.lang3.mutable.MutableInt;
@@ -93,8 +94,8 @@ public class AdvancedDetectorCoverTest {
             // Actually pull in the value at the time, since offset might change the amount
             var handler = machine.getFluidHandlerCap(null, false);
             long storedFluid = 0;
-            for (int tank = 0; tank < handler.getTanks(); tank++) {
-                storedFluid += handler.getFluidInTank(tank).getAmount();
+            for (int tank = 0; tank < handler.size(); tank++) {
+                storedFluid += handler.getAmountAsLong(tank);
             }
             expected.setValue(RedstoneUtil.computeRedstoneBetweenValues(storedFluid,
                     cover.getMaxValue(), cover.getMinValue(), cover.isInverted()));
@@ -144,7 +145,9 @@ public class AdvancedDetectorCoverTest {
     public static void testAdvancedItemDetectorCoverAboveThreshold(GameTestHelper helper) {
         helper.pullLever(new BlockPos(2, 2, 2));
         MetaMachine machine = ((MetaMachine) TestUtils.getBlockEntity(helper, new BlockPos(1, 2, 1)));
-        machine.getItemHandlerCap(null, false).setStackInSlot(0, new ItemStack(Items.DIRT, 5));
+        var input = machine.getItemHandlerCap(null, false);
+        var remaining = ItemUtil.insertItemReturnRemaining(input, 0, new ItemStack(Items.DIRT, 5), false, null);
+        helper.assertTrue(remaining.isEmpty(), "Could not load the detector's inventory");
         AdvancedItemDetectorCover cover = (AdvancedItemDetectorCover) TestUtils.placeCover(helper, machine,
                 GTItems.COVER_ITEM_DETECTOR_ADVANCED.asStack(), Direction.WEST);
         cover.setMinValue(1);

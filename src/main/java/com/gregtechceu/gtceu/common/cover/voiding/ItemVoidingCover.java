@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
+import com.gregtechceu.gtceu.api.transfer.resource.StackTransfer;
 import com.gregtechceu.gtceu.common.cover.ConveyorCover;
 import com.gregtechceu.gtceu.common.data.item.GTItemAbilities;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
@@ -18,7 +19,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import brachy.modularui.drawable.UITexture;
 import brachy.modularui.factory.SidedPosGuiData;
@@ -29,7 +31,6 @@ import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.Set;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
@@ -60,22 +61,22 @@ public class ItemVoidingCover extends ConveyorCover implements IControllable {
     }
 
     protected void doVoidItems() {
-        IItemHandler handler = getOwnItemHandler();
+        ResourceHandler<ItemResource> handler = getOwnItemHandler();
         if (handler == null) {
             return;
         }
         voidAny(handler);
     }
 
-    void voidAny(IItemHandler handler) {
+    void voidAny(ResourceHandler<ItemResource> handler) {
         Filter<ItemStack> filter = filterHandler.getFilter();
 
-        for (int slot = 0; slot < handler.getSlots(); slot++) {
-            ItemStack sourceStack = handler.extractItem(slot, Integer.MAX_VALUE, true);
+        for (int slot = 0; slot < handler.size(); slot++) {
+            ItemStack sourceStack = StackTransfer.extractItem(handler, slot, Integer.MAX_VALUE, true);
             if (sourceStack.isEmpty() || !filter.test(sourceStack)) {
                 continue;
             }
-            handler.extractItem(slot, Integer.MAX_VALUE, false);
+            StackTransfer.extractItem(handler, slot, Integer.MAX_VALUE, false);
         }
     }
 

@@ -1,38 +1,48 @@
 package com.gregtechceu.gtceu.common.fluid.potion;
 
-import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
+import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStackSimple;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.neoforged.neoforge.transfer.ItemAccessResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
-import org.jetbrains.annotations.NotNull;
+/** Both sides of the one-bottle exchange use the same item access and participate in its transaction. */
+public final class PotionItemFluidHandler extends ItemAccessResourceHandler<FluidResource> {
 
-public class PotionItemFluidHandler extends FluidHandlerItemStackSimple.SwapEmpty {
-
-    public PotionItemFluidHandler(ItemStack container) {
-        // the item component is never actually used, so we don't give it anything.
-        super(GTDataComponents.FLUID_CONTENT, container,
-                new ItemStack(Items.GLASS_BOTTLE), PotionFluidHelper.BOTTLE_AMOUNT);
-    }
-
-    public PotionItemFluidHandler(ItemStack container, Void ignored) {
-        this(container);
+    public PotionItemFluidHandler(ItemAccess access) {
+        super(access, 1);
     }
 
     @Override
-    protected void setContainerToEmpty() {
-        container = emptyContainer;
+    protected FluidResource getResourceFrom(ItemResource bottle, int index) {
+        if (bottle.isEmpty() || bottle.is(Items.GLASS_BOTTLE)) return FluidResource.EMPTY;
+        return FluidResource.of(PotionFluidHelper.getFluidFromPotionItem(bottle.toStack(), PotionFluidHelper.BOTTLE_AMOUNT));
     }
 
     @Override
-    protected void setFluid(@NotNull FluidStack fluid) {
-        // no-op
+    protected int getAmountFrom(ItemResource bottle, int index) {
+        return getResourceFrom(bottle, index).isEmpty() ? 0 : PotionFluidHelper.BOTTLE_AMOUNT;
     }
 
     @Override
-    public @NotNull FluidStack getFluid() {
-        return PotionFluidHelper.getFluidFromPotionItem(getContainer(), PotionFluidHelper.BOTTLE_AMOUNT);
+    protected int getCapacity(int index, FluidResource fluid) {
+        return PotionFluidHelper.BOTTLE_AMOUNT;
+    }
+
+    @Override
+    public boolean isValid(int index, FluidResource fluid) {
+        return fluid.isEmpty() || fluid.toStack(1).is(CustomTags.POTION_FLUIDS);
+    }
+
+    @Override
+    protected ItemResource update(ItemResource bottle, int index, FluidResource fluid, int amount) {
+        if (amount == 0) return ItemResource.of(Items.GLASS_BOTTLE);
+        if (amount != PotionFluidHelper.BOTTLE_AMOUNT || !bottle.is(Items.GLASS_BOTTLE)) return ItemResource.EMPTY;
+        return ItemResource.of(Items.POTION).with(DataComponents.POTION_CONTENTS,
+                fluid.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY));
     }
 }

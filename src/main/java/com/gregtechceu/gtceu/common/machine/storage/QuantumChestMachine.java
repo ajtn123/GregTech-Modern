@@ -10,8 +10,9 @@ import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
-import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
+import com.gregtechceu.gtceu.api.transfer.item.ItemInventory;
+import com.gregtechceu.gtceu.api.transfer.resource.TransferJournal;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
@@ -19,7 +20,6 @@ import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.*;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
-import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.ChatFormatting;
@@ -35,7 +35,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.TransferPreconditions;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
@@ -140,7 +144,7 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
     //////////////////////////////////////
 
     @Override
-    public @Nullable IItemHandlerModifiable getItemHandlerCap(@Nullable Direction side, boolean useCoverCapability) {
+    public @Nullable ResourceHandler<ItemResource> getItemHandlerCap(@Nullable Direction side, boolean useCoverCapability) {
         if (side == getFrontFacing()) {
             return null;
         }
@@ -148,7 +152,7 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
     }
 
     @Override
-    public @Nullable IFluidHandlerModifiable getFluidHandlerCap(@Nullable Direction side, boolean useCoverCapability) {
+    public @Nullable ResourceHandler<FluidResource> getFluidHandlerCap(@Nullable Direction side, boolean useCoverCapability) {
         if (side == getFrontFacing()) {
             return null;
         }
@@ -378,68 +382,73 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
         return super.sideTips(player, pos, state, toolTypes, held, side);
     }
 
-    protected class ItemCache extends MachineTrait implements IItemHandlerModifiable {
+    protected class ItemCache extends MachineTrait implements ItemInventory {
 
         private final Predicate<ItemStack> filter = i -> !isLocked() ||
                 ItemStack.isSameItemSameComponents(i, getLockedItem());
 
-        public ItemCache() {
-            super();
-        }
+        private final TransferJournal<LargeItemContent> changes = new TransferJournal<>(
+                () -> new LargeItemContent(stored, storedAmount), snapshot -> {
+                    stored = snapshot.stored();
+                    storedAmount = snapshot.amount();
+                }, QuantumChestMachine.this::onItemChanged);
 
         @Override
-        public void setStackInSlot(int index, ItemStack stack) {
-            stored = stack.copyWithCount(1);
-            storedAmount = stack.getCount();
-            onItemChanged();
-        }
-
-        @Override
-        public ItemStack getStackInSlot(int slot) {
-            return stored.copyWithCount(GTMath.saturatedCast(storedAmount));
-        }
-
-        @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            long free = isVoiding ? Long.MAX_VALUE : maxAmount - storedAmount;
-            long canStore = 0;
-            if ((stored.isEmpty() || ItemStack.isSameItemSameComponents(stored, stack)) && filter.test(stack)) {
-                canStore = Math.min(stack.getCount(), free);
-            }
-            if (!simulate && canStore > 0) {
-                if (stored.isEmpty()) stored = stack.copyWithCount(1);
-                storedAmount = Math.min(maxAmount, storedAmount + canStore);
-                onItemChanged();
-            }
-            return stack.copyWithCount((int) (stack.getCount() - canStore));
-        }
-
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (stored.isEmpty()) return ItemStack.EMPTY;
-            long toExtract = Math.min(storedAmount, amount);
-            var copy = stored.copyWithCount((int) toExtract);
-            if (!simulate && toExtract > 0) {
-                storedAmount -= toExtract;
-                if (storedAmount == 0) stored = ItemStack.EMPTY;
-                onItemChanged();
-            }
-            return copy;
-        }
-
-        @Override
-        public int getSlotLimit(int slot) {
-            return GTMath.saturatedCast(maxAmount);
-        }
-
-        @Override
-        public int getSlots() {
+        public int size() {
             return 1;
         }
 
         @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            return filter.test(stack);
+        public ItemResource getResource(int index) {
+            return ItemResource.of(stored);
+        }
+
+        @Override
+        public long getAmountAsLong(int index) {
+            return storedAmount;
+        }
+
+        @Override
+        public long getCapacityAsLong(int index, ItemResource resource) {
+            return maxAmount;
+        }
+
+        @Override
+        public boolean isValid(int index, ItemResource resource) {
+            return resource.isEmpty() || filter.test(resource.toStack(1));
+        }
+
+        @Override
+        public void set(int index, ItemResource resource, int amount) {
+            stored = amount == 0 ? ItemStack.EMPTY : resource.toStack(1);
+            storedAmount = amount;
+            onItemChanged();
+        }
+
+        @Override
+        public int insert(int index, ItemResource resource, int amount, TransactionContext tx) {
+            TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+            if ((!stored.isEmpty() && !resource.matches(stored)) || !isValid(index, resource)) return 0;
+            int inserted = (int) Math.min(amount, Math.max(0L, maxAmount - storedAmount));
+            if (inserted > 0) {
+                changes.updateSnapshots(tx);
+                if (stored.isEmpty()) stored = resource.toStack(1);
+                storedAmount += inserted;
+            }
+            return isVoiding ? amount : inserted;
+        }
+
+        @Override
+        public int extract(int index, ItemResource resource, int amount, TransactionContext tx) {
+            TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+            if (!resource.matches(stored)) return 0;
+            int taken = (int) Math.min(storedAmount, amount);
+            if (taken > 0) {
+                changes.updateSnapshots(tx);
+                storedAmount -= taken;
+                if (storedAmount == 0) stored = ItemStack.EMPTY;
+            }
+            return taken;
         }
 
         public void exportToNearby(Direction... facings) {

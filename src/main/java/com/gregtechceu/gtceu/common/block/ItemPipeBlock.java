@@ -9,7 +9,6 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.ItemPipePrope
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.pipenet.IPipeNode;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
-import com.gregtechceu.gtceu.api.transfer.resource.ItemHandlerResourceHandler;
 import com.gregtechceu.gtceu.client.model.pipe.PipeModel;
 import com.gregtechceu.gtceu.common.blockentity.ItemPipeBlockEntity;
 import com.gregtechceu.gtceu.common.data.GTBlockEntities;
@@ -49,7 +48,7 @@ public class ItemPipeBlock extends MaterialPipeBlock<ItemPipeType, ItemPipePrope
                 if (side != null && itemPipeBlockEntity.isConnected(side)) {
                     itemPipeBlockEntity.ensureHandlersInitialized();
                     itemPipeBlockEntity.checkNetwork();
-                    return ItemHandlerResourceHandler.of(itemPipeBlockEntity.getHandler(side, true));
+                    return itemPipeBlockEntity.getHandler(side, true);
                 }
             }
             return null;

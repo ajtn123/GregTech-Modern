@@ -95,13 +95,19 @@ public abstract class CapabilityProviderItemModule<T> extends ItemModule {
 
     @SuppressWarnings("unchecked")
     protected @Nullable T createFromModules(ItemStack s) {
+        var module = findModule(s);
+        return module == null ? null :
+                ((CapabilityProviderItemModule<T>) module.getModule()).createCapabilityForStack(module, s);
+    }
+
+    protected @Nullable ModuleContext findModule(ItemStack s) {
         var modular = GTCapabilityHelper.getModularItem(s);
         if (modular == null) return null;
 
         for (ModuleContext module : modular.getAllModuleInstances()) {
             if (module.getModule() instanceof CapabilityProviderItemModule<?> providerItemModule &&
                     providerItemModule.getCapabilityKey().equals(getCapabilityKey())) {
-                return ((CapabilityProviderItemModule<T>) providerItemModule).createCapabilityForStack(module, s);
+                return module;
             }
         }
         return null;

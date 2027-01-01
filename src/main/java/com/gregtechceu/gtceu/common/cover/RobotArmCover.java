@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
+import com.gregtechceu.gtceu.api.transfer.resource.TransferJournal;
 import com.gregtechceu.gtceu.common.cover.data.TransferMode;
 import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
@@ -13,7 +14,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.UISettings;
@@ -27,7 +30,6 @@ import org.jspecify.annotations.NullMarked;
 
 import java.util.Iterator;
 import java.util.Map;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
@@ -55,7 +57,7 @@ public class RobotArmCover extends ConveyorCover {
     }
 
     @Override
-    protected int doTransferItems(IItemHandler itemHandler, IItemHandler myItemHandler, int maxTransferAmount) {
+    protected int doTransferItems(ResourceHandler<ItemResource> itemHandler, ResourceHandler<ItemResource> myItemHandler, int maxTransferAmount) {
         return switch (transferMode) {
             case TRANSFER_ANY -> moveInventoryItems(itemHandler, myItemHandler, maxTransferAmount);
             case TRANSFER_EXACT -> doTransferExact(itemHandler, myItemHandler, maxTransferAmount);
@@ -63,7 +65,7 @@ public class RobotArmCover extends ConveyorCover {
         };
     }
 
-    protected int doTransferExact(IItemHandler sourceInventory, IItemHandler targetInventory, int maxTransferAmount) {
+    protected int doTransferExact(ResourceHandler<ItemResource> sourceInventory, ResourceHandler<ItemResource> targetInventory, int maxTransferAmount) {
         Map<ItemStack, TypeItemInfo> sourceItemAmount = countInventoryItemsByType(sourceInventory);
 
         Iterator<ItemStack> iterator = sourceItemAmount.keySet().iterator();
@@ -101,7 +103,7 @@ public class RobotArmCover extends ConveyorCover {
         return Math.min(itemsTransferred, maxTransferAmount);
     }
 
-    protected int doKeepExact(IItemHandler sourceInventory, IItemHandler targetInventory, int maxTransferAmount) {
+    protected int doKeepExact(ResourceHandler<ItemResource> sourceInventory, ResourceHandler<ItemResource> targetInventory, int maxTransferAmount) {
         return GTTransferUtils.stockInventoryItems(sourceInventory, targetInventory, maxTransferAmount,
                 this::getFilteredItemAmount);
     }
@@ -120,12 +122,12 @@ public class RobotArmCover extends ConveyorCover {
         return itemsTransferBuffered;
     }
 
-    public void buffer(int amount) {
-        itemsTransferBuffered += amount;
-    }
+    private final TransferJournal<Integer> bufferJournal = new TransferJournal<>(this::getBuffer,
+            previous -> itemsTransferBuffered = previous, () -> {});
 
-    public void clearBuffer() {
-        itemsTransferBuffered = 0;
+    public void setBuffer(int amount, TransactionContext tx) {
+        bufferJournal.updateSnapshots(tx);
+        itemsTransferBuffered = amount;
     }
 
     //////////////////////////////////////

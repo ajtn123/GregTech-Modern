@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.integration.ae2.gui;
 
+import com.gregtechceu.gtceu.api.transfer.resource.FluidContainer;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEFluidList;
 import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEItemList;
@@ -9,7 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
 
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
@@ -310,7 +310,7 @@ public class AEConfigWidget extends Widget<AEConfigWidget>
         if (slot < 0) return;
 
         if (isFluid) {
-            FluidUtil.getFluidContained(ingredient).ifPresent(fluid -> {
+            FluidContainer.contained(ingredient).ifPresent(fluid -> {
                 if (!fluid.isEmpty()) {
                     var buf = SidedAccessHelper.makeRegistryByteBuf(Unpooled.buffer(0));
                     buf.writeVarInt(findTargetSlot());

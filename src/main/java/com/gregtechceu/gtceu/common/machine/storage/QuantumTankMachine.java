@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.machine.storage;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.item.datacomponents.LargeFluidContent;
@@ -11,14 +12,14 @@ import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
-import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
+import com.gregtechceu.gtceu.api.transfer.fluid.FluidInventory;
+import com.gregtechceu.gtceu.api.transfer.resource.TransferJournal;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
-import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.ChatFormatting;
@@ -31,10 +32,12 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.IFluidTank;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.TransferPreconditions;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
@@ -131,7 +134,7 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
     //////////////////////////////////////
 
     @Override
-    public @Nullable IItemHandlerModifiable getItemHandlerCap(@Nullable Direction side, boolean useCoverCapability) {
+    public @Nullable ResourceHandler<ItemResource> getItemHandlerCap(@Nullable Direction side, boolean useCoverCapability) {
         if (side == getFrontFacing()) {
             return null;
         }
@@ -139,7 +142,7 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
     }
 
     @Override
-    public @Nullable IFluidHandlerModifiable getFluidHandlerCap(@Nullable Direction side, boolean useCoverCapability) {
+    public @Nullable ResourceHandler<FluidResource> getFluidHandlerCap(@Nullable Direction side, boolean useCoverCapability) {
         if (side == getFrontFacing()) {
             return null;
         }
@@ -170,11 +173,11 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
             return super.onUseWithItem(context);
         }
         if (context.getClickedFace() == getFrontFacing() &&
-                FluidUtil.getFluidHandler(context.getItemInHand()).isPresent()) {
+                GTCapabilityHelper.getFluidHandlerItem(context.getItemInHand()) != null) {
             if (isRemote()) {
                 return InteractionResult.SUCCESS;
             }
-            if (FluidUtil.interactWithFluidHandler(context.getPlayer(), context.getHand(), cache)) {
+            if (FluidUtil.interactWithFluidHandler(context.getPlayer(), context.getHand(), getBlockPos(), cache, null)) {
                 return InteractionResult.CONSUME;
             }
             return InteractionResult.PASS;
@@ -234,7 +237,7 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
     private boolean onDrawerLeftClick(Player player, InteractionHand hand, @Nullable Direction direction) {
         var held = player.getItemInHand(hand);
         if (direction != getFrontFacing() || GTToolType.WRENCH.matchTags.stream().anyMatch(held::is) ||
-                FluidUtil.getFluidHandler(held).isEmpty() ||
+                GTCapabilityHelper.getFluidHandlerItem(held) == null ||
                 !StorageInteraction.isLookingAtDisplay(player, getBlockPos(), getFrontFacing())) {
             return false;
         }
@@ -312,7 +315,7 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
 
     protected IWidget createFluidSlot(PanelSyncManager syncManager) {
         syncManager.syncValue("fluid_slot",
-                SyncHandlers.fluidSlot(new FluidCacheTankWrapper(cache)).controlsAmount(false));
+                SyncHandlers.fluidSlot(cache).controlsAmount(false));
         return new FluidSlot().syncHandler("fluid_slot", 0).background(GTGuiTextures.FLUID_SLOT);
     }
 
@@ -322,67 +325,73 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
         return new FluidSlot().syncHandler("locked_fluid_slot", 0).background(GTGuiTextures.FLUID_SLOT);
     }
 
-    protected class FluidCache extends MachineTrait implements IFluidHandler {
+    protected class FluidCache extends MachineTrait implements FluidInventory {
 
         private final Predicate<FluidStack> filter = f -> !isLocked() ||
                 FluidStack.isSameFluidSameComponents(getLockedFluid(), f);
 
-        public FluidCache() {
-            super();
-        }
+        private final TransferJournal<LargeFluidContent> changes = new TransferJournal<>(
+                () -> new LargeFluidContent(stored, storedAmount), snapshot -> {
+                    stored = snapshot.stored();
+                    storedAmount = snapshot.amount();
+                }, QuantumTankMachine.this::onFluidChanged);
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
-            return stored.copyWithAmount(GTMath.saturatedCast(storedAmount));
-        }
-
-        @Override
-        public int fill(FluidStack resource, FluidAction action) {
-            long free = isVoiding ? Long.MAX_VALUE : maxAmount - storedAmount;
-            long canFill = 0;
-            if ((stored.isEmpty() || FluidStack.isSameFluidSameComponents(resource, stored)) && filter.test(resource)) {
-                canFill = Math.min(resource.getAmount(), free);
-            }
-            if (action.execute() && canFill > 0) {
-                if (stored.isEmpty()) stored = resource.copyWithAmount(FluidType.BUCKET_VOLUME);
-                storedAmount = Math.min(maxAmount, storedAmount + canFill);
-                onFluidChanged();
-            }
-            return (int) canFill;
-        }
-
-        @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            if (stored.isEmpty()) return FluidStack.EMPTY;
-            long toDrain = Math.min(storedAmount, maxDrain);
-            var copy = stored.copyWithAmount((int) toDrain);
-            if (action.execute() && toDrain > 0) {
-                storedAmount -= toDrain;
-                if (storedAmount == 0) stored = FluidStack.EMPTY;
-                onFluidChanged();
-            }
-            return copy.isEmpty() ? FluidStack.EMPTY : copy;
-        }
-
-        @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            if (!FluidStack.isSameFluidSameComponents(resource, stored)) return FluidStack.EMPTY;
-            return drain(resource.getAmount(), action);
-        }
-
-        @Override
-        public int getTankCapacity(int tank) {
-            return GTMath.saturatedCast(maxAmount);
-        }
-
-        @Override
-        public int getTanks() {
+        public int size() {
             return 1;
         }
 
         @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
-            return filter.test(stack);
+        public FluidResource getResource(int index) {
+            return FluidResource.of(stored);
+        }
+
+        @Override
+        public long getAmountAsLong(int index) {
+            return storedAmount;
+        }
+
+        @Override
+        public long getCapacityAsLong(int index, FluidResource resource) {
+            return maxAmount;
+        }
+
+        @Override
+        public boolean isValid(int index, FluidResource resource) {
+            return resource.isEmpty() || filter.test(resource.toStack(1));
+        }
+
+        @Override
+        public void set(int index, FluidResource resource, int amount) {
+            stored = amount == 0 ? FluidStack.EMPTY : resource.toStack(FluidType.BUCKET_VOLUME);
+            storedAmount = amount;
+            onFluidChanged();
+        }
+
+        @Override
+        public int insert(int index, FluidResource resource, int amount, TransactionContext tx) {
+            TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+            if ((!stored.isEmpty() && !resource.matches(stored)) || !isValid(index, resource)) return 0;
+            int inserted = (int) Math.min(amount, Math.max(0L, maxAmount - storedAmount));
+            if (inserted > 0) {
+                changes.updateSnapshots(tx);
+                if (stored.isEmpty()) stored = resource.toStack(FluidType.BUCKET_VOLUME);
+                storedAmount += inserted;
+            }
+            return isVoiding ? amount : inserted;
+        }
+
+        @Override
+        public int extract(int index, FluidResource resource, int amount, TransactionContext tx) {
+            TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+            if (!resource.matches(stored)) return 0;
+            int taken = (int) Math.min(storedAmount, amount);
+            if (taken > 0) {
+                changes.updateSnapshots(tx);
+                storedAmount -= taken;
+                if (storedAmount == 0) stored = FluidStack.EMPTY;
+            }
+            return taken;
         }
 
         public void exportToNearby(Direction... facings) {
@@ -394,50 +403,6 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
                 GTTransferUtils.getAdjacentFluidHandler(level, pos, facing)
                         .ifPresent(adj -> GTTransferUtils.transferFluidsFiltered(this, adj, filter));
             }
-        }
-    }
-
-    protected class FluidCacheTankWrapper implements IFluidTank {
-
-        private final FluidCache cache;
-
-        public FluidCacheTankWrapper(FluidCache cache) {
-            this.cache = cache;
-        }
-
-        @Override
-        public FluidStack getFluid() {
-            return cache.getFluidInTank(0);
-        }
-
-        @Override
-        public int getFluidAmount() {
-            return cache.getFluidInTank(0).getAmount();
-        }
-
-        @Override
-        public int getCapacity() {
-            return cache.getTankCapacity(0);
-        }
-
-        @Override
-        public boolean isFluidValid(FluidStack fluidStack) {
-            return cache.isFluidValid(0, fluidStack);
-        }
-
-        @Override
-        public int fill(FluidStack fluidStack, IFluidHandler.FluidAction fluidAction) {
-            return cache.fill(fluidStack, fluidAction);
-        }
-
-        @Override
-        public FluidStack drain(int i, IFluidHandler.FluidAction fluidAction) {
-            return cache.drain(i, fluidAction);
-        }
-
-        @Override
-        public FluidStack drain(FluidStack fluidStack, IFluidHandler.FluidAction fluidAction) {
-            return cache.drain(fluidStack, fluidAction);
         }
     }
 }

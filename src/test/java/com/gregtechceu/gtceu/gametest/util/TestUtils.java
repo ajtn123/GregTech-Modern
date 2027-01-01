@@ -52,7 +52,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import com.mojang.authlib.GameProfile;
 import org.jetbrains.annotations.Contract;
@@ -381,11 +382,11 @@ public class TestUtils {
         helper.runAtTickTime(timeout, helper::succeed);
     }
 
-    public static IItemHandler getItemHandler(GameTestHelper helper, BlockPos pos, Direction direction) {
+    public static ResourceHandler<ItemResource> getItemHandler(GameTestHelper helper, BlockPos pos, Direction direction) {
         return GTCapabilityHelper.getItemHandler(helper.getLevel(), helper.absolutePos(pos), direction);
     }
 
-    public static IItemHandler getItemHandler(GameTestHelper helper, BlockPos pos) {
+    public static ResourceHandler<ItemResource> getItemHandler(GameTestHelper helper, BlockPos pos) {
         return GTCapabilityHelper.getItemHandler(helper.getLevel(), helper.absolutePos(pos), null);
     }
 
@@ -495,12 +496,12 @@ public class TestUtils {
         helper.assertTrue(entity.isAlive(), "Entity " + entity + " should be alive");
     }
 
-    public static void insertItem(GameTestHelper helper, IItemHandler handler, ItemLike item, boolean shouldSucceed,
+    public static void insertItem(GameTestHelper helper, ResourceHandler<ItemResource> handler, ItemLike item, boolean shouldSucceed,
                                   String failureMessage) {
         insertItem(helper, handler, new ItemStack(item), shouldSucceed, failureMessage);
     }
 
-    public static void insertItem(GameTestHelper helper, IItemHandler handler, ItemStack stack, boolean shouldSucceed,
+    public static void insertItem(GameTestHelper helper, ResourceHandler<ItemResource> handler, ItemStack stack, boolean shouldSucceed,
                                   String failureMessage) {
         helper.assertTrue(GTTransferUtils.insertItem(handler, stack, false).isEmpty() == shouldSucceed, failureMessage);
     }

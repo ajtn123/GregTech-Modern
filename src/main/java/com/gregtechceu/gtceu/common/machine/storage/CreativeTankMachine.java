@@ -2,10 +2,12 @@ package com.gregtechceu.gtceu.common.machine.storage;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanel;
 import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
+import com.gregtechceu.gtceu.api.transfer.resource.FluidContainer;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
@@ -14,8 +16,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
@@ -81,23 +84,25 @@ public class CreativeTankMachine extends QuantumTankMachine {
     public InteractionResult onUseWithItem(ExtendedUseOnContext context) {
         var heldItem = context.getItemInHand();
         var player = context.getPlayer();
-        if (context.getClickedFace() == getFrontFacing() && FluidUtil.getFluidHandler(heldItem).isPresent()) {
+        if (context.getClickedFace() == getFrontFacing() && GTCapabilityHelper.getFluidHandlerItem(heldItem) != null) {
             if (isRemote()) {
                 return InteractionResult.SUCCESS;
             }
             // If no fluid set and held-item has fluid, set fluid
             if (stored.isEmpty()) {
-                return FluidUtil.getFluidContained(heldItem)
+                return FluidContainer.contained(heldItem)
                         .map(this::updateStored)
                         .orElse(InteractionResult.PASS);
             }
 
             // Need to make a fake source to fully fill held-item since our cache only allows mbPerTick extraction
             CustomFluidTank source = new CustomFluidTank(stored.copyWithAmount(Integer.MAX_VALUE));
-            ItemStack result = FluidUtil.tryFillContainer(heldItem, source, Integer.MAX_VALUE, player, true)
-                    .getResult();
+            var container = FluidContainer.open(heldItem);
+            if (container == null) return InteractionResult.PASS;
+            var moved = ResourceHandlerUtil.moveFirst(source, container.handler(), fluid -> true, Integer.MAX_VALUE, null);
+            ItemStack result = moved == null ? ItemStack.EMPTY : container.result();
             if (!result.isEmpty() && heldItem.getCount() > 1) {
-                ItemHandlerHelper.giveItemToPlayer(player, result);
+                player.getInventory().placeItemBackInInventory(result);
                 result = heldItem.copy();
                 result.shrink(1);
             }
@@ -106,7 +111,7 @@ public class CreativeTankMachine extends QuantumTankMachine {
                 player.setItemInHand(context.getHand(), result);
                 return InteractionResult.SUCCESS;
             } else {
-                return FluidUtil.getFluidContained(heldItem)
+                return FluidContainer.contained(heldItem)
                         .map(this::updateStored)
                         .orElse(InteractionResult.PASS);
             }
@@ -180,7 +185,7 @@ public class CreativeTankMachine extends QuantumTankMachine {
 
     @Override
     protected IWidget createFluidSlot(PanelSyncManager syncManager) {
-        FluidCacheTankWrapper fluidTank = new FluidCacheTankWrapper(((InfiniteCache) cache).getInternal());
+        var fluidTank = ((InfiniteCache) cache).getInternal();
         syncManager.syncValue("fluid_slot", SyncHandlers.fluidSlot(fluidTank)
                 .controlsAmount(false).phantom(true));
         return new FluidSlot().syncHandler("fluid_slot", 0).background(GTGuiTextures.FLUID_SLOT);
@@ -191,42 +196,28 @@ public class CreativeTankMachine extends QuantumTankMachine {
         @Getter
         private final FluidCache internal = new FluidCache();
 
-        public InfiniteCache() {
-            super();
+        @Override
+        public long getAmountAsLong(int index) {
+            return stored.isEmpty() ? 0 : 1000;
         }
 
         @Override
-        public FluidStack getFluidInTank(int tank) {
-            return stored;
+        public int insert(int index, FluidResource resource, int amount, TransactionContext tx) {
+            return !stored.isEmpty() && resource.matches(stored) ? amount : 0;
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
-            if (!stored.isEmpty() && FluidStack.isSameFluidSameComponents(stored, resource))
-                return resource.getAmount();
-            return 0;
+        public int extract(int index, FluidResource resource, int amount, TransactionContext tx) {
+            return !stored.isEmpty() && resource.matches(stored) ? Math.min(amount, mBPerCycle) : 0;
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
-            if (!stored.isEmpty()) return stored.copyWithAmount(mBPerCycle);
-            return FluidStack.EMPTY;
-        }
-
-        @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            if (!stored.isEmpty() && FluidStack.isSameFluidSameComponents(stored, resource))
-                return resource.copyWithAmount(mBPerCycle);
-            return FluidStack.EMPTY;
-        }
-
-        @Override
-        public boolean isFluidValid(int tank, FluidStack stack) {
+        public boolean isValid(int index, FluidResource resource) {
             return true;
         }
 
         @Override
-        public int getTankCapacity(int tank) {
+        public long getCapacityAsLong(int index, FluidResource resource) {
             return 1000;
         }
     }

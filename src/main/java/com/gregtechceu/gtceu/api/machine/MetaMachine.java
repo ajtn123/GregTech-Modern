@@ -35,7 +35,9 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.sync_system.managed.ManagedSyncBlockEntity;
-import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
+import com.gregtechceu.gtceu.api.transfer.fluid.FluidInventory;
+import com.gregtechceu.gtceu.api.transfer.item.ItemInventory;
+import com.gregtechceu.gtceu.api.transfer.resource.FilteredHandler;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.common.cover.FluidFilterCover;
 import com.gregtechceu.gtceu.common.cover.ItemFilterCover;
@@ -78,9 +80,10 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.extensions.IBlockExtension;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.model.data.ModelData;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import brachy.modularui.drawable.UITexture;
 import com.mojang.datafixers.util.Pair;
@@ -421,7 +424,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      * Gets the first trait (trait with the highest priority) with the specified class.<br>
      * Also includes traits that are a subtype of the specified class.<br>
      * Throws if no trait is present.
-     * 
+     *
      * @param type The trait class to get
      * @return The trait
      */
@@ -1105,11 +1108,11 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      *
      * @param side               The side
      * @param useCoverCapability Whether to return an item handler provided by an attached cover, if present.
-     * @return The {@link IItemHandlerModifiable} capability, or null.
+     * @return The {@link ResourceHandler} capability, or null.
      */
     @Nullable
-    public IItemHandlerModifiable getItemHandlerCap(@Nullable Direction side, boolean useCoverCapability) {
-        var list = getTraitHolder().getTraitsWithCapability(IItemHandlerModifiable.class, side);
+    public ResourceHandler<ItemResource> getItemHandlerCap(@Nullable Direction side, boolean useCoverCapability) {
+        var list = getTraitHolder().getTraitsWithCapability(ItemInventory.class, side);
 
         if (list.isEmpty()) return null;
 
@@ -1120,7 +1123,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
             io = IO.OUT;
         }
 
-        IOFilteredInvWrapper handlerList = new IOFilteredInvWrapper(list, io,
+        var handlerList = FilteredHandler.items(list, io,
                 getItemCapFilter(side, IO.IN), getItemCapFilter(side, IO.OUT));
         if (!useCoverCapability || side == null) {
             return handlerList;
@@ -1135,11 +1138,11 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      *
      * @param side               The side
      * @param useCoverCapability Whether to return a fluid handler provided by an attached cover, if present.
-     * @return The {@link IFluidHandlerModifiable} capability, or null.
+     * @return The {@link ResourceHandler} capability, or null.
      */
     @Nullable
-    public IFluidHandlerModifiable getFluidHandlerCap(@Nullable Direction side, boolean useCoverCapability) {
-        var list = getTraitHolder().getTraitsWithCapability(IFluidHandler.class, side);
+    public ResourceHandler<FluidResource> getFluidHandlerCap(@Nullable Direction side, boolean useCoverCapability) {
+        var list = getTraitHolder().getTraitsWithCapability(FluidInventory.class, side);
 
         if (list.isEmpty()) return null;
 
@@ -1150,7 +1153,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
             io = IO.OUT;
         }
 
-        IOFluidHandlerList handlerList = new IOFluidHandlerList(list, io, getFluidCapFilter(side, IO.IN),
+        var handlerList = FilteredHandler.fluids(list, io, getFluidCapFilter(side, IO.IN),
                 getFluidCapFilter(side, IO.OUT));
         if (!useCoverCapability || side == null) return handlerList;
 

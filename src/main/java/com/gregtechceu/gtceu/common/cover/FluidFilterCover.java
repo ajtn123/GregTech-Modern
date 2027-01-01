@@ -7,8 +7,7 @@ import com.gregtechceu.gtceu.api.cover.IMuiCover;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.cover.filter.Filters;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
-import com.gregtechceu.gtceu.api.transfer.fluid.FluidHandlerDelegate;
-import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
+import com.gregtechceu.gtceu.api.transfer.resource.FilteredHandler;
 import com.gregtechceu.gtceu.common.cover.data.FilterMode;
 import com.gregtechceu.gtceu.common.cover.data.ManualIOMode;
 import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
@@ -19,6 +18,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.UISettings;
@@ -41,7 +42,7 @@ public class FluidFilterCover extends CoverBehavior implements IMuiCover {
     @SaveField
     @Getter
     protected FilterMode filterMode = FilterMode.FILTER_INSERT;
-    private FilteredFluidHandlerWrapper fluidFilterWrapper;
+    private FilteredHandler<FluidResource> fluidFilterWrapper;
     @Setter
     @SaveField
     @Getter
@@ -70,13 +71,15 @@ public class FluidFilterCover extends CoverBehavior implements IMuiCover {
     }
 
     @Override
-    public @Nullable IFluidHandlerModifiable getFluidHandlerCap(@Nullable IFluidHandlerModifiable defaultValue) {
+    public @Nullable ResourceHandler<FluidResource> getFluidHandlerCap(@Nullable ResourceHandler<FluidResource> defaultValue) {
         if (defaultValue == null) {
             return null;
         }
 
-        if (fluidFilterWrapper == null || fluidFilterWrapper.delegate != defaultValue) {
-            this.fluidFilterWrapper = new FilteredFluidHandlerWrapper(defaultValue);
+        if (fluidFilterWrapper == null || fluidFilterWrapper.getDelegate() != defaultValue) {
+            this.fluidFilterWrapper = new FilteredHandler<>(defaultValue,
+                    (resource, amount) -> allows(FilterMode.FILTER_EXTRACT, resource.toStack(amount)),
+                    (resource, amount) -> allows(FilterMode.FILTER_INSERT, resource.toStack(amount)));
         }
 
         return fluidFilterWrapper;
@@ -100,43 +103,12 @@ public class FluidFilterCover extends CoverBehavior implements IMuiCover {
         GTMuiCoverUtil.addManualIORow(column, ioMode);
     }
 
-    private class FilteredFluidHandlerWrapper extends FluidHandlerDelegate {
-
-        public FilteredFluidHandlerWrapper(IFluidHandlerModifiable delegate) {
-            super(delegate);
+    private boolean allows(FilterMode reverse, FluidStack stack) {
+        if (filterMode == reverse) {
+            if (allowFlow == ManualIOMode.DISABLED) return false;
+            if (allowFlow == ManualIOMode.UNFILTERED) return true;
         }
-
-        @Override
-        public int fill(FluidStack resource, FluidAction action) {
-            if (filterMode == FilterMode.FILTER_EXTRACT) {
-                if (allowFlow == ManualIOMode.DISABLED) {
-                    return 0;
-                }
-                if (allowFlow == ManualIOMode.UNFILTERED) {
-                    return super.fill(resource, action);
-                }
-            }
-            if (!getFluidFilter().test(resource)) {
-                return 0;
-            }
-            return super.fill(resource, action);
-        }
-
-        @Override
-        public FluidStack drain(FluidStack resource, FluidAction action) {
-            if (filterMode == FilterMode.FILTER_INSERT) {
-                if (allowFlow == ManualIOMode.DISABLED) {
-                    return FluidStack.EMPTY;
-                }
-                if (allowFlow == ManualIOMode.UNFILTERED) {
-                    return super.drain(resource, action);
-                }
-            }
-            if (!getFluidFilter().test(resource)) {
-                return FluidStack.EMPTY;
-            }
-            return super.drain(resource, action);
-        }
+        return getFluidFilter().test(stack);
     }
 
     @Override

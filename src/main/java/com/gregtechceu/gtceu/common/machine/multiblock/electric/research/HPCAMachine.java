@@ -16,7 +16,8 @@ import com.gregtechceu.gtceu.api.sync_system.SyncDataHolder;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.sync_system.managed.ISyncManaged;
-import com.gregtechceu.gtceu.api.transfer.fluid.FluidHandlerList;
+import com.gregtechceu.gtceu.api.transfer.fluid.FluidInventory;
+import com.gregtechceu.gtceu.api.transfer.resource.StackTransfer;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.hpca.HPCAComponentPartMachine;
 import com.gregtechceu.gtceu.common.machine.trait.hpca.HPCAComponentTrait;
@@ -26,7 +27,6 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
-import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -39,7 +39,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.api.drawable.Text;
@@ -55,7 +54,6 @@ import org.jetbrains.annotations.VisibleForTesting;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.*;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.data.recipe.CustomTags.HPCA_COOLANTS;
@@ -70,7 +68,7 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
 
     private @Nullable MaintenanceHatchPartMachine maintenance;
     private IEnergyContainer energyContainer;
-    private @Nullable IFluidHandler coolantHandler;
+    private @Nullable List<FluidInventory> coolantHandler;
     @SaveField
     @SyncToClient
     private final HPCAGridHandler hpcaHandler;
@@ -98,7 +96,7 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
     public void formStructure(String substructureName) {
         super.formStructure(substructureName);
         List<IEnergyContainer> energyContainers = new ArrayList<>();
-        List<IFluidHandler> coolantContainers = new ArrayList<>();
+        List<FluidInventory> coolantContainers = new ArrayList<>();
         List<HPCAComponentTrait> componentTraits = new ArrayList<>();
         // Long2ObjectMap<IO> ioMap = getMultiblockState().getMatchContext().getOrCreate("ioMap",
         // Long2ObjectMaps::emptyMap);
@@ -118,13 +116,13 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
                         .map(IEnergyContainer.class::cast)
                         .forEach(energyContainers::add);
                 handlerList.getCapability(FluidRecipeCapability.CAP).stream()
-                        .filter(IFluidHandler.class::isInstance)
-                        .map(IFluidHandler.class::cast)
+                        .filter(FluidInventory.class::isInstance)
+                        .map(FluidInventory.class::cast)
                         .forEach(coolantContainers::add);
             }
         }
         this.energyContainer = new EnergyContainerList(energyContainers);
-        this.coolantHandler = new FluidHandlerList(coolantContainers);
+        this.coolantHandler = List.copyOf(coolantContainers);
         this.hpcaHandler.onStructureForm(componentTraits);
 
         scheduleForNextServerTick(this::updateTickSubscription);
@@ -460,7 +458,7 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
          *                            decreasing due to passive coolers. Used when the HPCA is running very hot.
          * @return The temperature change, can be positive or negative.
          */
-        public double calculateTemperatureChange(IFluidHandler coolantTank, boolean forceCoolWithActive) {
+        public double calculateTemperatureChange(List<FluidInventory> coolantTank, boolean forceCoolWithActive) {
             // calculate temperature increase
             int maxCWUt = Math.max(1, getMaxCWUt()); // avoids dividing by 0 and the behavior is no different
             int maxCoolingDemand = getMaxCoolingDemand();
@@ -492,8 +490,8 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
                 // try to fully utilize active coolers
                 int remainingCoolant = maxCoolantDrain;
                 for (var fluid : BuiltInRegistries.FLUID.getTagOrEmpty(HPCA_COOLANTS)) {
-                    FluidStack drained = GTTransferUtils.drainFluidAccountNotifiableList(coolantTank,
-                            new FluidStack(fluid, remainingCoolant), IFluidHandler.FluidAction.EXECUTE);
+                    FluidStack drained = StackTransfer.drainInputs(coolantTank,
+                            new FluidStack(fluid, remainingCoolant), false);
                     remainingCoolant -= drained.getAmount();
                     if (remainingCoolant <= 0) break;
                 }
@@ -512,8 +510,8 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
                 int coolantToDrain = Math.max(1, (int) (maxCoolantDrain * (temperatureToDecrease / maxActiveCooling)));
                 int remainingCoolant = coolantToDrain;
                 for (var fluid : BuiltInRegistries.FLUID.getTagOrEmpty(HPCA_COOLANTS)) {
-                    FluidStack drained = GTTransferUtils.drainFluidAccountNotifiableList(coolantTank,
-                            new FluidStack(fluid, remainingCoolant), IFluidHandler.FluidAction.EXECUTE);
+                    FluidStack drained = StackTransfer.drainInputs(coolantTank,
+                            new FluidStack(fluid, remainingCoolant), false);
                     remainingCoolant -= drained.getAmount();
                     if (remainingCoolant <= 0) break;
                 }

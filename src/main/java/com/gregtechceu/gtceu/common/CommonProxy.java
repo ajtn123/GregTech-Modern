@@ -45,7 +45,6 @@ import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.fluid.FluidTagMapIngre
 import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.item.*;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
-import com.gregtechceu.gtceu.api.transfer.resource.FluidItemResourceHandler;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.common.block.*;
 import com.gregtechceu.gtceu.common.data.*;
@@ -56,7 +55,6 @@ import com.gregtechceu.gtceu.common.data.materials.GTFoods;
 import com.gregtechceu.gtceu.common.data.worldgen.*;
 import com.gregtechceu.gtceu.common.data.worldgen.GTIndicatorGenerators;
 import com.gregtechceu.gtceu.common.data.worldgen.GTVeinGenerators;
-import com.gregtechceu.gtceu.common.fluid.potion.BottleItemFluidHandler;
 import com.gregtechceu.gtceu.common.fluid.potion.PotionItemFluidHandler;
 import com.gregtechceu.gtceu.common.item.DrumMachineItem;
 import com.gregtechceu.gtceu.common.item.GTBucketItem;
@@ -424,7 +422,7 @@ public class CommonProxy {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerItem(Capabilities.Fluid.ITEM,
-                (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess, BottleItemFluidHandler::new), Items.GLASS_BOTTLE);
+                (capStack, capAccess) -> new PotionItemFluidHandler(capAccess), Items.GLASS_BOTTLE);
 
         Stream<MachineEntry<MachineDefinition>> quantumTanks = Stream.of(GTMachines.SUPER_TANK, GTMachines.QUANTUM_TANK)
                 .flatMap(Arrays::stream);
@@ -437,7 +435,7 @@ public class CommonProxy {
             if (capacity == -1) {
                 return null;
             }
-            return FluidItemResourceHandler.of(capAccess, stack -> new QuantumFluidHandlerItemStack(stack, capacity));
+            return new QuantumFluidHandlerItemStack(capAccess, capacity);
         }, quantumTanks.filter(Objects::nonNull).map(MachineEntry::asItem).toArray(Item[]::new));
 
         for (Block block : BuiltInRegistries.BLOCK) {
@@ -480,7 +478,7 @@ public class CommonProxy {
                 event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> new BucketResourceHandler(capAccess), item);
             } else if (item instanceof PotionItem) {
                 event.registerItem(Capabilities.Fluid.ITEM,
-                        (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess, PotionItemFluidHandler::new), item);
+                        (capStack, capAccess) -> new PotionItemFluidHandler(capAccess), item);
             }
         }
     }

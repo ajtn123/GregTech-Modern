@@ -7,7 +7,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.ResourceHandler;
 
 /**
  * This is a capability! {@link Item} subclasses should not implement this directly!
@@ -15,7 +15,7 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
  * Spoilable items will, as the name implies, spoil (who could've thought).
  * Due to Minecraft's limitations, items will only start spoiling if:
  * <ul>
- * <li>It is in an {@link IItemHandlerModifiable}, which is exposed as a capability of a {@link Block} or
+ * <li>It is in an {@link ResourceHandler}, which is exposed as a capability of a {@link Block} or
  * {@link Entity}
  * <li>It is an output of a {@link GTRecipe}</li>
  * <li>It enters a player's inventory and gets ticked at least once</li>
@@ -51,7 +51,7 @@ public interface ISpoilableItem {
     /**
      * Checks if this stack is supposed to already be spoiled, and spoils it into the
      * {@link ISpoilableItem#getSpoilResult}
-     * 
+     *
      * @param startSpoiling whether to start spoiling this stack if it didn't start spoiling yet
      */
     void updateFreshness(SpoilContext spoilContext, boolean startSpoiling);
@@ -74,7 +74,7 @@ public interface ISpoilableItem {
      * Sets the amount of ticks left until the provided {@link ItemStack} spoils.
      * This modifies the provided stack's NBT data.
      * The provided value may be more than {@link ISpoilableItem#getSpoilTicks()}
-     * 
+     *
      * @see ISpoilableItem#getTicksUntilSpoiled()
      */
     void setTicksUntilSpoiled(long value);
@@ -130,7 +130,7 @@ public interface ISpoilableItem {
 
     /**
      * Sets the tick on which this item started spoiling, modifying its spoiling progress accordingly
-     * 
+     *
      * @param tick the value to set to
      */
     void setCreationTick(long tick);
@@ -153,6 +153,7 @@ public interface ISpoilableItem {
             boolean useThis = thisCreated != Long.MAX_VALUE;
             if (useThis) that.setCreationTick(thisCreated);
             else this.setCreationTick(thatCreated);
+            return;
         }
 
         if (thisCreated != thatCreated) {

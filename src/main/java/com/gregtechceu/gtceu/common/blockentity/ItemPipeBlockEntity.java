@@ -3,6 +3,8 @@ package com.gregtechceu.gtceu.common.blockentity;
 import com.gregtechceu.gtceu.api.blockentity.PipeBlockEntity;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.ItemPipeProperties;
+import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
+import com.gregtechceu.gtceu.api.transfer.resource.TransferJournal;
 import com.gregtechceu.gtceu.common.block.ItemPipeBlock;
 import com.gregtechceu.gtceu.common.pipelike.item.ItemNetHandler;
 import com.gregtechceu.gtceu.common.pipelike.item.ItemPipeNet;
@@ -18,8 +20,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import lombok.Getter;
@@ -41,10 +44,28 @@ public class ItemPipeBlockEntity extends PipeBlockEntity<ItemPipeType, ItemPipeP
     private ItemNetHandler defaultHandler;
     // the ItemNetHandler can only be created on the server so we have a empty placeholder for the client
     @Getter
-    private final IItemHandlerModifiable clientPlaceholderHandler = new ItemStackHandler(0);
+    private final ResourceHandler<ItemResource> clientPlaceholderHandler = new CustomItemStackHandler(0);
 
     private final Object2IntOpenHashMap<ItemRoutePath> transferredItems = new Object2IntOpenHashMap<>();
     private long timer = 0;
+
+    private record RoutingState(Object2IntOpenHashMap<ItemRoutePath> throughput,
+                                Object2IntOpenHashMap<FacingPos> roundRobin) {}
+
+    // Every face shares the same allowance. Aborted probes must also restore the next round-robin destination.
+    private final TransferJournal<RoutingState> routing = new TransferJournal<>(
+            () -> new RoutingState(transferredItems.clone(), transferredGlobalRoundRobin.clone()),
+            state -> {
+                transferredItems.clear();
+                transferredItems.putAll(state.throughput());
+                transferredGlobalRoundRobin.clear();
+                transferredGlobalRoundRobin.putAll(state.roundRobin());
+            }, () -> {});
+
+    public void trackTransfers(TransactionContext tx) {
+        updateTransferredState();
+        routing.updateSnapshots(tx);
+    }
 
     public ItemPipeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
         super(type, pos, blockState);
@@ -112,7 +133,7 @@ public class ItemPipeBlockEntity extends PipeBlockEntity<ItemPipeType, ItemPipeP
      * every time the transferred variable is accessed this method should be called
      * if 20 ticks passed since the last access it will reset it
      * this method is equal to
-     * 
+     *
      * @code {
      *       if (++time % 20 == 0) {
      *       this.transferredItems = 0;
@@ -156,7 +177,7 @@ public class ItemPipeBlockEntity extends PipeBlockEntity<ItemPipeType, ItemPipeP
         this.handlers.clear();
     }
 
-    public IItemHandlerModifiable getHandler(@Nullable Direction side, boolean useCoverCapability) {
+    public ResourceHandler<ItemResource> getHandler(@Nullable Direction side, boolean useCoverCapability) {
         ensureHandlersInitialized();
         checkNetwork();
         if (getHandlers().isEmpty()) return null;

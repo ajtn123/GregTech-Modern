@@ -3,12 +3,13 @@ package com.gregtechceu.gtceu.common.machine.trait;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.trait.ICapabilityTrait;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
-import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
+import com.gregtechceu.gtceu.api.transfer.item.ItemInventory;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -18,14 +19,14 @@ import org.jspecify.annotations.NullMarked;
 
 @Accessors(chain = true)
 @NullMarked
-public class ItemHandlerProxyTrait extends MachineTrait implements IItemHandlerModifiable, ICapabilityTrait {
+public class ItemHandlerProxyTrait extends MachineTrait implements ItemInventory, ICapabilityTrait {
 
     @Getter
     public final IO capabilityIO;
     @Setter
     @Getter
     @Nullable
-    public IItemHandlerModifiable proxy;
+    public ItemInventory proxy;
 
     public ItemHandlerProxyTrait(IO capabilityIO) {
         super();
@@ -37,68 +38,47 @@ public class ItemHandlerProxyTrait extends MachineTrait implements IItemHandlerM
     //////////////////////////////////////
 
     @Override
-    public int getSlots() {
-        return proxy == null ? 0 : proxy.getSlots();
+    public int size() {
+        return proxy == null ? 0 : proxy.size();
     }
 
     @Override
-    public ItemStack getStackInSlot(int slot) {
-        return proxy == null ? ItemStack.EMPTY : proxy.getStackInSlot(slot);
+    public ItemResource getResource(int slot) {
+        return proxy == null ? ItemResource.EMPTY : proxy.getResource(slot);
     }
 
     @Override
-    public void setStackInSlot(int index, ItemStack stack) {
-        if (proxy != null) {
-            proxy.setStackInSlot(index, stack);
-        }
+    public long getAmountAsLong(int slot) {
+        return proxy == null ? 0 : proxy.getAmountAsLong(slot);
     }
 
     @Override
-    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        if (proxy != null && canCapInput()) {
-            return proxy.insertItem(slot, stack, simulate);
-        }
-        return stack;
-    }
-
-    public ItemStack insertItemInternal(int slot, ItemStack stack, boolean simulate) {
-        return proxy == null ? stack : proxy.insertItem(slot, stack, simulate);
+    public long getCapacityAsLong(int slot, ItemResource resource) {
+        return proxy == null ? 0 : proxy.getCapacityAsLong(slot, resource);
     }
 
     @Override
-    public ItemStack extractItem(int slot, int amount, boolean simulate) {
-        if (proxy != null && canCapOutput()) {
-            return proxy.extractItem(slot, amount, simulate);
-        }
-        return ItemStack.EMPTY;
-    }
-
-    public ItemStack extractItemInternal(int slot, int amount, boolean simulate) {
-        return proxy == null ? ItemStack.EMPTY : proxy.extractItem(slot, amount, simulate);
+    public boolean isValid(int slot, ItemResource resource) {
+        return proxy != null && proxy.isValid(slot, resource);
     }
 
     @Override
-    public int getSlotLimit(int slot) {
-        return proxy == null ? 0 : proxy.getSlotLimit(slot);
+    public void set(int slot, ItemResource resource, int amount) {
+        if (proxy != null) proxy.set(slot, resource, amount);
     }
 
     @Override
-    public boolean isItemValid(int slot, ItemStack stack) {
-        return proxy != null && proxy.isItemValid(slot, stack);
+    public int insert(int slot, ItemResource resource, int amount, TransactionContext tx) {
+        return proxy != null && canCapInput() ? proxy.insert(slot, resource, amount, tx) : 0;
+    }
+
+    @Override
+    public int extract(int slot, ItemResource resource, int amount, TransactionContext tx) {
+        return proxy != null && canCapOutput() ? proxy.extract(slot, resource, amount, tx) : 0;
     }
 
     public boolean isEmpty() {
-        if (proxy instanceof NotifiableItemStackHandler itemStackHandler) return itemStackHandler.isEmpty();
-        boolean isEmpty = true;
-        if (proxy != null) {
-            for (int i = 0; i < proxy.getSlots(); i++) {
-                if (!proxy.getStackInSlot(i).isEmpty()) {
-                    isEmpty = false;
-                    break;
-                }
-            }
-        }
-        return isEmpty;
+        return proxy == null || ResourceHandlerUtil.isEmpty(proxy);
     }
 
     public void exportToNearby(Direction... facings) {

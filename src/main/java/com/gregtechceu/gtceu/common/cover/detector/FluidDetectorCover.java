@@ -1,13 +1,15 @@
 package com.gregtechceu.gtceu.common.cover.detector;
 
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.utils.RedstoneUtil;
 
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 public class FluidDetectorCover extends DetectorCover {
 
@@ -25,19 +27,19 @@ public class FluidDetectorCover extends DetectorCover {
         if (this.coverHolder.getOffsetTimer() % 20 != 0)
             return;
 
-        IFluidHandler fluidHandler = getFluidHandler();
+        ResourceHandler<FluidResource> fluidHandler = getFluidHandler();
         if (fluidHandler == null)
             return;
 
         int storedFluid = 0;
         int fluidCapacity = 0;
 
-        for (int tank = 0; tank < fluidHandler.getTanks(); tank++) {
-            FluidStack content = fluidHandler.getFluidInTank(tank);
+        for (int tank = 0; tank < fluidHandler.size(); tank++) {
+            FluidStack content = FluidUtil.getStack(fluidHandler, tank);
             if (!content.isEmpty())
                 storedFluid += content.getAmount();
 
-            fluidCapacity += fluidHandler.getTankCapacity(tank);
+            fluidCapacity += fluidHandler.getCapacityAsInt(tank, FluidResource.EMPTY);
         }
 
         if (fluidCapacity == 0)
@@ -46,7 +48,7 @@ public class FluidDetectorCover extends DetectorCover {
         setRedstoneSignalOutput(RedstoneUtil.computeRedstoneValue(storedFluid, fluidCapacity, isInverted()));
     }
 
-    protected IFluidHandler getFluidHandler() {
-        return FluidUtil.getFluidHandler(coverHolder.getLevel(), coverHolder.getBlockPos(), attachedSide).orElse(null);
+    protected ResourceHandler<FluidResource> getFluidHandler() {
+        return GTCapabilityHelper.getFluidHandler(coverHolder.getLevel(), coverHolder.getBlockPos(), attachedSide);
     }
 }

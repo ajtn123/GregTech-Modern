@@ -13,13 +13,13 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.data.GTParticleTypes;
+import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
@@ -32,7 +32,6 @@ import org.joml.Vector3d;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.stream.IntStream;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil.createSquareSlotGroupFromInventory;
@@ -63,7 +62,7 @@ public class MufflerPartMachine extends TieredPartMachine implements IMuiMachine
         int numRolls = Math.min(recoveryItems.length, inventory.getSlots());
         IntStream.range(0, numRolls).forEach(slot -> {
             if (calculateChance()) {
-                ItemHandlerHelper.insertItemStacked(inventory, recoveryItems[slot].copy(), false);
+                GTTransferUtils.insertItem(inventory, recoveryItems[slot].copy(), false);
             }
         });
     }

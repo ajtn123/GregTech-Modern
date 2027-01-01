@@ -1,15 +1,18 @@
 package com.gregtechceu.gtceu.common.item.armor;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.item.armor.ArmorComponentItem;
 import com.gregtechceu.gtceu.api.item.armor.ArmorUtils;
 import com.gregtechceu.gtceu.api.item.armor.IArmorLogic;
 import com.gregtechceu.gtceu.api.item.component.*;
 import com.gregtechceu.gtceu.api.item.component.IComponentCapability;
 import com.gregtechceu.gtceu.api.item.datacomponents.GTArmor;
+import com.gregtechceu.gtceu.api.misc.forge.FilteredFluidHandlerItemStack;
 import com.gregtechceu.gtceu.api.recipe.content.SerializerFluidIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
-import com.gregtechceu.gtceu.api.transfer.resource.FluidItemResourceHandler;
+import com.gregtechceu.gtceu.api.transfer.resource.FluidContainer;
+import com.gregtechceu.gtceu.api.transfer.resource.StackTransfer;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.data.lang.LangUtils;
@@ -24,16 +27,18 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import it.unimi.dsi.fastutil.ints.IntIntPair;
 import it.unimi.dsi.fastutil.objects.AbstractObject2IntMap;
@@ -91,7 +96,7 @@ public class PowerlessJetpack implements IArmorLogic, IJetpack, IItemHUDProvider
         data.toggleTimer(toggleTimer);
         data.hover(hoverMode);
 
-        if (FluidUtil.getFluidHandler(stack).isEmpty()) {
+        if (GTCapabilityHelper.getFluidHandlerItem(stack) == null) {
             stack.set(GTDataComponents.ARMOR_DATA, data.toImmutable());
             return;
         }
@@ -133,11 +138,11 @@ public class PowerlessJetpack implements IArmorLogic, IJetpack, IItemHUDProvider
 
     @Override
     public void drawHUD(@NotNull ItemStack item, ArmorUtils.ModularHUD hud, GuiGraphicsExtractor guiGraphics) {
-        IFluidHandler tank = FluidUtil.getFluidHandler(item).orElse(null);
+        ResourceHandler<FluidResource> tank = GTCapabilityHelper.getFluidHandlerItem(item);
         if (tank != null) {
-            if (tank.getFluidInTank(0).getAmount() == 0) return;
+            if (FluidUtil.getStack(tank, 0).getAmount() == 0) return;
             String formated = String.format(Locale.ROOT, "%.1f",
-                    (tank.getFluidInTank(0).getAmount() * 100.0F / tank.getTankCapacity(0)));
+                    (tank.getAmountAsInt(0) * 100.0F / tank.getCapacityAsInt(0, FluidResource.EMPTY)));
             hud.newLine(Component.translatable("hud.gtceu.armor.fuel_lvl", formated + "%"));
             GTArmor data = item.get(GTDataComponents.ARMOR_DATA);
 
@@ -166,10 +171,8 @@ public class PowerlessJetpack implements IArmorLogic, IJetpack, IItemHUDProvider
     public boolean canUseEnergy(ItemStack stack, int amount) {
         if (burnTimer > 0) return true;
         if (currentFuel.ingredient().hasNoFluids()) return false;
-        var ret = FluidUtil.getFluidHandler(stack)
-                .map(h -> h.drain(Integer.MAX_VALUE, FluidAction.SIMULATE))
-                .map(drained -> drained.getAmount() >= currentFuel.amount())
-                .orElse(Boolean.FALSE);
+        var tank = GTCapabilityHelper.getFluidHandlerItem(stack);
+        boolean ret = tank != null && StackTransfer.drain(tank, Integer.MAX_VALUE, true).getAmount() >= currentFuel.amount();
         if (!ret) currentFuel = SerializerFluidIngredient.EMPTY;
         return ret;
     }
@@ -177,8 +180,8 @@ public class PowerlessJetpack implements IArmorLogic, IJetpack, IItemHUDProvider
     @Override
     public void drainEnergy(ItemStack stack, int amount) {
         if (burnTimer == 0) {
-            FluidUtil.getFluidHandler(stack)
-                    .ifPresent(h -> h.drain(currentFuel.amount(), FluidAction.EXECUTE));
+            var tank = GTCapabilityHelper.getFluidHandlerItem(stack);
+            if (tank == null || StackTransfer.drain(tank, currentFuel.amount(), false).isEmpty()) return;
             burnTimer = FUELS.getInt(currentFuel);
         }
         burnTimer -= amount;
@@ -190,7 +193,7 @@ public class PowerlessJetpack implements IArmorLogic, IJetpack, IItemHUDProvider
     }
 
     public void findNewRecipe(@NotNull ItemStack stack) {
-        FluidUtil.getFluidContained(stack).ifPresentOrElse(fluid -> {
+        FluidContainer.contained(stack).ifPresentOrElse(fluid -> {
             if (!previousFuel.ingredient().hasNoFluids() && previousFuel.test(fluid) &&
                     fluid.getAmount() >= previousFuel.amount()) {
                 currentFuel = previousFuel;
@@ -208,7 +211,7 @@ public class PowerlessJetpack implements IArmorLogic, IJetpack, IItemHUDProvider
     /*
      * @Override
      * public ISpecialArmor.ArmorProperties getProperties(EntityLivingBase player, @NotNull ItemStack armor,
-     * 
+     *
      * @NotNull DamageSource source, double damage,
      * EntityEquipmentSlot equipmentSlot) {
      * int damageLimit = (int) Math.min(Integer.MAX_VALUE, burnTimer * 1.0 / 32 * 25.0);
@@ -230,7 +233,7 @@ public class PowerlessJetpack implements IArmorLogic, IJetpack, IItemHUDProvider
 
         @Override
         public float getDurabilityForDisplay(@NotNull ItemStack itemStack) {
-            return FluidUtil.getFluidContained(itemStack)
+            return FluidContainer.contained(itemStack)
                     .map(stack -> (float) stack.getAmount() / maxCapacity)
                     .orElse(0f);
         }
@@ -258,36 +261,28 @@ public class PowerlessJetpack implements IArmorLogic, IJetpack, IItemHUDProvider
 
         @Override
         public void attachCapabilities(RegisterCapabilitiesEvent event, Item item) {
-            event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess,
-                    stack -> new FluidHandlerItemStack(GTDataComponents.FLUID_CONTENT, stack, maxCapacity) {
-
-                        private SizedFluidIngredient currentFuel = SerializerFluidIngredient.EMPTY;
-
+            event.registerItem(Capabilities.Fluid.ITEM, (stack, access) ->
+                    new FilteredFluidHandlerItemStack(access, maxCapacity, fluid -> accepts(fluid)) {
                         @Override
-                        public boolean canFillFluidType(@NotNull FluidStack fluid) {
-                            if (!currentFuel.ingredient().hasNoFluids() && currentFuel.test(fluid) &&
-                                    fluid.getAmount() >= currentFuel.amount()) {
-                                return true;
-                            }
-
-                            boolean found = false;
-                            for (var fuel : FUELS.keySet()) {
-                                if (fuel.test(fluid) && fluid.getAmount() >= fuel.amount()) {
-                                    currentFuel = fuel;
-                                    found = true;
-                                }
-                            }
-                            return found;
+                        public int insert(int index, FluidResource fuel, int amount, TransactionContext tx) {
+                            return accepts(fuel.toStack(amount)) ? super.insert(index, fuel, amount, tx) : 0;
                         }
-                    }), item);
+                    }, item);
+        }
+
+        private static boolean accepts(FluidStack stack) {
+            for (var fuel : FUELS.keySet()) {
+                if (fuel.test(stack) && stack.getAmount() >= fuel.amount()) return true;
+            }
+            return false;
         }
 
         @Override
         public void fillItemCategory(Item item, CreativeModeTab category, NonNullList<ItemStack> items) {
             ItemStack copy = item.getDefaultInstance();
-            IFluidHandler fluidHandlerItem = FluidUtil.getFluidHandler(copy).orElse(null);
+            ResourceHandler<FluidResource> fluidHandlerItem = GTCapabilityHelper.getFluidHandlerItem(copy);
             if (fluidHandlerItem != null) {
-                fluidHandlerItem.fill(GTMaterials.Diesel.getFluid(tankCapacity), IFluidHandler.FluidAction.SIMULATE);
+                StackTransfer.fill(fluidHandlerItem, GTMaterials.Diesel.getFluid(tankCapacity), true);
                 items.add(copy);
             } else {
                 items.add(copy);

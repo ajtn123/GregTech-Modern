@@ -31,14 +31,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.EmptyItemHandler;
 
 import it.unimi.dsi.fastutil.ints.IntIntPair;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -148,10 +145,9 @@ public class ArmorUtils {
         record Candidate(ItemStack stack, long demand) {}
         var stacks = new ArrayList<ItemStack>();
         if (GTCEu.Mods.isCuriosLoaded()) {
-            IItemHandler curios = CuriosApi.getCuriosInventory(player)
-                    .<IItemHandler>map(ICuriosItemHandler::getEquippedCurios)
-                    .orElse(EmptyItemHandler.INSTANCE);
-            for (int i = 0; i < curios.getSlots(); i++) stacks.add(curios.getStackInSlot(i));
+            CuriosApi.getCuriosInventory(player).ifPresent(curios -> {
+                for (var equipped : curios.findCurios(item -> !item.isEmpty())) stacks.add(equipped.stack());
+            });
         }
         var inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) stacks.add(inventory.getItem(i));

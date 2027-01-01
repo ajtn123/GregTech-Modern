@@ -3,8 +3,6 @@ package com.gregtechceu.gtceu.api.capability;
 import com.gregtechceu.gtceu.api.item.module.IModularItem;
 import com.gregtechceu.gtceu.api.item.spoilage.ISpoilableItem;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
-import com.gregtechceu.gtceu.api.transfer.resource.FluidHandlerResourceHandler;
-import com.gregtechceu.gtceu.api.transfer.resource.ItemHandlerResourceHandler;
 import com.gregtechceu.gtceu.common.capability.MedicalConditionTracker;
 import com.gregtechceu.gtceu.common.data.GTAttachmentTypes;
 import com.gregtechceu.gtceu.core.mixins.neoforge.BlockCapabilityAccessor;
@@ -13,22 +11,19 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.fluids.capability.FluidResourceHandlerItemAdapter;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -49,23 +44,6 @@ public class GTCapabilityHelper {
         return itemStack.getCapability(GTCapability.CAPABILITY_ELECTRIC_ITEM);
     }
 
-    // NeoForge 26.1 capabilities expose ResourceHandler and EnergyHandler. GT code still works with the legacy
-    // handler interfaces, so these lookups return legacy views, unwrapping GT's own adapters where possible.
-
-    @Nullable
-    public static IItemHandler asItemHandler(@Nullable ResourceHandler<ItemResource> handler) {
-        if (handler == null) return null;
-        if (handler instanceof ItemHandlerResourceHandler adapter) return adapter.getHandler();
-        return IItemHandler.of(handler);
-    }
-
-    @Nullable
-    public static IFluidHandler asFluidHandler(@Nullable ResourceHandler<FluidResource> handler) {
-        if (handler == null) return null;
-        if (handler instanceof FluidHandlerResourceHandler adapter) return adapter.getHandler();
-        return IFluidHandler.of(handler);
-    }
-
     @Nullable
     public static IEnergyStorage asEnergyStorage(@Nullable EnergyHandler handler) {
         return handler == null ? null : IEnergyStorage.of(handler);
@@ -81,37 +59,31 @@ public class GTCapabilityHelper {
      * @return the fluid handler of a stack, which changes the stack itself as long as its item stays the same
      */
     @Nullable
-    public static IFluidHandlerItem getFluidHandlerItem(ItemStack itemStack) {
+    public static ResourceHandler<FluidResource> getFluidHandlerItem(ItemStack itemStack) {
         if (itemStack.isEmpty()) return null;
-        ItemAccess access = ItemAccess.forStack(itemStack);
-        var handler = itemStack.getCapability(Capabilities.Fluid.ITEM, access);
-        return handler == null ? null : new FluidResourceHandlerItemAdapter(handler, access);
+        return ItemAccess.forStack(itemStack).getCapability(Capabilities.Fluid.ITEM);
     }
 
     @Nullable
-    public static IItemHandler getItemHandlerItem(ItemStack itemStack) {
+    public static ResourceHandler<ItemResource> getItemHandlerItem(ItemStack itemStack) {
         if (itemStack.isEmpty()) return null;
-        return asItemHandler(itemStack.getCapability(Capabilities.Item.ITEM, ItemAccess.forStack(itemStack)));
-    }
-
-    /**
-     * @return the inventory of an entity; for a player, a live view of the inventory whose stacks may be changed in
-     *         place (the 26.1 entity capability returns copies)
-     */
-    @Nullable
-    public static IItemHandler getItemHandler(Entity entity) {
-        if (entity instanceof Player player) return new PlayerInvWrapper(player.getInventory());
-        return asItemHandler(entity.getCapability(Capabilities.Item.ENTITY, null));
+        return itemStack.getCapability(Capabilities.Item.ITEM, ItemAccess.forStack(itemStack));
     }
 
     @Nullable
-    public static IItemHandler getItemHandler(Level level, BlockPos pos, @Nullable Direction side) {
-        return asItemHandler(level.getCapability(Capabilities.Item.BLOCK, pos, side));
+    public static ResourceHandler<ItemResource> getItemHandler(Entity entity) {
+        if (entity instanceof Player player) return PlayerInventoryWrapper.of(player);
+        return entity.getCapability(Capabilities.Item.ENTITY, null);
     }
 
     @Nullable
-    public static IFluidHandler getFluidHandler(Level level, BlockPos pos, @Nullable Direction side) {
-        return asFluidHandler(level.getCapability(Capabilities.Fluid.BLOCK, pos, side));
+    public static ResourceHandler<ItemResource> getItemHandler(Level level, BlockPos pos, @Nullable Direction side) {
+        return level.getCapability(Capabilities.Item.BLOCK, pos, side);
+    }
+
+    @Nullable
+    public static ResourceHandler<FluidResource> getFluidHandler(Level level, BlockPos pos, @Nullable Direction side) {
+        return level.getCapability(Capabilities.Fluid.BLOCK, pos, side);
     }
 
     @Nullable

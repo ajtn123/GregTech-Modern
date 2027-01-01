@@ -14,6 +14,8 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.drawable.Rectangle;
@@ -157,39 +159,33 @@ public class CreativeChestMachine extends QuantumChestMachine {
 
     private class InfiniteCache extends ItemCache {
 
-        public InfiniteCache() {
-            super();
+        @Override
+        public void set(int index, ItemResource resource, int amount) {
+            updateStored(resource.toStack(amount));
         }
 
         @Override
-        public ItemStack getStackInSlot(int slot) {
-            return stored;
+        public long getAmountAsLong(int index) {
+            return stored.isEmpty() ? 0 : 1;
         }
 
         @Override
-        public void setStackInSlot(int index, ItemStack stack) {
-            updateStored(stack);
+        public int insert(int index, ItemResource resource, int amount, TransactionContext tx) {
+            return !stored.isEmpty() && resource.matches(stored) ? amount : 0;
         }
 
         @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (!stored.isEmpty() && ItemStack.isSameItemSameComponents(stored, stack)) return ItemStack.EMPTY;
-            return stack;
+        public int extract(int index, ItemResource resource, int amount, TransactionContext tx) {
+            return !stored.isEmpty() && resource.matches(stored) ? Math.min(amount, itemsPerCycle) : 0;
         }
 
         @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (!stored.isEmpty()) return stored.copyWithCount(itemsPerCycle);
-            return ItemStack.EMPTY;
-        }
-
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
+        public boolean isValid(int index, ItemResource resource) {
             return true;
         }
 
         @Override
-        public int getSlotLimit(int slot) {
+        public long getCapacityAsLong(int index, ItemResource resource) {
             return 1;
         }
     }

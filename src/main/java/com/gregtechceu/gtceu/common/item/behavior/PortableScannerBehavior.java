@@ -45,8 +45,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -210,14 +212,14 @@ public class PortableScannerBehavior implements IInteractionItem, IAddInformatio
                 }
 
                 // Fluid tanks
-                IFluidHandler fluidHandler = GTCapabilityHelper.getFluidHandler(blockEntity.getLevel(),
+                ResourceHandler<FluidResource> fluidHandler = GTCapabilityHelper.getFluidHandler(blockEntity.getLevel(),
                         blockEntity.getBlockPos(), null);
                 if (fluidHandler != null) {
                     list.add(Component.translatable("behavior.portable_scanner.divider"));
                     boolean allTanksEmpty = true;
 
-                    for (int i = 0; i < fluidHandler.getTanks(); i++) {
-                        FluidStack fluidStack = fluidHandler.getFluidInTank(i);
+                    for (int i = 0; i < fluidHandler.size(); i++) {
+                        FluidStack fluidStack = FluidUtil.getStack(fluidHandler, i);
 
                         if (fluidStack.isEmpty()) {
                             continue;
@@ -228,7 +230,7 @@ public class PortableScannerBehavior implements IInteractionItem, IAddInformatio
                         list.add(Component.translatable("behavior.portable_scanner.tank", i,
                                 Component.translatable(FormattingUtil.formatNumbers(fluidStack.getAmount()))
                                         .withStyle(ChatFormatting.GREEN),
-                                Component.translatable(FormattingUtil.formatNumbers(fluidHandler.getTankCapacity(i)))
+                                Component.translatable(FormattingUtil.formatNumbers(fluidHandler.getCapacityAsInt(i, FluidResource.EMPTY)))
                                         .withStyle(ChatFormatting.YELLOW),
                                 ((MutableComponent) fluidStack.getHoverName()).withStyle(ChatFormatting.GOLD)));
                     }

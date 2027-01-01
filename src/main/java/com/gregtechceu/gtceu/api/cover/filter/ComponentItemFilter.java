@@ -13,6 +13,7 @@ import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.GuiData;
@@ -156,8 +157,8 @@ public class ComponentItemFilter extends Filter<ItemStack> {
         var copySlot = new CustomItemStackHandler(1) {
 
             @Override
-            public void setStackInSlot(int slot, ItemStack stack) {
-                if (!stack.isEmpty()) copyFrom(stack);
+            public void set(int slot, ItemResource resource, int amount) {
+                if (amount > 0) copyFrom(resource.toStack(amount));
             }
         };
         RichTooltip info = new RichTooltip();

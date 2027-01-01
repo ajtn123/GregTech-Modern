@@ -7,6 +7,8 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -34,39 +36,32 @@ public class ExportOnlyAEFluidList extends NotifiableFluidTank implements IConfi
     }
 
     @Override
-    public int fill(FluidStack resource, FluidAction action) {
-        return 0;
-    }
-
-    @Override
     public boolean supportsFill(int tank) {
         return false;
     }
 
     @Override
-    public FluidStack drainInternal(int maxDrain, FluidAction action) {
-        if (maxDrain == 0) {
-            return FluidStack.EMPTY;
-        }
-        FluidStack totalDrained = null;
+    public FluidStack drainInternal(int maxDrain, boolean simulate) {
         for (var tank : inventory) {
-            if (totalDrained == null || totalDrained.isEmpty()) {
-                totalDrained = tank.drain(maxDrain, action);
-                if (totalDrained.isEmpty()) {
-                    totalDrained = null;
-                } else {
-                    maxDrain -= totalDrained.getAmount();
-                }
-            } else {
-                FluidStack copy = totalDrained.copy();
-                copy.setAmount(maxDrain);
-                FluidStack drain = tank.drain(copy, action);
-                totalDrained.grow(drain.getAmount());
-                maxDrain -= drain.getAmount();
+            FluidStack stack = tank.getFluid();
+            if (!stack.isEmpty()) {
+                var taken = drainInternal(stack.copyWithAmount(maxDrain), simulate);
+                if (!taken.isEmpty()) return taken;
             }
-            if (maxDrain <= 0) break;
         }
-        return totalDrained == null ? FluidStack.EMPTY : totalDrained;
+        return FluidStack.EMPTY;
+    }
+
+    @Override
+    public FluidStack drainInternal(FluidStack requested, boolean simulate) {
+        int remaining = requested.getAmount();
+        for (var tank : inventory) {
+            if (remaining == 0) break;
+            if (FluidStack.isSameFluidSameComponents(tank.getFluid(), requested)) {
+                remaining -= tank.drain(remaining, simulate).getAmount();
+            }
+        }
+        return requested.copyWithAmount(requested.getAmount() - remaining);
     }
 
     @Override
@@ -112,18 +107,34 @@ public class ExportOnlyAEFluidList extends NotifiableFluidTank implements IConfi
         }
 
         @Override
-        public @NotNull FluidStack drain(int maxDrain, FluidAction action) {
-            return fluid.drain(maxDrain, action);
+        public FluidResource getResource(int index) {
+            return fluid.getResource(0);
         }
 
         @Override
-        public @NotNull FluidStack drain(FluidStack resource, FluidAction action) {
-            return fluid.drain(resource, action);
+        public long getAmountAsLong(int index) {
+            return fluid.getAmountAsLong(0);
         }
 
         @Override
-        public int fill(FluidStack resource, FluidAction action) {
+        public int insert(int index, FluidResource resource, int amount, TransactionContext tx) {
             return 0;
+        }
+
+        @Override
+        public int extract(int index, FluidResource resource, int amount, TransactionContext tx) {
+            return fluid.extract(0, resource, amount, tx);
+        }
+
+        @Override
+        public FluidStack drain(int amount, boolean simulate) {
+            return fluid.drain(amount, simulate);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, boolean simulate) {
+            return FluidStack.isSameFluidSameComponents(resource, getFluid()) ?
+                    fluid.drain(resource.getAmount(), simulate) : FluidStack.EMPTY;
         }
 
         @Override

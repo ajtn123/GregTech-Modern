@@ -7,7 +7,10 @@ import com.gregtechceu.gtceu.common.cover.data.TransferMode;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import brachy.modularui.factory.GuiData;
 import brachy.modularui.screen.UISettings;
@@ -27,7 +30,6 @@ import org.jspecify.annotations.NullMarked;
 
 import java.util.Arrays;
 import java.util.List;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
@@ -133,38 +135,30 @@ public class SimpleItemFilter extends Filter<ItemStack> {
         }
 
         public FilterItemStackHandler(ItemStack[] matches, SimpleItemFilter simpleItemFilter) {
-            super(matches.length);
+            super(NonNullList.of(ItemStack.EMPTY, matches));
             this.matches = matches;
             this.filter = simpleItemFilter;
         }
 
         @Override
-        public ItemStack getStackInSlot(int slot) {
-            return matches[slot];
-        }
-
-        @Override
-        protected int getStackLimit(int slot, ItemStack stack) {
+        protected int getCapacity(int slot, ItemResource item) {
             return TransferMode.MAX_SIZE_STACK;
         }
 
         @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (amount >= matches[slot].getCount()) {
-                matches[slot] = ItemStack.EMPTY;
-            }
-            return matches[slot];
+        public int extract(int slot, ItemResource item, int amount, TransactionContext tx) {
+            return 0;
         }
 
         @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return stack;
+        public int insert(int slot, ItemResource item, int amount, TransactionContext tx) {
+            return 0;
         }
 
         @Override
-        public void setStackInSlot(int slot, ItemStack stack) {
-            super.setStackInSlot(slot, stack);
-            matches[slot] = stack.copy();
+        public void onContentsChanged(int slot) {
+            super.onContentsChanged(slot);
+            matches[slot] = getStackInSlot(slot).copy();
             filter.updateAndSaveFilter();
         }
     }

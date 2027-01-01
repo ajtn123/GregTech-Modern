@@ -2,16 +2,13 @@ package com.gregtechceu.gtceu.api.misc.forge;
 
 import com.gregtechceu.gtceu.api.capability.IThermalFluidHandlerItemStack;
 import com.gregtechceu.gtceu.api.item.component.ThermalFluidStats;
-import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
 
-public class ThermalFluidHandlerItemStack extends FluidHandlerItemStack implements IThermalFluidHandlerItemStack {
+public class ThermalFluidHandlerItemStack extends FilteredFluidHandlerItemStack implements IThermalFluidHandlerItemStack {
 
     @Getter
     private final int maxFluidTemperature;
@@ -25,12 +22,12 @@ public class ThermalFluidHandlerItemStack extends FluidHandlerItemStack implemen
     private final boolean plasmaProof;
 
     /**
-     * @param container The container itemStack, data is stored on it directly as NBT.
+     * @param access    The item access used to exchange the container when its fluid component changes.
      * @param capacity  The maximum capacity of this fluid tank.
      */
-    public ThermalFluidHandlerItemStack(@NotNull ItemStack container, int capacity, int maxFluidTemperature,
+    public ThermalFluidHandlerItemStack(ItemAccess access, int capacity, int maxFluidTemperature,
                                         boolean gasProof, boolean acidProof, boolean cryoProof, boolean plasmaProof) {
-        super(GTDataComponents.FLUID_CONTENT, container, capacity);
+        super(access, capacity, fluid -> true);
         this.maxFluidTemperature = maxFluidTemperature;
         this.gasProof = gasProof;
         this.acidProof = acidProof;
@@ -38,8 +35,8 @@ public class ThermalFluidHandlerItemStack extends FluidHandlerItemStack implemen
         this.plasmaProof = plasmaProof;
     }
 
-    public ThermalFluidHandlerItemStack(@NotNull ItemStack container, ThermalFluidStats stats) {
-        super(GTDataComponents.FLUID_CONTENT, container, stats.capacity);
+    public ThermalFluidHandlerItemStack(ItemAccess access, ThermalFluidStats stats) {
+        super(access, stats.capacity, fluid -> true, stats.allowPartialFill);
         this.maxFluidTemperature = stats.maxFluidTemperature;
         this.gasProof = stats.gasProof;
         this.acidProof = stats.acidProof;
@@ -48,7 +45,7 @@ public class ThermalFluidHandlerItemStack extends FluidHandlerItemStack implemen
     }
 
     @Override
-    public boolean canFillFluidType(FluidStack fluid) {
-        return IThermalFluidHandlerItemStack.super.canFillFluidType(fluid);
+    public boolean isValid(int index, FluidResource resource) {
+        return super.isValid(index, resource) && (resource.isEmpty() || canFillFluidType(resource.toStack(1)));
     }
 }

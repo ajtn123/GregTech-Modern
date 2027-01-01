@@ -30,7 +30,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.factory.PosGuiData;
@@ -44,7 +46,6 @@ import lombok.experimental.ExtensionMethod;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.*;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ExtensionMethod(SizedIngredientExtensions.class)
@@ -78,12 +79,13 @@ public class DataAccessHatchMachine extends TieredPartMachine
             }
 
             @Override
-            public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            public int insert(int slot, ItemResource resource, int amount, TransactionContext tx) {
                 boolean isDataBank = isFormed() && getControllers().first() instanceof DataBankMachine;
-                if (ResearchManager.isStackDataItem(stack, isDataBank) && stack.has(GTDataComponents.RESEARCH_ITEM)) {
-                    return super.insertItem(slot, stack, simulate);
+                var stack = resource.toStack(amount);
+                if (!ResearchManager.isStackDataItem(stack, isDataBank) || !stack.has(GTDataComponents.RESEARCH_ITEM)) {
+                    return 0;
                 }
-                return stack;
+                return super.insert(slot, resource, amount, tx);
             }
         };
     }
@@ -185,7 +187,7 @@ public class DataAccessHatchMachine extends TieredPartMachine
     }
 
     @Override
-    public IItemHandler getDataItems() {
+    public ResourceHandler<ItemResource> getDataItems() {
         return importItems.storage;
     }
 

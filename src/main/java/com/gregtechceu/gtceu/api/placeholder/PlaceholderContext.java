@@ -1,13 +1,13 @@
 package com.gregtechceu.gtceu.api.placeholder;
 
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
+import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.monitor.MonitorGroup;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.ItemStackHandler;
 
 import lombok.*;
 import lombok.experimental.Accessors;
@@ -26,7 +26,7 @@ public final class PlaceholderContext {
     private HolderLookup.Provider holderLookup;
     private BlockPos pos;
     private Direction side;
-    private final @Nullable ItemStackHandler itemStackHandler;
+    private final @Nullable CustomItemStackHandler itemStackHandler;
     private final @Nullable CoverBehavior cover;
     private final @Nullable MonitorGroup monitorGroup;
     private final @Nullable MultiLineComponent previousText;
@@ -36,7 +36,7 @@ public final class PlaceholderContext {
     public PlaceholderContext(Level level,
                               BlockPos pos,
                               Direction side,
-                              @Nullable ItemStackHandler itemStackHandler,
+                              @Nullable CustomItemStackHandler itemStackHandler,
                               @Nullable CoverBehavior cover,
                               @Nullable MonitorGroup monitorGroup,
                               @Nullable MultiLineComponent previousText,

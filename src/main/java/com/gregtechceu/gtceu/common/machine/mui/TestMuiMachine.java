@@ -5,6 +5,9 @@ import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
+import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
+import com.gregtechceu.gtceu.api.transfer.item.ItemInventory;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
@@ -17,9 +20,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.ItemStackHandler;
 
 import brachy.modularui.api.IPanelHandler;
 import brachy.modularui.api.drawable.Text;
@@ -76,8 +76,8 @@ public class TestMuiMachine extends MetaMachine implements IMuiMachine {
         map.defaultReturnValue(3);
     });
 
-    private final FluidTank fluidTank = new FluidTank(10000);
-    private final FluidTank fluidTankPhantom = new FluidTank(500000);
+    private final CustomFluidTank fluidTank = new CustomFluidTank(10000);
+    private final CustomFluidTank fluidTankPhantom = new CustomFluidTank(500000);
     private long time = 0;
     private int val, val2 = 0;
     private String value = "";
@@ -88,22 +88,22 @@ public class TestMuiMachine extends MetaMachine implements IMuiMachine {
     private int cycleState = 0;
     private List<Integer> serverInts = new ArrayList<>();
     private ItemStack displayItem = new ItemStack(Items.DIAMOND);
-    private final IItemHandlerModifiable inventory = new ItemStackHandler(2) {
+    private final ItemInventory inventory = new CustomItemStackHandler(2) {
 
         @Override
         public int getSlotLimit(int slot) {
             return slot == 0 ? Integer.MAX_VALUE : 64;
         }
     };
-    private final ItemStackHandler bigInventory = new ItemStackHandler(9);
+    private final CustomItemStackHandler bigInventory = new CustomItemStackHandler(9);
 
-    private final ItemStackHandler mixerItems = new ItemStackHandler(4);
-    private final ItemStackHandler smallInv = new ItemStackHandler(4);
-    private final FluidTank mixerFluids1 = new FluidTank(16000);
-    private final FluidTank mixerFluids2 = new FluidTank(16000);
-    private final ItemStackHandler craftingInventory = new ItemStackHandler(10);
-    private final ItemStackHandler storageInventory0 = new ItemStackHandler(1);
-    private final Map<Item, ItemStackHandler> stackHandlerMap = new Object2ObjectOpenHashMap<>();
+    private final CustomItemStackHandler mixerItems = new CustomItemStackHandler(4);
+    private final CustomItemStackHandler smallInv = new CustomItemStackHandler(4);
+    private final CustomFluidTank mixerFluids1 = new CustomFluidTank(16000);
+    private final CustomFluidTank mixerFluids2 = new CustomFluidTank(16000);
+    private final CustomItemStackHandler craftingInventory = new CustomItemStackHandler(10);
+    private final CustomItemStackHandler storageInventory0 = new CustomItemStackHandler(1);
+    private final Map<Item, CustomItemStackHandler> stackHandlerMap = new Object2ObjectOpenHashMap<>();
 
     private int num = 2;
 
@@ -143,8 +143,8 @@ public class TestMuiMachine extends MetaMachine implements IMuiMachine {
                     ItemStack itemStack = ItemStack.STREAM_CODEC.decode(packet);
                     if (itemStack.isEmpty()) return new EmptyWidget();
                     Item item = itemStack.getItem();
-                    ItemStackHandler handler = stackHandlerMap.computeIfAbsent(item,
-                            k -> new ItemStackHandler(handlerSizeMap.getInt(k)));
+                    CustomItemStackHandler handler = stackHandlerMap.computeIfAbsent(item,
+                            k -> new CustomItemStackHandler(handlerSizeMap.getInt(k)));
                     String name = item.getName(itemStack).toString();
                     Flow flow = Flow.row();
                     for (int i = 0; i < handler.getSlots(); i++) {
@@ -715,26 +715,26 @@ public class TestMuiMachine extends MetaMachine implements IMuiMachine {
 
     /*
      * private static class SpecialButton extends ButtonWidget<SpecialButton> {
-     * 
+     *
      * private final AnimatedText animatedKey;
-     * 
+     *
      * private SpecialButton(AnimatedText animatedKey) {
      * this.animatedKey = animatedKey.stopAnimation().forward(true);
      * this.animatedKey.reset();
      * }
-     * 
+     *
      * @Override
      * public void draw(ModularGuiContext context, WidgetThemeEntry<?> widgetTheme) {
      * this.animatedKey.draw(context, 0, 0, getArea().w(), getArea().h(),
      * getActiveWidgetTheme(widgetTheme, isHovering()));
      * }
-     * 
+     *
      * @Override
      * public void onMouseStartHover() {
      * super.onMouseStartHover();
      * this.animatedKey.startAnimation().forward(true);
      * }
-     * 
+     *
      * @Override
      * public void onMouseEndHover() {
      * super.onMouseEndHover();

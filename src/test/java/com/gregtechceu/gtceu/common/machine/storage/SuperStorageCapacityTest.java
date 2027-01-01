@@ -14,7 +14,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.testframework.annotation.TestHolder;
 import net.neoforged.testframework.gametest.EmptyTemplate;
 
@@ -66,7 +65,7 @@ public class SuperStorageCapacityTest {
         helper.assertValueEqual(lv.getMaxAmount(), 4_096_000L, "LV super tank capacity");
         helper.assertValueEqual(iv.getMaxAmount(), 65_536_000L, "IV quantum tank capacity");
 
-        int filled = ulv.cache.fill(new FluidStack(Fluids.WATER, 1_000_000), IFluidHandler.FluidAction.EXECUTE);
+        int filled = ulv.cache.fill(new FluidStack(Fluids.WATER, 1_000_000), false);
         helper.assertValueEqual(filled, 512_000, "Water a ULV super tank accepts");
         helper.succeed();
     }

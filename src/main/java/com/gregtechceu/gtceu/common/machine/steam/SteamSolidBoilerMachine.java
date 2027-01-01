@@ -17,7 +17,7 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 import brachy.modularui.drawable.UITexture;
 import brachy.modularui.drawable.progress.ProgressDrawable;
@@ -35,7 +35,6 @@ import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.Collections;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
@@ -51,7 +50,7 @@ public class SteamSolidBoilerMachine extends SteamBoilerMachine {
         super(info, isHighPressure);
         this.fuelHandler = attachTrait(new NotifiableItemStackHandler(1, IO.IN, IO.IN));
         fuelHandler.setFilter(itemStack -> {
-            if (FluidUtil.getFluidContained(itemStack).isPresent()) {
+            if (!FluidUtil.getFirstStackContained(itemStack).isEmpty()) {
                 return false;
             }
             return FUEL_CACHE.computeIfAbsent(itemStack.getItem(), item -> GTUtil.getItemBurnTime((Item) item) > 0);

@@ -21,6 +21,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import appeng.api.config.Actionable;
 import appeng.api.networking.IGrid;
@@ -330,21 +331,29 @@ public class MEStockingHatchPartMachine extends MEInputHatchPartMachine implemen
         }
 
         @Override
-        public FluidStack drain(int maxDrain, FluidAction action) {
+        protected int extractStored(int amount, TransactionContext tx) {
+            // A stocking slot is a read-only projection, not a second copy of the network inventory.
+            // AE can touch external storages that open their own NeoForge transaction. Only a recipe
+            // operation outside the automation transaction can spend this stock.
+            return 0;
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, boolean simulate) {
             if (this.stock != null && this.config != null) {
                 // Extract the items from the real net to either validate (simulate)
                 // or extract (modulate) when this is called
                 if (!isOnline()) return FluidStack.EMPTY;
                 MEStorage aeNetwork = getMainNode().getGrid().getStorageService().getInventory();
 
-                Actionable actionable = action.simulate() ? Actionable.SIMULATE : Actionable.MODULATE;
+                Actionable actionable = simulate ? Actionable.SIMULATE : Actionable.MODULATE;
                 var key = config.what();
-                long extracted = aeNetwork.extract(key, maxDrain, actionable, actionSource);
+                long extracted = aeNetwork.extract(key, Math.min(maxDrain, stock.amount()), actionable, actionSource);
 
                 if (extracted > 0) {
                     FluidStack resultStack = key instanceof AEFluidKey fluidKey ?
                             AEUtil.toFluidStack(fluidKey, extracted) : FluidStack.EMPTY;
-                    if (action.execute()) {
+                    if (!simulate) {
                         // may as well update the display here
                         this.stock = ExportOnlyAESlot.copy(stock, stock.amount() - extracted);
                         if (this.stock.amount() == 0) {

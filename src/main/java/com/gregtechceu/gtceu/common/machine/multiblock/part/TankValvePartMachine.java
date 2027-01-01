@@ -13,7 +13,8 @@ import com.gregtechceu.gtceu.utils.ISubscription;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -80,7 +81,7 @@ public class TankValvePartMachine extends MultiblockPartMachine {
     }
 
     @Nullable
-    private IFluidHandler getTargetTank() {
+    private ResourceHandler<FluidResource> getTargetTank() {
         return GTTransferUtils.getAdjacentFluidHandler(getLevel(), getBlockPos(), getFrontFacing())
                 .orElse(null);
     }

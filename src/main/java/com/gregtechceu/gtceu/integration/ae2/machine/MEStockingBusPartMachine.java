@@ -18,6 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import appeng.api.config.Actionable;
 import appeng.api.networking.IGrid;
@@ -347,6 +348,14 @@ public class MEStockingBusPartMachine extends MEInputBusPartMachine implements I
         }
 
         @Override
+        protected int extractStored(int amount, TransactionContext tx) {
+            // A stocking slot is a read-only projection, not a second copy of the network inventory.
+            // AE can touch external storages that open their own NeoForge transaction. Only a recipe
+            // operation outside the automation transaction can spend this stock.
+            return 0;
+        }
+
+        @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
             if (slot == 0 && this.stock != null && stockingBusPartMachine != null) {
                 if (this.config != null) {
@@ -358,7 +367,7 @@ public class MEStockingBusPartMachine extends MEInputBusPartMachine implements I
 
                     Actionable action = simulate ? Actionable.SIMULATE : Actionable.MODULATE;
                     var key = config.what();
-                    long extracted = aeNetwork.extract(key, amount, action, stockingBusPartMachine.actionSource);
+                    long extracted = aeNetwork.extract(key, Math.min(amount, stock.amount()), action, stockingBusPartMachine.actionSource);
 
                     if (extracted > 0) {
                         ItemStack resultStack = key instanceof AEItemKey itemKey ?

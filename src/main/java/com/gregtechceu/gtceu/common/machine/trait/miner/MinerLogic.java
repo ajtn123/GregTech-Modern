@@ -15,6 +15,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
+import com.gregtechceu.gtceu.api.transfer.item.ItemInventory;
 import com.gregtechceu.gtceu.api.transfer.item.NotifiableAccountedInvWrapper;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
@@ -40,7 +41,6 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import lombok.Getter;
@@ -549,9 +549,9 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
     public static NotifiableAccountedInvWrapper collectOutputInventories(IRecipeCapabilityHolder holder) {
         return new NotifiableAccountedInvWrapper(holder
                 .getCapabilitiesFlat(IO.OUT, ItemRecipeCapability.CAP).stream()
-                .filter(cap -> cap instanceof IItemHandlerModifiable)
-                .map(IItemHandlerModifiable.class::cast)
-                .toArray(IItemHandlerModifiable[]::new));
+                .filter(cap -> cap instanceof ItemInventory)
+                .map(ItemInventory.class::cast)
+                .toArray(ItemInventory[]::new));
     }
 
     public NotifiableAccountedInvWrapper getCachedItemHandler() {

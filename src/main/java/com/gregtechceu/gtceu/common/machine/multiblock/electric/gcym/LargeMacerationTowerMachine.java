@@ -6,12 +6,14 @@ import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
+import com.gregtechceu.gtceu.api.transfer.item.ItemInventory;
+import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -23,7 +25,7 @@ public class LargeMacerationTowerMachine extends WorkableElectricMultiblockMachi
     @NotNull
     private AABB grindBound = new AABB(BlockPos.ZERO);
     @NotNull
-    private final List<IItemHandler> handlers = new ArrayList<>();
+    private final List<ResourceHandler<ItemResource>> handlers = new ArrayList<>();
 
     private TickableSubscription hurtSub;
 
@@ -36,7 +38,7 @@ public class LargeMacerationTowerMachine extends WorkableElectricMultiblockMachi
         super.formStructure(substructureName);
         updateBounds();
         for (var holder : getCapabilitiesFlat(IO.IN, ItemRecipeCapability.CAP)) {
-            if (holder instanceof IItemHandler ih) {
+            if (holder instanceof ItemInventory ih) {
                 handlers.add(ih);
             }
         }
@@ -87,7 +89,7 @@ public class LargeMacerationTowerMachine extends WorkableElectricMultiblockMachi
         for (ItemEntity item : itemEntities) {
             if (item.isRemoved()) continue;
             for (var holder : handlers) {
-                item.setItem(ItemHandlerHelper.insertItemStacked(holder, item.getItem(), false));
+                item.setItem(GTTransferUtils.insertItem(holder, item.getItem(), false));
                 if (item.getItem().isEmpty()) {
                     item.discard();
                     break;

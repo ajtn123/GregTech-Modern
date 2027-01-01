@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.capability.IElectricItem;
 import com.gregtechceu.gtceu.api.item.module.IModularItem;
 import com.gregtechceu.gtceu.api.item.module.ItemModule;
 import com.gregtechceu.gtceu.api.item.module.ModuleContext;
+import com.gregtechceu.gtceu.api.transfer.resource.StackTransfer;
 import com.gregtechceu.gtceu.common.data.GTItemModules;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
@@ -31,7 +32,8 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -95,9 +97,9 @@ public class ModularItemTest {
         helper.setBlock(0, 0, 0, GTMachines.EQUIPMENT_FOUNDRY.getBlock());
         ItemStack armor = makeModularItem(helper);
 
-        IItemHandler top = TestUtils.getItemHandler(helper, BlockPos.ZERO, Direction.UP);
-        IItemHandler side = TestUtils.getItemHandler(helper, BlockPos.ZERO, Direction.NORTH);
-        IItemHandler bottom = TestUtils.getItemHandler(helper, BlockPos.ZERO, Direction.DOWN);
+        ResourceHandler<ItemResource> top = TestUtils.getItemHandler(helper, BlockPos.ZERO, Direction.UP);
+        ResourceHandler<ItemResource> side = TestUtils.getItemHandler(helper, BlockPos.ZERO, Direction.NORTH);
+        ResourceHandler<ItemResource> bottom = TestUtils.getItemHandler(helper, BlockPos.ZERO, Direction.DOWN);
 
         // try inserting various modules
         TestUtils.insertItem(helper, top, armor, true, "failed to insert modular item into equipment foundry");
@@ -114,7 +116,7 @@ public class ModularItemTest {
                 "unable to insert LV module even though MV slot should be available");
 
         // check output
-        ItemStack output = bottom.extractItem(0, 1, false);
+        ItemStack output = StackTransfer.extractItem(bottom, 0, 1, false);
         TestUtils.assertEqual(helper, output, makeModularItem(helper));
         IModularItem modular = getModularItem(helper, output);
 

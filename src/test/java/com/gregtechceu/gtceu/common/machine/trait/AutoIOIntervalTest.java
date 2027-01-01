@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.machine.trait;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.transfer.item.ItemInventory;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
 import com.gregtechceu.gtceu.common.machine.storage.BufferMachine;
@@ -22,7 +23,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.testframework.annotation.TestHolder;
 import net.neoforged.testframework.gametest.EmptyTemplate;
 
@@ -82,7 +82,7 @@ public class AutoIOIntervalTest {
         buffer.autoOutput.setAllowAutoOutputItems(true);
 
         var sources = new MetaMachine[] { bus, buffer };
-        var inventories = new IItemHandlerModifiable[] { bus.getInventory(), buffer.getInventory() };
+        var inventories = new ItemInventory[] { bus.getInventory(), buffer.getInventory() };
         var chests = new BlockPos[] { busChest, bufferChest };
         int[] last = new int[2];
         int[] transfers = new int[2];

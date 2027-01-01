@@ -212,7 +212,7 @@ public class CentralMonitorUIFactory implements PanelFactory {
                                 true,
                                 (syncManager1, panelHandler1) -> new SimpleDialog<>(
                                         "slot_number_dialog_" + id,
-                                        new TextFieldWidget().setNumbers(1, component.getDataItems().getSlots()),
+                                        new TextFieldWidget().setNumbers(1, component.getDataItems().size()),
                                         w -> Integer.parseInt(w.getText()),
                                         Text.lang("gtceu.central_monitor.gui.data_slot")).resultConsumer(slot -> {
                                             group.setDataSlot(slot - 1);

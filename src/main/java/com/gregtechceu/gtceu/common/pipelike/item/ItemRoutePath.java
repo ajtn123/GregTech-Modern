@@ -13,7 +13,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -22,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.function.Predicate;
 
-public class ItemRoutePath implements IRoutePath<IItemHandler> {
+public class ItemRoutePath implements IRoutePath<ResourceHandler<ItemResource>> {
 
     @Getter
     private final ItemPipeBlockEntity targetPipe;
@@ -58,11 +59,11 @@ public class ItemRoutePath implements IRoutePath<IItemHandler> {
     }
 
     // routes live until their net changes, so they keep their target's handler and covers between transfers
-    private @Nullable CachedCapability<?, IItemHandler> handlerCache;
-    private @Nullable CachedCapability<?, ICoverable> coverableCache;
+    private @Nullable CachedCapability<ResourceHandler<ItemResource>> handlerCache;
+    private @Nullable CachedCapability<ICoverable> coverableCache;
 
     @Override
-    public @Nullable IItemHandler getHandler(Level world) {
+    public @Nullable ResourceHandler<ItemResource> getHandler(Level world) {
         if (handlerCache == null) {
             handlerCache = CachedCapability.adjacentItems(world, getTargetPipePos(), targetFacing,
                     () -> !targetPipe.isRemoved());

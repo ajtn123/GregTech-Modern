@@ -13,8 +13,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -42,32 +40,17 @@ public class AutoEatModule extends ItemModule {
     }
 
     public static void supplyFood(@NotNull IElectricItem item, Player player, long energyPerUse) {
-        if (item.canUse(energyPerUse / 10) && player.getFoodData().needsFood()) {
-            int slotId = -1;
-            // the entity item capability is not modifiable in 26.1, so wrap the inventory directly
-            IItemHandlerModifiable items = new PlayerInvWrapper(player.getInventory());
-            {
-                for (int i = 0; i < items.getSlots(); i++) {
-                    ItemStack current = items.getStackInSlot(i);
-                    if (current.get(DataComponents.FOOD) != null) {
-                        slotId = i;
-                        break;
-                    }
-                }
-
-                if (slotId > -1) {
-                    ItemStack stack = items.getStackInSlot(slotId);
-                    InteractionResult result = ArmorUtils.eat(player, stack);
-                    if (result instanceof InteractionResult.Success success && success.heldItemTransformedTo() != null)
-                        stack = success.heldItemTransformedTo();
-                    if (stack.isEmpty())
-                        items.setStackInSlot(slotId, ItemStack.EMPTY);
-
-                    if (result.consumesAction())
-                        item.discharge(energyPerUse / 10, item.getTier(), true, false, false);
-
-                }
+        if (!item.canUse(energyPerUse / 10) || !player.getFoodData().needsFood()) return;
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.get(DataComponents.FOOD) == null) continue;
+            InteractionResult result = ArmorUtils.eat(player, stack);
+            if (result instanceof InteractionResult.Success success && success.heldItemTransformedTo() != null) {
+                inventory.setItem(slot, success.heldItemTransformedTo());
             }
+            if (result.consumesAction()) item.discharge(energyPerUse / 10, item.getTier(), true, false, false);
+            return;
         }
     }
 }

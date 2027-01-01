@@ -8,7 +8,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import org.jetbrains.annotations.NotNullByDefault;
@@ -44,21 +43,10 @@ public record SpoilContext(@Nullable Level level,
         return server.overworld();
     }
 
-    public SpoilContext(@Nullable Level level, @Nullable BlockPos pos, IItemHandlerModifiable handler, int slot) {
-        this(level, pos, null, stackSetterForHandler(handler, slot));
-    }
-
-    public SpoilContext(Entity entity, IItemHandlerModifiable handler, int slot) {
-        this(entity.level(), entity.blockPosition(), entity, stackSetterForHandler(handler, slot));
-    }
-
     public void setResultStack(ItemStack stack) {
         stackSetter.accept(stack);
     }
 
-    public static Consumer<ItemStack> stackSetterForHandler(IItemHandlerModifiable handler, int slot) {
-        return stack -> handler.setStackInSlot(slot, stack);
-    }
 
     private static class ClientCallWrapper {
 

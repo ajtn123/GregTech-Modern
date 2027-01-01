@@ -16,6 +16,7 @@ import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHan
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
+import com.gregtechceu.gtceu.api.transfer.resource.StackTransfer;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
@@ -30,8 +31,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
+import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 
 import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.api.drawable.Text;
@@ -251,7 +254,7 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
 
     /**
      * Fixes the maintenance problems of this hatch's Multiblock Controller
-     * 
+     *
      * @param entityPlayer the player performing the fixing
      */
     private void fixMaintenanceProblems(@Nullable Player entityPlayer) {
@@ -266,7 +269,7 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
             }
             // Then for every slot in the player's main inventory, try to duct tape fix
             for (int i = 0; i < entityPlayer.getInventory().getNonEquipmentItems().size(); i++) {
-                if (consumeDuctTape(new InvWrapper(entityPlayer.getInventory()), i)) {
+                if (consumeDuctTape(PlayerInventoryWrapper.of(entityPlayer), i)) {
                     fixAllMaintenanceProblems();
                     setTaped(true);
                     return;
@@ -285,10 +288,10 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
      * @param slot    is the inventory slot to check for tape
      * @return true if tape was consumed, else false
      */
-    private boolean consumeDuctTape(IItemHandler handler, int slot) {
-        var stored = handler.getStackInSlot(slot);
+    private boolean consumeDuctTape(ResourceHandler<ItemResource> handler, int slot) {
+        var stored = ItemUtil.getStack(handler, slot);
         if (!stored.isEmpty() && stored.is(GTItems.DUCT_TAPE.get())) {
-            return handler.extractItem(slot, 1, false).is(GTItems.DUCT_TAPE.get());
+            return StackTransfer.extractItem(handler, slot, 1, false).is(GTItems.DUCT_TAPE.get());
         }
         return false;
     }

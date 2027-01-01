@@ -19,10 +19,10 @@ import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeBookCategories;
 import net.minecraft.world.item.crafting.RecipeBookCategory;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class EquipmentFoundryRecipe implements Recipe<RecipeWrapper> {
+public class EquipmentFoundryRecipe implements Recipe<RecipeInput> {
 
     // spotless:off
     public static final MapCodec<EquipmentFoundryRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -85,7 +85,7 @@ public class EquipmentFoundryRecipe implements Recipe<RecipeWrapper> {
     }
 
     @Override
-    public boolean matches(RecipeWrapper container, Level level) {
+    public boolean matches(RecipeInput container, Level level) {
         return matches(container.getItem(0), container.getItem(1), 0);
     }
 
@@ -106,7 +106,7 @@ public class EquipmentFoundryRecipe implements Recipe<RecipeWrapper> {
     }
 
     @Override
-    public ItemStack assemble(RecipeWrapper container) {
+    public ItemStack assemble(RecipeInput container) {
         ItemStack applyTo = container.getItem(0);
         ItemStack ingredient = container.getItem(1);
         applyToItem(applyTo, ingredient, 0);

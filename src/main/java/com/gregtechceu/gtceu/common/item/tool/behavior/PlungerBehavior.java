@@ -1,12 +1,13 @@
 package com.gregtechceu.gtceu.common.item.tool.behavior;
 
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.item.component.IComponentCapability;
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
 import com.gregtechceu.gtceu.api.item.tool.behavior.IToolBehavior;
 import com.gregtechceu.gtceu.api.item.tool.behavior.ToolBehaviorType;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import com.gregtechceu.gtceu.api.transfer.resource.FluidItemResourceHandler;
+import com.gregtechceu.gtceu.api.transfer.resource.StackTransfer;
 import com.gregtechceu.gtceu.common.data.GTToolBehaviors;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 
@@ -23,9 +24,10 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.ItemAccessFluidHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -59,20 +61,19 @@ public class PlungerBehavior implements IToolBehavior<PlungerBehavior>, ICompone
             return InteractionResult.PASS;
         }
 
-        IFluidHandler fluidHandler;
+        ResourceHandler<FluidResource> fluidHandler;
         if (level.getBlockEntity(context.getClickedPos()) instanceof MetaMachine machine) {
             fluidHandler = machine.getFluidHandlerCap(context.getClickedFace(), false);
         } else {
-            fluidHandler = FluidUtil.getFluidHandler(level, context.getClickedPos(), context.getClickedFace())
-                    .orElse(null);
+            fluidHandler = GTCapabilityHelper.getFluidHandler(level, context.getClickedPos(), context.getClickedFace());
         }
         if (fluidHandler == null) {
             return InteractionResult.PASS;
         }
 
-        FluidStack drained = fluidHandler.drain(FluidType.BUCKET_VOLUME, IFluidHandler.FluidAction.SIMULATE);
+        FluidStack drained = StackTransfer.drain(fluidHandler, FluidType.BUCKET_VOLUME, true);
         if (!drained.isEmpty()) {
-            fluidHandler.drain(FluidType.BUCKET_VOLUME, IFluidHandler.FluidAction.EXECUTE);
+            StackTransfer.drain(fluidHandler, FluidType.BUCKET_VOLUME, false);
             ToolHelper.onActionDone(player, stack, level, context.getClickLocation());
             return InteractionResult.SUCCESS;
         }
@@ -92,17 +93,14 @@ public class PlungerBehavior implements IToolBehavior<PlungerBehavior>, ICompone
 
     @Override
     public void attachCapabilities(RegisterCapabilitiesEvent event, Item item) {
-        event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess,
-                stack -> new FluidHandlerItemStack(GTDataComponents.FLUID_CONTENT, stack, Integer.MAX_VALUE) {
-
+        event.registerItem(Capabilities.Fluid.ITEM, (stack, access) ->
+                new ItemAccessFluidHandler(access, GTDataComponents.FLUID_CONTENT.get(), Integer.MAX_VALUE) {
                     @Override
-                    public int fill(@NotNull FluidStack resource, @NotNull FluidAction action) {
-                        int result = resource.getAmount();
-                        if (result > 0) {
-                            ToolHelper.damageItem(this.getContainer(), null);
-                        }
-                        return result;
+                    protected ItemResource update(ItemResource plunger, int index, FluidResource fluid, int amount) {
+                        var damaged = plunger.toStack();
+                        ToolHelper.damageItem(damaged, null);
+                        return damaged.isEmpty() ? null : ItemResource.of(damaged);
                     }
-                }), item);
+                }, item);
     }
 }

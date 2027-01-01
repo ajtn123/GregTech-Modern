@@ -1,18 +1,23 @@
 package com.gregtechceu.gtceu.common.machine.storage;
 
+import com.gregtechceu.gtceu.api.transfer.resource.FluidContainer;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
+import net.neoforged.neoforge.transfer.RangedResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -86,8 +91,8 @@ final class StorageInteraction {
         return true;
     }
 
-    static IItemHandler inventory(Player player) {
-        return new PlayerMainInvWrapper(player.getInventory());
+    static ResourceHandler<ItemResource> inventory(Player player) {
+        return RangedResourceHandler.of(PlayerInventoryWrapper.of(player), 0, Inventory.INVENTORY_SIZE);
     }
 
     /**
@@ -96,18 +101,35 @@ final class StorageInteraction {
      *
      * @return what is left of the stack
      */
-    static ItemStack transferContainers(ItemStack stack, IFluidHandler tank, IItemHandler inventory,
+    static ItemStack transferContainers(ItemStack stack, ResourceHandler<FluidResource> tank, ResourceHandler<ItemResource> inventory,
                                         @Nullable Player player, int count, boolean fill) {
-        if (stack.isEmpty() || FluidUtil.getFluidHandler(stack).isEmpty()) return stack;
-        // Creative players keep their containers, so one transfer is enough
-        if (player != null && player.isCreative()) count = Math.min(count, 1);
-        for (int i = 0; i < count; i++) {
-            var result = fill ?
-                    FluidUtil.tryFillContainerAndStow(stack, tank, inventory, Integer.MAX_VALUE, player, true) :
-                    FluidUtil.tryEmptyContainerAndStow(stack, tank, inventory, Integer.MAX_VALUE, player, true);
-            if (!result.isSuccess()) break;
-            stack = result.getResult();
+        var input = stack.copy();
+        boolean creative = player != null && player.isCreative();
+        int attempts = Math.min(count, creative ? 1 : input.getCount());
+        for (int i = 0; i < attempts; i++) {
+            var container = FluidContainer.open(input);
+            if (container == null) break;
+            ItemStack overflow = ItemStack.EMPTY;
+            try (var tx = Transaction.openRoot()) {
+                var moved = fill ?
+                        ResourceHandlerUtil.moveFirst(tank, container.handler(), fluid -> true, Integer.MAX_VALUE, tx) :
+                        ResourceHandlerUtil.moveFirst(container.handler(), tank, fluid -> true, Integer.MAX_VALUE, tx);
+                if (moved == null) break;
+                if (!creative && input.getCount() > 1) {
+                    var result = container.result();
+                    if (!result.isEmpty() && ResourceHandlerUtil.insertStacking(inventory, ItemResource.of(result),
+                            1, tx) == 0) {
+                        if (player == null) break;
+                        overflow = result;
+                    }
+                }
+                tx.commit();
+            }
+            if (creative) return input;
+            if (input.getCount() == 1) return container.result();
+            input.shrink(1);
+            if (player != null && !overflow.isEmpty()) player.getInventory().placeItemBackInInventory(overflow);
         }
-        return stack;
+        return input;
     }
 }

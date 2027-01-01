@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.api.machine.steam;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
@@ -32,8 +33,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.drawable.UITexture;
@@ -80,7 +80,7 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
         super(info, isHighPressure, new RecipeLogic(),
                 new NotifiableFluidTank(1, 16 * FluidType.BUCKET_VOLUME, IO.OUT));
         this.waterTank = attachTrait(createWaterTank());
-        this.waterTank.setFilter(fluid -> fluid.getFluid().is(GTMaterials.Water.getFluidTag()));
+        this.waterTank.setFilter(fluid -> fluid.is(GTMaterials.Water.getFluidTag()));
     }
 
     //////////////////////////////////////
@@ -180,12 +180,12 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
         if (getOffsetTimer() % 10 == 0) {
             if (currentTemperature >= 100) {
                 int fillAmount = (int) getTotalSteamOutput();
-                boolean hasDrainedWater = !waterTank.drainInternal(1, FluidAction.EXECUTE).isEmpty();
+                boolean hasDrainedWater = !waterTank.drainInternal(1, false).isEmpty();
                 var filledSteam = 0L;
                 if (hasDrainedWater) {
                     filledSteam = steamTank.fillInternal(
                             GTMaterials.Steam.getFluid(fillAmount),
-                            FluidAction.EXECUTE);
+                            false);
                 }
                 if (this.hasNoWater && hasDrainedWater) {
                     GTUtil.doExplosion(getLevel(), getBlockPos(), 2.0f);
@@ -212,7 +212,7 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
                     }
 
                     // bypass capability check for special case behavior
-                    steamTank.drainInternal(FluidType.BUCKET_VOLUME * 4, FluidAction.EXECUTE);
+                    steamTank.drainInternal(FluidType.BUCKET_VOLUME * 4, false);
                 }
             } else {
                 this.hasNoWater = false;
@@ -251,7 +251,7 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
      * Recipe Modifier for <b>Steam Boiler Machines</b> - can be used as a valid {@link RecipeModifier}
      * <p>
      * Duration is multiplied by {@code 0.5} if the machine is high pressure
-     * 
+     *
      * @param machine a {@link SteamBoilerMachine}
      * @param recipe  recipe
      * @return A {@link ModifierFunction} for the given Steam Boiler
@@ -297,11 +297,11 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
 
     @Override
     public InteractionResult onUseWithItem(ExtendedUseOnContext context) {
-        if (FluidUtil.getFluidHandler(context.getItemInHand()).isPresent()) {
+        if (GTCapabilityHelper.getFluidHandlerItem(context.getItemInHand()) != null) {
             if (isRemote()) {
                 return InteractionResult.SUCCESS;
             }
-            if (FluidUtil.interactWithFluidHandler(context.getPlayer(), context.getHand(), waterTank)) {
+            if (FluidUtil.interactWithFluidHandler(context.getPlayer(), context.getHand(), getBlockPos(), waterTank, null)) {
                 return InteractionResult.CONSUME;
             }
             return InteractionResult.PASS;

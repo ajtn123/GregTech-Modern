@@ -15,6 +15,8 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
@@ -130,11 +132,8 @@ public class ObjectHolderMachine extends MultiblockPartMachine implements IMuiMa
 
         // prevent extracting the item while running
         @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (isLocked()) {
-                return ItemStack.EMPTY;
-            }
-            return super.extractItem(slot, amount, simulate);
+        public int extract(int slot, ItemResource resource, int amount, TransactionContext tx) {
+            return isLocked() ? 0 : super.extract(slot, resource, amount, tx);
         }
 
         // only allow data items in the second slot, and nothing at all while running

@@ -13,6 +13,8 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import appeng.api.config.Actionable;
 import appeng.api.stacks.AEItemKey;
@@ -37,7 +39,6 @@ import org.jspecify.annotations.NullMarked;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
@@ -213,27 +214,14 @@ public class MEOutputBusPartMachine extends MEBusPartMachine {
         }
 
         @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (keyStorage == null) return stack;
-
-            var key = AEItemKey.of(stack);
-            int count = stack.getCount();
-            long oldValue = keyStorage.storage.getOrDefault(key, 0);
-            long changeValue = Math.min(Long.MAX_VALUE - oldValue, count);
-            if (changeValue > 0) {
-                if (!simulate) {
-                    keyStorage.storage.put(key, oldValue + changeValue);
-                    keyStorage.onChanged();
-                }
-                return stack.copyWithCount((int) (count - changeValue));
-            } else {
-                return stack;
-            }
+        public int insert(int slot, ItemResource resource, int amount, TransactionContext tx) {
+            if (keyStorage == null) return 0;
+            return keyStorage.insert(AEItemKey.of(resource.toStack()), amount, Long.MAX_VALUE, tx);
         }
 
         @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            return ItemStack.EMPTY;
+        public int extract(int slot, ItemResource resource, int amount, TransactionContext tx) {
+            return 0;
         }
     }
 }

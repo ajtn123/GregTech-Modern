@@ -38,7 +38,7 @@ public class EnergyRoutePath implements IRoutePath<IEnergyContainer> {
     }
 
     // routes live until their net changes, so they keep their target's handler between transfers
-    private @Nullable CachedCapability<?, IEnergyContainer> handlerCache;
+    private @Nullable CachedCapability<IEnergyContainer> handlerCache;
 
     @Nullable
     public IEnergyContainer getHandler(Level world) {

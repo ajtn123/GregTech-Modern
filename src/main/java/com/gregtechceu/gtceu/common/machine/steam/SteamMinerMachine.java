@@ -24,7 +24,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import brachy.modularui.api.drawable.IIcon;
 import brachy.modularui.api.drawable.Text;
@@ -45,7 +44,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
@@ -234,7 +232,7 @@ public class SteamMinerMachine extends SteamWorkableMachine implements IControll
         long resultSteam = stored - cost;
         if (!exhaustVentTrait.isVentingBlocked() && resultSteam >= 0L && resultSteam <= steamTank.getTankCapacity(0)) {
             if (!simulate)
-                steamTank.drainInternal((int) cost, IFluidHandler.FluidAction.EXECUTE);
+                steamTank.drainInternal((int) cost, false);
             return true;
         }
         return false;

@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
+import com.gregtechceu.gtceu.api.transfer.resource.StackTransfer;
 import com.gregtechceu.gtceu.common.cover.data.VoidingMode;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
@@ -15,7 +16,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.SidedPosGuiData;
@@ -29,7 +32,6 @@ import lombok.Setter;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.Map;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @NullMarked
@@ -56,7 +58,7 @@ public class AdvancedItemVoidingCover extends ItemVoidingCover {
 
     @Override
     protected void doVoidItems() {
-        IItemHandler handler = getOwnItemHandler();
+        ResourceHandler<ItemResource> handler = getOwnItemHandler();
         if (handler == null) {
             return;
         }
@@ -67,7 +69,7 @@ public class AdvancedItemVoidingCover extends ItemVoidingCover {
         }
     }
 
-    private void voidOverflow(IItemHandler handler) {
+    private void voidOverflow(ResourceHandler<ItemResource> handler) {
         Map<ItemStack, TypeItemInfo> sourceItemAmounts = countInventoryItemsByType(handler);
 
         for (TypeItemInfo itemInfo : sourceItemAmounts.values()) {
@@ -77,10 +79,10 @@ public class AdvancedItemVoidingCover extends ItemVoidingCover {
                 continue;
             }
 
-            for (int slot = 0; slot < handler.getSlots(); slot++) {
-                ItemStack is = handler.getStackInSlot(slot);
+            for (int slot = 0; slot < handler.size(); slot++) {
+                ItemStack is = ItemUtil.getStack(handler, slot);
                 if (!is.isEmpty() && SpoilUtils.isSameItemSameComponentsIgnoringSpoilable(is, itemInfo.itemStack)) {
-                    ItemStack extracted = handler.extractItem(slot, itemToVoidAmount, false);
+                    ItemStack extracted = StackTransfer.extractItem(handler, slot, itemToVoidAmount, false);
 
                     if (!extracted.isEmpty()) {
                         itemToVoidAmount -= extracted.getCount();

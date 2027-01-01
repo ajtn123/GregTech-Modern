@@ -16,7 +16,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.value.sync.PanelSyncManager;
@@ -79,7 +80,7 @@ public class EnderItemLinkCover extends AbstractEnderLinkCover<VirtualItemStorag
     }
 
     private int doTransferItems(int max) {
-        IItemHandler ownHandler = getOwnItemHandler();
+        ResourceHandler<ItemResource> ownHandler = getOwnItemHandler();
         if (ownHandler == null) return 0;
         return switch (io) {
             case IN -> GTTransferUtils.transferItemsFiltered(ownHandler, storage.getHandler(),
@@ -101,7 +102,7 @@ public class EnderItemLinkCover extends AbstractEnderLinkCover<VirtualItemStorag
                 .size(w, h);
     }
 
-    public @Nullable IItemHandler getOwnItemHandler() {
+    public @Nullable ResourceHandler<ItemResource> getOwnItemHandler() {
         return coverHolder.getItemHandlerCap(attachedSide, false);
     }
 

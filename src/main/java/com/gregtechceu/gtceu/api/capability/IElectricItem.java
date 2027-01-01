@@ -19,12 +19,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.EmptyItemHandler;
 
 import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 import java.util.List;
 
@@ -135,16 +132,12 @@ public interface IElectricItem {
             long transferLimit = getTransferLimit();
 
             if (GTCEu.Mods.isCuriosLoaded()) {
-                IItemHandler curios = CuriosApi.getCuriosInventory(player)
-                        .<IItemHandler>map(ICuriosItemHandler::getEquippedCurios)
-                        .orElse(EmptyItemHandler.INSTANCE);
-                for (int i = 0; i < curios.getSlots(); i++) {
-                    var itemInSlot = curios.getStackInSlot(i);
-                    long chargedAmount = chargeItemStack(transferLimit, this, itemInSlot);
-                    if (chargedAmount > 0L) {
-                        transferLimit -= chargedAmount;
+                var curios = CuriosApi.getCuriosInventory(player).orElse(null);
+                if (curios != null) {
+                    for (var equipped : curios.findCurios(item -> !item.isEmpty())) {
+                        transferLimit -= chargeItemStack(transferLimit, this, equipped.stack());
+                        if (transferLimit == 0L) break;
                     }
-                    if (transferLimit == 0L) break;
                 }
             }
 

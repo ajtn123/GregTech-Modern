@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.item.component.IAbilityItem;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.item.component.IDurabilityBar;
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
+import com.gregtechceu.gtceu.api.transfer.resource.StackTransfer;
 import com.gregtechceu.gtceu.common.block.explosive.GTExplosiveBlock;
 import com.gregtechceu.gtceu.common.block.explosive.IndustrialTNTBlock;
 import com.gregtechceu.gtceu.common.block.explosive.PowderbarrelBlock;
@@ -37,8 +38,9 @@ import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 import it.unimi.dsi.fastutil.ints.IntIntPair;
 import it.unimi.dsi.fastutil.objects.Reference2BooleanMap;
@@ -183,10 +185,10 @@ public class LighterBehavior implements IDurabilityBar, IInteractionItem, IAddIn
 
     private int getUsesLeft(ItemStack stack) {
         if (usesFluid) {
-            IFluidHandlerItem handler = GTCapabilityHelper.getFluidHandlerItem(stack);
+            ResourceHandler<FluidResource> handler = GTCapabilityHelper.getFluidHandlerItem(stack);
             if (handler == null) return 0;
 
-            FluidStack fluid = handler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE);
+            FluidStack fluid = StackTransfer.drain(handler, Integer.MAX_VALUE, true);
             return fluid.getAmount();
         } else if (hasMultipleUses) {
             return maxUses - stack.getOrDefault(DataComponents.DAMAGE, 0);
@@ -197,11 +199,11 @@ public class LighterBehavior implements IDurabilityBar, IInteractionItem, IAddIn
 
     private void setUsesLeft(Player player, @NotNull ItemStack stack, final int usesLeft) {
         if (usesFluid) {
-            IFluidHandlerItem handler = GTCapabilityHelper.getFluidHandlerItem(stack);
+            ResourceHandler<FluidResource> handler = GTCapabilityHelper.getFluidHandlerItem(stack);
             if (handler != null) {
-                FluidStack fluid = handler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.SIMULATE);
+                FluidStack fluid = StackTransfer.drain(handler, Integer.MAX_VALUE, true);
                 if (!fluid.isEmpty()) {
-                    handler.drain(fluid.getAmount() - usesLeft, IFluidHandler.FluidAction.EXECUTE);
+                    StackTransfer.drain(handler, fluid.getAmount() - usesLeft, false);
                 }
             } ;
         } else if (hasMultipleUses) {
@@ -222,11 +224,11 @@ public class LighterBehavior implements IDurabilityBar, IInteractionItem, IAddIn
     @Override
     public float getDurabilityForDisplay(ItemStack stack) {
         if (usesFluid) {
-            IFluidHandlerItem handler = GTCapabilityHelper.getFluidHandlerItem(stack);
+            ResourceHandler<FluidResource> handler = GTCapabilityHelper.getFluidHandlerItem(stack);
             if (handler == null) return 0.0f;
 
-            FluidStack fluid = handler.getFluidInTank(0);
-            return (float) fluid.getAmount() / (float) handler.getTankCapacity(0);
+            FluidStack fluid = FluidUtil.getStack(handler, 0);
+            return (float) fluid.getAmount() / (float) handler.getCapacityAsInt(0, FluidResource.EMPTY);
         } else if (hasMultipleUses) {
             return (float) getUsesLeft(stack) / (float) maxUses;
         } else {

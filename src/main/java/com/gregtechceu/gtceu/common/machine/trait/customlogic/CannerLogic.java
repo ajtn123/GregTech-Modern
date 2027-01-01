@@ -8,20 +8,18 @@ import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.transfer.resource.FluidContainer;
+import com.gregtechceu.gtceu.api.transfer.resource.StackTransfer;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 
 import com.mojang.datafixers.util.Pair;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static net.neoforged.neoforge.fluids.capability.IFluidHandler.*;
 
 public enum CannerLogic implements GTRecipeType.ICustomRecipeLogic {
 
@@ -49,7 +47,7 @@ public enum CannerLogic implements GTRecipeType.ICustomRecipeLogic {
         List<ItemStack> itemStacks = new ArrayList<>();
         List<FluidStack> fluidStacks = new ArrayList<>();
 
-        List<Pair<ItemStack, IFluidHandlerItem>> validItems = new ArrayList<>();
+        List<Pair<ItemStack, FluidContainer>> validItems = new ArrayList<>();
         List<FluidStack> validFluids = new ArrayList<>();
 
         for (var rhl : distinct) {
@@ -59,16 +57,15 @@ public enum CannerLogic implements GTRecipeType.ICustomRecipeLogic {
 
             for (var itemStack : itemStacks) {
                 var single = itemStack.copyWithCount(1);
-                var copy = itemStack.copyWithCount(1);
-                var fluidHandler = FluidUtil.getFluidHandler(copy).orElse(null);
+                var fluidHandler = FluidContainer.open(single);
                 if (fluidHandler == null) continue;
                 // Try to drain first
-                var fluid = fluidHandler.drain(Integer.MAX_VALUE, FluidAction.EXECUTE);
+                var fluid = StackTransfer.drain(fluidHandler.handler(), Integer.MAX_VALUE, false);
                 if (!fluid.isEmpty()) {
                     return GTRecipeTypes.CANNER_RECIPES
                             .recipeBuilder("drain_fluid")
                             .inputItems(single)
-                            .outputItems(fluidHandler.getContainer())
+                            .outputItems(fluidHandler.result())
                             .outputFluids(fluid)
                             .duration(Math.max(16, fluid.getAmount() / 64))
                             .EUt(4)
@@ -77,19 +74,19 @@ public enum CannerLogic implements GTRecipeType.ICustomRecipeLogic {
 
                 for (var fluidStack : fluidStacks) {
                     var fluidCopy = fluidStack.copy();
-                    var filled = fluidHandler.fill(fluidCopy, FluidAction.EXECUTE);
+                    var filled = StackTransfer.fill(fluidHandler.handler(), fluidCopy, false);
                     if (filled == 0) continue;
                     fluidCopy.setAmount(filled);
                     return GTRecipeTypes.CANNER_RECIPES
                             .recipeBuilder("fill_fluid")
                             .inputItems(single)
                             .inputFluids(fluidCopy)
-                            .outputItems(fluidHandler.getContainer())
+                            .outputItems(fluidHandler.result())
                             .duration(Math.max(16, filled / 64))
                             .EUt(4)
                             .build();
                 }
-                validItems.add(Pair.of(copy, fluidHandler));
+                validItems.add(Pair.of(single, fluidHandler));
             }
             validFluids.addAll(fluidStacks);
         }
@@ -102,16 +99,15 @@ public enum CannerLogic implements GTRecipeType.ICustomRecipeLogic {
 
         for (var itemStack : itemStacks) {
             var single = itemStack.copyWithCount(1);
-            var copy = itemStack.copyWithCount(1);
-            var fluidHandler = FluidUtil.getFluidHandler(copy).orElse(null);
+            var fluidHandler = FluidContainer.open(single);
             if (fluidHandler == null) continue;
             // Try to drain first
-            var fluid = fluidHandler.drain(Integer.MAX_VALUE, FluidAction.EXECUTE);
+            var fluid = StackTransfer.drain(fluidHandler.handler(), Integer.MAX_VALUE, false);
             if (!fluid.isEmpty()) {
                 return GTRecipeTypes.CANNER_RECIPES
                         .recipeBuilder("drain_fluid")
                         .inputItems(single)
-                        .outputItems(fluidHandler.getContainer())
+                        .outputItems(fluidHandler.result())
                         .outputFluids(fluid)
                         .duration(Math.max(16, fluid.getAmount() / 64))
                         .EUt(4)
@@ -120,14 +116,14 @@ public enum CannerLogic implements GTRecipeType.ICustomRecipeLogic {
 
             for (var fluidStack : fluidStacks) {
                 var fluidCopy = fluidStack.copy();
-                var filled = fluidHandler.fill(fluidCopy, FluidAction.EXECUTE);
+                var filled = StackTransfer.fill(fluidHandler.handler(), fluidCopy, false);
                 if (filled == 0) continue;
                 fluidCopy.setAmount(filled);
                 return GTRecipeTypes.CANNER_RECIPES
                         .recipeBuilder("fill_fluid")
                         .inputItems(single)
                         .inputFluids(fluidCopy)
-                        .outputItems(fluidHandler.getContainer())
+                        .outputItems(fluidHandler.result())
                         .duration(Math.max(16, filled / 64))
                         .EUt(4)
                         .build();
@@ -145,14 +141,14 @@ public enum CannerLogic implements GTRecipeType.ICustomRecipeLogic {
 
             for (var fluidStack : fluidStacks) {
                 var fluidCopy = fluidStack.copy();
-                var filled = fluidHandler.fill(fluidCopy, FluidAction.EXECUTE);
+                var filled = StackTransfer.fill(fluidHandler.handler(), fluidCopy, false);
                 if (filled == 0) continue;
                 fluidCopy.setAmount(filled);
                 return GTRecipeTypes.CANNER_RECIPES
                         .recipeBuilder("fill_fluid")
                         .inputItems(single)
                         .inputFluids(fluidCopy)
-                        .outputItems(fluidHandler.getContainer())
+                        .outputItems(fluidHandler.result())
                         .duration(Math.max(16, filled / 64))
                         .EUt(4)
                         .build();

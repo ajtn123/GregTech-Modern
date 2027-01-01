@@ -18,8 +18,6 @@ import com.gregtechceu.gtceu.api.misc.EnergyInfoProviderList;
 import com.gregtechceu.gtceu.api.misc.LaserContainerList;
 import com.gregtechceu.gtceu.api.sync_system.managed.ManagedSyncEntityBlock;
 import com.gregtechceu.gtceu.api.transfer.resource.EnergyStorageEnergyHandler;
-import com.gregtechceu.gtceu.api.transfer.resource.FluidHandlerResourceHandler;
-import com.gregtechceu.gtceu.api.transfer.resource.ItemHandlerResourceHandler;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.NeighborUpdateSource;
@@ -68,7 +66,6 @@ import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @SuppressWarnings("deprecation")
@@ -437,13 +434,13 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
         }, this);
         event.registerBlock(Capabilities.Item.BLOCK, (level, pos, state, blockEntity, side) -> {
             if (blockEntity instanceof MetaMachine machine) {
-                return ItemHandlerResourceHandler.of(machine.getItemHandlerCap(side, true));
+                return machine.getItemHandlerCap(side, true);
             }
             return null;
         }, this);
         event.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, blockEntity, side) -> {
             if (blockEntity instanceof MetaMachine machine) {
-                return FluidHandlerResourceHandler.of(machine.getFluidHandlerCap(side, true));
+                return machine.getFluidHandlerCap(side, true);
             }
             return null;
         }, this);

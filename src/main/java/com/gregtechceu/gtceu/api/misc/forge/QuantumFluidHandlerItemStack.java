@@ -4,146 +4,80 @@ import com.gregtechceu.gtceu.api.item.datacomponents.LargeFluidContent;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.utils.GTMath;
 
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.TransferPreconditions;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+/** The item component stores a long count even though one individual transfer has an int limit. */
+public final class QuantumFluidHandlerItemStack implements ResourceHandler<FluidResource> {
 
-public class QuantumFluidHandlerItemStack implements IFluidHandlerItem {
+    private final ItemAccess access;
+    private final Item item;
+    private final long capacity;
 
-    @Getter
-    protected @NotNull ItemStack container;
-    protected long capacity;
-
-    public QuantumFluidHandlerItemStack(@NotNull ItemStack container, long capacity) {
-        this.container = container;
+    public QuantumFluidHandlerItemStack(ItemAccess access, long capacity) {
+        this.access = access;
+        this.item = access.getResource().getItem();
         this.capacity = capacity;
     }
 
-    // Retrieve the capacity clamped to an int.
-    protected int getClampedCapacity() {
-        return GTMath.saturatedCast(this.capacity);
-    }
-
-    // For Fluid IO, clamping to int is fine.
-    // For internal structures, make sure to use getFluidAmount() alongside this.
-    public @NotNull FluidStack getFluid() {
-        LargeFluidContent content = this.container.getOrDefault(GTDataComponents.LARGE_FLUID_CONTENT,
-                LargeFluidContent.EMPTY);
-        if (content.amount() <= 0L || content.stored().isEmpty()) {
-            return FluidStack.EMPTY;
-        }
-        return content.stored().copyWithAmount(GTMath.saturatedCast(content.amount()));
-    }
-
-    public long getFluidAmount() {
-        return this.container.getOrDefault(GTDataComponents.LARGE_FLUID_CONTENT, LargeFluidContent.EMPTY).amount();
-    }
-
-    private void setFluid(FluidStack fluid, long amount) {
-        fluid.setAmount(GTMath.saturatedCast(amount));
-        this.container.set(GTDataComponents.LARGE_FLUID_CONTENT, new LargeFluidContent(fluid.copy(), amount));
+    private LargeFluidContent contents() {
+        var container = access.getResource();
+        return container.is(item) ? container.getOrDefault(GTDataComponents.LARGE_FLUID_CONTENT, LargeFluidContent.EMPTY) :
+                LargeFluidContent.EMPTY;
     }
 
     @Override
-    public int getTanks() {
+    public int size() {
         return 1;
     }
 
     @Override
-    public @NotNull FluidStack getFluidInTank(int tank) {
-        return this.getFluid();
+    public FluidResource getResource(int index) {
+        return FluidResource.of(contents().stored());
     }
 
     @Override
-    public int getTankCapacity(int tank) {
-        return getClampedCapacity();
+    public long getAmountAsLong(int index) {
+        return contents().amount();
     }
 
     @Override
-    public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
-        return true;
+    public long getCapacityAsLong(int index, FluidResource resource) {
+        return capacity;
     }
 
     @Override
-    public int fill(FluidStack resource, IFluidHandler.FluidAction doFill) {
-        if (this.container.getCount() != 1 || resource.isEmpty() || !this.canFillFluidType(resource)) {
-            return 0;
-        }
-        FluidStack contained = this.getFluid();
-        long amount = this.getFluidAmount();
-        if (contained.isEmpty()) {
-            int fillAmount = Math.min(getClampedCapacity(), resource.getAmount());
-            if (doFill.execute()) {
-                FluidStack filled = resource.copy();
-                this.setFluid(filled, fillAmount);
-            }
+    public boolean isValid(int index, FluidResource resource) {
+        return access.getResource().is(item);
+    }
 
-            return fillAmount;
-        } else if (FluidStack.isSameFluidSameComponents(contained, resource)) {
-            int fillAmount = Math.min(GTMath.saturatedCast(this.capacity - amount), resource.getAmount());
-            if (doFill.execute() && fillAmount > 0) {
-                long fluidAmountAfterFill = amount + (long) fillAmount;
-                this.setFluid(contained, fluidAmountAfterFill);
-            }
-
-            return fillAmount;
-        } else {
-            return 0;
-        }
+    private boolean replace(FluidResource fluid, long amount, TransactionContext tx) {
+        var result = amount == 0 ? access.getResource().without(GTDataComponents.LARGE_FLUID_CONTENT) :
+                access.getResource().with(GTDataComponents.LARGE_FLUID_CONTENT,
+                        new LargeFluidContent(fluid.toStack(GTMath.saturatedCast(amount)), amount));
+        return access.exchange(result, 1, tx) == 1;
     }
 
     @Override
-    public @NotNull FluidStack drain(FluidStack resource, IFluidHandler.FluidAction action) {
-        if (container.getCount() != 1 || resource.isEmpty()) {
-            return FluidStack.EMPTY;
-        }
-        if (!FluidStack.isSameFluidSameComponents(this.getFluid(), resource)) {
-            return FluidStack.EMPTY;
-        }
-        return this.drain(resource.getAmount(), action);
+    public int insert(int index, FluidResource resource, int amount, TransactionContext tx) {
+        TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+        if (access.getAmount() != 1 || !isValid(index, resource)) return 0;
+        var stored = contents();
+        if (stored.amount() > 0 && !resource.matches(stored.stored())) return 0;
+        int inserted = (int) Math.min(amount, Math.max(0L, capacity - stored.amount()));
+        return inserted > 0 && replace(resource, stored.amount() + inserted, tx) ? inserted : 0;
     }
 
     @Override
-    public @NotNull FluidStack drain(int maxDrain, IFluidHandler.FluidAction action) {
-        if (this.container.getCount() != 1 || maxDrain <= 0) {
-            return FluidStack.EMPTY;
-        }
-        FluidStack contained = this.getFluid();
-        long fluidAmount = this.getFluidAmount();
-        if (fluidAmount <= 0 || !this.canDrainFluidType(contained)) {
-            return FluidStack.EMPTY;
-        }
-
-        // Can drain at most Integer.MAX_VALUE
-        int drainAmount = GTMath.saturatedCast(Math.min(fluidAmount, maxDrain));
-        FluidStack drained = contained.copy();
-        drained.setAmount(drainAmount);
-        if (action.execute()) {
-            long fluidAfterDrain = fluidAmount - (long) drainAmount;
-            contained.setAmount(GTMath.saturatedCast(fluidAfterDrain));
-            if (contained.isEmpty()) {
-                this.setContainerToEmpty();
-            } else {
-                this.setFluid(contained, fluidAfterDrain);
-            }
-        }
-
-        return drained;
-    }
-
-    public boolean canFillFluidType(FluidStack fluid) {
-        return true;
-    }
-
-    public boolean canDrainFluidType(FluidStack fluid) {
-        return true;
-    }
-
-    protected void setContainerToEmpty() {
-        this.container.remove(GTDataComponents.LARGE_FLUID_CONTENT);
+    public int extract(int index, FluidResource resource, int amount, TransactionContext tx) {
+        TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+        var stored = contents();
+        if (access.getAmount() != 1 || !resource.matches(stored.stored())) return 0;
+        int taken = (int) Math.min(amount, stored.amount());
+        return taken > 0 && replace(resource, stored.amount() - taken, tx) ? taken : 0;
     }
 }

@@ -25,13 +25,16 @@ import com.gregtechceu.gtceu.gametest.util.TestUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.testframework.annotation.TestHolder;
 import net.neoforged.testframework.gametest.EmptyTemplate;
 
@@ -93,7 +96,7 @@ public class CapabilityInvalidationTest {
         filterItem.set(GTDataComponents.SIMPLE_ITEM_FILTER, diamonds);
         var filter = (ItemFilterCover) TestUtils.placeCover(helper, buffer, filterItem, Direction.UP);
         filter.setFilterMode(FilterMode.FILTER_INSERT);
-        var handler = GTCapabilityHelper.asItemHandler(cache.getCapability());
+        var handler = cache.getCapability();
         TestUtils.assertNotNull(helper, handler, "No item handler under the filter");
         helper.assertValueEqual(insert(handler, new ItemStack(Items.FLINT)), 1, "Flint left over through the filter");
         helper.assertValueEqual(insert(handler, new ItemStack(Items.DIAMOND)), 0,
@@ -105,12 +108,10 @@ public class CapabilityInvalidationTest {
         helper.succeed();
     }
 
-    private static int insert(IItemHandler handler, ItemStack stack) {
-        var rest = stack;
-        for (int i = 0; i < handler.getSlots() && !rest.isEmpty(); i++) {
-            rest = handler.insertItem(i, rest, true);
+    private static int insert(ResourceHandler<ItemResource> handler, ItemStack stack) {
+        try (var trial = Transaction.openRoot()) {
+            return stack.getCount() - handler.insert(ItemResource.of(stack), stack.getCount(), trial);
         }
-        return rest.getCount();
     }
 
     private static ItemPipeBlockEntity pipe(GameTestHelper helper, int x) {
@@ -140,26 +141,38 @@ public class CapabilityInvalidationTest {
     public static void pipeHandlerFollowsNetTest(GameTestHelper helper) {
         helper.setBlock(new BlockPos(0, 1, 2), Blocks.CHEST);
         helper.setBlock(new BlockPos(4, 1, 2), Blocks.CHEST);
-        pipe(helper, 1);
+        var westPipe = pipe(helper, 1);
         pipe(helper, 3);
         var westCache = BlockCapabilityCache.create(Capabilities.Item.BLOCK, helper.getLevel(),
                 helper.absolutePos(new BlockPos(1, 1, 2)), Direction.WEST);
         var eastCache = BlockCapabilityCache.create(Capabilities.Item.BLOCK, helper.getLevel(),
                 helper.absolutePos(new BlockPos(3, 1, 2)), Direction.EAST);
         // read on the tick the pipes are placed, before their nets form, as a neighbour placed with them would
-        var west = GTCapabilityHelper.asItemHandler(westCache.getCapability());
-        var east = GTCapabilityHelper.asItemHandler(eastCache.getCapability());
+        var west = westCache.getCapability();
+        var east = eastCache.getCapability();
         helper.runAfterDelay(2, () -> {
             TestUtils.assertNotNull(helper, west, "The west pipe has no item handler");
             TestUtils.assertNotNull(helper, east, "The east pipe has no item handler");
-            helper.assertValueEqual(west.insertItem(0, new ItemStack(Items.COBBLESTONE, 4), false).getCount(), 4,
-                    "Items left over with no route");
+            var cobble = ItemResource.of(Items.COBBLESTONE);
+            try (var tx = Transaction.openRoot()) {
+                helper.assertValueEqual(west.insert(cobble, 4, tx), 0, "No route before the merge");
+                tx.commit();
+            }
             pipe(helper, 2);
             helper.runAfterDelay(2, () -> {
-                helper.assertValueEqual(west.insertItem(0, new ItemStack(Items.COBBLESTONE, 4), false).getCount(),
-                        0, "Items left over at the west end after the nets merged");
-                helper.assertValueEqual(east.insertItem(0, new ItemStack(Items.FLINT, 3), false).getCount(), 0,
-                        "Items left over at the east end after the nets merged");
+                try (var probe = Transaction.openRoot()) {
+                    helper.assertValueEqual(west.insert(cobble, 4, probe), 4, "Simulated delivery to the east");
+                    helper.assertValueEqual(westPipe.getTransferredItemCount(), 4, "Provisional pipe throughput");
+                }
+                helper.assertValueEqual(westPipe.getTransferredItemCount(), 0, "An aborted delivery used throughput");
+                helper.assertValueEqual(chestCount(helper, 4), 0, "An aborted delivery left items in the east chest");
+                try (var tx = Transaction.openRoot()) {
+                    helper.assertValueEqual(west.insert(cobble, 4, tx), 4, "Delivery from the west after the merge");
+                    helper.assertValueEqual(east.insert(ItemResource.of(Items.FLINT), 3, tx), 3,
+                            "Delivery from the east after the merge");
+                    tx.commit();
+                }
+                helper.assertValueEqual(westPipe.getTransferredItemCount(), 4, "Committed pipe throughput");
                 helper.assertValueEqual(chestCount(helper, 4), 4, "Items in the east chest");
                 helper.assertValueEqual(chestCount(helper, 0), 3, "Items in the west chest");
                 helper.succeed();

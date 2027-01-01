@@ -21,6 +21,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -167,7 +168,7 @@ public class MonitorGroup {
 
         IMonitorComponent component = GTCapabilityHelper.getMonitorComponent(level, target, null);
         if (component != null && component.getDataItems() != null) {
-            ItemStack stack = component.getDataItems().getStackInSlot(dataSlot);
+            ItemStack stack = ItemUtil.getStack(component.getDataItems(), dataSlot);
             GlobalPosWithRot pos = stack.get(GTDataComponents.MONITOR_TARGET);
             if (pos == null) {
                 return null;
@@ -184,7 +185,7 @@ public class MonitorGroup {
 
         IMonitorComponent component = GTCapabilityHelper.getMonitorComponent(level, target, null);
         if (component != null && component.getDataItems() != null) {
-            ItemStack stack = component.getDataItems().getStackInSlot(dataSlot);
+            ItemStack stack = ItemUtil.getStack(component.getDataItems(), dataSlot);
             GlobalPosWithRot pos = stack.get(GTDataComponents.MONITOR_TARGET);
             if (pos == null) return level;
             if (level.getServer() == null) return level;

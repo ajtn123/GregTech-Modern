@@ -5,14 +5,12 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidPipeProperties;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
+import com.gregtechceu.gtceu.api.misc.forge.FilteredFluidHandlerItemStack;
 import com.gregtechceu.gtceu.api.misc.forge.ThermalFluidHandlerItemStack;
-import com.gregtechceu.gtceu.api.transfer.resource.FluidItemResourceHandler;
-import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.data.machines.GTMachineUtils;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -34,17 +32,16 @@ public class DrumMachineItem extends MetaMachineItem {
         if (mat.hasProperty(PropertyKey.FLUID_PIPE)) {
             FluidPipeProperties property = mat.getProperty(PropertyKey.FLUID_PIPE);
             event.registerItem(Capabilities.Fluid.ITEM,
-                    (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess, stack -> new ThermalFluidHandlerItemStack(stack,
+                    (capStack, capAccess) -> new ThermalFluidHandlerItemStack(capAccess,
                             GTMachineUtils.DRUM_CAPACITY.getInt(getDefinition()),
                             property.getMaxFluidTemperature(), property.isGasProof(), property.isAcidProof(),
                             property.isCryoProof(),
-                            property.isPlasmaProof())),
+                            property.isPlasmaProof()),
                     this);
         } else {
             event.registerItem(Capabilities.Fluid.ITEM,
-                    (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess,
-                            stack -> new FluidHandlerItemStack(GTDataComponents.FLUID_CONTENT, stack,
-                                    GTMachineUtils.DRUM_CAPACITY.getInt(getDefinition()))),
+                    (capStack, capAccess) -> new FilteredFluidHandlerItemStack(capAccess,
+                            GTMachineUtils.DRUM_CAPACITY.getInt(getDefinition()), fluid -> true),
                     this);
         }
     }

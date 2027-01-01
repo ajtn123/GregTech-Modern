@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.common.machine.multiblock.primitive;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
 import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
@@ -18,7 +19,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
-import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 import brachy.modularui.api.ITheme;
 import brachy.modularui.api.drawable.Text;
@@ -138,11 +139,11 @@ public class CokeOvenMachine extends PrimitiveWorkableMachine implements IMuiMac
         if (toolResult != InteractionResult.PASS) {
             return toolResult;
         }
-        if (FluidUtil.getFluidHandler(context.getItemInHand()).isPresent()) {
+        if (GTCapabilityHelper.getFluidHandlerItem(context.getItemInHand()) != null) {
             if (isRemote()) {
                 return InteractionResult.SUCCESS;
             }
-            if (FluidUtil.interactWithFluidHandler(context.getPlayer(), context.getHand(), exportFluids)) {
+            if (FluidUtil.interactWithFluidHandler(context.getPlayer(), context.getHand(), getBlockPos(), exportFluids, null)) {
                 return InteractionResult.CONSUME;
             }
         }

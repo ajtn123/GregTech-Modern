@@ -1,18 +1,18 @@
 package com.gregtechceu.gtceu.integration.ae2.slot;
 
-import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
+import com.gregtechceu.gtceu.api.transfer.fluid.FluidInventory;
 import com.gregtechceu.gtceu.integration.ae2.utils.AEUtil;
 import com.gregtechceu.gtceu.utils.GTMath;
 
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.IFluidTank;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.GenericStack;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class ExportOnlyAEFluidSlot extends ExportOnlyAESlot implements IFluidHandlerModifiable, IFluidTank {
+public class ExportOnlyAEFluidSlot extends ExportOnlyAESlot implements FluidInventory {
 
     public ExportOnlyAEFluidSlot() {
         super();
@@ -45,63 +45,15 @@ public class ExportOnlyAEFluidSlot extends ExportOnlyAESlot implements IFluidHan
         onContentsChanged();
     }
 
-    @Override
     public FluidStack getFluid() {
-        if (this.stock != null) {
-            return AEUtil.toFluidStack(this.stock);
-        }
-        return FluidStack.EMPTY;
+        return stock != null ? AEUtil.toFluidStack(stock) : FluidStack.EMPTY;
     }
 
     public FluidStack getFluidConfig() {
-        if (this.config != null && this.config.what() instanceof AEFluidKey fluidKey) {
-            return fluidKey.toStack(GTMath.saturatedCast(this.config.amount()));
+        if (config != null && config.what() instanceof AEFluidKey key) {
+            return key.toStack(GTMath.saturatedCast(config.amount()));
         }
         return FluidStack.EMPTY;
-    }
-
-    @Override
-    public boolean isFluidValid(FluidStack stack) {
-        return false;
-    }
-
-    @Override
-    public int getFluidAmount() {
-        return this.stock != null ? GTMath.saturatedCast(this.stock.amount()) : 0;
-    }
-
-    @Override
-    public int getCapacity() {
-        // Its capacity is always 0.
-        return 0;
-    }
-
-    @Override
-    public int getTanks() {
-        return 0;
-    }
-
-    @Override
-    public FluidStack getFluidInTank(int tank) {
-        return getFluid();
-    }
-
-    @Override
-    public void setFluidInTank(int tank, FluidStack stack) {}
-
-    @Override
-    public int getTankCapacity(int tank) {
-        return 0;
-    }
-
-    @Override
-    public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
-        return false;
-    }
-
-    @Override
-    public int fill(FluidStack resource, FluidAction action) {
-        return 0;
     }
 
     @Override
@@ -110,33 +62,43 @@ public class ExportOnlyAEFluidSlot extends ExportOnlyAESlot implements IFluidHan
     }
 
     @Override
-    public FluidStack drain(FluidStack resource, FluidAction action) {
-        if (FluidStack.isSameFluid(this.getFluid(), resource)) {
-            return this.drain(resource.getAmount(), action);
-        }
-        return FluidStack.EMPTY;
+    public int size() {
+        return 1;
     }
 
     @Override
-    public FluidStack drain(int maxDrain, FluidAction action) {
-        if (this.stock == null || !(this.stock.what() instanceof AEFluidKey fluidKey)) {
-            return FluidStack.EMPTY;
-        }
-        int drained = (int) Math.min(this.stock.amount(), maxDrain);
-        FluidStack result = fluidKey.toStack(drained);
-        if (action.execute()) {
-            this.stock = new GenericStack(this.stock.what(), this.stock.amount() - drained);
-            if (this.stock.amount() == 0) {
-                this.stock = null;
-            }
-            onContentsChanged();
-        }
-        return result;
+    public FluidResource getResource(int index) {
+        return FluidResource.of(getFluid());
     }
 
     @Override
-    public boolean supportsDrain(int tank) {
-        return tank == 0;
+    public long getAmountAsLong(int index) {
+        return stock == null ? 0 : stock.amount();
+    }
+
+    @Override
+    public long getCapacityAsLong(int index, FluidResource resource) {
+        return Integer.MAX_VALUE;
+    }
+
+    @Override
+    public void set(int index, FluidResource resource, int amount) {
+        // Only ME configuration and network synchronisation can replace the stock.
+    }
+
+    @Override
+    public boolean isValid(int index, FluidResource resource) {
+        return false;
+    }
+
+    @Override
+    public int insert(int index, FluidResource resource, int amount, TransactionContext tx) {
+        return 0;
+    }
+
+    @Override
+    public int extract(int index, FluidResource resource, int amount, TransactionContext tx) {
+        return index == 0 && resource.matches(getFluid()) ? extractStored(amount, tx) : 0;
     }
 
     public void onContentsChanged() {

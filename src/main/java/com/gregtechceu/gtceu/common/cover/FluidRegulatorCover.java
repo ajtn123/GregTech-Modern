@@ -5,18 +5,20 @@ import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
-import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.common.cover.data.BucketMode;
 import com.gregtechceu.gtceu.common.cover.data.TransferMode;
 import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
+import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.UISettings;
@@ -59,7 +61,7 @@ public class FluidRegulatorCover extends PumpCover {
     //////////////////////////////////////
 
     @Override
-    protected int doTransferFluidsInternal(IFluidHandlerModifiable source, IFluidHandlerModifiable destination,
+    protected int doTransferFluidsInternal(ResourceHandler<FluidResource> source, ResourceHandler<FluidResource> destination,
                                            int platformTransferLimit) {
         return switch (transferMode) {
             case TRANSFER_ANY -> transferAny(source, destination, platformTransferLimit);
@@ -68,14 +70,14 @@ public class FluidRegulatorCover extends PumpCover {
         };
     }
 
-    private int transferExact(IFluidHandler source, IFluidHandler destination, int platformTransferLimit) {
+    private int transferExact(ResourceHandler<FluidResource> source, ResourceHandler<FluidResource> destination, int platformTransferLimit) {
         int fluidLeftToTransfer = platformTransferLimit;
 
-        for (int slot = 0; slot < source.getTanks(); slot++) {
+        for (int slot = 0; slot < source.size(); slot++) {
             if (fluidLeftToTransfer <= 0)
                 break;
 
-            FluidStack sourceFluid = source.getFluidInTank(slot).copy();
+            FluidStack sourceFluid = FluidUtil.getStack(source, slot);
             int supplyAmount = getFilteredFluidAmount(sourceFluid);
 
             // If the remaining transferrable amount in this operation is not enough to transfer the full stack size,
@@ -90,57 +92,31 @@ public class FluidRegulatorCover extends PumpCover {
                 continue;
 
             sourceFluid.setAmount(supplyAmount);
-            FluidStack drained = source.drain(sourceFluid, FluidAction.SIMULATE);
-
-            if (drained.isEmpty() || drained.getAmount() < supplyAmount)
-                continue;
-
-            int insertableAmount = destination.fill(drained.copy(), FluidAction.SIMULATE);
-            if (insertableAmount != supplyAmount)
-                continue;
-
-            drained.setAmount(insertableAmount);
-            drained = source.drain(drained, FluidAction.EXECUTE);
-
-            if (!drained.isEmpty()) {
-                destination.fill(drained, FluidAction.EXECUTE);
-                fluidLeftToTransfer -= (drained.getAmount() - fluidTransferBuffered);
+            if (GTTransferUtils.transferExactFluidStack(source, destination, sourceFluid)) {
+                fluidLeftToTransfer -= supplyAmount - fluidTransferBuffered;
+                fluidTransferBuffered = 0;
             }
-
-            fluidTransferBuffered = 0;
         }
 
         return platformTransferLimit - fluidLeftToTransfer;
     }
 
-    private int keepExact(IFluidHandlerModifiable source, IFluidHandlerModifiable destination,
+    private int keepExact(ResourceHandler<FluidResource> source, ResourceHandler<FluidResource> destination,
                           int platformTransferLimit) {
         int fluidLeftToTransfer = platformTransferLimit;
 
         var sourceAmounts = enumerateDistinctFluids(source, TransferDirection.EXTRACT);
         var destinationAmounts = enumerateDistinctFluids(destination, TransferDirection.INSERT);
 
-        for (FluidStack fluidStack : sourceAmounts.keySet()) {
+        for (var fluid : sourceAmounts.keySet()) {
             if (fluidLeftToTransfer <= 0) break;
 
-            int amountToKeep = getFilteredFluidAmount(fluidStack);
-            long amountInDest = destinationAmounts.getOrDefault(fluidStack, 0);
+            int amountToKeep = getFilteredFluidAmount(fluid.toStack(1));
+            long amountInDest = destinationAmounts.getLong(fluid);
             if (amountInDest >= amountToKeep) continue;
 
-            FluidStack fluidToMove = fluidStack.copy();
-            fluidToMove.setAmount(Math.min(fluidLeftToTransfer, (int) (amountToKeep - amountInDest)));
-            if (fluidToMove.getAmount() <= 0) continue;
-
-            FluidStack drained = source.drain(fluidToMove, FluidAction.SIMULATE);
-            int fillableAmount = destination.fill(drained, FluidAction.SIMULATE);
-            if (fillableAmount <= 0) continue;
-
-            fluidToMove.setAmount(Math.min(fluidToMove.getAmount(), fillableAmount));
-
-            drained = source.drain(fluidToMove, FluidAction.EXECUTE);
-            int movedAmount = destination.fill(drained, FluidAction.EXECUTE);
-
-            fluidLeftToTransfer -= movedAmount;
+            int amount = Math.min(fluidLeftToTransfer, (int) (amountToKeep - amountInDest));
+            fluidLeftToTransfer -= ResourceHandlerUtil.move(source, destination, fluid::equals, amount, null);
         }
 
         return platformTransferLimit - fluidLeftToTransfer;

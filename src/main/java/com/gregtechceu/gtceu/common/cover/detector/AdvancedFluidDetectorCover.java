@@ -17,7 +17,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.SidedPosGuiData;
@@ -31,7 +33,6 @@ import lombok.Getter;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.utils.RedstoneUtil.computeLatchedRedstoneBetweenValues;
@@ -85,14 +86,14 @@ public class AdvancedFluidDetectorCover extends FluidDetectorCover implements IM
             return;
 
         Filter<FluidStack> filter = filterHandler.getFilter();
-        IFluidHandler fluidHandler = getFluidHandler();
+        ResourceHandler<FluidResource> fluidHandler = getFluidHandler();
         if (fluidHandler == null)
             return;
 
         long storedFluid = 0;
 
-        for (int tank = 0; tank < fluidHandler.getTanks(); tank++) {
-            FluidStack content = fluidHandler.getFluidInTank(tank);
+        for (int tank = 0; tank < fluidHandler.size(); tank++) {
+            FluidStack content = FluidUtil.getStack(fluidHandler, tank);
 
             if (!content.isEmpty() && filter.test(content))
                 storedFluid += content.getAmount();

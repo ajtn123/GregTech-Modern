@@ -18,7 +18,6 @@ import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.IDataInfoProvider;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
-import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.common.cover.FluidFilterCover;
 import com.gregtechceu.gtceu.common.cover.PumpCover;
 import com.gregtechceu.gtceu.common.cover.data.ManualIOMode;
@@ -47,7 +46,10 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import com.mojang.datafixers.util.Pair;
 import org.jetbrains.annotations.NotNull;
@@ -159,7 +161,7 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
         List<FluidTransaction> tanks = new ArrayList<>();
         int amount = fluid.getAmount();
 
-        FluidStack maxFluid = fluid.copy();
+        var resource = FluidResource.of(fluid);
         double availableCapacity = 0;
 
         for (byte i = 0, j = (byte) GTValues.RNG.nextInt(6); i < 6; i++) {
@@ -171,11 +173,11 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
                 continue;
             }
 
-            IFluidHandler fluidHandler = GTCapabilityHelper.getFluidHandler(getLevel(),
+            ResourceHandler<FluidResource> fluidHandler = GTCapabilityHelper.getFluidHandler(getLevel(),
                     getBlockPos().relative(facing), facing.getOpposite());
             if (fluidHandler == null) continue;
 
-            IFluidHandlerModifiable pipeTank = tank;
+            ResourceHandler<FluidResource> pipeTank = tank;
             CoverBehavior cover = getCoverContainer().getCoverAtSide(facing);
 
             // pipeTank should only be determined by the cover attached to the actual pipe
@@ -192,19 +194,15 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
                 }
             }
 
-            FluidStack drainable = pipeTank.drain(maxFluid, IFluidHandler.FluidAction.SIMULATE);
-            if (drainable.isEmpty() || drainable.getAmount() <= 0) {
-                continue;
+            int filled;
+            try (var trial = Transaction.openRoot()) {
+                filled = ResourceHandlerUtil.move(pipeTank, fluidHandler, resource::equals, amount, trial);
             }
-
-            int filled = Math.min(fluidHandler.fill(maxFluid, IFluidHandler.FluidAction.SIMULATE),
-                    drainable.getAmount());
 
             if (filled > 0) {
                 tanks.add(new FluidTransaction(fluidHandler, pipeTank, filled));
                 availableCapacity += filled;
             }
-            maxFluid.setAmount(amount); // Because some mods do actually modify input fluid stack
         }
 
         if (availableCapacity <= 0)
@@ -227,14 +225,8 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
                 continue;
             }
 
-            FluidStack toInsert = fluid.copy();
-            if (toInsert.isEmpty() || toInsert.getFluid() == Fluids.EMPTY) continue;
-            toInsert.setAmount(transaction.amount);
-
-            int inserted = transaction.target.fill(toInsert, IFluidHandler.FluidAction.EXECUTE);
-            if (inserted > 0) {
-                transaction.pipeTank.drain(inserted, IFluidHandler.FluidAction.EXECUTE);
-            }
+            ResourceHandlerUtil.move(transaction.pipeTank, transaction.target, resource::equals,
+                    transaction.amount, null);
         }
     }
 
@@ -455,9 +447,9 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
         if (toolType.contains(GTToolType.PLUNGER)) {
             boolean didEmpty = false;
             for (CustomFluidTank pipeTank : getFluidTanks()) {
-                FluidStack drained = pipeTank.drain(pipeTank.getFluidAmount(), IFluidHandler.FluidAction.SIMULATE);
+                FluidStack drained = pipeTank.drain(pipeTank.getFluidAmount(), true);
                 if (!drained.isEmpty()) {
-                    pipeTank.drain(pipeTank.getFluidAmount(), IFluidHandler.FluidAction.EXECUTE);
+                    pipeTank.drain(pipeTank.getFluidAmount(), false);
                     didEmpty = true;
                 }
             }
@@ -533,11 +525,11 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
 
     private static class FluidTransaction {
 
-        public final IFluidHandler target;
-        public final IFluidHandler pipeTank;
+        public final ResourceHandler<FluidResource> target;
+        public final ResourceHandler<FluidResource> pipeTank;
         public int amount;
 
-        private FluidTransaction(IFluidHandler target, IFluidHandler pipeTank, int amount) {
+        private FluidTransaction(ResourceHandler<FluidResource> target, ResourceHandler<FluidResource> pipeTank, int amount) {
             this.target = target;
             this.pipeTank = pipeTank;
             this.amount = amount;

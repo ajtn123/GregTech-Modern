@@ -77,13 +77,16 @@ apply from: 'gradle/localization.gradle'
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.compilerArgs.addAll(
-            '-Xlint:-removal',
-            '-Xmaxerrs', '100000')
+    options.compilerArgs.addAll('-Xmaxerrs', '100000')
 }
 
 jacoco {
     applyTo runGameTestServer
+}
+
+runGameTestServer {
+    // Instrument the mod only. Adding probes to vanilla Blocks.<clinit> exceeds the JVM method size limit.
+    jacoco.includes = ['com.gregtechceu.gtceu.*']
 }
 
 jacocoTestReport {

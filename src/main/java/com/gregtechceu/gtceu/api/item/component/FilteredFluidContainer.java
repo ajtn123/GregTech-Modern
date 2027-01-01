@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.api.item.component;
 
 import com.gregtechceu.gtceu.api.misc.forge.FilteredFluidHandlerItemStack;
-import com.gregtechceu.gtceu.api.transfer.resource.FluidItemResourceHandler;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
@@ -11,7 +10,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 import java.util.List;
 import java.util.function.Predicate;
@@ -31,7 +30,7 @@ public class FilteredFluidContainer implements IItemComponent, IComponentCapabil
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents,
                                 TooltipFlag isAdvanced) {
-        FluidStack tank = FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);
+        FluidStack tank = FluidUtil.getFirstStackContained(stack);
         if (!tank.isEmpty()) {
             tooltipComponents.add(Component.translatable("gtceu.universal.tooltip.fluid_stored",
                     tank.getHoverName(), FormattingUtil.formatNumbers(tank.getAmount())));
@@ -40,8 +39,6 @@ public class FilteredFluidContainer implements IItemComponent, IComponentCapabil
 
     @Override
     public void attachCapabilities(RegisterCapabilitiesEvent event, Item item) {
-        event.registerItem(Capabilities.Fluid.ITEM, (capStack, capAccess) -> FluidItemResourceHandler.of(capAccess, stack -> {
-            return new FilteredFluidHandlerItemStack(stack, capacity, filter);
-        }), item);
+        event.registerItem(Capabilities.Fluid.ITEM, (stack, access) -> new FilteredFluidHandlerItemStack(access, capacity, filter), item);
     }
 }

@@ -10,7 +10,9 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.client.IItemDecorator;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 import brachy.modularui.drawable.GuiDraw;
 import com.mojang.blaze3d.vertex.*;
@@ -82,16 +84,16 @@ public class GTTankItemFluidPreview implements IItemDecorator {
             return false;
         }
 
-        IFluidHandlerItem fluidHandler = GTCapabilityHelper.getFluidHandlerItem(itemStack);
+        ResourceHandler<FluidResource> fluidHandler = GTCapabilityHelper.getFluidHandlerItem(itemStack);
         if (fluidHandler == null) {
             return false;
         }
 
         // 26.1 GUI decorations are drawn after the item, so they always render on top of it
 
-        for (int index = 0, renderedCount = 0; index < fluidHandler.getTanks() &&
+        for (int index = 0, renderedCount = 0; index < fluidHandler.size() &&
                 renderedCount < getMaxRenderCount(); index++) {
-            FluidStack fluidInTank = fluidHandler.getFluidInTank(index);
+            FluidStack fluidInTank = FluidUtil.getStack(fluidHandler, index);
             if (!fluidInTank.isEmpty()) {
                 GuiDraw.drawFluidTexture(
                         guiGraphics,

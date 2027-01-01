@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.feature.IDataStickInteractable;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
+import com.gregtechceu.gtceu.api.transfer.resource.FluidContainer;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.integration.ae2.gui.AEConfigWidget;
 import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEFluidList;
@@ -22,8 +23,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import appeng.api.config.Actionable;
 import appeng.api.stacks.GenericStack;
@@ -91,10 +90,10 @@ public class MEInputHatchPartMachine extends MEHatchPartMachine
                 int inserted = GTMath.saturatedCast(networkInv.insert(exceedFluid.what(), exceedFluid.amount(),
                         Actionable.MODULATE, this.actionSource));
                 if (inserted > 0) {
-                    aeTank.drain(inserted, IFluidHandler.FluidAction.EXECUTE);
+                    aeTank.drain(inserted, false);
                     continue;
                 } else {
-                    aeTank.drain(total, IFluidHandler.FluidAction.EXECUTE);
+                    aeTank.drain(total, false);
                 }
             }
             // Fill it
@@ -154,7 +153,7 @@ public class MEInputHatchPartMachine extends MEHatchPartMachine
             var slot = aeFluidHandler.getInventory()[index];
             var player = syncManager.getPlayer();
             ItemStack held = player.containerMenu.getCarried();
-            FluidUtil.getFluidContained(held).ifPresent(fluid -> {
+            FluidContainer.contained(held).ifPresent(fluid -> {
                 slot.setConfig(AEUtil.fromFluidStack(fluid));
             });
         });

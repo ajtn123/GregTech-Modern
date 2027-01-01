@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.machine.steam;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.steam.SteamBoilerMachine;
@@ -16,7 +17,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 import brachy.modularui.drawable.UITexture;
 import brachy.modularui.drawable.progress.ProgressDrawable;
@@ -38,7 +39,6 @@ import org.jspecify.annotations.NullMarked;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Objects;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ExtensionMethod(SizedIngredientExtensions.class)
@@ -119,11 +119,11 @@ public class SteamLiquidBoilerMachine extends SteamBoilerMachine {
 
     @Override
     public InteractionResult onUseWithItem(ExtendedUseOnContext context) {
-        if (FluidUtil.getFluidHandler(context.getItemInHand()).isPresent()) {
+        if (GTCapabilityHelper.getFluidHandlerItem(context.getItemInHand()) != null) {
             if (isRemote()) {
                 return InteractionResult.SUCCESS;
             }
-            if (FluidUtil.interactWithFluidHandler(context.getPlayer(), context.getHand(), fuelTank)) {
+            if (FluidUtil.interactWithFluidHandler(context.getPlayer(), context.getHand(), getBlockPos(), fuelTank, null)) {
                 return InteractionResult.CONSUME;
             }
             return InteractionResult.PASS;

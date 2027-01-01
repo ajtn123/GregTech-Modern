@@ -3,14 +3,12 @@ package com.gregtechceu.gtceu.api.item.spoilage;
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.common.data.GTAttachmentTypes;
-import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.LevelAttached;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,14 +19,12 @@ import net.minecraft.world.ticks.*;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import lombok.Getter;
 import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Set;
@@ -103,33 +99,13 @@ public class BlockSpoilTicker {
             if (!level.getBlockState(pos).is(block)) {
                 return;
             }
-            IItemHandlerModifiable handler;
-            boolean anyHandlerPresent = false;
-
-            for (Direction side : GTUtil.DIRECTIONS) {
-                handler = resolveHandler(level, pos, side);
-                if (handler != null) {
-                    anyHandlerPresent = true;
-                    SpoilUtils.updateBlockItemHandler(handler, level, pos);
-                }
-            }
-
-            handler = resolveHandler(level, pos, null);
-            if (handler != null) {
-                anyHandlerPresent = true;
-                SpoilUtils.updateBlockItemHandler(handler, level, pos);
-            }
-
-            if (!anyHandlerPresent) return;
+            if (!SpoilUtils.updateBlock(level, pos)) return;
 
             // reschedule another update
             this.scheduleTick(block, pos, UPDATE_FREQUENCY, TickPriority.NORMAL);
         });
     }
 
-    private @Nullable IItemHandlerModifiable resolveHandler(Level level, BlockPos pos, @Nullable Direction side) {
-        return SpoilUtils.getSpoilableItemHandler(level, pos, side);
-    }
 
     @SuppressWarnings("RedundantIfStatement") // neater this way
     private static boolean canAddBlockTicker(BlockState state) {

@@ -14,7 +14,8 @@ import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.api.multiblock.error.PatternStringError;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
-import com.gregtechceu.gtceu.api.transfer.fluid.FluidHandlerList;
+import com.gregtechceu.gtceu.api.transfer.fluid.FluidInventory;
+import com.gregtechceu.gtceu.api.transfer.resource.StackTransfer;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.item.behavior.PortableScannerBehavior;
@@ -24,7 +25,6 @@ import com.gregtechceu.gtceu.common.machine.trait.miner.MiningDriver;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
-import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.ChatFormatting;
@@ -35,7 +35,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
@@ -55,7 +54,6 @@ import org.jspecify.annotations.NullMarked;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static com.gregtechceu.gtceu.common.data.GTMaterials.DrillingFluid;
@@ -71,7 +69,7 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
     @Nullable
     protected EnergyContainerList energyContainer;
     @Nullable
-    protected FluidHandlerList inputFluidInventory;
+    protected List<FluidInventory> inputFluidInventory;
     private final int drillingFluidConsumePerTick;
     private final EnchantmentSlotTrait enchantmentSlot = new EnchantmentSlotTrait();
 
@@ -130,7 +128,7 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
 
     private void initializeAbilities() {
         List<IEnergyContainer> energyContainers = new ArrayList<>();
-        List<IFluidHandler> fluidTanks = new ArrayList<>();
+        List<FluidInventory> fluidTanks = new ArrayList<>();
         // Long2ObjectMap<IO> ioMap = getMultiblockState().getMatchContext().getOrCreate("ioMap",
         // Long2ObjectMaps::emptyMap);
         for (MultiblockPartMachine part : getParts()) {
@@ -145,13 +143,13 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
                         .map(IEnergyContainer.class::cast)
                         .forEach(energyContainers::add);
                 handlerList.getCapability(FluidRecipeCapability.CAP).stream()
-                        .filter(IFluidHandler.class::isInstance)
-                        .map(IFluidHandler.class::cast)
+                        .filter(FluidInventory.class::isInstance)
+                        .map(FluidInventory.class::cast)
                         .forEach(fluidTanks::add);
             }
         }
         this.energyContainer = new EnergyContainerList(energyContainers);
-        this.inputFluidInventory = new FluidHandlerList(fluidTanks);
+        this.inputFluidInventory = List.copyOf(fluidTanks);
 
         getRecipeLogic().setVoltageTier(GTUtil.getTierByVoltage(this.energyContainer.getInputVoltage()));
         getRecipeLogic().setOverclockAmount(
@@ -184,15 +182,15 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
         }
 
         // drain fluid
-        if (inputFluidInventory != null && inputFluidInventory.handlers.length > 0) {
+        if (inputFluidInventory != null && !inputFluidInventory.isEmpty()) {
             FluidStack drillingFluid = DrillingFluid
                     .getFluid(this.drillingFluidConsumePerTick * getRecipeLogic().getOverclockAmount());
-            FluidStack fluidStack = inputFluidInventory.getFluidInTank(0);
+            FluidStack fluidStack = inputFluidInventory.getFirst().getFluidInTank(0);
             if (fluidStack != FluidStack.EMPTY && fluidStack.is(DrillingFluid.getFluid()) &&
                     fluidStack.getAmount() >= drillingFluid.getAmount()) {
                 if (!simulate) {
-                    GTTransferUtils.drainFluidAccountNotifiableList(inputFluidInventory, drillingFluid,
-                            IFluidHandler.FluidAction.EXECUTE);
+                    StackTransfer.drainInputs(inputFluidInventory, drillingFluid,
+                            false);
                 }
             } else {
                 return false;

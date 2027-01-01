@@ -5,7 +5,7 @@ import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
-import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
+import com.gregtechceu.gtceu.api.transfer.resource.StackTransfer;
 import com.gregtechceu.gtceu.common.cover.PumpCover;
 import com.gregtechceu.gtceu.common.cover.data.BucketMode;
 import com.gregtechceu.gtceu.common.cover.data.VoidingMode;
@@ -18,7 +18,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.SidedPosGuiData;
@@ -63,7 +64,7 @@ public class AdvancedFluidVoidingCover extends FluidVoidingCover {
 
     @Override
     protected void doVoidFluids() {
-        IFluidHandlerModifiable fluidHandler = getOwnFluidHandler();
+        ResourceHandler<FluidResource> fluidHandler = getOwnFluidHandler();
         if (fluidHandler == null) {
             return;
         }
@@ -74,11 +75,11 @@ public class AdvancedFluidVoidingCover extends FluidVoidingCover {
         }
     }
 
-    private void voidOverflow(IFluidHandlerModifiable fluidHandler) {
+    private void voidOverflow(ResourceHandler<FluidResource> fluidHandler) {
         var fluidAmounts = enumerateDistinctFluids(fluidHandler, PumpCover.TransferDirection.EXTRACT);
 
         for (var entry : Object2LongMaps.fastIterable(fluidAmounts)) {
-            var stack = entry.getKey();
+            var stack = entry.getKey().toStack(1);
             long presentAmount = entry.getLongValue();
             int targetAmount = getFilteredFluidAmount(stack);
             if (targetAmount <= 0L || targetAmount > presentAmount) continue;
@@ -86,7 +87,7 @@ public class AdvancedFluidVoidingCover extends FluidVoidingCover {
             long diff = presentAmount - targetAmount;
             for (int op : GTMath.split(diff)) {
                 var toDrain = stack.copyWithAmount(op);
-                fluidHandler.drain(toDrain, IFluidHandler.FluidAction.EXECUTE);
+                StackTransfer.drain(fluidHandler, toDrain, false);
             }
         }
     }

@@ -21,6 +21,7 @@ import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
+import com.gregtechceu.gtceu.api.transfer.item.ItemInventory;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.core.BlockPos;
@@ -30,8 +31,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import dev.latvian.mods.kubejs.recipe.ingredientaction.IngredientActionHolder;
 import lombok.Getter;
@@ -47,7 +49,7 @@ import java.util.function.Predicate;
 
 @ExtensionMethod(SizedIngredientExtensions.class)
 public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<SizedIngredient>
-                                        implements ICapabilityTrait, IItemHandlerModifiable {
+                                        implements ICapabilityTrait, ItemInventory {
 
     @Getter
     public final IO handlerIO;
@@ -198,12 +200,11 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
 
                     if (recipe != null) recipe.mutateOutput(output);
                     // Only try this slot if not visited or if visited with the same type of item
-                    if (cached == null || ItemStack.isSameItemSameComponents(cached, output)) {
+                    if (cached == null || SpoilUtils.isSameItemSameComponentsIgnoringSpoilable(cached, output)) {
                         if (count < output.getMaxStackSize() && count < storage.getSlotLimit(slot)) {
                             var remainder = recipe == null ? null :
                                     getActioned(storage, slot, recipe.ingredientActions);
                             if (remainder == null) {
-                                if (spoilable != null) SpoilUtils.mergeSpoilables(output, storage.getStackInSlot(slot));
                                 remainder = storage.insertItem(slot, output, simulate);
                             }
                             int inserted = amount - remainder.getCount();
@@ -304,9 +305,9 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
     }
 
     // the neighbours this handler moves contents to or from, by side, kept between transfers
-    private final @Nullable CachedCapability<?, IItemHandler>[] neighbours = new CachedCapability[6];
+    private final @Nullable CachedCapability<ResourceHandler<ItemResource>>[] neighbours = new CachedCapability[6];
 
-    private @Nullable IItemHandler adjacent(Level level, BlockPos pos, Direction facing) {
+    private @Nullable ResourceHandler<ItemResource> adjacent(Level level, BlockPos pos, Direction facing) {
         var cached = neighbours[facing.ordinal()];
         if (cached == null || !cached.matches(level, pos.relative(facing), facing.getOpposite())) {
             cached = CachedCapability.adjacentItems(level, pos, facing, () -> !getMachine().isRemoved());
@@ -350,27 +351,56 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
     }
 
     @Override
-    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        if (canCapInput()) {
-            return storage.insertItem(slot, stack, simulate);
-        }
-        return stack;
-    }
-
-    public ItemStack insertItemInternal(int slot, ItemStack stack, boolean simulate) {
-        return storage.insertItem(slot, stack, simulate);
+    public int size() {
+        return getSlots();
     }
 
     @Override
-    public ItemStack extractItem(int slot, int amount, boolean simulate) {
-        if (canCapOutput()) {
-            return storage.extractItem(slot, amount, simulate);
-        }
-        return ItemStack.EMPTY;
+    public ItemResource getResource(int slot) {
+        return ItemResource.of(getStackInSlot(slot));
+    }
+
+    @Override
+    public long getAmountAsLong(int slot) {
+        return getStackInSlot(slot).getCount();
+    }
+
+    @Override
+    public long getCapacityAsLong(int slot, ItemResource resource) {
+        return resource.isEmpty() ? getSlotLimit(slot) : Math.min(getSlotLimit(slot), resource.getMaxStackSize());
+    }
+
+    @Override
+    public boolean isValid(int slot, ItemResource resource) {
+        return resource.isEmpty() || isItemValid(slot, resource.toStack());
+    }
+
+    @Override
+    public void set(int slot, ItemResource resource, int amount) {
+        setStackInSlot(slot, resource.toStack(amount));
+    }
+
+    @Override
+    public int insert(int slot, ItemResource resource, int amount, TransactionContext tx) {
+        return canCapInput() ? internalInventory().insert(slot, resource, amount, tx) : 0;
+    }
+
+    @Override
+    public int extract(int slot, ItemResource resource, int amount, TransactionContext tx) {
+        return canCapOutput() ? internalInventory().extract(slot, resource, amount, tx) : 0;
+    }
+
+    /** Recipes and the machine's own output logic are not subject to external port directions. */
+    public ItemInventory internalInventory() {
+        return storage;
+    }
+
+    public ItemStack insertItemInternal(int slot, ItemStack stack, boolean simulate) {
+        return internalInventory().insertItem(slot, stack, simulate);
     }
 
     public ItemStack extractItemInternal(int slot, int amount, boolean simulate) {
-        return storage.extractItem(slot, amount, simulate);
+        return internalInventory().extractItem(slot, amount, simulate);
     }
 
     @Override

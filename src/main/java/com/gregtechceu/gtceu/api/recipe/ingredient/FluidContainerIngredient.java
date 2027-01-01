@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.recipe.ingredient;
 
+import com.gregtechceu.gtceu.api.transfer.resource.FluidContainer;
 import com.gregtechceu.gtceu.data.recipe.GTIngredientTypes;
 import com.gregtechceu.gtceu.utils.TagUtil;
 
@@ -9,15 +10,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 import net.neoforged.neoforge.common.crafting.IngredientType;
-import net.neoforged.neoforge.fluids.FluidActionResult;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.VoidFluidHandler;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import com.mojang.serialization.MapCodec;
 import lombok.Getter;
@@ -56,8 +55,8 @@ public class FluidContainerIngredient implements ICustomIngredient {
     public boolean test(@Nullable ItemStack stack) {
         if (stack == null || stack.isEmpty())
             return false;
-        IFluidHandler handler = FluidUtil.getFluidHandler(stack).orElse(null);
-        return handler != null && this.extractFrom(handler, true);
+        var container = FluidContainer.open(stack);
+        return container != null && extractFrom(container.handler(), true);
     }
 
     @Override
@@ -71,28 +70,18 @@ public class FluidContainerIngredient implements ICustomIngredient {
     }
 
     public ItemStack getExtractedStack(ItemStack input) {
-        FluidActionResult result = FluidUtil.tryEmptyContainer(input,
-                VoidFluidHandler.INSTANCE,
-                fluid.amount(),
-                CommonHooks.getCraftingPlayer(),
-                true);
-        if (result.isSuccess()) {
-            return result.getResult();
-        }
-        return input;
+        var container = FluidContainer.open(input);
+        return container != null && extractFrom(container.handler(), false) ? container.result() : input;
     }
 
-    public boolean extractFrom(IFluidHandler handler, boolean simulate) {
-        for (int tank = 0; tank < handler.getTanks(); tank++) {
-            FluidStack inTank = handler.getFluidInTank(tank);
-            if (fluid.test(inTank)) {
-                FluidStack toExtract = inTank.copyWithAmount(fluid.amount());
-                FluidStack extractedSim = handler.drain(toExtract, IFluidHandler.FluidAction.SIMULATE);
-                if (extractedSim.getAmount() >= fluid.amount()) {
-                    if (!simulate)
-                        handler.drain(toExtract, IFluidHandler.FluidAction.EXECUTE);
-                    return true;
-                }
+    public boolean extractFrom(ResourceHandler<FluidResource> handler, boolean simulate) {
+        for (int tank = 0; tank < handler.size(); tank++) {
+            if (!fluid.test(FluidUtil.getStack(handler, tank))) continue;
+            try (var tx = Transaction.openRoot()) {
+                int drained = handler.extract(handler.getResource(tank), fluid.amount(), tx);
+                if (drained != fluid.amount()) continue;
+                if (!simulate) tx.commit();
+                return true;
             }
         }
         return false;

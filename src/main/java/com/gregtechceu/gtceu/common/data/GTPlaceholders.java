@@ -57,8 +57,11 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 import com.tterrag.registrate.util.RegistrateDistExecutor;
 import org.jetbrains.annotations.NotNull;
@@ -68,11 +71,11 @@ import java.util.*;
 
 public class GTPlaceholders {
 
-    public static int countItems(String id, @Nullable IItemHandler itemHandler) {
+    public static int countItems(String id, @Nullable ResourceHandler<ItemResource> itemHandler) {
         if (itemHandler == null) return 0;
         int cnt = 0;
-        for (int i = 0; i < itemHandler.getSlots(); i++) {
-            ItemStack itemStack = itemHandler.getStackInSlot(i);
+        for (int i = 0; i < itemHandler.size(); i++) {
+            ItemStack itemStack = ItemUtil.getStack(itemHandler, i);
             String itemId = "%s:%s".formatted(
                     itemStack.getItem().getCreatorModId(GTCEu.getMinecraftServer().registryAccess(), itemStack),
                     itemStack.getItem().toString());
@@ -81,24 +84,24 @@ public class GTPlaceholders {
         return cnt;
     }
 
-    public static int countFluids(@Nullable String id, @Nullable IFluidHandler fluidHandler) {
+    public static int countFluids(@Nullable String id, @Nullable ResourceHandler<FluidResource> fluidHandler) {
         if (fluidHandler == null) return 0;
         int cnt = 0;
-        for (int i = 0; i < fluidHandler.getTanks(); i++) {
-            FluidStack fluidStack = fluidHandler.getFluidInTank(i);
+        for (int i = 0; i < fluidHandler.size(); i++) {
+            FluidStack fluidStack = FluidUtil.getStack(fluidHandler, i);
             String fluidId = Objects.requireNonNull(BuiltInRegistries.FLUID.getKey(fluidStack.getFluid())).toString();
             if (id == null || fluidId.equals(id)) cnt += fluidStack.getAmount();
         }
         return cnt;
     }
 
-    public static int countItems(@Nullable Filter<ItemStack> filter, @Nullable IItemHandler itemHandler) {
+    public static int countItems(@Nullable Filter<ItemStack> filter, @Nullable ResourceHandler<ItemResource> itemHandler) {
         if (itemHandler == null)
             return -1;
         int cnt = 0;
-        for (int i = 0; i < itemHandler.getSlots(); i++) {
-            if (filter == null || filter.test(itemHandler.getStackInSlot(i)))
-                cnt += itemHandler.getStackInSlot(i).getCount();
+        for (int i = 0; i < itemHandler.size(); i++) {
+            if (filter == null || filter.test(ItemUtil.getStack(itemHandler, i)))
+                cnt += ItemUtil.getStack(itemHandler, i).getCount();
         }
         return cnt;
     }
@@ -169,7 +172,7 @@ public class GTPlaceholders {
             public MultiLineComponent apply(PlaceholderContext ctx,
                                             List<MultiLineComponent> args) throws PlaceholderException {
                 if (ctx.pos() == null) throw new NoTargetException();
-                IItemHandler itemHandler = GTCapabilityHelper.getItemHandler(ctx.level(), ctx.pos(), ctx.side());
+                ResourceHandler<ItemResource> itemHandler = GTCapabilityHelper.getItemHandler(ctx.level(), ctx.pos(), ctx.side());
                 if (args.isEmpty()) {
                     return MultiLineComponent.literal(countItems((Filter<ItemStack>) null, itemHandler));
                 }
@@ -203,7 +206,7 @@ public class GTPlaceholders {
             public MultiLineComponent apply(PlaceholderContext ctx,
                                             List<MultiLineComponent> args) throws PlaceholderException {
                 if (ctx.pos() == null) throw new NoTargetException();
-                IFluidHandler fluidHandler = GTCapabilityHelper.getFluidHandler(ctx.level(), ctx.pos(), ctx.side());
+                ResourceHandler<FluidResource> fluidHandler = GTCapabilityHelper.getFluidHandler(ctx.level(), ctx.pos(), ctx.side());
                 if (args.isEmpty()) return MultiLineComponent.literal(countFluids(null, fluidHandler));
                 if (args.size() == 1)
                     return MultiLineComponent
@@ -973,24 +976,24 @@ public class GTPlaceholders {
                         channel = "EILink#" + channel;
                         if (!ender.hasEntry(owner, EntryTypes.ENDER_ITEM, channel))
                             return MultiLineComponent.literal(0);
-                        IItemHandler items = ender.getEntry(owner, EntryTypes.ENDER_ITEM, channel).getHandler();
+                        ResourceHandler<ItemResource> items = ender.getEntry(owner, EntryTypes.ENDER_ITEM, channel).getHandler();
                         int count = 0;
-                        for (int i = 0; i < items.getSlots(); i++) count += items.getStackInSlot(i).getCount();
+                        for (int i = 0; i < items.size(); i++) count += ItemUtil.getStack(items, i).getCount();
                         return MultiLineComponent.literal(count);
                     }
                     case "itemId" -> {
                         channel = "EILink#" + channel;
                         if (!ender.hasEntry(owner, EntryTypes.ENDER_ITEM, channel))
                             return MultiLineComponent.literal(ItemStack.EMPTY.toString());
-                        IItemHandler items = ender.getEntry(owner, EntryTypes.ENDER_ITEM, channel).getHandler();
-                        if (items.getSlots() == 0) return MultiLineComponent.literal(ItemStack.EMPTY.toString());
-                        return MultiLineComponent.literal(items.getStackInSlot(0).toString());
+                        ResourceHandler<ItemResource> items = ender.getEntry(owner, EntryTypes.ENDER_ITEM, channel).getHandler();
+                        if (items.size() == 0) return MultiLineComponent.literal(ItemStack.EMPTY.toString());
+                        return MultiLineComponent.literal(ItemUtil.getStack(items, 0).toString());
                     }
                     case "itemPull" -> {
                         channel = "EILink#" + channel;
                         if (!ender.hasEntry(owner, EntryTypes.ENDER_ITEM, channel))
                             return MultiLineComponent.empty();
-                        IItemHandler items = ender.getEntry(owner, EntryTypes.ENDER_ITEM, channel).getHandler();
+                        ResourceHandler<ItemResource> items = ender.getEntry(owner, EntryTypes.ENDER_ITEM, channel).getHandler();
                         if (ctx.itemStackHandler() != null)
                             GTTransferUtils.transferItemsFiltered(items, ctx.itemStackHandler(), stack -> true, 1);
                         else throw new NotSupportedException();
@@ -1000,7 +1003,7 @@ public class GTPlaceholders {
                         channel = "EILink#" + channel;
                         if (!ender.hasEntry(owner, EntryTypes.ENDER_ITEM, channel))
                             return MultiLineComponent.empty();
-                        IItemHandler items = ender.getEntry(owner, EntryTypes.ENDER_ITEM, channel).getHandler();
+                        ResourceHandler<ItemResource> items = ender.getEntry(owner, EntryTypes.ENDER_ITEM, channel).getHandler();
                         if (ctx.itemStackHandler() != null)
                             GTTransferUtils.transferItemsFiltered(ctx.itemStackHandler(), items, stack -> true, 1);
                         else throw new NotSupportedException();
@@ -1181,7 +1184,7 @@ public class GTPlaceholders {
                 if (dataHatchPos == null) throw new NotSupportedException();
                 IMonitorComponent dataHatch = GTCapabilityHelper.getMonitorComponent(ctx.level(), dataHatchPos, null);
                 if (dataHatch == null || dataHatch.getDataItems() == null) throw new NotSupportedException();
-                PlaceholderUtils.checkRange("slot", 1, dataHatch.getDataItems().getSlots(), slot);
+                PlaceholderUtils.checkRange("slot", 1, dataHatch.getDataItems().size(), slot);
                 ctx.monitorGroup().setDataSlot(slot - 1);
                 ctx.side(ctx.monitorGroup().getTargetCoverSide());
                 ctx.pos(ctx.monitorGroup().getTarget(ctx.level()));

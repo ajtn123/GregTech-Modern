@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.common;
 
-import com.gregtechceu.gtceu.api.data.worldgen.ores.OrePlacer;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.cosmetics.CapeRegistry;
@@ -16,6 +15,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.data.medicalcondition.Symptom;
+import com.gregtechceu.gtceu.api.data.worldgen.ores.OrePlacer;
 import com.gregtechceu.gtceu.api.item.IGTTool;
 import com.gregtechceu.gtceu.api.item.armor.ArmorComponentItem;
 import com.gregtechceu.gtceu.api.item.armor.ArmorUtils;
@@ -108,8 +108,10 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 import com.mojang.datafixers.util.Either;
 import org.jetbrains.annotations.NotNull;
@@ -146,15 +148,15 @@ public class CommonEventListener {
             return;
         }
 
-        IItemHandler inventory = GTCapabilityHelper.getItemHandler(player);
+        ResourceHandler<ItemResource> inventory = GTCapabilityHelper.getItemHandler(player);
         if (inventory == null) {
             return;
         }
 
         tracker.tick();
 
-        for (int i = 0; i < inventory.getSlots(); ++i) {
-            ItemStack stack = inventory.getStackInSlot(i);
+        for (int i = 0; i < inventory.size(); ++i) {
+            ItemStack stack = ItemUtil.getStack(inventory, i);
             Either<Material, MaterialEntry> hazardMaterial = HazardProperty.getValidHazardMaterial(stack);
             if (hazardMaterial == null) {
                 continue;

@@ -15,20 +15,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
-import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModLoader;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
-import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.StacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
+import brachy.modularui.utils.handlers.SlotStorage;
 import org.jetbrains.annotations.Nullable;
 
 public class SpoilUtils {
@@ -62,7 +62,7 @@ public class SpoilUtils {
 
     /**
      * Checks if two items and their components are the same, ignoring spoilage data
-     * 
+     *
      * @return If the item stacks and their non-spoilage data are the same, and checks that the spoilage items are
      *         compatible.
      */
@@ -98,75 +98,72 @@ public class SpoilUtils {
         if (spoilable != null) spoilable.updateFreshness(spoilContext, true);
     }
 
-    public static void updateBlock(Level level, BlockPos pos) {
-        for (Direction side : GTUtil.DIRECTIONS) updateBlock(level, pos, side);
-        updateBlock(level, pos, null);
-    }
-
-    public static void updateBlock(Level level, BlockPos pos, @Nullable Direction side) {
-        var handler = getSpoilableItemHandler(level, pos, side);
-        if (handler != null) updateBlockItemHandler(handler, level, pos);
-    }
-
-    /**
-     * @return the block's inventory on the side, if its stacks can be changed in place, which spoilage needs
-     * @implNote 26.1 exposes vanilla containers through NeoForge's resource handlers, whose stacks are copies. Before
-     *           26.1 they were {@link InvWrapper}s, so they are wrapped as such again.
-     */
-    @SuppressWarnings("removal")
-    public static @Nullable IItemHandlerModifiable getSpoilableItemHandler(Level level, BlockPos pos,
-                                                                           @Nullable Direction side) {
-        IItemHandler handler = GTCapabilityHelper.getItemHandler(level, pos, side);
-        if (handler instanceof IItemHandlerModifiable modifiable) return modifiable;
-        if (handler != null && level.getBlockEntity(pos) instanceof Container container) {
-            return container instanceof WorldlyContainer worldly && side != null ?
-                    new SidedInvWrapper(worldly, side) : new InvWrapper(container);
+    /** Returns whether the block has any writable inventory that needs future ticks. */
+    public static boolean updateBlock(Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof Container container) {
+            updateContainer(container, level, pos, null);
+            return true;
         }
-        return null;
+
+        boolean found = false;
+        for (Direction side : GTUtil.DIRECTIONS) found |= updateBlock(level, pos, side);
+        return updateBlock(level, pos, null) || found;
     }
 
-    public static void updateBlockItemHandler(IItemHandler handler, @Nullable Level level, @Nullable BlockPos pos) {
-        if (!(handler instanceof IItemHandlerModifiable modifiable)) return;
+    public static boolean updateBlock(Level level, BlockPos pos, @Nullable Direction side) {
+        var handler = GTCapabilityHelper.getItemHandler(level, pos, side);
+        return handler != null && updateHandler(handler, level, pos, null);
+    }
 
-        for (int slot = 0; slot < modifiable.getSlots(); slot++) {
-            ItemStack stack = modifiable.getStackInSlot(slot);
-            if (stack.isEmpty()) continue;
-
-            ISpoilableItem spoilable = GTCapabilityHelper.getSpoilable(stack);
-            if (spoilable != null) {
-                spoilable.updateFreshness(new SpoilContext(level, pos, modifiable, slot), true);
-            }
-        }
+    public static void updateBlockItemHandler(ResourceHandler<ItemResource> handler, @Nullable Level level,
+                                               @Nullable BlockPos pos) {
+        updateHandler(handler, level, pos, null);
     }
 
     public static void updateEntity(Entity entity) {
         if (entity instanceof ItemEntity itemEntity) {
-            SpoilUtils.update(itemEntity.getItem(),
+            update(itemEntity.getItem(),
                     new SpoilContext(entity.level(), entity.blockPosition(), entity, itemEntity::setItem));
+        } else if (entity instanceof Player player) {
+            updateContainer(player.getInventory(), entity.level(), entity.blockPosition(), entity);
+        } else if (entity instanceof Container container) {
+            updateContainer(container, entity.level(), entity.blockPosition(), entity);
+        } else {
+            var handler = GTCapabilityHelper.getItemHandler(entity);
+            if (handler != null) updateHandler(handler, entity.level(), entity.blockPosition(), entity);
         }
-
-        var cap = GTCapabilityHelper.getItemHandler(entity);
-        if (cap != null && !(cap instanceof IItemHandlerModifiable) && entity instanceof Container container) {
-            // as for blocks, see getSpoilableItemHandler
-            @SuppressWarnings("removal")
-            IItemHandler wrapper = new InvWrapper(container);
-            cap = wrapper;
-        }
-        if (cap != null) updateEntityItemHandler(cap, entity);
     }
 
-    public static void updateEntityItemHandler(IItemHandler handler, Entity entity) {
-        if (!(handler instanceof IItemHandlerModifiable modifiable)) return;
-
-        for (int slot = 0; slot < handler.getSlots(); slot++) {
-            ItemStack stack = modifiable.getStackInSlot(slot);
+    private static void updateContainer(Container container, Level level, BlockPos pos, @Nullable Entity entity) {
+        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+            var stack = container.getItem(slot);
             if (stack.isEmpty()) continue;
+            int index = slot;
+            update(stack, new SpoilContext(level, pos, entity, replacement -> container.setItem(index, replacement)));
+        }
+    }
 
+    private static boolean updateHandler(ResourceHandler<ItemResource> handler, @Nullable Level level,
+                                         @Nullable BlockPos pos, @Nullable Entity entity) {
+        // An automation view may be read-only or represent a remote network. Never extract items to age them.
+        if (!(handler instanceof SlotStorage<?>) && !(handler instanceof StacksResourceHandler<?, ?>)) return false;
+        var writer = SlotStorage.modifier(handler);
+        for (int slot = 0; slot < handler.size(); slot++) {
+            var original = handler.getResource(slot);
+            if (original.isEmpty()) continue;
+            int count = handler.getAmountAsInt(slot);
+            var stack = original.toStack(count);
             ISpoilableItem spoilable = GTCapabilityHelper.getSpoilable(stack);
-            if (spoilable != null) {
-                spoilable.updateFreshness(new SpoilContext(entity, modifiable, slot), true);
+            if (spoilable == null) continue;
+
+            // The handler only returned a copy. Persist both the initial timestamp and the final spoilage result.
+            ItemStack[] result = { stack };
+            spoilable.updateFreshness(new SpoilContext(level, pos, entity, replacement -> result[0] = replacement), true);
+            if (!original.matches(result[0]) || count != result[0].getCount()) {
+                writer.set(slot, ItemResource.of(result[0]), result[0].getCount());
             }
         }
+        return true;
     }
 
     public static void spawnEntity(SpoilContext spoilContext, EntityType<? extends Mob> type, int count) {

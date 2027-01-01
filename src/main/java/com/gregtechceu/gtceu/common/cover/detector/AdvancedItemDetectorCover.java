@@ -17,7 +17,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.SidedPosGuiData;
@@ -31,7 +33,6 @@ import lombok.Getter;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
@@ -77,15 +78,15 @@ public class AdvancedItemDetectorCover extends ItemDetectorCover implements IMui
             return;
 
         Filter<ItemStack> filter = filterHandler.getFilter();
-        IItemHandler handler = getItemHandler();
+        ResourceHandler<ItemResource> handler = getItemHandler();
         if (handler == null)
             return;
 
         int storedItems = 0;
 
-        for (int i = 0; i < handler.getSlots(); i++) {
-            if (filter.test(handler.getStackInSlot(i)))
-                storedItems += handler.getStackInSlot(i).getCount();
+        for (int i = 0; i < handler.size(); i++) {
+            if (filter.test(ItemUtil.getStack(handler, i)))
+                storedItems += ItemUtil.getStack(handler, i).getCount();
         }
 
         if (isLatched) {

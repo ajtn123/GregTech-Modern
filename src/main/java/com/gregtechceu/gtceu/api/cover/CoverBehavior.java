@@ -10,7 +10,6 @@ import com.gregtechceu.gtceu.api.sync_system.SyncDataHolder;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.sync_system.managed.ISyncManaged;
-import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.client.renderer.cover.ICoverRenderer;
 import com.gregtechceu.gtceu.client.renderer.cover.IDynamicCoverRenderer;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
@@ -24,7 +23,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import brachy.modularui.drawable.UITexture;
 import com.mojang.datafixers.util.Pair;
@@ -220,12 +221,12 @@ public abstract class CoverBehavior implements ISyncManaged, IToolGridHighlight,
     //////////////////////////////////////
 
     @Nullable
-    public IItemHandlerModifiable getItemHandlerCap(IItemHandlerModifiable defaultValue) {
+    public ResourceHandler<ItemResource> getItemHandlerCap(ResourceHandler<ItemResource> defaultValue) {
         return defaultValue;
     }
 
     @Nullable
-    public IFluidHandlerModifiable getFluidHandlerCap(IFluidHandlerModifiable defaultValue) {
+    public ResourceHandler<FluidResource> getFluidHandlerCap(ResourceHandler<FluidResource> defaultValue) {
         return defaultValue;
     }
 }

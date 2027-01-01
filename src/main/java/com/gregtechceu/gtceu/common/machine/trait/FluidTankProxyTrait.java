@@ -3,12 +3,13 @@ package com.gregtechceu.gtceu.common.machine.trait;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.trait.ICapabilityTrait;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
-import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
-import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
+import com.gregtechceu.gtceu.api.transfer.fluid.FluidInventory;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -16,13 +17,13 @@ import lombok.experimental.Accessors;
 import org.jetbrains.annotations.Nullable;
 
 @Accessors(chain = true)
-public class FluidTankProxyTrait extends MachineTrait implements IFluidHandlerModifiable, ICapabilityTrait {
+public class FluidTankProxyTrait extends MachineTrait implements FluidInventory, ICapabilityTrait {
 
     @Getter
     public final IO capabilityIO;
     @Setter
     @Getter
-    public @Nullable IFluidHandlerModifiable proxy;
+    public @Nullable FluidInventory proxy;
 
     public FluidTankProxyTrait(IO capabilityIO) {
         super();
@@ -34,86 +35,47 @@ public class FluidTankProxyTrait extends MachineTrait implements IFluidHandlerMo
     //////////////////////////////////////
 
     @Override
-    public int getTanks() {
-        return proxy == null ? 0 : proxy.getTanks();
+    public int size() {
+        return proxy == null ? 0 : proxy.size();
     }
 
     @Override
-    public FluidStack getFluidInTank(int tank) {
-        return proxy == null ? FluidStack.EMPTY : proxy.getFluidInTank(tank);
+    public FluidResource getResource(int tank) {
+        return proxy == null ? FluidResource.EMPTY : proxy.getResource(tank);
     }
 
     @Override
-    public void setFluidInTank(int tank, FluidStack fluidStack) {
-        if (proxy != null) {
-            proxy.setFluidInTank(tank, fluidStack);
-        }
+    public long getAmountAsLong(int tank) {
+        return proxy == null ? 0 : proxy.getAmountAsLong(tank);
     }
 
     @Override
-    public int getTankCapacity(int tank) {
-        return proxy == null ? 0 : proxy.getTankCapacity(tank);
+    public long getCapacityAsLong(int tank, FluidResource resource) {
+        return proxy == null ? 0 : proxy.getCapacityAsLong(tank, resource);
     }
 
     @Override
-    public boolean isFluidValid(int tank, FluidStack stack) {
-        return proxy != null && proxy.isFluidValid(tank, stack);
+    public boolean isValid(int tank, FluidResource resource) {
+        return proxy != null && proxy.isValid(tank, resource);
     }
 
     @Override
-    public int fill(FluidStack resource, FluidAction action) {
-        if (proxy != null && canCapInput()) {
-            return proxy.fill(resource, action);
-        }
-        return 0;
-    }
-
-    public int fillInternal(FluidStack resource, FluidAction action) {
-        if (proxy != null && !resource.isEmpty()) {
-            return proxy.fill(resource, action);
-        }
-        return 0;
-    }
-
-    public FluidStack drainInternal(FluidStack resource, FluidAction action) {
-        if (proxy != null && !resource.isEmpty()) {
-            return proxy.drain(resource, action);
-        }
-        return FluidStack.EMPTY;
+    public void set(int tank, FluidResource resource, int amount) {
+        if (proxy != null) proxy.set(tank, resource, amount);
     }
 
     @Override
-    public FluidStack drain(int maxDrain, FluidAction action) {
-        if (proxy != null && canCapOutput()) {
-            return proxy.drain(maxDrain, action);
-        }
-        return FluidStack.EMPTY;
+    public int insert(int tank, FluidResource resource, int amount, TransactionContext tx) {
+        return proxy != null && canCapInput() ? proxy.insert(tank, resource, amount, tx) : 0;
     }
 
     @Override
-    public FluidStack drain(FluidStack resource, FluidAction action) {
-        if (proxy != null && canCapOutput()) {
-            return proxy.drain(resource, action);
-        }
-        return FluidStack.EMPTY;
-    }
-
-    public FluidStack drainInternal(int maxDrain, FluidAction action) {
-        return proxy == null ? FluidStack.EMPTY : proxy.drain(maxDrain, action);
+    public int extract(int tank, FluidResource resource, int amount, TransactionContext tx) {
+        return proxy != null && canCapOutput() ? proxy.extract(tank, resource, amount, tx) : 0;
     }
 
     public boolean isEmpty() {
-        if (proxy instanceof NotifiableFluidTank fluidTank) return fluidTank.isEmpty();
-        boolean isEmpty = true;
-        if (proxy != null) {
-            for (int i = 0; i < proxy.getTanks(); i++) {
-                if (!proxy.getFluidInTank(i).isEmpty()) {
-                    isEmpty = false;
-                    break;
-                }
-            }
-        }
-        return isEmpty;
+        return proxy == null || ResourceHandlerUtil.isEmpty(proxy);
     }
 
     public void exportToNearby(Direction... facings) {

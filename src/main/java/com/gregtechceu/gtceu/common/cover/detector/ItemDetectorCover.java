@@ -7,7 +7,8 @@ import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.RedstoneUtil;
 
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -27,26 +28,25 @@ public class ItemDetectorCover extends DetectorCover {
         if (this.coverHolder.getOffsetTimer() % 20 != 0)
             return;
 
-        IItemHandler handler = getItemHandler();
+        ResourceHandler<ItemResource> handler = getItemHandler();
         if (handler == null)
             return;
 
-        int storedItems = 0;
-        int itemCapacity = handler.getSlots() * handler.getSlotLimit(0);
-
-        if (itemCapacity == 0)
-            return;
-
-        for (int i = 0; i < handler.getSlots(); i++) {
-            if (handler.getStackInSlot(i).is(CustomTags.SKIP_ITEM_DETECTOR)) continue;
-            storedItems += handler.getStackInSlot(i).getCount();
+        long storedItems = 0;
+        long itemCapacity = 0;
+        for (int i = 0; i < handler.size(); i++) {
+            itemCapacity += handler.getCapacityAsLong(i, ItemResource.EMPTY);
+            if (!handler.getResource(i).is(CustomTags.SKIP_ITEM_DETECTOR)) {
+                storedItems += handler.getAmountAsLong(i);
+            }
         }
+        if (itemCapacity == 0) return;
 
         setRedstoneSignalOutput(RedstoneUtil.computeRedstoneValue(storedItems, itemCapacity, isInverted()));
     }
 
     @Nullable
-    protected IItemHandler getItemHandler() {
+    protected ResourceHandler<ItemResource> getItemHandler() {
         return GTTransferUtils.getItemHandler(coverHolder.getLevel(), coverHolder.getBlockPos(), attachedSide)
                 .orElse(null);
     }

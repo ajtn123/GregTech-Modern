@@ -21,7 +21,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.items.IItemHandler;
 
 import top.theillusivec4.curios.api.CuriosApi;
 
@@ -103,18 +102,15 @@ public class WirelessChargerMachine extends TieredEnergyMachine {
         if (GTCEu.Mods.isCuriosLoaded()) {
             var inventory = CuriosApi.getCuriosInventory(player).orElse(null);
             if (inventory != null) {
-                var curios = inventory.getEquippedCurios();
-                for (int slot = 0; slot < curios.getSlots(); slot++) {
-                    chargeItem(curios.getStackInSlot(slot), chargeAmount, tier, energyContainer);
+                for (var equipped : inventory.findCurios(item -> !item.isEmpty())) {
+                    chargeItem(equipped.stack(), chargeAmount, tier, energyContainer);
                 }
             }
         }
-        // charge all slots including armor
-        IItemHandler inventory = GTCapabilityHelper.getItemHandler(player);
-        if (inventory != null) {
-            for (int slot = 0; slot < inventory.getSlots(); slot++) {
-                chargeItem(inventory.getStackInSlot(slot), chargeAmount, tier, energyContainer);
-            }
+        // Charge the live stacks, including armor. ResourceHandler reads are detached copies.
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            chargeItem(inventory.getItem(slot), chargeAmount, tier, energyContainer);
         }
     }
 

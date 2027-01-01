@@ -64,7 +64,6 @@
         "registrate.AbstractRegistrateAccessor",
         "spoilage.AbstractContainerMenuMixin",
         "spoilage.ItemEntityMixin",
-        "spoilage.ItemHandlerHelperMixin",
         "spoilage.ModularContainerMenuMixin",
         "spoilage.ServerLevelMixin"
     ],

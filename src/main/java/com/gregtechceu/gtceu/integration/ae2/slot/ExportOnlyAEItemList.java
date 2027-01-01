@@ -5,9 +5,12 @@ import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHan
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
+import com.gregtechceu.gtceu.api.transfer.item.ItemInventory;
 
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
@@ -69,8 +72,13 @@ public class ExportOnlyAEItemList extends NotifiableItemStackHandler implements 
     }
 
     @Override
-    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        return stack;
+    public ItemInventory internalInventory() {
+        return getHandler();
+    }
+
+    @Override
+    public boolean isItemValid(int slot, ItemStack stack) {
+        return false;
     }
 
     @Override
@@ -111,7 +119,7 @@ public class ExportOnlyAEItemList extends NotifiableItemStackHandler implements 
         private final ExportOnlyAEItemSlot[] inventory;
 
         public ItemStackHandlerDelegate(ExportOnlyAEItemSlot[] inventory) {
-            super();
+            super(inventory.length);
             this.inventory = inventory;
         }
 
@@ -131,22 +139,28 @@ public class ExportOnlyAEItemList extends NotifiableItemStackHandler implements 
         }
 
         @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return stack;
+        public ItemResource getResource(int slot) {
+            return inventory[slot].getResource(0);
+        }
+
+        @Override
+        public long getAmountAsLong(int slot) {
+            return inventory[slot].getAmountAsLong(0);
+        }
+
+        @Override
+        public int insert(int slot, ItemResource resource, int amount, TransactionContext tx) {
+            return 0;
+        }
+
+        @Override
+        public int extract(int slot, ItemResource resource, int amount, TransactionContext tx) {
+            return inventory[slot].extract(0, resource, amount, tx);
         }
 
         @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (amount == 0) return ItemStack.EMPTY;
-            validateSlotIndex(slot);
             return inventory[slot].extractItem(0, amount, simulate);
-        }
-
-        @Override
-        protected void validateSlotIndex(int slot) {
-            if (slot < 0 || slot >= getSlots())
-                throw new RuntimeException(
-                        "Slot " + slot + " not in valid range - [0," + getSlots() + ")");
         }
 
         @Override
