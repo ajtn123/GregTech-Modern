@@ -365,6 +365,23 @@ public class NotifiableFluidTank extends NotifiableRecipeHandlerTrait<SizedFluid
         return fillInternal(resource, action);
     }
 
+    // Internal operations bypass the external IO direction. Keep dispatch through tank overrides.
+    public int fillInternal(FluidStack resource, boolean simulate) {
+        return fillInternal(resource, simulate ? FluidAction.SIMULATE : FluidAction.EXECUTE);
+    }
+
+    public FluidStack drainInternal(FluidStack resource, boolean simulate) {
+        return drainInternal(resource, simulate ? FluidAction.SIMULATE : FluidAction.EXECUTE);
+    }
+
+    public FluidStack drainInternal(int maxDrain, boolean simulate) {
+        return drainInternal(maxDrain, simulate ? FluidAction.SIMULATE : FluidAction.EXECUTE);
+    }
+
+    public FluidStack drain(FluidStack resource, boolean simulate) {
+        return drain(resource, simulate ? FluidAction.SIMULATE : FluidAction.EXECUTE);
+    }
+
     public int fillInternal(FluidStack resource, FluidAction action) {
         if (resource.isEmpty()) return 0;
         var copied = resource.copy();

@@ -545,13 +545,18 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
         blockDrops.add(new ItemStack(blockState.getBlock()));
     }
 
+    /** Collect the current output buses. Rebuild this view when the multiblock reforms. */
+    public static NotifiableAccountedInvWrapper collectOutputInventories(IRecipeCapabilityHolder holder) {
+        return new NotifiableAccountedInvWrapper(holder
+                .getCapabilitiesFlat(IO.OUT, ItemRecipeCapability.CAP).stream()
+                .filter(cap -> cap instanceof IItemHandlerModifiable)
+                .map(IItemHandlerModifiable.class::cast)
+                .toArray(IItemHandlerModifiable[]::new));
+    }
+
     public NotifiableAccountedInvWrapper getCachedItemHandler() {
         if (cachedItemHandler == null) {
-            cachedItemHandler = new NotifiableAccountedInvWrapper(getRLMachine()
-                    .getCapabilitiesFlat(IO.OUT, ItemRecipeCapability.CAP).stream()
-                    .filter(cap -> cap instanceof IItemHandlerModifiable)
-                    .map(IItemHandlerModifiable.class::cast)
-                    .toArray(IItemHandlerModifiable[]::new));
+            cachedItemHandler = collectOutputInventories(getRLMachine());
         }
         return cachedItemHandler;
     }
