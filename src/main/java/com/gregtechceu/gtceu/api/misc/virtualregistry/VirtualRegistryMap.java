@@ -5,7 +5,6 @@ import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -80,25 +79,11 @@ public class VirtualRegistryMap implements INBTSerializable<CompoundTag> {
             EntryTypes<?> type = EntryTypes.fromLocation(entryTypeLoc);
             if (type == null) continue;
 
-            Tag virtualEntries = nbt.get(entryTypeString);
-
-            // backwards compat
-            if (virtualEntries instanceof CompoundTag compoundTag) {
-                for (String name : compoundTag.keySet()) {
-                    CompoundTag entryTag = compoundTag.getCompoundOrEmpty(name);
-                    VirtualEntry entry = type.createInstance(registries, entryTag);
-                    if (entry.canRemove()) continue;
-                    addEntry(entry.getColorStr(), type.createInstance(registries, entryTag));
-                }
-            } else {
-                ListTag listTag = (ListTag) virtualEntries;
-                for (int i = 0; i < Objects.requireNonNull(listTag).size(); i++) {
-                    var entry = type.createInstance(registries, listTag.getCompoundOrEmpty(i));
-                    if (entry.canRemove()) continue;
-                    addEntry(entry.getColorStr(), entry);
-                }
+            ListTag entries = nbt.getListOrEmpty(entryTypeString);
+            for (int i = 0; i < entries.size(); i++) {
+                var entry = type.createInstance(registries, entries.getCompoundOrEmpty(i));
+                if (!entry.canRemove()) addEntry(entry.getColorStr(), entry);
             }
-
         }
     }
 }

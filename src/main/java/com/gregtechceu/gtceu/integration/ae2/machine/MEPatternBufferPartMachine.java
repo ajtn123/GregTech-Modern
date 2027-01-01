@@ -1053,7 +1053,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
     public class InternalSlot implements INBTSerializable<CompoundTag> {
 
         // Keep the concrete pattern with its ingredients, including expanded wildcard requests.
-        // Decode after the block entity has a level. Legacy unlabelled stock remains refundable.
+        // Decode after the block entity has a level.
         private ItemStack encodedPattern = ItemStack.EMPTY;
         private @Nullable IPatternDetails pattern;
         // A disabled wildcard expansion disappears from the live advertisement. Keep its owner
@@ -1062,9 +1062,6 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
         private void restorePattern() {
             pattern = encodedPattern.isEmpty() ? null : PatternDetailsHelper.decodePattern(encodedPattern, getLevel());
-            if (pattern != null && templateKey == null && Arrays.stream(patternSlotDetails).anyMatch(pattern::equals)) {
-                templateKey = pattern.getDefinition();
-            }
         }
 
         private boolean queued() {
@@ -1072,10 +1069,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         }
 
         private boolean ownedBy(IPatternDetails template) {
-            if (pattern == null) return false;
-            if (templateKey != null) return templateKey.equals(template.getDefinition());
-            // Older saves carry only the concrete request.
-            return template.equals(pattern) || matchesPattern(template, pattern);
+            return pattern != null && template.getDefinition().equals(templateKey);
         }
 
         long queuedAmount(AEKey key) {
@@ -1369,8 +1363,9 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
             pattern = null;
             encodedPattern = tag.get("pattern") instanceof CompoundTag saved ?
                     GTUtil.loadItemStack(provider, saved) : ItemStack.EMPTY;
-            templateKey = tag.get("template") instanceof CompoundTag owner ?
-                    AEItemKey.of(GTUtil.loadItemStack(provider, owner)) : null;
+            // A separate owner is only written for expanded patterns.
+            templateKey = AEItemKey.of(tag.get("template") instanceof CompoundTag owner ?
+                    GTUtil.loadItemStack(provider, owner) : encodedPattern);
             ListTag items = tag.getListOrEmpty("inventory");
             for (Tag t : items) {
                 if (!(t instanceof CompoundTag ct)) continue;
@@ -1389,8 +1384,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                 ct.remove("real");
                 var stack = GTUtil.loadFluidStack(provider, ct);
                 if (!stack.isEmpty() && amount > 0) {
-                    // Older saves could store several identity-keyed stacks for the same fluid and components.
-                    fluidInventory.addTo(stack, amount);
+                    fluidInventory.put(stack, amount);
                 }
             }
             onContentsChanged();

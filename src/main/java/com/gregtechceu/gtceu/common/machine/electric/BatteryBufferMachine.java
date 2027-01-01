@@ -23,8 +23,6 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -46,7 +44,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class BatteryBufferMachine extends TieredEnergyMachine
                                   implements IControllable, IMuiMachine, IMonitorComponent {
@@ -104,13 +101,6 @@ public class BatteryBufferMachine extends TieredEnergyMachine
 
         this.batteryInventory.setOnContentsChanged(energyContainer::checkOutputSubscription);
         this.state = State.IDLE;
-    }
-
-    @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        if (tag.contains("chargerInventory"))
-            tag.put("batteryInventory", Objects.requireNonNull(tag.get("chargerInventory")));
-        super.loadAdditional(tag, registries);
     }
 
     @Override

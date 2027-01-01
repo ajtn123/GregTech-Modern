@@ -23,9 +23,6 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -87,14 +84,6 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
         super(info);
         this.tickSubscription = new ConditionalSubscriptionHandler(this, this::transferEnergyTick, this::isFormed);
         this.energyBank = attachTrait(new PowerStationEnergyBank(List.of()));
-    }
-
-    @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        if (tag.get("energyBank") instanceof CompoundTag) {
-            PowerStationEnergyBank.fixLegacyTag(tag.getCompoundOrEmpty("energyBank"));
-        }
-        super.loadAdditional(tag, registries);
     }
 
     @Override
@@ -373,11 +362,6 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
 
     public static class PowerStationEnergyBank extends MachineTrait {
 
-        // Legacy keys for compat
-        private static final String NBT_SIZE = "Size";
-        private static final String NBT_STORED = "Stored";
-        private static final String NBT_MAX = "Max";
-
         @SaveField
         private long[] storage;
         @SaveField
@@ -409,23 +393,6 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
             for (int i = 0; i < storage.length; i++) {
                 if (storage[i] > 0) index = i;
             }
-        }
-
-        private static void fixLegacyTag(CompoundTag bankTag) {
-            if (!bankTag.contains(NBT_SIZE)) return;
-
-            int size = bankTag.getIntOr(NBT_SIZE, 0);
-            long[] storage = new long[size];
-            long[] maximums = new long[size];
-            for (int i = 0; i < size; i++) {
-                CompoundTag subtag = bankTag.getCompoundOrEmpty(String.valueOf(i));
-                storage[i] = subtag.getLongOr(NBT_STORED, 0L);
-                maximums[i] = subtag.getLongOr(NBT_MAX, 0L);
-                bankTag.remove(String.valueOf(i));
-            }
-            bankTag.remove(NBT_SIZE);
-            bankTag.put("storage", new LongArrayTag(storage));
-            bankTag.put("maximums", new LongArrayTag(maximums));
         }
 
         /**

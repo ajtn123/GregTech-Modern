@@ -8,8 +8,6 @@ import com.gregtechceu.gtceu.api.sync_system.data_transformers.ValueTransformer;
 
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NumericTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
@@ -52,21 +50,7 @@ public class CoverBehaviorTransformer implements ValueTransformer<CoverBehavior>
 
         CoverBehavior cover = context.currentValue();
 
-        /// Ldlib backwards compat
-        if (tag.contains("payload") && tag.contains("uid")) {
-            tag.putInt("side", tag.getCompoundOrEmpty("uid").getIntOr("side", 0));
-            tag.putString("coverType", tag.getCompoundOrEmpty("uid").getStringOr("id", ""));
-            tag.put("data", tag.getCompoundOrEmpty("payload").getCompoundOrEmpty("d"));
-        }
-
-        Direction side = null;
-        if (tag.get("side") instanceof StringTag) {
-            side = Direction.CODEC.byName(tag.getStringOr("side", ""));
-        } else if (tag.get("side") instanceof NumericTag) {
-            // backwards compat
-            side = Direction.values()[tag.getIntOr("side", 0)];
-        }
-
+        Direction side = Direction.CODEC.byName(tag.getStringOr("side", ""));
         if (side == null) {
             GTCEu.LOGGER.error("Error during NBT load: invalid side {}", tag.get("side"));
             return null;
