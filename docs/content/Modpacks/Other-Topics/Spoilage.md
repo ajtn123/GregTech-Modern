@@ -6,16 +6,16 @@ title: Spoilage
 Spoilable items spoil based on the amount of ticks that passed from their creation,
 or, more specifically, from one of these events (due to Minecraft's limitations):
 
-- The item is in a block entity exposing an `IItemHandlerModifiable` capability
-- The item is in an entity exposing an `IItemHandlerModifiable` capability
+- A block or entity holds the item in a vanilla container or a writable item resource handler
 - The item was crafted in a GregTech recipe
 - The item was crafted in a crafting table
 - The item was in a player's inventory for at least 1 tick
 - The item was dropped
 - `SpoilUtils.update(ItemStack, SpoilContext)` was called
 
-By default, all block entities with item handlers will be updated by the spoilage handler. To blacklist a block entity from being updated, add the class to `BlockEntitySpoilTicker#BLACKLISTED_BLOCK_ENTITIES`.
-By default, all AE2 block entities are blacklisted.
+GregTech machines update their own inventories. For other blocks the spoilage ticker checks vanilla
+containers, NeoForge `StacksResourceHandler` and ModularUI `SlotStorage`. It skips read-only automation
+views. Call `BlockSpoilTicker.blacklistBlockClass` to exclude a block class. AE2 base blocks are excluded by default.
 
 If you want to make an item spoil, you need to attach the `ISpoilableItem` capability to it.
 Please note that the spoilage timer still decrements even if the stack is in an unloaded chunk.
@@ -40,7 +40,7 @@ The `SpoilableBehavior.builder()` can accept a function as a `result`, so you ca
 
 - `.ticks(long)`
     used to specify ticks until spoiled
-- `.ticks(Function<ItemStack, Long>)`
+- `.ticks(ToLongFunction<ItemStack>)`
     used to specify a ticks until spoiled value that may depend on the stack itself, for example having more items in the stack may make it spoil slower
 - `.result(ItemLike)`
     used to specify the resulting item
@@ -53,7 +53,7 @@ The `SpoilableBehavior.builder()` can accept a function as a `result`, so you ca
 - `.result(Supplier<? extends EntityType<? extends Mob>>`
     same as `.result(EntityType<? extends Mob>)`, exists for convenience
 - `.result(SpoilResultProvider)`
-    used to specify a result function ((`ItemStack`, `SpoilContext`, `simulate`) -> `ItemStack`) for custom spoiling logic
+    used to specify a result function ((`ItemStack`, `SpoilContext`, `ticksOverdue`, `simulate`) -> `ItemStack`) for custom spoiling logic
 - `.multiplyResult(int)`
     multiply all previously specified results (spoil into multiple items, spawn multiple mobs, etc.)
 - `.tooltip(Component)`
@@ -70,8 +70,9 @@ It can be chained if you want to make multiple items spoil using the same behavi
 - `update`
     makes an item start spoiling with the specified `SpoilContext`
 - `updateBlock`
-    updates all items in any found `IItemHandler` capabilities of the specified block,
-    the `SpoilContext` is generated automatically
+    updates a block's vanilla container or supported writable item handlers
+- `updateBlockItemHandler`
+    checks a `ResourceHandler<ItemResource>` and writes changes back through its slot modifier
 
 !!! example
     ```java
@@ -91,31 +92,29 @@ It can be chained if you want to make multiple items spoil using the same behavi
                     .build().attachTo(Items.APPLE);
         }
         
-        public void getAndSetValuesAndStuff(ItemStack stack) {
+        public void inspect(ItemStack stack, SpoilContext context) {
             ISpoilableItem spoilable = GTCapabilityHelper.getSpoilable(stack);
             // If spoilable is null, it means the stack cannot spoil
             if (spoilable != null) {
                 // Get amount of ticks until a completely fresh stack spoils
-                long totalTicks = spoilable.getSpoilTicks(stack);
+                long totalTicks = spoilable.getSpoilTicks();
                 // Get amount of ticks until this stack spoils (may be more than the previous value in some cases)
-                long ticksRemaining = spoilable.getTicksUntilSpoiled(stack);
+                long ticksRemaining = spoilable.getTicksUntilSpoiled();
                 // Get the stack this stack spoils into
-                ItemStack spoilResult = spoilable.spoilResult(stack);
+                ItemStack spoilResult = spoilable.getSpoilResult(context, 0, true);
                 // Get whether this stack should START spoiling
-                boolean shouldStartSpoiling = spoilable.shouldSpoil(stack);
-                // Get the amount of ticks until this stack spoils (may be more than spoilable.getSpoilTicks(stack))
-                spoilable.setTicksUntilSpoiled(stack, 12345);
+                boolean shouldStartSpoiling = spoilable.shouldSpoil();
+                // Set the remaining lifetime in ticks
+                spoilable.setTicksUntilSpoiled(12345);
                 // Freeze the spoiling progress of this stack
-                spoilable.freezeSpoiling(stack);
+                spoilable.freezeSpoiling();
                 // Unfreeze the spoiling progress of this stack
-                spoilable.unfreezeSpoiling(stack);
+                spoilable.unfreezeSpoiling();
             }
         }
         
-        public void makeStackStartSpoiling(ItemStack stack, Level level, BlockPos pos, IItemHandler handler, int slot) {
-            // If for some reason the stack still hasn't started spoiling, you can start the spoiling progress using this
-            // That may happen if it is the result of a non-GT recipe and not a crafting result for example
-            SpoilUtils.update(stack, new SpoilContext(level, pos, handler, slot));
+        public void updateInventory(Level level, BlockPos pos, ResourceHandler<ItemResource> handler) {
+            SpoilUtils.updateBlockItemHandler(handler, level, pos);
         }
     }
     ```
@@ -124,26 +123,16 @@ It can be chained if you want to make multiple items spoil using the same behavi
 
 ### Frozen stacks
 
-To freeze a stack's spoiling progress, you can use `spoilable.freezeSpoiling(stack)`, and `spoilable.unfreezeSpoiling(stack)`
-to unfreeze. A frozen stack's freshness will never be changed unless `spoilable.setTicksUntilSpoiled(stack, value)` is called.
+To freeze a stack's spoiling progress, you can use `spoilable.freezeSpoiling()`, and `spoilable.unfreezeSpoiling()`
+to unfreeze. A frozen stack's freshness will never be changed unless `spoilable.setTicksUntilSpoiled(value)` is called.
 Currently, a stack is frozen only if it is in a phantom slot (in a GregTech filter).
-!!! warning "`ItemHandlerHelper.canItemStacksStack` behaviour is completely different for spoilables"
 
-    `ItemHandlerHelper.canItemStacksStack` returns `true` if:
+### Merging stacks
 
-    - Both items are not frozen and:
-        - They are the same item
-        - They have the same NBT
-        - **Their ticks until spoiling are averaged before the equality check**
-    - One of the items is frozen and:
-        - They are the same item
-        - They have the same non-spoilage-related NBT
-        - **One of them MAY be not frozen, and they will still be equal if `ISpoilableItem.FROZEN_EQUALITY` is `true`**
-        - **Their ticks until spoiling are NOT modified in any way in this method**
-
-    !!! info "The following only applies if `ISpoilableItem.FROZEN_EQUALITY` is `true`:"
-        That means that frozen and non-frozen spoilables may stack, this is done mostly to make filtering by remaining ticks possible.
-        **Please prevent the player from having direct access to frozen stacks, as they could use them to bypass the spoiling system entirely.**
+GregTech inventories compare the item and all components except spoilage times before attempting a merge.
+For stacks with different creation times, the handler weights the timestamps by the stored count and the
+number of incoming items that fit. The remainder keeps its original age. Simulating or cancelling the transfer
+leaves both stacks unchanged. Frozen stacks keep their own timestamps.
 
 ### Spoilables in recipes
 
