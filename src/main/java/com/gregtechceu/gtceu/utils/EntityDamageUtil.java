@@ -47,7 +47,7 @@ public class EntityDamageUtil {
      */
     public static void applyHeatDamage(@NotNull LivingEntity entity, int damage) {
         // do not attempt to damage by 0
-        if (damage <= 0) return;
+        if (damage <= 0 || !(entity.level() instanceof ServerLevel serverLevel)) return;
         if (!entity.isAlive()) return;
         // fire/lava mobs cannot be burned
         if (entity.typeHolder().is(CustomTags.HEAT_IMMUNE))
@@ -55,7 +55,7 @@ public class EntityDamageUtil {
         // fire resistance entities cannot be burned
         if (entity.getEffect(MobEffects.FIRE_RESISTANCE) != null) return;
 
-        entity.hurt(entity.level().damageSources().source(GTDamageTypes.HEAT), damage);
+        entity.hurtServer(serverLevel, serverLevel.damageSources().source(GTDamageTypes.HEAT), damage);
         // TODO advancements
         // if (entity instanceof ServerPlayer serverPlayer)
         // AdvancementTriggers.HEAT_DEATH.trigger(serverPlayer);
@@ -67,41 +67,39 @@ public class EntityDamageUtil {
      */
     public static void applyFrostDamage(@NotNull LivingEntity entity, int damage) {
         // do not attempt to damage by 0
-        if (damage <= 0) return;
+        if (damage <= 0 || !(entity.level() instanceof ServerLevel serverLevel)) return;
         if (!entity.isAlive()) return;
         // snow/frost mobs cannot be chilled
         if (entity.typeHolder().is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES))
             return;
-        if (entity.level() instanceof ServerLevel serverLevel) {
-            // frost walker entities cannot be chilled
-            DamageSource source = serverLevel.damageSources().hotFloor();
-            MutableBoolean isImmune = new MutableBoolean();
-            MutableObject<EnchantedItemInUse> mutable = new MutableObject<>(null);
-            EnchantmentHelper.runIterationOnEquipment(
-                    entity,
-                    (enchant, level, used) -> {
-                        // if we already found a valid item, skip the rest. We don't want to damage all of them.
-                        if (isImmune.isTrue()) {
-                            return;
-                        }
-                        if (enchant.value().isImmuneToDamage(serverLevel, level, entity, source)) {
-                            mutable.setValue(used);
-                            isImmune.setTrue();
-                        }
-                    });
+        // frost walker entities cannot be chilled
+        DamageSource source = serverLevel.damageSources().hotFloor();
+        MutableBoolean isImmune = new MutableBoolean();
+        MutableObject<EnchantedItemInUse> mutable = new MutableObject<>(null);
+        EnchantmentHelper.runIterationOnEquipment(
+                entity,
+                (enchant, level, used) -> {
+                    // if we already found a valid item, skip the rest. We don't want to damage all of them.
+                    if (isImmune.isTrue()) {
+                        return;
+                    }
+                    if (enchant.value().isImmuneToDamage(serverLevel, level, entity, source)) {
+                        mutable.setValue(used);
+                        isImmune.setTrue();
+                    }
+                });
 
-            if (isImmune.isTrue() && mutable.getValue() != null) {
-                var usedItem = mutable.getValue();
-                // check for empty in order to force damage to be applied if armor breaks
-                if (!usedItem.itemStack().isEmpty()) {
-                    // noinspection DataFlowIssue
-                    usedItem.itemStack().hurtAndBreak(1, entity, usedItem.inSlot());
-                    return;
-                }
+        if (isImmune.isTrue() && mutable.get() != null) {
+            var usedItem = mutable.get();
+            // check for empty in order to force damage to be applied if armor breaks
+            if (!usedItem.itemStack().isEmpty()) {
+                // noinspection DataFlowIssue
+                usedItem.itemStack().hurtAndBreak(1, entity, usedItem.inSlot());
+                return;
             }
         }
 
-        entity.hurt(entity.damageSources().freeze(), damage);
+        entity.hurtServer(serverLevel, serverLevel.damageSources().freeze(), damage);
         // TODO advancements
         // if (entity instanceof ServerPlayer) {
         // AdvancementTriggers.COLD_DEATH.trigger((ServerPlayer) entity);
@@ -114,13 +112,13 @@ public class EntityDamageUtil {
      */
     public static void applyChemicalDamage(@NotNull LivingEntity entity, int damage) {
         // do not attempt to damage by 0
-        if (damage <= 0) return;
+        if (damage <= 0 || !(entity.level() instanceof ServerLevel serverLevel)) return;
         if (!entity.isAlive()) return;
         // skeletons cannot breathe in the toxins
         if (entity.typeHolder().is(CustomTags.CHEMICAL_IMMUNE))
             return;
 
-        entity.hurt(entity.level().damageSources().source(GTDamageTypes.CHEMICAL), damage);
+        entity.hurtServer(serverLevel, serverLevel.damageSources().source(GTDamageTypes.CHEMICAL), damage);
         entity.addEffect(new MobEffectInstance(MobEffects.POISON, damage * 100, 1));
         // TODO advancements
         // if (entity instanceof ServerPlayer) AdvancementTriggers.CHEMICAL_DEATH.trigger((ServerPlayer) entity);

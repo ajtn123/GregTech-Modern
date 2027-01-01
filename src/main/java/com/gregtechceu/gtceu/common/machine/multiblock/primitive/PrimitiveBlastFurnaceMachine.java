@@ -19,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -236,12 +237,13 @@ public class PrimitiveBlastFurnaceMachine extends PrimitiveWorkableMachine imple
     }
 
     private void hurtEntitiesAndBreakSnow() {
+        if (!(getLevel() instanceof ServerLevel level)) return;
         BlockPos middlePos = getBlockPos().offset(getFrontFacing().getOpposite().getUnitVec3i());
-        getLevel().getEntities(null, new AABB(middlePos)).forEach(e -> e.hurt(e.damageSources().lava(), 3.0f));
+        level.getEntities(null, new AABB(middlePos)).forEach(e -> e.hurtServer(level, level.damageSources().lava(), 3.0f));
 
         if (getOffsetTimer() % 10 == 0) {
-            BlockState state = getLevel().getBlockState(middlePos);
-            GTUtil.tryBreakSnow(getLevel(), middlePos, state, true);
+            BlockState state = level.getBlockState(middlePos);
+            GTUtil.tryBreakSnow(level, middlePos, state, true);
         }
     }
 }

@@ -19,7 +19,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.neoforged.testframework.annotation.TestHolder;
@@ -45,7 +44,7 @@ public class MinerEnchantmentTest {
     private static int pickFortune(GameTestHelper helper, MinerLogic logic) {
         var holder = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
                 .getOrThrow(Enchantments.FORTUNE);
-        return EnchantmentHelper.getItemEnchantmentLevel(holder, logic.getPickaxeTool());
+        return logic.getPickaxeTool().getEnchantmentLevel(holder);
     }
 
     @TestHolder()

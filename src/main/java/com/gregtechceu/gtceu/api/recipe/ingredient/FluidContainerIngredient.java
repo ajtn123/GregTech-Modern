@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.data.recipe.GTIngredientTypes;
 import com.gregtechceu.gtceu.utils.TagUtil;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -48,7 +49,7 @@ public class FluidContainerIngredient implements ICustomIngredient {
         return this.fluid.ingredient().fluids().stream()
                 .map(fluid -> fluid.value().getBucket())
                 .filter(bucket -> bucket != Items.AIR)
-                .map(Item::builtInRegistryHolder);
+                .map(BuiltInRegistries.ITEM::wrapAsHolder);
     }
 
     @Override

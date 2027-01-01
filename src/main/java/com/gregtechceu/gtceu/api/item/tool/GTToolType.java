@@ -55,7 +55,7 @@ public class GTToolType {
             .toolTag(ToolItemTagType.MATCH, ItemTags.SWORDS)
             .definition(b -> b.tool(new Tool(List.of(
                     Tool.Rule.overrideSpeed(BLOCKS.getOrThrow(BlockTags.SWORD_EFFICIENT), 1.5F),
-                    Tool.Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.builtInRegistryHolder()), 15.0F)),
+                    Tool.Rule.minesAndDrops(HolderSet.direct(BuiltInRegistries.BLOCK.wrapAsHolder(Blocks.COBWEB)), 15.0F)),
                     1.0F, 1, false))
                     .attacking().attackDamage(3.0F).attackSpeed(-2.4F))
             .toolClassNames("sword")

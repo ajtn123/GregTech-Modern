@@ -114,7 +114,7 @@ public class IntProviderIngredient implements ICustomIngredient, IRangedIngredie
 
     @Override
     public Stream<Holder<Item>> items() {
-        return inner.items();
+        return SizedIngredientExtensions.itemHolders(inner);
     }
 
     @Override
@@ -150,7 +150,7 @@ public class IntProviderIngredient implements ICustomIngredient, IRangedIngredie
      * @return a {@link ItemStack} with count {@link IntProvider#getMaxValue()}
      */
     public @NotNull ItemStack getMaxSizeStack() {
-        return inner.items().findFirst()
+        return items().findFirst()
                 .map(item -> new ItemStack(item, countProvider.maxInclusive()))
                 .orElse(ItemStack.EMPTY);
     }

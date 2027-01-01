@@ -86,8 +86,7 @@ public class CentralMonitorRender extends DynamicRender<CentralMonitorMachine, C
             for (int col = 0; col <= machine.getLeftDist() + machine.getRightDist(); col++) {
                 IMonitorComponent component = machine.getComponent(row, col);
                 if (component != null && component.isMonitor()) {
-                    // noinspection deprecation
-                    bounds.encapsulate(component.getComponentPos());
+                    bounds = BoundingBox.encapsulating(bounds, new BoundingBox(component.getComponentPos()));
                 }
             }
         }

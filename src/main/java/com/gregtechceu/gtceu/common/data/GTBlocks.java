@@ -1112,7 +1112,6 @@ public class GTBlocks {
                 @Override
                 public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
                                             Consumer<Component> tooltipAdder, TooltipFlag isAdvanced) {
-                    super.appendHoverText(stack, context, display, tooltipAdder, isAdvanced);
                     tooltipAdder.accept(Component.translatable("tile.gtceu.brittle_charcoal.tooltip.0"));
                     tooltipAdder.accept(Component.translatable("tile.gtceu.brittle_charcoal.tooltip.1"));
                 }

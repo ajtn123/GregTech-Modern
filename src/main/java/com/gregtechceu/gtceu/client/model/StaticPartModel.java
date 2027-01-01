@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.TriState;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.model.data.ModelData;
 
@@ -31,6 +32,6 @@ public record StaticPartModel(BlockStateModelPart part) implements GTBakedModel 
 
     @Override
     public boolean useAmbientOcclusion() {
-        return part.useAmbientOcclusion();
+        return part.ambientOcclusion() != TriState.FALSE;
     }
 }

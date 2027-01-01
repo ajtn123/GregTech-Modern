@@ -133,7 +133,7 @@ public class CoatedTurbineRotorBehaviour extends TurbineRotorBehaviour implement
     }
 
     private static int enchantmentLevel(ItemStack stack, ResourceKey<Enchantment> enchantment) {
-        for (var entry : stack.getEnchantments().entrySet()) {
+        for (var entry : stack.getTagEnchantments().entrySet()) {
             if (entry.getKey().is(enchantment)) return entry.getIntValue();
         }
         return 0;

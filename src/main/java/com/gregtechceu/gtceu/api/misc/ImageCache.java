@@ -10,6 +10,8 @@ import com.google.common.cache.LoadingCache;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -30,7 +32,7 @@ public class ImageCache {
             .concurrencyLevel(3)
             .build(CacheLoader.from(urlString -> {
                 try {
-                    URL url = new URL(urlString);
+                    URL url = new URI(urlString).toURL();
                     boolean singleplayer = GTCEu.getMinecraftServer().isSingleplayer() &&
                             !GTCEu.getMinecraftServer().isPublished();
                     boolean allowedProtocol = singleplayer;
@@ -62,7 +64,7 @@ public class ImageCache {
                     } finally {
                         downloading = false;
                     }
-                } catch (MalformedURLException e) {
+                } catch (MalformedURLException | URISyntaxException | IllegalArgumentException e) {
                     return NULL_MARKER;
                 }
             }));

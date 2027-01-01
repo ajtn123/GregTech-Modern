@@ -146,7 +146,7 @@ public class GTDataComponents {
                     .networkSynchronized(BlockPos.STREAM_CODEC));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> DATA_COPY_TAG = DATA_COMPONENTS
             .registerComponentType("data_copy_tag", builder -> builder.persistent(CustomData.CODEC)
-                    .networkSynchronized(CustomData.STREAM_CODEC));
+                    .networkSynchronized(ByteBufCodecs.COMPOUND_TAG.map(CustomData::of, CustomData::copyTag)));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<TextLineList>> FORMAT_STRING_LIST = DATA_COMPONENTS
             .registerComponentType("format_string_list", builder -> builder.persistent(TextLineList.CODEC));

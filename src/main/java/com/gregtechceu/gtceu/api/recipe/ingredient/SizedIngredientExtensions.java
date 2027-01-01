@@ -1,8 +1,10 @@
 package com.gregtechceu.gtceu.api.recipe.ingredient;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
@@ -18,6 +20,7 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.stream.Stream;
 
 public class SizedIngredientExtensions {
 
@@ -57,8 +60,14 @@ public class SizedIngredientExtensions {
         return stacks;
     }
 
+    /** Matching items for recipe logic, independent of the stacks used for display. */
+    public static Stream<Holder<Item>> itemHolders(Ingredient ingredient) {
+        var custom = ingredient.getCustomIngredient();
+        return custom != null ? custom.items() : ingredient.getValues().stream();
+    }
+
     public static boolean hasNoItems(Ingredient self) {
-        return self.items().findAny().isEmpty();
+        return self.isEmpty();
     }
 
     /**

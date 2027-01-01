@@ -223,7 +223,7 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag>, V
     // NeoForge 26.1 attachments save through ValueIO; the tracker's fields sit in the attachment's tag as before
     @Override
     public void serialize(ValueOutput output) {
-        output.store(GTCodecUtils.FLAT_COMPOUND, serializeNBT(player.registryAccess()));
+        output.store(serializeNBT(player.registryAccess()));
     }
 
     @Override

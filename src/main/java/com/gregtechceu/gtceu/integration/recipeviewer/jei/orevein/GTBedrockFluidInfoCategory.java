@@ -19,7 +19,7 @@ import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 
@@ -29,7 +29,7 @@ import java.util.Objects;
 public class GTBedrockFluidInfoCategory extends
                                         ModularUIJeiCategory<BedrockFluidDefinition> {
 
-    public final static RecipeType<BedrockFluidDefinition> RECIPE_TYPE = new RecipeType<>(
+    public final static IRecipeType<BedrockFluidDefinition> RECIPE_TYPE = IRecipeType.create(
             GTCEu.id("bedrock_fluid_diagram"), BedrockFluidDefinition.class);
     private final IDrawable icon;
 
@@ -48,8 +48,8 @@ public class GTBedrockFluidInfoCategory extends
     }
 
     public static void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(GTItems.PROSPECTOR_HV.asStack(), RECIPE_TYPE);
-        registration.addRecipeCatalyst(GTItems.PROSPECTOR_LuV.asStack(), RECIPE_TYPE);
+        registration.addCraftingStation(RECIPE_TYPE, GTItems.PROSPECTOR_HV.asStack());
+        registration.addCraftingStation(RECIPE_TYPE, GTItems.PROSPECTOR_LuV.asStack());
     }
 
     @Override
@@ -66,15 +66,15 @@ public class GTBedrockFluidInfoCategory extends
     public void setupRecipeIngredients(IRecipeLayoutBuilder builder, BedrockFluidDefinition fluid,
                                        IFocusGroup focuses) {
         Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(fluid.dimensionFilter))
-                .forEach(v -> builder.addSlot(RecipeIngredientRole.INPUT).addIngredient(VanillaTypes.ITEM_STACK,
+                .forEach(v -> builder.addSlot(RecipeIngredientRole.INPUT).add(VanillaTypes.ITEM_STACK,
                         v.getIcon()));
 
-        builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredient(NeoForgeTypes.FLUID_STACK,
+        builder.addSlot(RecipeIngredientRole.OUTPUT).add(NeoForgeTypes.FLUID_STACK,
                 new FluidStack(fluid.getStoredFluid(), 1000));
     }
 
     @Override
-    public RecipeType<BedrockFluidDefinition> getRecipeType() {
+    public IRecipeType<BedrockFluidDefinition> getRecipeType() {
         return RECIPE_TYPE;
     }
 

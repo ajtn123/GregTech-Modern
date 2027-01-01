@@ -23,6 +23,7 @@ import com.gregtechceu.gtceu.utils.ISubscription;
 
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 
@@ -214,10 +215,10 @@ public class RotorHolderPartMachine extends TieredPartMachine implements IMuiMac
     public InteractionResult onUse(ExtendedUseOnContext context) {
         var superResult = super.onUse(context);
         if (superResult != InteractionResult.PASS) return superResult;
-        if (!isRemote() && getRotorSpeed() > 0 && !context.getPlayer().isCreative()) {
+        if (level instanceof ServerLevel serverLevel && getRotorSpeed() > 0 && !context.getPlayer().isCreative()) {
             TurbineRotorBehaviour behaviour = TurbineRotorBehaviour.getBehaviour(getRotorStack());
             if (behaviour != null) {
-                context.getPlayer().hurt(level.damageSources().source(GTDamageTypes.TURBINE),
+                context.getPlayer().hurtServer(serverLevel, serverLevel.damageSources().source(GTDamageTypes.TURBINE),
                         behaviour.getDamage(getRotorStack()));
             }
             return InteractionResult.FAIL;

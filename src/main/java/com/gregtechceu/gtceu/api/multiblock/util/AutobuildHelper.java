@@ -161,6 +161,7 @@ public class AutobuildHelper {
 
         Map<Item, Integer> whatWePlaced = new Object2IntArrayMap<>();
         BlockState lastPlaced = null;
+        BlockPos lastPos = null;
         for (var entry : replaceableBlocks.long2ObjectEntrySet()
                 .stream()
                 .sorted(Comparator.comparingLong(Long2ObjectMap.Entry::getLongKey))
@@ -175,9 +176,10 @@ public class AutobuildHelper {
             whatWeWant.merge(blockState.getBlock().asItem(), -1, Integer::sum);
             whatWePlaced.merge(blockState.getBlock().asItem(), 1, Integer::sum);
             lastPlaced = blockState;
+            lastPos = pos;
         }
         if (lastPlaced != null) {
-            SoundType soundType = lastPlaced.getSoundType();
+            SoundType soundType = lastPlaced.getSoundType(level, lastPos, player);
             level.playSound(null, player.blockPosition(), soundType.getPlaceSound(), SoundSource.BLOCKS,
                     (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
         }
@@ -248,7 +250,7 @@ public class AutobuildHelper {
             var linkedPos = stack.get(AEComponents.WIRELESS_LINK_TARGET);
             if (linkedPos == null) return null;
             var level = player.level().getServer().getLevel(linkedPos.dimension());
-            if (level == null || !level.hasChunkAt(linkedPos.pos())) return null;
+            if (level == null || !level.isLoaded(linkedPos.pos())) return null;
             var be = Platform.getTickingBlockEntity(level, linkedPos.pos());
             if (!(be instanceof IWirelessAccessPoint accessPoint)) return null;
             var grid = accessPoint.getGrid();

@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.transfer.item.ItemInventory;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -70,17 +71,15 @@ public class LargeMacerationTowerMachine extends WorkableElectricMultiblockMachi
     }
 
     private void spinWheels() {
-        if (isRemote() || getLevel() == null) return;
+        if (!(getLevel() instanceof ServerLevel level)) return;
         if (getOffsetTimer() % 10 != 0) return;
 
         List<ItemEntity> itemEntities = new ArrayList<>();
-        for (var entity : getLevel().getEntities(null, grindBound)) {
+        for (var entity : level.getEntities(null, grindBound)) {
             if (entity instanceof ItemEntity ie) {
                 itemEntities.add(ie);
-            } else {
-                if (recipeLogic.isWorking()) {
-                    entity.hurt(entity.damageSources().cramming(), 2.0f);
-                }
+            } else if (recipeLogic.isWorking()) {
+                entity.hurtServer(level, level.damageSources().cramming(), 2.0f);
             }
         }
 

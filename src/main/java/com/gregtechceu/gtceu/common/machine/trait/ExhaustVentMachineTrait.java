@@ -94,10 +94,11 @@ public class ExhaustVentMachineTrait extends MachineTrait implements IRecipeLogi
     }
 
     private void doVentingDamage() {
-        for (LivingEntity entity : getLevel().getEntitiesOfClass(LivingEntity.class,
+        if (!(getLevel() instanceof ServerLevel level)) return;
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class,
                 new AABB(getBlockPos().relative(getVentingDirection())),
                 entity -> !(entity instanceof Player player) || !player.isSpectator() && !player.isCreative())) {
-            entity.hurt(getLevel().damageSources().source(GTDamageTypes.HEAT), ventingDamageAmount);
+            entity.hurtServer(level, level.damageSources().source(GTDamageTypes.HEAT), ventingDamageAmount);
         }
     }
 

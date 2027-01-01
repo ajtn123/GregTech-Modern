@@ -271,7 +271,8 @@ public class IntProviderIngredientTest {
 
         ingredient.rollSampledCount();
         var collapsed = ingredient.collapse();
-        var stacks = collapsed.ingredient().items().map(item -> new ItemStack(item, collapsed.count()))
+        var stacks = SizedIngredientExtensions.itemHolders(collapsed.ingredient())
+                .map(item -> new ItemStack(item, collapsed.count()))
                 .toArray(ItemStack[]::new);
         helper.assertTrue(stacks.length == 1,
                 "Replaced IntProviderIngredient should only return 1 item when made with 1 item");

@@ -11,8 +11,8 @@ import com.gregtechceu.gtceu.common.machine.trait.multiblock.MultiblockFluidRend
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -109,7 +109,7 @@ public class FluidAreaRender extends DynamicRender<WorkableMultiblockMachine, Fl
         }
 
         // fluid sprites are on the block atlas; translucent covers solid, cutout and translucent fluids
-        VertexConsumer consumer = buffer.getBuffer(RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
+        VertexConsumer consumer = buffer.getBuffer(RenderTypes.entityTranslucent(Sheets.BLOCKS_MAPPER.sheet()));
 
         for (RelativeDirection face : this.drawFaces) {
             poseStack.pushPose();

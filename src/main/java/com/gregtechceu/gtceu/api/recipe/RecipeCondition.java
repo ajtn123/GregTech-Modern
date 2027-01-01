@@ -6,10 +6,10 @@ import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
 import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.NbtAccounter;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.RegistryOps;
 
 import brachy.modularui.api.drawable.Text;
@@ -31,6 +31,9 @@ public abstract class RecipeCondition<T extends RecipeCondition<T>> {
 
     public static final Codec<RecipeCondition<?>> CODEC = GTRegistries.RECIPE_CONDITIONS.byNameCodec()
             .dispatch(RecipeCondition::getType, RecipeConditionType::getCodec);
+
+    private static final StreamCodec<RegistryFriendlyByteBuf, RecipeCondition<?>> STREAM_CODEC =
+            ByteBufCodecs.fromCodecWithRegistries(CODEC);
 
     // spotless:off
     public static <RC extends RecipeCondition<RC>> Products.P1<RecordCodecBuilder.Mu<RC>, Boolean> isReverse(RecordCodecBuilder.Instance<RC> instance) {
@@ -87,12 +90,10 @@ public abstract class RecipeCondition<T extends RecipeCondition<T>> {
     }
 
     public final void toNetwork(RegistryFriendlyByteBuf buf) {
-        var ops = RegistryOps.create(NbtOps.INSTANCE, buf.registryAccess());
-        buf.writeWithCodec(ops, CODEC, this);
+        STREAM_CODEC.encode(buf, this);
     }
 
     public static RecipeCondition<?> fromNetwork(RegistryFriendlyByteBuf buf) {
-        var ops = RegistryOps.create(NbtOps.INSTANCE, buf.registryAccess());
-        return buf.readWithCodec(ops, CODEC, NbtAccounter.defaultQuota());
+        return STREAM_CODEC.decode(buf);
     }
 }

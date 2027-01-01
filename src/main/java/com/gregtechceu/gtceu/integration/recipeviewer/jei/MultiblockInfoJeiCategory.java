@@ -21,7 +21,7 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeRegistration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -38,7 +38,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class MultiblockInfoJeiCategory extends
                                        ModularUIJeiCategory<MultiblockMachineDefinition> {
 
-    public final static RecipeType<MultiblockMachineDefinition> RECIPE_TYPE = new RecipeType<>(
+    public final static IRecipeType<MultiblockMachineDefinition> RECIPE_TYPE = IRecipeType.create(
             GTCEu.id("multiblock_info"),
             MultiblockMachineDefinition.class);
     private final IDrawable icon;
@@ -72,7 +72,7 @@ public class MultiblockInfoJeiCategory extends
                                        IFocusGroup focuses) {
         List<ItemStack> containedBlocks = new ArrayList<>();
 
-        builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addIngredient(VanillaTypes.ITEM_STACK,
+        builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).add(VanillaTypes.ITEM_STACK,
                 new ItemStack(definition.getBlock()));
 
         var recipeUI = ((MultiblockPreviewWidget) ((Function<MultiblockMachineDefinition, IWidget>) ((ModularUIJeiRecipeAccessor) this)
@@ -82,18 +82,18 @@ public class MultiblockInfoJeiCategory extends
         blockCounts.forEach((block, count) -> containedBlocks.add(new ItemStack(block.asItem(), count)));
 
         for (var stack : containedBlocks) {
-            builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addIngredient(VanillaTypes.ITEM_STACK, stack);
+            builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).add(VanillaTypes.ITEM_STACK, stack);
         }
     }
 
     @Override
-    public @Nullable Identifier getRegistryName(MultiblockMachineDefinition recipe) {
+    public @Nullable Identifier getIdentifier(MultiblockMachineDefinition recipe) {
         return recipe.getId();
     }
 
     @Override
     @NotNull
-    public RecipeType<MultiblockMachineDefinition> getRecipeType() {
+    public IRecipeType<MultiblockMachineDefinition> getRecipeType() {
         return RECIPE_TYPE;
     }
 

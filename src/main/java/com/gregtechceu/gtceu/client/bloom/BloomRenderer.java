@@ -7,7 +7,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.DynamicUniforms;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -129,7 +129,7 @@ public class BloomRenderer {
         }
 
         Minecraft minecraft = Minecraft.getInstance();
-        GpuTextureView blockAtlas = minecraft.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS)
+        GpuTextureView blockAtlas = minecraft.getTextureManager().getTexture(Sheets.BLOCKS_MAPPER.sheet())
                 .getTextureView();
         int atlasWidth = blockAtlas.getWidth(0);
         int atlasHeight = blockAtlas.getHeight(0);

@@ -18,7 +18,7 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 
@@ -28,7 +28,7 @@ import java.util.Objects;
 public class GTBedrockOreInfoCategory extends
                                       ModularUIJeiCategory<BedrockOreDefinition> {
 
-    public final static RecipeType<BedrockOreDefinition> RECIPE_TYPE = new RecipeType<>(
+    public final static IRecipeType<BedrockOreDefinition> RECIPE_TYPE = IRecipeType.create(
             GTCEu.id("bedrock_ore_diagram"), BedrockOreDefinition.class);
     @Getter
     private final IDrawable icon;
@@ -49,8 +49,8 @@ public class GTBedrockOreInfoCategory extends
     }
 
     public static void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(GTItems.PROSPECTOR_HV.asStack(), RECIPE_TYPE);
-        registration.addRecipeCatalyst(GTItems.PROSPECTOR_LuV.asStack(), RECIPE_TYPE);
+        registration.addCraftingStation(RECIPE_TYPE, GTItems.PROSPECTOR_HV.asStack());
+        registration.addCraftingStation(RECIPE_TYPE, GTItems.PROSPECTOR_LuV.asStack());
     }
 
     @Override
@@ -66,15 +66,15 @@ public class GTBedrockOreInfoCategory extends
     @Override
     public void setupRecipeIngredients(IRecipeLayoutBuilder builder, BedrockOreDefinition ore, IFocusGroup focuses) {
         Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(ore.dimensionFilter))
-                .forEach(v -> builder.addSlot(RecipeIngredientRole.INPUT).addIngredient(VanillaTypes.ITEM_STACK,
+                .forEach(v -> builder.addSlot(RecipeIngredientRole.INPUT).add(VanillaTypes.ITEM_STACK,
                         v.getIcon()));
 
         OreVeinRecipeWidget.getRawMaterialList(ore).forEach(
-                stack -> builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredient(VanillaTypes.ITEM_STACK, stack));
+                stack -> builder.addSlot(RecipeIngredientRole.OUTPUT).add(VanillaTypes.ITEM_STACK, stack));
     }
 
     @Override
-    public RecipeType<BedrockOreDefinition> getRecipeType() {
+    public IRecipeType<BedrockOreDefinition> getRecipeType() {
         return RECIPE_TYPE;
     }
 

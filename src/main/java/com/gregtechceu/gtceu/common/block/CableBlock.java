@@ -140,7 +140,7 @@ public class CableBlock extends MaterialPipeBlock<Insulation, WireProperties, Le
             frameState.entityInside(level, pos, entity, effectApplier, isPrecise);
             return;
         }
-        if (level.isClientSide()) return;
+        if (!(level instanceof ServerLevel serverLevel)) return;
 
         Insulation insulation = getPipeTile(level, pos).getPipeType();
         if (!insulation.isCable() && entity instanceof LivingEntity entityLiving) {
@@ -151,7 +151,7 @@ public class CableBlock extends MaterialPipeBlock<Insulation, WireProperties, Le
                 double amperage = cable.getAverageAmperage();
                 if (voltage > 0L && amperage > 0L) {
                     float damageAmount = (float) ((GTUtil.getTierByVoltage(voltage) + 1) * amperage * 4);
-                    entityLiving.hurt(level.damageSources().source(GTDamageTypes.ELECTRIC), damageAmount);
+                    entityLiving.hurtServer(serverLevel, level.damageSources().source(GTDamageTypes.ELECTRIC), damageAmount);
                     if (entityLiving instanceof ServerPlayer) {
                         // TODO advancments
                         // AdvancementTriggers.ELECTROCUTION_DEATH.trigger((ServerPlayer) entityLiving);

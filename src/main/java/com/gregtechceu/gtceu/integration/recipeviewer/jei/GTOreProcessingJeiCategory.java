@@ -20,7 +20,7 @@ import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import org.jetbrains.annotations.NotNull;
@@ -32,7 +32,7 @@ import static com.gregtechceu.gtceu.common.data.GTMaterials.Iron;
 public class GTOreProcessingJeiCategory extends
                                         ModularUIJeiCategory<Material> {
 
-    public final static RecipeType<Material> RECIPE_TYPE = new RecipeType<>(
+    public final static IRecipeType<Material> RECIPE_TYPE = IRecipeType.create(
             GTCEu.id("ore_processing_diagram"), Material.class);
     private final IDrawable icon;
 
@@ -49,13 +49,13 @@ public class GTOreProcessingJeiCategory extends
     }
 
     public static void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(MACERATOR[GTValues.LV].asStack(), RECIPE_TYPE);
-        registration.addRecipeCatalyst(ORE_WASHER[GTValues.LV].asStack(), RECIPE_TYPE);
-        registration.addRecipeCatalyst(THERMAL_CENTRIFUGE[GTValues.LV].asStack(), RECIPE_TYPE);
-        registration.addRecipeCatalyst(CENTRIFUGE[GTValues.LV].asStack(), RECIPE_TYPE);
-        registration.addRecipeCatalyst(CHEMICAL_BATH[GTValues.LV].asStack(), RECIPE_TYPE);
-        registration.addRecipeCatalyst(ELECTROMAGNETIC_SEPARATOR[GTValues.LV].asStack(), RECIPE_TYPE);
-        registration.addRecipeCatalyst(SIFTER[GTValues.LV].asStack(), RECIPE_TYPE);
+        registration.addCraftingStation(RECIPE_TYPE, MACERATOR[GTValues.LV].asStack());
+        registration.addCraftingStation(RECIPE_TYPE, ORE_WASHER[GTValues.LV].asStack());
+        registration.addCraftingStation(RECIPE_TYPE, THERMAL_CENTRIFUGE[GTValues.LV].asStack());
+        registration.addCraftingStation(RECIPE_TYPE, CENTRIFUGE[GTValues.LV].asStack());
+        registration.addCraftingStation(RECIPE_TYPE, CHEMICAL_BATH[GTValues.LV].asStack());
+        registration.addCraftingStation(RECIPE_TYPE, ELECTROMAGNETIC_SEPARATOR[GTValues.LV].asStack());
+        registration.addCraftingStation(RECIPE_TYPE, SIFTER[GTValues.LV].asStack());
     }
 
     @Override
@@ -74,23 +74,23 @@ public class GTOreProcessingJeiCategory extends
 
         byproducts.getItemOutputs().forEach(
                 stack -> builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
-                        .addIngredient(VanillaTypes.ITEM_STACK, stack));
+                        .add(VanillaTypes.ITEM_STACK, stack));
 
         var items = byproducts.getItemInputs();
         var fluids = byproducts.getFluidInputs();
 
         items.forEach(list -> list.getStacks().forEach(
                 stack -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
-                        .addIngredient(VanillaTypes.ITEM_STACK, stack)));
+                        .add(VanillaTypes.ITEM_STACK, stack)));
 
         fluids.forEach(list -> list.getStacks().forEach(
                 stack -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
-                        .addIngredient(NeoForgeTypes.FLUID_STACK, stack)));
+                        .add(NeoForgeTypes.FLUID_STACK, stack)));
     }
 
     @Override
     @NotNull
-    public RecipeType<Material> getRecipeType() {
+    public IRecipeType<Material> getRecipeType() {
         return RECIPE_TYPE;
     }
 

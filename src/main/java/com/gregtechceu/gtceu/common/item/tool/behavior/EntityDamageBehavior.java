@@ -13,6 +13,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -98,7 +99,7 @@ public class EntityDamageBehavior implements IToolBehavior<EntityDamageBehavior>
 
     public EntityDamageBehavior(String mobType, float bonus, EntityType<?>... entities) {
         this(mobType, bonus, Arrays.stream(entities)
-                .<Holder<EntityType<?>>>map(EntityType::builtInRegistryHolder)
+                .<Holder<EntityType<?>>>map(BuiltInRegistries.ENTITY_TYPE::wrapAsHolder)
                 .toList());
     }
 
@@ -137,16 +138,16 @@ public class EntityDamageBehavior implements IToolBehavior<EntityDamageBehavior>
     public void hitEntity(@NotNull ItemStack stack, @NotNull LivingEntity target,
                           @NotNull LivingEntity attacker) {
         float damageBonus = getDamageBonus(target);
-        if (damageBonus != 0f) {
+        if (damageBonus != 0f && target.level() instanceof ServerLevel level) {
             DamageSource source = attacker instanceof Player player ?
                     attacker.damageSources().playerAttack(player) : attacker.damageSources().mobAttack(attacker);
-            target.hurt(source, damageBonus);
+            target.hurtServer(level, source, damageBonus);
         }
     }
 
     private float getDamageBonus(@NotNull LivingEntity target) {
         for (var entry : Object2FloatMaps.fastIterable(getBonusList())) {
-            if (entry.getKey().contains(target.getType().builtInRegistryHolder())) {
+            if (entry.getKey().contains(target.typeHolder())) {
                 float f = entry.getFloatValue();
                 if (f > 0) return f;
             }

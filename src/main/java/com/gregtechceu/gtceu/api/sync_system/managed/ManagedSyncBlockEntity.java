@@ -62,7 +62,7 @@ public abstract class ManagedSyncBlockEntity extends BlockEntity implements ISyn
     protected final void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         // the sync data's fields sit in the block entity's own tag, as before 26.1
-        output.store(GTCodecUtils.FLAT_COMPOUND, getSyncDataHolder().serializeNBT(registries()));
+        output.store(getSyncDataHolder().serializeNBT(registries()));
     }
 
     /**

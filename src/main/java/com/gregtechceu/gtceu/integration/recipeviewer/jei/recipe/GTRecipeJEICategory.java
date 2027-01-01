@@ -22,7 +22,6 @@ import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -34,8 +33,8 @@ import java.util.function.Function;
 
 public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
 
-    public static final Function<GTRecipeCategory, RecipeType<GTRecipe>> TYPES = Util
-            .memoize(c -> new RecipeType<>(c.id, GTRecipe.class));
+    public static final Function<GTRecipeCategory, IRecipeType<GTRecipe>> TYPES = Util
+            .memoize(c -> IRecipeType.create(c.id, GTRecipe.class));
 
     private final GTRecipeCategory category;
 
@@ -45,7 +44,7 @@ public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
     }
 
     @Override
-    public RecipeType<GTRecipe> getRecipeType() {
+    public IRecipeType<GTRecipe> getRecipeType() {
         return TYPES.apply(category);
     }
 
@@ -135,7 +134,7 @@ public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
                 for (GTRecipeCategory category : type.getCategories()) {
                     if (!category.isXEIVisible() && !GTCEu.isDev()) continue;
                     if (!category.acceptsCatalyst(machine)) continue;
-                    registration.addRecipeCatalyst(machine.asStack(), machineType(category));
+                    registration.addCraftingStation(machineType(category), machine.asStack());
                 }
             }
         }

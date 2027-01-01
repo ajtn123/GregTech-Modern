@@ -37,7 +37,6 @@ public class PipeBlockItem extends BlockItem {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltipAdder, TooltipFlag isAdvanced) {
-        super.appendHoverText(stack, context, display, tooltipAdder, isAdvanced);
         if (GTUtil.isShiftDown()) {
             var tool = getBlock().getPipeTuneTool();
             tooltipAdder.accept(Component.translatable("gtceu.tool_action." + tool.name + ".connect"));

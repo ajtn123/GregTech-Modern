@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.Item;
@@ -23,10 +24,9 @@ public class FertilizerBehavior implements IInteractionItem {
         Level level = context.getLevel();
         BlockPos blockPos = context.getClickedPos();
         BlockPos blockPos2 = blockPos.relative(context.getClickedFace());
-        if (BoneMealItem.growCrop(context.getItemInHand(), level, blockPos)) {
-            if (!level.isClientSide()) {
-                level.levelEvent(1505, blockPos, 0);
-            }
+        if (level instanceof ServerLevel &&
+                BoneMealItem.applyBonemeal(context.getItemInHand(), level, blockPos, context.getPlayer())) {
+            level.levelEvent(1505, blockPos, 0);
             return InteractionResult.SUCCESS;
         } else {
             BlockState blockState = level.getBlockState(blockPos);

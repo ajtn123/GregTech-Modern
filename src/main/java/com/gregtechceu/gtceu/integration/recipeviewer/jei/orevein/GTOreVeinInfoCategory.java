@@ -19,7 +19,7 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 
@@ -31,7 +31,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 public class GTOreVeinInfoCategory extends ModularUIJeiCategory<GTOreDefinition> {
 
-    public final static RecipeType<GTOreDefinition> RECIPE_TYPE = new RecipeType<>(GTCEu.id("ore_vein_diagram"),
+    public final static IRecipeType<GTOreDefinition> RECIPE_TYPE = IRecipeType.create(GTCEu.id("ore_vein_diagram"),
             GTOreDefinition.class);
     private final IDrawable icon;
 
@@ -63,23 +63,23 @@ public class GTOreVeinInfoCategory extends ModularUIJeiCategory<GTOreDefinition>
     @Override
     public void setupRecipeIngredients(IRecipeLayoutBuilder builder, GTOreDefinition ore, IFocusGroup focuses) {
         Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(ore.dimensionFilter()))
-                .forEach(v -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addIngredient(
+                .forEach(v -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).add(
                         VanillaTypes.ITEM_STACK,
                         v.getIcon()));
 
         OreVeinRecipeWidget.getContainedOresAndBlocks(ore)
                 .forEach(v -> builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
-                        .addIngredient(VanillaTypes.ITEM_STACK, v));
+                        .add(VanillaTypes.ITEM_STACK, v));
     }
 
     public static void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(GTItems.PROSPECTOR_LV.asStack(), RECIPE_TYPE);
-        registration.addRecipeCatalyst(GTItems.PROSPECTOR_HV.asStack(), RECIPE_TYPE);
-        registration.addRecipeCatalyst(GTItems.PROSPECTOR_LuV.asStack(), RECIPE_TYPE);
+        registration.addCraftingStation(RECIPE_TYPE, GTItems.PROSPECTOR_LV.asStack());
+        registration.addCraftingStation(RECIPE_TYPE, GTItems.PROSPECTOR_HV.asStack());
+        registration.addCraftingStation(RECIPE_TYPE, GTItems.PROSPECTOR_LuV.asStack());
     }
 
     @Override
-    public RecipeType<GTOreDefinition> getRecipeType() {
+    public IRecipeType<GTOreDefinition> getRecipeType() {
         return RECIPE_TYPE;
     }
 

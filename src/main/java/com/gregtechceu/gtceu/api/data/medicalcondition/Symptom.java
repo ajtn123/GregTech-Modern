@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.common.data.GTMobEffects;
 
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
@@ -30,19 +31,21 @@ public class Symptom {
 
     public static final Symptom DEATH = new Symptom(defaultKey("death"), 1, 1.0f, 1.0f,
             (tracker, condition, configuredSymptom, baseSymptom, stage) -> {
-                if (stage > 0) {
-                    Player player = tracker.getPlayer();
+                Player player = tracker.getPlayer();
+                if (stage > 0 && player.level() instanceof ServerLevel level) {
                     // this should replicate the logic in LivingEntity#kill, but
                     // with the medical condition's damage type instead of `generic_kill`.
-                    player.hurt(player.level().damageSources().source(condition.getDamageType()), Float.MAX_VALUE);
+                    player.hurtServer(level, level.damageSources().source(condition.getDamageType()), Float.MAX_VALUE);
                 }
             });
     public static final Symptom RANDOM_DAMAGE = new Symptom(defaultKey("random_damage"), 10, 0.2f, 1.0f,
             Effect.NO_OP,
             (tracker, condition, configuredSymptom, baseSymptom, stage) -> {
                 int stages = configuredSymptom.getStages();
-                if (stage > 0 && tracker.getPlayer().getRandom().nextInt(stages * 500 / stage) == 0) {
-                    tracker.getPlayer().hurt(tracker.getPlayer().damageSources().source(condition.getDamageType()), 0.5f);
+                Player player = tracker.getPlayer();
+                if (stage > 0 && player.level() instanceof ServerLevel level &&
+                        player.getRandom().nextInt(stages * 500 / stage) == 0) {
+                    player.hurtServer(level, level.damageSources().source(condition.getDamageType()), 0.5f);
                 }
             });
     // default is 20, stage 10 result will be 10

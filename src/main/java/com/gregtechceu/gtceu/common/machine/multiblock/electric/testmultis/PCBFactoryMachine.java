@@ -28,7 +28,7 @@ public class PCBFactoryMachine extends WorkableElectricMultiblockMachine {
                              * Predicates.autoAbilities(true, false, false)
                              * .or(
                              */Predicates.blocks(CASING_GRATE.get()).setMinGlobalLimited(12))
-                .where('S', Predicates.controller(Predicates.blocks(getDefinition().getBlock())))
+                .where('S', Predicates.controller(getDefinition()))
                 .where('B', Predicates.frames(GTMaterials.Steel))
                 .build();
     }

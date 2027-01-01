@@ -115,7 +115,7 @@ public interface IJetpack {
         if (toggle && !player.level().isClientSide() && !player.isSpectator()) {
             var abilities = player.getAbilities();
             var electric = GTCapabilityHelper.getElectricItem(stack);
-            if (abilities.flying || (abilities.mayfly && electric != null &&
+            if (abilities.flying || (player.mayFly() && electric != null &&
                     electric.canUse(CreativeFlightModule.ENERGY_PER_TICK))) {
                 abilities.flying = !abilities.flying;
                 player.onUpdateAbilities();

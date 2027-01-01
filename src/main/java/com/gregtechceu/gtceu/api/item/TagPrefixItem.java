@@ -56,7 +56,6 @@ public class TagPrefixItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltipAdder, TooltipFlag isAdvanced) {
-        super.appendHoverText(stack, context, display, tooltipAdder, isAdvanced);
         if (this.tagPrefix.tooltip() != null) {
             List<Component> tooltipComponents = new ArrayList<>();
             this.tagPrefix.tooltip().accept(material, tooltipComponents);
@@ -90,9 +89,9 @@ public class TagPrefixItem extends Item {
                             heatDamage *= armorItem.getArmorLogic().getHeatResistance();
                         }
                 if (heatDamage > 0.0) {
-                    livingEntity.hurt(level.damageSources().source(GTDamageTypes.HEAT), heatDamage);
+                    livingEntity.hurtServer(level, level.damageSources().source(GTDamageTypes.HEAT), heatDamage);
                 } else if (heatDamage < 0.0) {
-                    livingEntity.hurt(livingEntity.damageSources().freeze(), -heatDamage);
+                    livingEntity.hurtServer(level, livingEntity.damageSources().freeze(), -heatDamage);
                 }
             }
         }

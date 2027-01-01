@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.*;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredientExtensions;
 import com.gregtechceu.gtceu.api.recipe.lookup.RecipeAdditionHandler;
 import com.gregtechceu.gtceu.api.recipe.lookup.RecipeDB;
 import com.gregtechceu.gtceu.api.sound.SoundEntry;
@@ -224,7 +225,8 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
         if (recipe instanceof SingleItemRecipe singleItemRecipe) {
             Ingredient input = singleItemRecipe.input();
             builder.inputItems(new SizedIngredient(input, 1));
-            ItemStack sample = input.items().findFirst().map(ItemStack::new).orElse(ItemStack.EMPTY);
+            ItemStack sample = SizedIngredientExtensions.itemHolders(input).findFirst()
+                    .map(ItemStack::new).orElse(ItemStack.EMPTY);
             builder.outputItems(singleItemRecipe.assemble(new SingleRecipeInput(sample)));
         }
         if (recipe instanceof AbstractCookingRecipe cookingRecipe) {
