@@ -138,6 +138,7 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
 
     protected @Nullable abstract VirtualEntry getEntry();
 
+    /** Rebind the server-side channel. The open menu syncs its contents through currentEntry. */
     protected abstract void setEntry(VirtualEntry entry);
 
     protected abstract EntryTypes<T> getEntryType();

@@ -43,7 +43,7 @@ public class EnderRedstoneLinkCover extends AbstractEnderLinkCover<VirtualRedsto
         if (storage != null) storage.removeMember(this);
         storage = (VirtualRedstone) entry;
         storage.addMember(this);
-        syncDataHolder.markClientSyncFieldDirty("storage");
+        markAsChanged();
     }
 
     @Override

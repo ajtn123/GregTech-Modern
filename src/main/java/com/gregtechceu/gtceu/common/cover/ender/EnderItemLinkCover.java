@@ -62,7 +62,7 @@ public class EnderItemLinkCover extends AbstractEnderLinkCover<VirtualItemStorag
     @Override
     protected void setEntry(VirtualEntry entry) {
         storage = (VirtualItemStorage) entry;
-        syncDataHolder.markClientSyncFieldDirty("storage");
+        markAsChanged();
     }
 
     @Override
