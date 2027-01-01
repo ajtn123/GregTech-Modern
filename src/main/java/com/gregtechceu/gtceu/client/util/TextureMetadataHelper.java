@@ -49,10 +49,6 @@ public class TextureMetadataHelper {
         return getMetadata(spriteToAbsolute(material.sprite()));
     }
 
-    public static Optional<GTTextureMetadata> getMetadataFromRelativeLocation(Identifier relativeLocation) {
-        return getMetadata(spriteToAbsolute(relativeLocation));
-    }
-
     public static Identifier spriteToAbsolute(Identifier sprite) {
         if (!sprite.getPath().startsWith("textures/")) {
             sprite = sprite.withPrefix("textures/");

@@ -1,20 +1,14 @@
 package com.gregtechceu.gtceu.client.util;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.client.model.ctm.CTMBlockStateModel;
 import com.gregtechceu.gtceu.client.model.machine.MachineModel;
 import com.gregtechceu.gtceu.client.renderer.cover.ICoverableRenderer;
 
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.*;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -27,12 +21,8 @@ import net.neoforged.neoforge.client.resources.VanillaClientListeners;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.ApiStatus;
 
-import java.util.*;
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @SuppressWarnings("deprecation")
@@ -45,11 +35,6 @@ public class ModelEventHelper {
 
     @ApiStatus.Internal
     public static final List<EventListenerHolder<?>> EVENT_LISTENERS = new ArrayList<>();
-    @ApiStatus.Internal
-    public static final Map<Identifier, TextureAtlasSprite> CTM_SPRITE_CACHE = new ConcurrentHashMap<>();
-
-    /** Whether each baked model has connected textures; models are shared between block states. */
-    private static final Map<BlockStateModel, Boolean> WRAPPED_MODELS = new IdentityHashMap<>();
 
     public static void registerAtlasStitchedEventListener(boolean removeOnReload,
                                                           AssetEventListener.AtlasStitched listener) {
@@ -86,8 +71,6 @@ public class ModelEventHelper {
                 EVENT_LISTENERS.removeIf(EventListenerHolder::removeOnReload);
             }
 
-            CTM_SPRITE_CACHE.clear();
-            WRAPPED_MODELS.clear();
             TextureMetadataHelper.invalidateCaches();
         });
         event.addDependency(id, VanillaClientListeners.FIRST);
@@ -108,6 +91,9 @@ public class ModelEventHelper {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
+        if (EVENT_LISTENERS.stream().noneMatch(entry -> entry.listener instanceof AssetEventListener.BakedModelReplacement)) {
+            return;
+        }
         ModelBakery.BakingResult bakingResult = event.getBakingResult();
         for (var entry : bakingResult.blockStateModels().entrySet()) {
             BlockStateModel model = entry.getValue();
@@ -140,44 +126,8 @@ public class ModelEventHelper {
     public static void initInternalAssetReloadListeners() {
         registerAtlasStitchedEventListener(false, TextureAtlas.LOCATION_BLOCKS, event -> {
             TextureAtlas atlas = event.getAtlas();
-            // Cache all textures' CTM metadata
-            // TODO lazy
-            for (Identifier location : atlas.getTextures().keySet()) {
-                var sec = TextureMetadataHelper.getMetadataFromRelativeLocation(location);
-                sec.ifPresent(section -> {
-                    if (section.connectionTexture().isPresent()) {
-                        TextureAtlasSprite ctmSprite = atlas.getSprite(section.connectionTexture().get());
-                        CTM_SPRITE_CACHE.put(location, ctmSprite);
-                    }
-                });
-            }
-
             MachineModel.initSprites(atlas);
             ICoverableRenderer.initSprites(atlas);
         });
-
-        // wrap models whose textures connect; quads carry their sprite, so look at the baked quads
-        ModelEventHelper.registerBakeEventListener(false, (state, model, bakingResult) -> {
-            if (model instanceof CTMBlockStateModel) {
-                return model;
-            }
-            return WRAPPED_MODELS.computeIfAbsent(model, ModelEventHelper::hasConnectedTextures) ?
-                    new CTMBlockStateModel(model) : model;
-        });
-    }
-
-    private static boolean hasConnectedTextures(BlockStateModel model) {
-        List<BlockStateModelPart> parts = new ArrayList<>();
-        model.collectParts(RandomSource.create(42L), parts);
-        for (BlockStateModelPart part : parts) {
-            for (Direction side : Direction.values()) {
-                for (BakedQuad quad : part.getQuads(side)) {
-                    if (TextureMetadataHelper.getMetadata(quad.materialInfo().sprite()).isPresent()) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
     }
 }

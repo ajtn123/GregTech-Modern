@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.client.model;
 
-import com.gregtechceu.gtceu.client.model.ctm.CTMBlockStateModel;
-
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -34,19 +32,8 @@ public class GTBlockStateModel implements DynamicBlockStateModel {
         this.defaultState = defaultState;
     }
 
-    /**
-     * @return the GT model behind a block state model, looking through GT's wrappers, or null if there is none
-     */
     public static @Nullable GTBakedModel unwrap(BlockStateModel model) {
-        while (true) {
-            if (model instanceof GTBlockStateModel gtModel) {
-                return gtModel.getModel();
-            } else if (model instanceof CTMBlockStateModel ctmModel) {
-                model = ctmModel.getParent();
-            } else {
-                return null;
-            }
-        }
+        return model instanceof GTBlockStateModel gtModel ? gtModel.getModel() : null;
     }
 
     public GTBakedModel getModel() {

@@ -254,9 +254,9 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
             quads = replacePartBaseModel(quads, part, machine.getFrontFacing(), side, rand, modelData, renderType);
         }
 
-        // we have to recalculate CTM ourselves
+        // Connect the final casing before adding the output and cover overlays.
         if (level != null && pos != null && blockState != null && side != null) {
-            return ConnectedTextures.connect(level, pos, blockState, side, quads);
+            return ConnectedTextures.connect(level, pos, blockState, quads);
         }
         return quads;
     }
