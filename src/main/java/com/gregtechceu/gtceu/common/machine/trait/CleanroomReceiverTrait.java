@@ -10,6 +10,9 @@ public class CleanroomReceiverTrait extends MachineTrait {
 
     @Setter
     protected @Nullable CleanroomProviderTrait cleanroomProvider;
+    /** A part's own provider, which serves the machine beside a cleanroom around it. */
+    @Setter
+    protected @Nullable CleanroomProviderTrait partProvider;
 
     public CleanroomReceiverTrait() {
         cleanroomProvider = null;
@@ -20,7 +23,11 @@ public class CleanroomReceiverTrait extends MachineTrait {
      * runs plain cleanroom recipes. From the GTO edition (3f0bae10); GregTech required the exact type.
      */
     public boolean hasActiveCleanroom(CleanroomType type) {
-        return cleanroomProvider != null && cleanroomProvider.isActive() && cleanroomProvider.provides(type);
+        return serves(cleanroomProvider, type) || serves(partProvider, type);
+    }
+
+    private static boolean serves(@Nullable CleanroomProviderTrait provider, CleanroomType type) {
+        return provider != null && provider.isActive() && provider.provides(type);
     }
 
     public void removeCleanroom() {
