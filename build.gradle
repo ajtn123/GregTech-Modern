@@ -79,7 +79,6 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs.addAll(
             '-Xlint:-removal',
-            '-Aquiet=true', // Suppress mixin notes
             '-Xmaxerrs', '100000')
 }
 
