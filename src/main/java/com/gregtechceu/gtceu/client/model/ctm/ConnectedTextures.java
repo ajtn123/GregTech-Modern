@@ -26,6 +26,18 @@ import java.util.List;
 @UtilityClass
 public class ConnectedTextures {
 
+    /** The pack can supply the same renderer for casing models and the final quads of formed machines. */
+    @FunctionalInterface
+    public interface Renderer {
+        boolean render(BlockAndTintGetter level, BlockPos pos, BlockState state, BakedQuad face, List<BakedQuad> output);
+    }
+
+    private static Renderer renderer;
+
+    public static void setRenderer(Renderer renderer) {
+        ConnectedTextures.renderer = renderer;
+    }
+
     /** The tiles of a connected texture and where they are in the connection texture, which is two tiles wide. */
     @RequiredArgsConstructor
     private enum Tile {
@@ -61,6 +73,7 @@ public class ConnectedTextures {
                 connected.add(quad);
                 continue;
             }
+            if (renderer != null && renderer.render(level, pos, state, quad, connected)) continue;
             if (tiles == null) {
                 tiles = findTiles(level, pos, state, face);
             }
