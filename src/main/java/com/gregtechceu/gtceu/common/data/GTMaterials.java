@@ -141,6 +141,7 @@ public class GTMaterials {
 
         nugget.setIgnored(Gold, Items.GOLD_NUGGET);
         nugget.setIgnored(Iron, Items.IRON_NUGGET);
+        nugget.setIgnored(Copper, Items.COPPER_NUGGET);
 
         plate.setIgnored(Paper, Items.PAPER);
 
