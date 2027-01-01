@@ -4,7 +4,6 @@
     "mixinextras": {
         "minVersion": "0.5.0-rc.3"
     },
-    "refmap": "gtceu.refmap.json",
     "package": "com.gregtechceu.gtceu.core.mixins",
     "compatibilityLevel": "JAVA_21",
     "plugin": "com.gregtechceu.gtceu.core.mixins.GTMixinPlugin",
@@ -26,7 +25,7 @@
         "client.TextureAtlasMixin",
         "dev.client.KeyboardHandlerMixin",
         "dev.datagen.BlockStateGeneratorCollectorMixin",
-        "dev.datagen.ModelProviderMixin",
+        "dev.datagen.ModelProviderMixin"
     ],
     "mixins": [
         "BlockBehaviourAccessor",
