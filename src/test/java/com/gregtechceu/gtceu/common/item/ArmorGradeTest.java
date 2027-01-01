@@ -50,20 +50,20 @@ public class ArmorGradeTest {
     }
 
     private static void assertSet(GameTestHelper helper, String name, List<? extends ItemLike> pieces, double armor,
-                                  double toughness, double knockback, double health) {
+                                  double toughness, double knockback) {
         EquipmentSlot[] slots = { EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET };
-        double[] sums = new double[4];
+        double[] sums = new double[3];
         for (int i = 0; i < 4; i++) {
             var stack = new ItemStack(pieces.get(i));
             sums[0] += modifierSum(stack, Attributes.ARMOR, slots[i]);
             sums[1] += modifierSum(stack, Attributes.ARMOR_TOUGHNESS, slots[i]);
             sums[2] += modifierSum(stack, Attributes.KNOCKBACK_RESISTANCE, slots[i]);
-            sums[3] += modifierSum(stack, Attributes.MAX_HEALTH, slots[i]);
+            helper.assertValueEqual(modifierSum(stack, Attributes.MAX_HEALTH, slots[i]), 0.0,
+                    name + " " + slots[i] + " extra health");
         }
         helper.assertValueEqual(sums[0], armor, name + " armour");
         helper.assertValueEqual(sums[1], toughness, name + " toughness");
         helper.assertTrue(Math.abs(sums[2] - knockback) < 1e-9, name + " knockback resistance was " + sums[2]);
-        helper.assertValueEqual(sums[3], health, name + " extra health");
     }
 
     @TestHolder()
@@ -71,11 +71,11 @@ public class ArmorGradeTest {
     @GameTest(template = "empty_5x5", batch = "ArmorGrade")
     public static void setStatsMatchGradesTest(GameTestHelper helper) {
         assertSet(helper, "Hydraulic", List.of(GTItems.HYDRAULIC_HELMET.get(), GTItems.HYDRAULIC_CHESTPLATE.get(),
-                GTItems.HYDRAULIC_LEGGINGS.get(), GTItems.HYDRAULIC_BOOTS.get()), 30, 20, 0, 10);
+                GTItems.HYDRAULIC_LEGGINGS.get(), GTItems.HYDRAULIC_BOOTS.get()), 30, 20, 0);
         assertSet(helper, "Nano-Fiber", List.of(GTItems.NANO_HELMET.get(), GTItems.NANO_CHESTPLATE.get(),
-                GTItems.NANO_LEGGINGS.get(), GTItems.NANO_BOOTS.get()), 45, 24, 1.0 / 6, 20);
+                GTItems.NANO_LEGGINGS.get(), GTItems.NANO_BOOTS.get()), 45, 24, 1.0 / 6);
         assertSet(helper, "Quark-Matter", List.of(GTItems.QUANTUM_HELMET.get(), GTItems.QUANTUM_CHESTPLATE.get(),
-                GTItems.QUANTUM_LEGGINGS.get(), GTItems.QUANTUM_BOOTS.get()), 60, 28, 1.0 / 3, 30);
+                GTItems.QUANTUM_LEGGINGS.get(), GTItems.QUANTUM_BOOTS.get()), 60, 28, 1.0 / 3);
         helper.succeed();
     }
 

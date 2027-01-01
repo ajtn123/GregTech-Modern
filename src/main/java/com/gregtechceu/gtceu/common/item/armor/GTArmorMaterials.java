@@ -29,20 +29,19 @@ public final class GTArmorMaterials {
     public static final ArmorMaterial BAD_PPE_EQUIPMENT = create("bad_ppe_equipment", 1, 2, 3, 1, 10, 0.0F);
     public static final ArmorMaterial GOOD_PPE_EQUIPMENT = create("good_ppe_equipment", 2, 5, 6, 2, 10, 0.0F);
 
-    // GTO: Hydraulic, Nano-Fiber and Quark-Matter armour match the GTO edition's armour grades I, II and III
-    // (b4d2cb0b6): 30, 45 and 60 armour for a full set, 5, 6 and 7 toughness and 2.5, 5 and 7.5 extra health per
-    // piece, and 1/24 and 1/12 knockback resistance per piece for II and III. GTO's sets lose most of this without
-    // power; these keep it, as GT's armour always has. The pieces split a set's armour 15/40/30/15%, as in GTO.
+    // GTO: Keep the armour, toughness and knockback resistance of grades I, II and III (b4d2cb0b6).
+    // All three sets give their full protection without power and leave maximum health unchanged.
+    // The pieces split a set's armour 15/40/30/15%, as in GTO.
     // Vanilla caps armour at 30 and toughness at 20; Apothic Attributes and AttributeFix in the pack lift the caps.
     public static final ArmorMaterial HYDRAULIC = ArmorStats.register(
             create("hydraulic", 4, 9, 12, 4, 50, 5.0F),
-            new ArmorStats(4.5, 12, 9, 4.5, 5, 0, 2.5));
+            new ArmorStats(4.5, 12, 9, 4.5, 5, 0, 0));
     public static final ArmorMaterial NANO_MUSCLE = ArmorStats.register(
             create("nano_muscle", 6, 13, 18, 6, 50, 6.0F),
-            new ArmorStats(6.75, 18, 13.5, 6.75, 6, 1.0 / 24, 5));
+            new ArmorStats(6.75, 18, 13.5, 6.75, 6, 1.0 / 24, 0));
     public static final ArmorMaterial QUARK_TECH = ArmorStats.register(
             create("quark_tech", 9, 18, 24, 9, 50, 7.0F),
-            new ArmorStats(9, 24, 18, 9, 7, 1.0 / 12, 7.5));
+            new ArmorStats(9, 24, 18, 9, 7, 1.0 / 12, 0));
 
     public static ResourceKey<EquipmentAsset> asset(String name) {
         return ResourceKey.create(EquipmentAssets.ROOT_ID, GTCEu.id(name));
