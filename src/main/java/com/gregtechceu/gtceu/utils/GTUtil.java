@@ -19,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -28,6 +29,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
@@ -97,6 +99,11 @@ public class GTUtil {
     });
 
     private static final Object2IntMap<String> RVN = new Object2IntArrayMap<>(GTValues.VN, GTValues.ALL_TIERS);
+
+    // Dimensions can opt into the same yields without importing Overworld structure and ore tags.
+    private static final TagKey<Biome> PUMP_AQUATIC = TagKey.create(Registries.BIOME, GTCEu.id("water_pump/aquatic"));
+    private static final TagKey<Biome> PUMP_WET = TagKey.create(Registries.BIOME, GTCEu.id("water_pump/wet"));
+    private static final TagKey<Biome> PUMP_TEMPERATE = TagKey.create(Registries.BIOME, GTCEu.id("water_pump/temperate"));
 
     private static final MapColor[] MAP_COLORS;
 
@@ -537,15 +544,15 @@ public class GTUtil {
         }
 
         if (biome.is(BiomeTags.IS_DEEP_OCEAN) || biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_BEACH) ||
-                biome.is(BiomeTags.IS_RIVER)) {
+                biome.is(BiomeTags.IS_RIVER) || biome.is(PUMP_AQUATIC)) {
             return FluidType.BUCKET_VOLUME;
         } else if (biome.is(BiomeTags.IS_JUNGLE)) {
             return FluidType.BUCKET_VOLUME * 35 / 100;
-        } else if (biome.is(Tags.Biomes.IS_SWAMP) || biome.is(Tags.Biomes.IS_WET)) {
+        } else if (biome.is(Tags.Biomes.IS_SWAMP) || biome.is(Tags.Biomes.IS_WET) || biome.is(PUMP_WET)) {
             return FluidType.BUCKET_VOLUME * 4 / 5;
         } else if (biome.is(Tags.Biomes.IS_SNOWY)) {
             return FluidType.BUCKET_VOLUME * 3 / 10;
-        } else if (biome.is(Tags.Biomes.IS_PLAINS) || biome.is(BiomeTags.IS_FOREST)) {
+        } else if (biome.is(Tags.Biomes.IS_PLAINS) || biome.is(BiomeTags.IS_FOREST) || biome.is(PUMP_TEMPERATE)) {
             return FluidType.BUCKET_VOLUME / 4;
         } else if (biome.is(Tags.Biomes.IS_COLD)) {
             return FluidType.BUCKET_VOLUME * 175 / 1000;
