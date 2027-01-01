@@ -1,6 +1,0 @@
-{
-  "parent": "gtceu:block/machine/reservoir_hatch",
-  "textures": {
-    "particle": "gtceu:block/casings/voltage/ev/side"
-  }
-}

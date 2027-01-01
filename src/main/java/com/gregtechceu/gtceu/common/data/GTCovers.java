@@ -39,8 +39,6 @@ public class GTCovers {
     public static final Holder<CoverDefinition> ITEM_FILTER = REGISTRATE.cover("item_filter", ItemFilterCover::new);
     public static final Holder<CoverDefinition> FLUID_FILTER = REGISTRATE.cover("fluid_filter", FluidFilterCover::new);
 
-    public static final Holder<CoverDefinition> INFINITE_WATER = REGISTRATE.cover("infinite_water",
-            InfiniteWaterCover::new);
     public static final Holder<CoverDefinition> ENDER_FLUID_LINK = REGISTRATE.cover("ender_fluid_link",
             EnderFluidLinkCover::new);
     public static final Holder<CoverDefinition> ENDER_ITEM_LINK = REGISTRATE.cover("ender_item_link",

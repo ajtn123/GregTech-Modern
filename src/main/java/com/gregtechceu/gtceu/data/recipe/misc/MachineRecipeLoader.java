@@ -612,15 +612,6 @@ public class MachineRecipeLoader {
                 .addMaterialInfo(true)
                 .save(provider);
 
-        ASSEMBLER_RECIPES.recipeBuilder("cover_infinite_water")
-                .inputItems(ELECTRIC_PUMP_HV, 2)
-                .inputItems(new ItemStack(Items.CAULDRON))
-                .inputItems(CustomTags.HV_CIRCUITS)
-                .outputItems(COVER_INFINITE_WATER)
-                .EUt(VA[HV]).duration(100)
-                .addMaterialInfo(true)
-                .save(provider);
-
         ASSEMBLER_RECIPES.recipeBuilder("cover_ender_fluid_link")
                 .inputItems(plate, EnderPearl, 9)
                 .inputItems(plateDouble, StainlessSteel)

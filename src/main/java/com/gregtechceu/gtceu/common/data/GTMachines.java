@@ -1071,20 +1071,6 @@ public class GTMachines {
             .tier(HV)
             .register();
 
-    public static final MachineEntry<MachineDefinition> RESERVOIR_HATCH = REGISTRATE
-            .machine("reservoir_hatch", ReservoirHatchPartMachine::new)
-            .langValue("Reservoir Hatch")
-            .tier(EV)
-            .rotationState(RotationState.ALL)
-            .abilities(PartAbility.IMPORT_FLUIDS)
-            .modelProperty(IS_FORMED, false)
-            .tooltips(
-                    Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity",
-                            FormattingUtil.formatNumbers(ReservoirHatchPartMachine.FLUID_AMOUNT)),
-                    Component.translatable("gtceu.part_sharing.enabled"))
-            .overlayTieredHullModel("reservoir_hatch")
-            .register();
-
     public static final MachineEntry<MachineDefinition>[] DUAL_IMPORT_HATCH = registerTieredMachines(REGISTRATE,
             "dual_input_hatch",
             (holder, tier) -> new DualHatchPartMachine(holder, tier, IN),

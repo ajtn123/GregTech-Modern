@@ -317,8 +317,6 @@ public class ItemLang {
                 "§7As a §fcover§7, §fblocks any transfer§7 through its side");
         multilineLang(provider, "item.gtceu.solar_panel.tooltip",
                 "§7May the Sun be with you.\n§7As a §fcover§7, produces §fenergy§7 from §esunlight§7");
-        provider.add("item.gtceu.infinite_water_cover.tooltip",
-                "§7As a §fcover§7, fills the attached container with §9water§7");
         provider.add("item.gtceu.ender_fluid_link_cover.tooltip",
                 "§7As a §fcover§7, transfers §ffluids§7 through a §fwireless §dender§f connection§7");
         provider.add("item.gtceu.gelled_toluene.tooltip", "§7Raw Explosive");
