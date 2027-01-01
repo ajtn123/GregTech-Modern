@@ -13,7 +13,6 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
-import net.minecraft.world.level.biome.Biome.Precipitation;
 import net.neoforged.neoforge.fluids.FluidType;
 
 import brachy.modularui.api.drawable.Text;
@@ -36,7 +35,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @NullMarked
 public class PrimitivePumpMachine extends MultiblockControllerMachine implements IMuiMachine {
 
-    private int biomeModifier = 0;
     private int hatchModifier = 0;
     private @Nullable NotifiableFluidTank fluidTank;
     private @Nullable TickableSubscription produceWaterSubscription;
@@ -99,34 +97,17 @@ public class PrimitivePumpMachine extends MultiblockControllerMachine implements
     }
 
     private void produceWater() {
-        if (getOffsetTimer() % 20 == 0 && isFormed()) {
-            if (biomeModifier == 0) {
-                biomeModifier = GTUtil.getPumpBiomeModifier(getLevel().getBiome(getBlockPos()));
-            } else if (biomeModifier > 0) {
-                if (fluidTank == null) initializeTank();
-                if (fluidTank != null) {
-                    fluidTank.handleRecipe(IO.OUT, null,
-                            List.of(SizedIngredientExtensions.sizedOf(GTMaterials.Water.getFluid(getFluidProduction()))), false);
-                }
-            }
+        if (getOffsetTimer() % 20 != 0 || !isFormed()) return;
+        if (fluidTank == null) initializeTank();
+        int production = getFluidProduction();
+        if (fluidTank != null && production > 0) {
+            fluidTank.handleRecipe(IO.OUT, null,
+                    List.of(SizedIngredientExtensions.sizedOf(GTMaterials.Water.getFluid(production))), false);
         }
-    }
-
-    private boolean isRainingInBiome() {
-        if (!getLevel().isRaining()) return false;
-        return getBiomePrecipitation() != Precipitation.NONE;
-    }
-
-    private Precipitation getBiomePrecipitation() {
-        return getLevel().getBiome(getBlockPos()).value().getPrecipitationAt(getBlockPos(), getLevel().getSeaLevel());
     }
 
     public int getFluidProduction() {
-        int value = biomeModifier * hatchModifier;
-        if (isRainingInBiome()) {
-            value = value * 3 / 2;
-        }
-        return value;
+        return GTUtil.getPumpWaterProduction(getLevel(), getBlockPos(), hatchModifier);
     }
 
     @Override

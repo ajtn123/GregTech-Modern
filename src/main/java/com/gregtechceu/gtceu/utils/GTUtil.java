@@ -517,6 +517,20 @@ public class GTUtil {
         return stack.getBurnTime(RecipeType.SMELTING, fuelValues);
     }
 
+    /** Water in mB per second at the controller. The rated flow is in buckets per second. */
+    public static int getPumpWaterProduction(@Nullable Level level, BlockPos pos, int buckets) {
+        if (level == null || buckets <= 0) return 0;
+        Holder<Biome> biome = level.getBiome(pos);
+        boolean precipitation = level.isRaining() &&
+                biome.value().getPrecipitationAt(pos, level.getSeaLevel()) != Biome.Precipitation.NONE;
+        return getPumpWaterProduction(biome, precipitation, buckets);
+    }
+
+    public static int getPumpWaterProduction(Holder<Biome> biome, boolean precipitation, int buckets) {
+        long amount = (long) Math.max(0, getPumpBiomeModifier(biome)) * Math.max(0, buckets);
+        return Math.toIntExact(precipitation ? amount * 3 / 2 : amount);
+    }
+
     public static int getPumpBiomeModifier(Holder<Biome> biome) {
         if (biome.is(BiomeTags.IS_NETHER)) {
             return -1;
