@@ -154,7 +154,7 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
         float rate = ConfigHolder.INSTANCE.machines.maintenanceCheckRate / getTimeMultiplier();
         if (getTimeActive() >= rate) {
             setTimeActive(0);
-            if (GTValues.RNG.nextInt(6000) == 0) {
+            if (GTValues.random().nextInt(6000) == 0) {
                 causeRandomMaintenanceProblems();
                 setTaped(false);
             }
@@ -182,7 +182,7 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
 
     public void causeRandomMaintenanceProblems() {
         setMaintenanceProblems(
-                (byte) (getMaintenanceProblems() & (byte) ~(1 << GTValues.RNG.nextInt(6))));
+                (byte) (getMaintenanceProblems() & (byte) ~(1 << GTValues.random().nextInt(6))));
     }
 
     @Override

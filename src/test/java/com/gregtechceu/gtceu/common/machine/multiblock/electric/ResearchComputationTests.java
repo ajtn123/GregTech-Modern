@@ -13,6 +13,7 @@ import com.gregtechceu.gtceu.gametest.framework.BeforeBatch;
 import com.gregtechceu.gtceu.gametest.framework.GameTest;
 import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
 import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
+import com.gregtechceu.gtceu.gametest.util.TestRecipeType;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
@@ -22,7 +23,6 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.RESEARCH_STATION_RECIPES;
 
 /**
  * Tests for the Research Station / HPCA computation system.
@@ -46,7 +46,7 @@ public class ResearchComputationTests {
 
     @BeforeBatch(batch = "ResearchComputation")
     public static void prepare(ServerLevel level) {
-        RESEARCH_RECIPE_TYPE = TestUtils.createRecipeType("research_computation_tests", RESEARCH_STATION_RECIPES);
+        RESEARCH_RECIPE_TYPE = TestRecipeType.RESEARCH_COMPUTATION_TESTS.get();
         var handler = RESEARCH_RECIPE_TYPE.getAdditionHandler();
         handler.beginStaging();
         // Research a data stick into a data orb so completion is observable in the object holder's data slot.

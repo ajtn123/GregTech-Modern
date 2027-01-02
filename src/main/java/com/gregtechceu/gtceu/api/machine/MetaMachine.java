@@ -132,7 +132,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
 
     @Getter(value = AccessLevel.PROTECTED)
     @Setter(value = AccessLevel.PROTECTED)
-    private long offset = GTValues.RNG.nextInt(MIN_OFFSET_BOUND);
+    private long offset = GTValues.random().nextInt(MIN_OFFSET_BOUND);
 
     @Getter
     @SaveField
@@ -680,7 +680,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
 
     public void setOffsetBound(int offsetBound) {
         var bound = Math.max(offsetBound, MIN_OFFSET_BOUND);
-        offset = GTValues.RNG.nextInt(bound);
+        offset = GTValues.random().nextInt(bound);
     }
 
     @Override

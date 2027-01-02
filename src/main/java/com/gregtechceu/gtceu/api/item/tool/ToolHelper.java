@@ -171,7 +171,7 @@ public class ToolHelper {
                 return;
             }
             if (!(user instanceof Player player) || !player.hasInfiniteMaterials()) {
-                RandomSource random = user == null ? GTValues.RNG : user.getRandom();
+                RandomSource random = user == null ? GTValues.random() : user.getRandom();
                 if (tool.isElectric()) {
                     int electricDamage = damage * ConfigHolder.INSTANCE.machines.energyUsageMultiplier;
                     IElectricItem electricItem = GTCapabilityHelper.getElectricItem(stack);

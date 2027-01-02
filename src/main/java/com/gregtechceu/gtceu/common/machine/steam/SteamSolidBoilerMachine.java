@@ -104,7 +104,7 @@ public class SteamSolidBoilerMachine extends SteamBoilerMachine {
         } else {
             return ItemStack.EMPTY;
         }
-        return GTValues.RNG.nextFloat() <= remainderChance ? remainder : ItemStack.EMPTY;
+        return GTValues.random().nextFloat() <= remainderChance ? remainder : ItemStack.EMPTY;
     }
 
     @Override

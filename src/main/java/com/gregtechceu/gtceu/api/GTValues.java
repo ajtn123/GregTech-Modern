@@ -37,7 +37,14 @@ public class GTValues {
      * Fluid per Material Unit (Prime Factors: 3 * 3 * 2 * 2 * 2 * 2)
      */
     public static final int L = 144;
-    public static final RandomSource RNG = RandomSource.createThreadSafe();
+
+    private static final ThreadLocal<RandomSource> RANDOM =
+            ThreadLocal.withInitial(RandomSource::createThreadLocalInstance);
+
+    /** GT's independent random stream for the calling thread. Do not pass it to another thread. */
+    public static RandomSource random() {
+        return RANDOM.get();
+    }
 
     // shortcut for various lengths of time in ticks
     // REMEMBER TO MULTIPLY BY `level.tickRateManager().tickrate()` OR THIS WILL BE OFF IF TPS IS CHANGED

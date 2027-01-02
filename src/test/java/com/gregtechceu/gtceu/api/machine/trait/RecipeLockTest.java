@@ -7,13 +7,13 @@ import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
-import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
 import com.gregtechceu.gtceu.gametest.framework.BeforeBatch;
 import com.gregtechceu.gtceu.gametest.framework.GameTest;
 import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
 import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
+import com.gregtechceu.gtceu.gametest.util.TestRecipeType;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
@@ -36,7 +36,7 @@ public class RecipeLockTest {
 
     @BeforeBatch(batch = "RecipeLock")
     public static void prepare(ServerLevel level) {
-        TYPE = TestUtils.createRecipeType("recipe_lock_test", GTRecipeTypes.LARGE_CHEMICAL_RECIPES);
+        TYPE = TestRecipeType.RECIPE_LOCK_TEST.get();
         TYPE.getAdditionHandler().beginStaging();
         TYPE.getAdditionHandler().addStaging(TYPE.recipeBuilder(GTCEu.id("lock_cobblestone"))
                 .inputItems(new ItemStack(Blocks.COBBLESTONE))

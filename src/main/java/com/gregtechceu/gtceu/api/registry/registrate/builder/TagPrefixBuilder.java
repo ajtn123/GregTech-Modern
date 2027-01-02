@@ -171,25 +171,20 @@ public class TagPrefixBuilder extends AbstractBuilder<TagPrefix, TagPrefix, GTRe
     }
 
     public TagPrefixBuilder registerOre(Supplier<BlockState> stoneType, Supplier<Material> material,
-                                        BlockBehaviour.Properties properties, Identifier baseModelLocation) {
+                                        UnaryOperator<BlockBehaviour.Properties> properties,
+                                        Identifier baseModelLocation) {
         return registerOre(stoneType, material, properties, baseModelLocation, false);
     }
 
     public TagPrefixBuilder registerOre(Supplier<BlockState> stoneType, Supplier<Material> material,
-                                        BlockBehaviour.Properties properties, Identifier baseModelLocation,
-                                        boolean doubleDrops) {
+                                        UnaryOperator<BlockBehaviour.Properties> properties,
+                                        Identifier baseModelLocation, boolean doubleDrops) {
         return registerOre(stoneType, material, properties, baseModelLocation, doubleDrops, false, false);
     }
 
+    /** Adjust a fresh copy of the host block's properties for each ore, before Registrate assigns its id. */
     public TagPrefixBuilder registerOre(Supplier<BlockState> stoneType, Supplier<Material> material,
-                                        BlockBehaviour.Properties properties, Identifier baseModelLocation,
-                                        boolean doubleDrops, boolean isSand, boolean shouldDropAsItem) {
-        return registerOre(stoneType, material, () -> properties, baseModelLocation, doubleDrops, isSand,
-                shouldDropAsItem);
-    }
-
-    public TagPrefixBuilder registerOre(Supplier<BlockState> stoneType, Supplier<Material> material,
-                                        Supplier<BlockBehaviour.Properties> properties,
+                                        UnaryOperator<BlockBehaviour.Properties> properties,
                                         Identifier baseModelLocation,
                                         boolean doubleDrops, boolean isSand, boolean shouldDropAsItem) {
         oreType = new TagPrefix.OreType(stoneType, material, properties, baseModelLocation, doubleDrops, isSand,

@@ -4,13 +4,13 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
-import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.EnergyHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
 import com.gregtechceu.gtceu.gametest.framework.BeforeBatch;
 import com.gregtechceu.gtceu.gametest.framework.GameTest;
 import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
 import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
+import com.gregtechceu.gtceu.gametest.util.TestRecipeType;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
@@ -42,8 +42,7 @@ public class MultipleEnergyHatchTest {
 
     @BeforeBatch(batch = "MultipleEnergyHatch")
     public static void prepare(ServerLevel level) {
-        LCR_RECIPE_TYPE = TestUtils.createRecipeType("multiple_energy_hatch_lcr_tests",
-                GTRecipeTypes.LARGE_CHEMICAL_RECIPES);
+        LCR_RECIPE_TYPE = TestRecipeType.MULTIPLE_ENERGY_HATCH_LCR_TESTS.get();
 
         LCR_RECIPE_TYPE.getAdditionHandler().beginStaging();
         LCR_RECIPE_TYPE.getAdditionHandler().addStaging(LCR_RECIPE_TYPE

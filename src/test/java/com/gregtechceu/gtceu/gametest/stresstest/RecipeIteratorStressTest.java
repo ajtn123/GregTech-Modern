@@ -15,6 +15,7 @@ import com.gregtechceu.gtceu.gametest.framework.BeforeBatch;
 import com.gregtechceu.gtceu.gametest.framework.GameTest;
 import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
 import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
+import com.gregtechceu.gtceu.gametest.util.TestRecipeType;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
@@ -41,7 +42,7 @@ public class RecipeIteratorStressTest {
 
     @BeforeBatch(batch = "StressTests")
     public static void prepare(ServerLevel level) {
-        LCR_RECIPE_TYPE = TestUtils.createRecipeType("stress_tests", 3, 3, 3, 3);
+        LCR_RECIPE_TYPE = TestRecipeType.STRESS_TESTS.get();
         // Force insert the recipe into the manager.
         LCR_RECIPE_TYPE.getAdditionHandler().beginStaging();
         LCR_RECIPE_TYPE.getAdditionHandler().addStaging(LCR_RECIPE_TYPE

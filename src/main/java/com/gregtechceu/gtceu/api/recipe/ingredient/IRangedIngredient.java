@@ -25,12 +25,12 @@ public interface IRangedIngredient<T> {
     /**
      * If this ingredient has not yet had its count rolled, rolls it and returns the roll.
      * If it has, returns the existing roll.
-     * Passthrough method, invokes {@code rollSampledCount()} using the threadsafe {@link GTValues#RNG}.
+     * Uses the calling thread's {@link GTValues#random()} without advancing the level's random stream.
      *
      * @return the amount rolled
      */
     default int rollSampledCount() {
-        return rollSampledCount(GTValues.RNG);
+        return rollSampledCount(GTValues.random());
     }
 
     int rollSampledCount(@NotNull RandomSource random);

@@ -2,19 +2,21 @@ package com.gregtechceu.gtceu.api.sync_system.managed;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.api.sync_system.ClassSyncData;
 import com.gregtechceu.gtceu.api.sync_system.SyncDataHolder;
-import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.Connection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -22,16 +24,17 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.Dynamic;
 import io.netty.buffer.Unpooled;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.MustBeInvokedByOverriders;
 import org.jetbrains.annotations.Nullable;
 
-import java.nio.ByteBuffer;
 import java.util.Objects;
 
 /**
@@ -79,7 +82,21 @@ public abstract class ManagedSyncBlockEntity extends BlockEntity implements ISyn
     @Override
     protected final void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        loadAdditional(input.read(GTCodecUtils.FLAT_COMPOUND).orElseGet(CompoundTag::new), input.lookup());
+        // Only decode our @SaveField keys. The block entity may not have a level yet, so keep the
+        // registry context attached to the first present field instead of looking up the current server.
+        var saved = new CompoundTag();
+        HolderLookup.Provider lookup = null;
+        for (var field : ClassSyncData.getClassData(getClass()).getServerSaveFields().values()) {
+            var value = input.read(field.nbtSaveKey, Codec.PASSTHROUGH).orElse(null);
+            if (value == null) continue;
+            if (lookup == null) lookup = registries(value);
+            saved.put(field.nbtSaveKey, value.convert(NbtOps.INSTANCE).getValue());
+        }
+        loadAdditional(saved, lookup != null ? lookup : registries());
+    }
+
+    private HolderLookup.Provider registries(Dynamic<?> value) {
+        return value.getOps() instanceof RegistryOps<?> ops ? CommonHooks.extractLookupProvider(ops) : registries();
     }
 
     /**
@@ -105,10 +122,24 @@ public abstract class ManagedSyncBlockEntity extends BlockEntity implements ISyn
     }
 
     private void readClientPacket(ValueInput input) {
-        ByteBuffer data = input.read("data", Codec.BYTE_BUFFER).orElseGet(() -> ByteBuffer.allocate(0));
-        var buffer = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(data), (RegistryAccess) input.lookup(),
-                ConnectionType.NEOFORGE);
-        getSyncDataHolder().readClientPacket(input.lookup(), buffer);
+        var value = input.read("data", Codec.PASSTHROUGH).orElse(null);
+        if (value == null) return;
+        var data = value.asByteBufferOpt().result().orElse(null);
+        if (data == null || !data.hasRemaining()) return;
+
+        var access = packetRegistries(registries(value));
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(data), access, ConnectionType.NEOFORGE);
+        try {
+            getSyncDataHolder().readClientPacket(access, buffer);
+        } finally {
+            buffer.release();
+        }
+    }
+
+    private RegistryAccess packetRegistries(HolderLookup.Provider lookup) {
+        if (lookup instanceof RegistryAccess access) return access;
+        if (level != null) return level.registryAccess();
+        throw new IllegalStateException("Missing registry access for block entity packet at " + getBlockPos());
     }
 
     /**
@@ -128,14 +159,19 @@ public abstract class ManagedSyncBlockEntity extends BlockEntity implements ISyn
     }
 
     private CompoundTag writeClientPacket(HolderLookup.Provider lookup, boolean fullSync) {
-        var stream = new RegistryFriendlyByteBuf(Unpooled.buffer(), (RegistryAccess) lookup, ConnectionType.NEOFORGE);
-        if (fullSync) getSyncDataHolder().resyncAllFields();
-        getSyncDataHolder().writeClientPacket(lookup, stream);
-
-        stream.capacity(stream.readableBytes());
-        CompoundTag data = new CompoundTag();
-        data.putByteArray("data", stream.array());
-        return data;
+        var access = packetRegistries(lookup);
+        var stream = new RegistryFriendlyByteBuf(Unpooled.buffer(), access, ConnectionType.NEOFORGE);
+        try {
+            if (fullSync) getSyncDataHolder().resyncAllFields();
+            getSyncDataHolder().writeClientPacket(access, stream);
+            var bytes = new byte[stream.readableBytes()];
+            stream.readBytes(bytes);
+            var data = new CompoundTag();
+            data.putByteArray("data", bytes);
+            return data;
+        } finally {
+            stream.release();
+        }
     }
 
     @Override

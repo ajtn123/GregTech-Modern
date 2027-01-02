@@ -160,7 +160,7 @@ public class IntProviderIngredient implements ICustomIngredient, IRangedIngredie
      * the roll.
      * If it has, returns the existing roll.
      * 
-     * @param random {@link RandomSource}, must be threadsafe, usually called using {@link GTValues#RNG}.
+     * @param random {@link RandomSource}, for this thread, normally {@link GTValues#random()}.
      * @return the count rolled
      */
     public int rollSampledCount(@NotNull RandomSource random) {

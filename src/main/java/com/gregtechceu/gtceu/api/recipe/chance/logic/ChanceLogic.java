@@ -61,7 +61,7 @@ public abstract class ChanceLogic {
                 int newChance = (int) (totalChance % maxChance);
                 int cached = getCachedChance(entry, counter);
                 // The same ingredient can also appear in a recipe with a different denominator.
-                if (cached < 0 || cached >= maxChance) cached = GTValues.RNG.nextInt(maxChance);
+                if (cached < 0 || cached >= maxChance) cached = GTValues.random().nextInt(maxChance);
                 if (newChance >= maxChance - cached) {
                     builder.add(entry);
                     newChance -= maxChance;
@@ -315,7 +315,7 @@ public abstract class ChanceLogic {
      */
     static int getCachedChance(Content entry, @Nullable Object2IntMap<?> cache) {
         if (cache == null || !cache.containsKey(entry.content()))
-            return GTValues.RNG.nextInt(entry.maxChance());
+            return GTValues.random().nextInt(entry.maxChance());
 
         return cache.getInt(entry.content());
     }

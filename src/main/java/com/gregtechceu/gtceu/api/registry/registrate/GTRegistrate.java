@@ -20,6 +20,7 @@ import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry
 import com.gregtechceu.gtceu.client.renderer.cover.ICoverRenderer;
 import com.gregtechceu.gtceu.client.renderer.cover.SimpleCoverRenderer;
 import com.gregtechceu.gtceu.core.mixins.registrate.AbstractRegistrateAccessor;
+import com.gregtechceu.gtceu.data.model.generator.ExistingFileHelper;
 import com.gregtechceu.gtceu.integration.recipeviewer.CategoryIcon;
 
 import net.minecraft.client.renderer.block.FluidModel;
@@ -72,6 +73,20 @@ import java.util.function.UnaryOperator;
 public class GTRegistrate extends AbstractRegistrate<GTRegistrate> {
 
     private static final Map<String, GTRegistrate> EXISTING_REGISTRATES = new Object2ObjectOpenHashMap<>();
+
+    // Registrate constructs its providers synchronously in onData. Each run gets its own resource
+    // managers and generated-file index, retained by the provider when it later writes the models.
+    private static final ScopedValue<ExistingFileHelper> DATA_FILES = ScopedValue.newInstance();
+
+    @Override
+    protected void onData(GatherDataEvent event) {
+        var files = new ExistingFileHelper(event::getResourceManager, true);
+        ScopedValue.where(DATA_FILES, files).run(() -> super.onData(event));
+    }
+
+    public static ExistingFileHelper dataFiles() {
+        return DATA_FILES.get();
+    }
 
     private final AtomicBoolean registered = new AtomicBoolean(false);
 

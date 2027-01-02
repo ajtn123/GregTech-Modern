@@ -13,10 +13,10 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.common.data.GTMachines;
-import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.gametest.framework.GameTest;
 import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
 import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
+import com.gregtechceu.gtceu.gametest.util.TestRecipeType;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
@@ -40,7 +40,7 @@ public class ManaRecipeTest {
     @EmptyTemplate("5")
     @GameTest(template = "empty_5x5", batch = "ManaRecipe")
     public static void manaRecipeChargesPerTick(GameTestHelper helper) {
-        var type = TestUtils.createRecipeType("mana_recipe_test", GTRecipeTypes.CHEMICAL_RECIPES);
+        var type = TestRecipeType.MANA_RECIPE_TEST.get();
         type.maxInputs.put(ManaRecipeCapability.CAP, 1);
         type.maxOutputs.put(ManaRecipeCapability.CAP, 1);
         GTRecipe recipe = type.recipeBuilder("mana_transfer")

@@ -12,7 +12,7 @@ import com.gregtechceu.gtceu.api.data.medicalcondition.Symptom;
 import com.gregtechceu.gtceu.api.data.medicalcondition.Symptom.ConfiguredSymptom;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.sync_system.INBTSerializable;
-import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -28,6 +28,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.util.ValueIOSerializable;
 
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.*;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -228,7 +229,7 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag>, V
 
     @Override
     public void deserialize(ValueInput input) {
-        deserializeNBT(input.lookup(), input.read(GTCodecUtils.FLAT_COMPOUND).orElseGet(CompoundTag::new));
+        readConditions(input, player.registryAccess());
     }
 
     @Override
@@ -254,33 +255,27 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag>, V
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag arg) {
-        // ensure the medical condition map(s) is actually empty before loading.
-        // IDK if this actually happens, but better be safe than sorry.
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
+        readConditions(GTUtil.readFromTag(provider, tag), provider);
+    }
+
+    private void readConditions(ValueInput input, HolderLookup.Provider registries) {
         medicalConditions.clear();
         permanentConditions.clear();
 
-        ListTag medicalConditionsTag = arg.getListOrEmpty("medical_conditions");
-        for (int i = 0; i < medicalConditionsTag.size(); ++i) {
-            CompoundTag compoundTag = medicalConditionsTag.getCompoundOrEmpty(i);
-            ResourceKey<MedicalCondition> id = ResourceKey.create(GTRegistries.Keys.MEDICAL_CONDITION,
-                    GTCEu.id(compoundTag.getStringOr("condition", "")));
-            var holder = provider.holder(id);
-            if (holder.isEmpty()) {
-                continue;
-            }
-            MedicalCondition condition = holder.get().value();
-            float progression = compoundTag.getFloatOr("progression", 0f);
-
-            medicalConditions.put(condition, progression);
+        for (var entry : input.childrenListOrEmpty("medical_conditions")) {
+            condition(registries, entry.getStringOr("condition", "")).ifPresent(value ->
+                    medicalConditions.put(value, entry.getFloatOr("progression", 0f)));
         }
-
-        ListTag permanentConditionsTag = arg.getListOrEmpty("permanent_conditions");
-        for (int i = 0; i < permanentConditionsTag.size(); ++i) {
-            ResourceKey<MedicalCondition> id = ResourceKey.create(GTRegistries.Keys.MEDICAL_CONDITION,
-                    GTCEu.id(permanentConditionsTag.getStringOr(i, "")));
-            var holder = provider.holder(id);
-            holder.ifPresent(h -> permanentConditions.add(h.value()));
+        for (var name : input.listOrEmpty("permanent_conditions", Codec.STRING)) {
+            condition(registries, name).ifPresent(permanentConditions::add);
         }
+    }
+
+    private static Optional<MedicalCondition> condition(HolderLookup.Provider registries, String name) {
+        if (name.isBlank()) return Optional.empty();
+        var id = GTCEu.id(name);
+        if (id == null) return Optional.empty();
+        return registries.holder(ResourceKey.create(GTRegistries.Keys.MEDICAL_CONDITION, id)).map(Holder::value);
     }
 }

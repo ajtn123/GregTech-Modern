@@ -369,7 +369,7 @@ public class GTUtil {
     }
 
     public static <T extends WeightedEntry> @Nullable T getRandomItem(List<T> randomList) {
-        return getRandomItem(GTValues.RNG, randomList);
+        return getRandomItem(GTValues.random(), randomList);
     }
 
     @SuppressWarnings("unchecked")
@@ -748,7 +748,7 @@ public class GTUtil {
                     if (!level.isEmptyBlock(pos.relative(side))) {
                         isFirstFireSpawned = true;
                     }
-                } else if (additionalFireChance >= GTValues.RNG.nextDouble() * 100) {
+                } else if (additionalFireChance >= GTValues.random().nextDouble() * 100) {
                     level.setBlock(pos.relative(side), Blocks.FIRE.defaultBlockState(), 11);
                 }
             }

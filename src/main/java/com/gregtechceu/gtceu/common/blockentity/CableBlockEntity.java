@@ -249,7 +249,7 @@ public class CableBlockEntity extends PipeBlockEntity<Insulation, WireProperties
             return false;
         }
 
-        if (getPipeType().isCable() && temperature >= 1500 && GTValues.RNG.nextFloat() < 0.1f) {
+        if (getPipeType().isCable() && temperature >= 1500 && GTValues.random().nextFloat() < 0.1f) {
             // insulation melted
             uninsulate();
             return false;

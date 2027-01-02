@@ -13,7 +13,7 @@ import com.gregtechceu.gtceu.gametest.framework.BeforeBatch;
 import com.gregtechceu.gtceu.gametest.framework.GameTest;
 import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
 import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
-import com.gregtechceu.gtceu.gametest.util.TestUtils;
+import com.gregtechceu.gtceu.gametest.util.TestRecipeType;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -47,7 +47,7 @@ public class GTRecipeLookupTest {
 
     @BeforeBatch(batch = "GTRecipeLookup")
     public static void prepare(ServerLevel level) {
-        GTRecipeType recipeType = TestUtils.createRecipeType("recipe_lookup", 2, 2, 2, 2);
+        GTRecipeType recipeType = TestRecipeType.RECIPE_LOOKUP.get();
         RecipeAdditionHandler handler = recipeType.getAdditionHandler();
         DB = recipeType.db();
 

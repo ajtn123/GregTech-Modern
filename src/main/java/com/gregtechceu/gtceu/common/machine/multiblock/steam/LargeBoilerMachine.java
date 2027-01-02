@@ -157,12 +157,12 @@ public class LargeBoilerMachine extends WorkableMultiblockMachine implements IMu
                 if (drained < maxDrain) {
                     GTUtil.doExplosion(getLevel(), getBlockPos(), 2f);
                     var center = getBlockPos().below().relative(getFrontFacing().getOpposite());
-                    if (GTValues.RNG.nextInt(100) > 80) {
+                    if (GTValues.random().nextInt(100) > 80) {
                         GTUtil.doExplosion(getLevel(), center, 2f);
                     }
                     for (Direction x : Direction.Plane.HORIZONTAL) {
                         for (Direction y : Direction.Plane.HORIZONTAL) {
-                            if (GTValues.RNG.nextInt(100) > 80) {
+                            if (GTValues.random().nextInt(100) > 80) {
                                 GTUtil.doExplosion(getLevel(), center.relative(x).relative(y), 2f);
                             }
                         }

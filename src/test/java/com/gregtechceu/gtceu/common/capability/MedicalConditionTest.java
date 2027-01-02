@@ -12,8 +12,12 @@ import com.gregtechceu.gtceu.gametest.framework.GameTest;
 import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
 import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -35,6 +39,42 @@ public class MedicalConditionTest {
 
     @BeforeBatch(batch = "medical_conditions")
     public static void prepare(ServerLevel level) {}
+
+    @GameTest(template = "empty", batch = "medical_conditions")
+    public static void conditionPersistence(GameTestHelper helper) {
+        var player = helper.makeMockSurvivalServerPlayer();
+        var lookup = player.registryAccess();
+        var tracker = new MedicalConditionTracker(player);
+        var condition = GTMedicalConditions.NAUSEA.get();
+        var known = new CompoundTag();
+        known.putString("condition", condition.id.toString());
+        known.putFloat("progression", 123.75f);
+        var unknown = new CompoundTag();
+        unknown.putString("condition", "gtceu:nonexistent_condition");
+        var effects = new ListTag();
+        effects.add(known);
+        effects.add(unknown);
+        var permanent = new ListTag();
+        permanent.add(StringTag.valueOf(condition.id.toString()));
+        permanent.add(StringTag.valueOf("gtceu:nonexistent_condition"));
+        var saved = new CompoundTag();
+        saved.put("medical_conditions", effects);
+        saved.put("permanent_conditions", permanent);
+
+        tracker.deserialize(GTUtil.readFromTag(lookup, saved));
+        helper.assertValueEqual(tracker.getMedicalConditions().getFloat(condition), 123.75f, "Fractional progression");
+        var encoded = GTUtil.serializeToTag(tracker, lookup);
+        effects.remove(1);
+        permanent.remove(1);
+        helper.assertValueEqual(encoded, saved, "Keep permanent conditions and skip unknown ids");
+        tracker.deserialize(GTUtil.readFromTag(lookup, new CompoundTag()));
+        var cleared = tracker.serializeNBT(lookup);
+        helper.assertTrue(cleared.getListOrEmpty("medical_conditions").isEmpty() &&
+                cleared.getListOrEmpty("permanent_conditions").isEmpty(), "Empty input clears both lists");
+        tracker.deserializeNBT(lookup, encoded);
+        helper.assertValueEqual(tracker.serializeNBT(lookup), saved, "Both loading paths read the same fields");
+        helper.succeed();
+    }
 
     // spotless:off
     @GameTest(template = "empty", batch = "medical_conditions", timeoutTicks = 450)

@@ -75,7 +75,8 @@ public class EnvironmentalExplosionTrait extends MachineTrait {
         if (!enableEnvironmentalExplosions || !explosionPredicate.getAsBoolean()) return;
         var level = getLevel();
         var pos = getBlockPos();
-        if (GTValues.RNG.nextInt(1000) == 0) {
+        var random = GTValues.random();
+        if (random.nextInt(1000) == 0) {
             for (Direction side : GTUtil.DIRECTIONS) {
                 var fluidState = level.getBlockState(pos.relative(side)).getFluidState();
                 if (!fluidState.isEmpty()) {
@@ -86,11 +87,11 @@ public class EnvironmentalExplosionTrait extends MachineTrait {
         }
         if (level.isRainingAt(pos) || level.isRainingAt(pos.east()) || level.isRainingAt(pos.west()) ||
                 level.isRainingAt(pos.north()) || level.isRainingAt(pos.south())) {
-            if (level.isThundering() && GTValues.RNG.nextInt(3) == 0) {
-                if (GTValues.RNG.nextInt(1000) == 0) GTUtil.doExplosion(level, pos, explosionPower);
-            } else if (GTValues.RNG.nextInt(10) == 0) {
-                if (GTValues.RNG.nextInt(1000) == 0) GTUtil.doExplosion(level, pos, explosionPower);
-            } else if (GTValues.RNG.nextInt(1000) == 0) GTUtil.setOnFire(level, pos, fireChance);
+            if (level.isThundering() && random.nextInt(3) == 0) {
+                if (random.nextInt(1000) == 0) GTUtil.doExplosion(level, pos, explosionPower);
+            } else if (random.nextInt(10) == 0) {
+                if (random.nextInt(1000) == 0) GTUtil.doExplosion(level, pos, explosionPower);
+            } else if (random.nextInt(1000) == 0) GTUtil.setOnFire(level, pos, fireChance);
         }
     }
 }

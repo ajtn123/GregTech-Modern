@@ -1,11 +1,6 @@
 package com.gregtechceu.gtceu.gametest.util;
 
-import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
-import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
-import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
-import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
@@ -15,10 +10,6 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.placeholder.MultiLineComponent;
-import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
-import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
-import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.common.item.behavior.CoverPlaceBehavior;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
@@ -26,7 +17,6 @@ import com.gregtechceu.gtceu.utils.fakeplayer.FakeServerGamePacketListenerImpl;
 
 import net.minecraft.core.*;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestAssertPosException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -44,11 +34,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -62,8 +49,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-
-import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ELECTRIC;
 
 public class TestUtils {
 
@@ -210,70 +195,6 @@ public class TestUtils {
         helper.assertFalse(controller.getParts().isEmpty(),
                 "Multiblock reported formed but registered no parts: " + controller + " at " +
                         controller.getBlockPos());
-    }
-
-    /**
-     * Creates a dummy recipe type that also includes a basic, HV, 1 tick, cobblestone -> stone recipe
-     * Requires a {@link GTRecipeType} to inherit I/O counts from
-     */
-    public static GTRecipeType createRecipeTypeAndInsertRecipe(String name, GTRecipeTypeEntry original) {
-        GTRecipeType type = createRecipeType(name, original);
-        type.getAdditionHandler().beginStaging();
-        type.getAdditionHandler().addStaging(type
-                .recipeBuilder(GTCEu.id("test_recipe"))
-                .inputItems(new ItemStack(Items.COBBLESTONE))
-                .outputItems(new ItemStack(Blocks.STONE))
-                .EUt(GTValues.V[GTValues.HV])
-                .duration(1).build());
-        return type;
-    }
-
-    /**
-     * Creates a dummy recipe type. Safe for use in recipe lookup.
-     * DO NOT USE THIS FOR MACHINE RECIPES. Use {@link #createRecipeType(String, GTRecipeTypeEntry)} for that.
-     */
-    @Deprecated
-    public static GTRecipeType createRecipeType(String name) {
-        return createRecipeType(name, 2, 2, 2, 2);
-    }
-
-    /**
-     * Creates a recipe type for writing test cases.
-     * Requires a {@link GTRecipeType} to inherit I/O counts from.
-     */
-    public static GTRecipeType createRecipeType(String name, GTRecipeTypeEntry original) {
-        return createRecipeType(name,
-                original.getMaxInputs(ItemRecipeCapability.CAP),
-                original.getMaxOutputs(ItemRecipeCapability.CAP),
-                original.getMaxInputs(FluidRecipeCapability.CAP),
-                original.getMaxOutputs(FluidRecipeCapability.CAP));
-    }
-
-    /**
-     * Creates a recipe type for writing test cases.
-     * Requires setting I/O counts manually.
-     * You probably want to be using {@link #createRecipeType(String, GTRecipeTypeEntry)}
-     */
-    public static GTRecipeType createRecipeType(String name, int maxInputs, int maxOutputs, int maxFluidInputs,
-                                                int maxFluidOutputs) {
-        if (BuiltInRegistries.RECIPE_TYPE.containsKey(GTCEu.id(name)))
-            return (GTRecipeType) BuiltInRegistries.RECIPE_TYPE.getValue(GTCEu.id(name));
-        ((MappedRegistry<GTRecipeCategory>) GTRegistries.RECIPE_CATEGORIES).unfreeze(false);
-        ((MappedRegistry<RecipeType<?>>) BuiltInRegistries.RECIPE_TYPE).unfreeze(false);
-        ((MappedRegistry<RecipeSerializer<?>>) BuiltInRegistries.RECIPE_SERIALIZER).unfreeze(false);
-
-        GTRecipeType.Properties properties = new GTRecipeType.Properties(ELECTRIC, RecipeType.SMELTING);
-        properties.maxInputs().put(EURecipeCapability.CAP, 1);
-        properties.maxInputs().put(ItemRecipeCapability.CAP, maxInputs);
-        properties.maxInputs().put(FluidRecipeCapability.CAP, maxFluidInputs);
-        properties.maxOutputs().put(ItemRecipeCapability.CAP, maxOutputs);
-        properties.maxOutputs().put(FluidRecipeCapability.CAP, maxFluidInputs);
-        GTRecipeType type = new GTRecipeType(GTCEu.id(name), properties);
-        Registry.register(BuiltInRegistries.RECIPE_TYPE, type.id, type);
-        GTRegistries.RECIPE_CATEGORIES.freeze();
-        BuiltInRegistries.RECIPE_TYPE.freeze();
-        BuiltInRegistries.RECIPE_SERIALIZER.freeze();
-        return type;
     }
 
     /**

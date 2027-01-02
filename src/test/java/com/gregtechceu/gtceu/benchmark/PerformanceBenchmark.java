@@ -11,7 +11,6 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.EnergyHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
@@ -21,6 +20,7 @@ import com.gregtechceu.gtceu.gametest.framework.BeforeBatch;
 import com.gregtechceu.gtceu.gametest.framework.GameTest;
 import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
 import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
+import com.gregtechceu.gtceu.gametest.util.TestRecipeType;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
@@ -58,7 +58,7 @@ public class PerformanceBenchmark {
 
     @BeforeBatch(batch = BATCH)
     public static void prepare(ServerLevel level) {
-        lcrType = TestUtils.createRecipeType("benchmark_lcr", GTRecipeTypes.LARGE_CHEMICAL_RECIPES);
+        lcrType = TestRecipeType.BENCHMARK_LCR.get();
         lcrType.getAdditionHandler().beginStaging();
         lcrType.getAdditionHandler().addStaging(lcrType.recipeBuilder(GTCEu.id("benchmark_lcr"))
                 .inputItems(new ItemStack(Items.COBBLESTONE)).outputItems(new ItemStack(Items.STONE))

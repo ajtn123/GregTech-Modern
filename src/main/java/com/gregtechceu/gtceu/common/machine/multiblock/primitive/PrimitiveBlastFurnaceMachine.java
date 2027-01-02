@@ -107,7 +107,7 @@ public class PrimitiveBlastFurnaceMachine extends PrimitiveWorkableMachine imple
             var shouldY = up.getAxis() == Direction.Axis.Y;
             var shouldZ = up.getAxis() == Direction.Axis.Z;
             var speed = ((shouldY ? facing.getStepY() : shouldX ? facing.getStepX() : facing.getStepZ()) * 0.1F + 0.2F +
-                    0.1F * GTValues.RNG.nextFloat()) * sign;
+                    0.1F * GTValues.random().nextFloat()) * sign;
             if (getOffsetTimer() % 20 == 0) {
                 getLevel().addParticle(ParticleTypes.LAVA, xPos, yPos, zPos,
                         shouldX ? speed * 2 : 0,
@@ -215,8 +215,8 @@ public class PrimitiveBlastFurnaceMachine extends PrimitiveWorkableMachine imple
             float z = pos.getZ() + 0.5F;
 
             final var facing = getFrontFacing();
-            final float horizontalOffset = GTValues.RNG.nextFloat() * 0.6F - 0.3F;
-            final float y = pos.getY() + GTValues.RNG.nextFloat() * 0.375F + 0.3F;
+            final float horizontalOffset = random.nextFloat() * 0.6F - 0.3F;
+            final float y = pos.getY() + random.nextFloat() * 0.375F + 0.3F;
 
             if (facing.getAxis() == Direction.Axis.X) {
                 if (facing.getAxisDirection() == Direction.AxisDirection.POSITIVE) x += 0.52F;
@@ -227,7 +227,7 @@ public class PrimitiveBlastFurnaceMachine extends PrimitiveWorkableMachine imple
                 else z -= 0.52F;
                 x += horizontalOffset;
             }
-            if (ConfigHolder.INSTANCE.machines.machineSounds && GTValues.RNG.nextDouble() < 0.1) {
+            if (ConfigHolder.INSTANCE.machines.machineSounds && random.nextDouble() < 0.1) {
                 getLevel().playLocalSound(x, y, z, SoundEvents.FURNACE_FIRE_CRACKLE,
                         SoundSource.BLOCKS, 1.0F, 1.0F, false);
             }

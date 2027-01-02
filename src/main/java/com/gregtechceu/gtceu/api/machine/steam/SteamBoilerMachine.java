@@ -201,7 +201,7 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
                             x + getFrontFacing().getStepX() * 0.6,
                             y + getFrontFacing().getStepY() * 0.6,
                             z + getFrontFacing().getStepZ() * 0.6,
-                            7 + GTValues.RNG.nextInt(3),
+                            7 + GTValues.random().nextInt(3),
                             getFrontFacing().getStepX() / 2.0,
                             getFrontFacing().getStepY() / 2.0,
                             getFrontFacing().getStepZ() / 2.0, 0.1);

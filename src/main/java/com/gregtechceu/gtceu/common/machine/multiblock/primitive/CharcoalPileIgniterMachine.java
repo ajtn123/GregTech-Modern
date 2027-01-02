@@ -216,22 +216,23 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
         super.clientTick();
         if (isActive()) {
             var pos = this.getBlockPos();
+            var random = GTValues.random();
             var facing = Direction.UP;
-            float xPos = facing.getStepX() * 0.76F + pos.getX() + 0.25F + GTValues.RNG.nextFloat() / 2.0F;
+            float xPos = facing.getStepX() * 0.76F + pos.getX() + 0.25F + random.nextFloat() / 2.0F;
             float yPos = facing.getStepY() * 0.76F + pos.getY() + 0.25F;
-            float zPos = facing.getStepZ() * 0.76F + pos.getZ() + 0.25F + GTValues.RNG.nextFloat() / 2.0F;
+            float zPos = facing.getStepZ() * 0.76F + pos.getZ() + 0.25F + random.nextFloat() / 2.0F;
 
-            float ySpd = facing.getStepY() * 0.1F + 0.01F * GTValues.RNG.nextFloat();
-            float horSpd = 0.03F * GTValues.RNG.nextFloat();
-            float horSpd2 = 0.03F * GTValues.RNG.nextFloat();
+            float ySpd = facing.getStepY() * 0.1F + 0.01F * random.nextFloat();
+            float horSpd = 0.03F * random.nextFloat();
+            float horSpd2 = 0.03F * random.nextFloat();
 
-            if (GTValues.RNG.nextFloat() < 0.1F) {
+            if (random.nextFloat() < 0.1F) {
                 getLevel().playLocalSound(xPos, yPos, zPos, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 1.0F,
                         1.0F, false);
             }
             for (float xi = xPos - 1; xi <= xPos + 1; xi++) {
                 for (float zi = zPos - 1; zi <= zPos + 1; zi++) {
-                    if (GTValues.RNG.nextFloat() < .9F)
+                    if (random.nextFloat() < .9F)
                         continue;
                     getLevel().addParticle(ParticleTypes.LARGE_SMOKE, xi, yPos, zi, horSpd, ySpd, horSpd2);
                 }

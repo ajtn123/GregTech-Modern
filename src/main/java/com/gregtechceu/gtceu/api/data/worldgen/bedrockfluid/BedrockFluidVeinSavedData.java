@@ -231,7 +231,8 @@ public class BedrockFluidVeinSavedData extends SavedData implements ITagSavedDat
         if (definition.getDepletionChance() == 0)
             return;
 
-        if (definition.getDepletionChance() == 100 || GTValues.RNG.nextInt(100) <= definition.getDepletionChance()) {
+        if (definition.getDepletionChance() == 100 ||
+                GTValues.random().nextInt(100) <= definition.getDepletionChance()) {
             info.decreaseOperations(definition.getDepletionAmount());
             setDirty();
         }

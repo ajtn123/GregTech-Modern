@@ -7,13 +7,13 @@ import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.common.data.GTItems;
-import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.EnergyHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
 import com.gregtechceu.gtceu.gametest.framework.BeforeBatch;
 import com.gregtechceu.gtceu.gametest.framework.GameTest;
 import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
 import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
+import com.gregtechceu.gtceu.gametest.util.TestRecipeType;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
@@ -116,8 +116,7 @@ public class AdvancedMachineControllerCoverTest {
 
     @BeforeBatch(batch = "AdvancedMachineControllerPower")
     public static void prepare(ServerLevel level) {
-        RECIPE_TYPE = TestUtils.createRecipeType("advanced_machine_controller_power_test",
-                GTRecipeTypes.LARGE_CHEMICAL_RECIPES);
+        RECIPE_TYPE = TestRecipeType.ADVANCED_MACHINE_CONTROLLER_POWER_TEST.get();
         RECIPE_TYPE.getAdditionHandler().beginStaging();
         RECIPE_TYPE.getAdditionHandler().addStaging(RECIPE_TYPE
                 .recipeBuilder(GTCEu.id("test_advanced_machine_controller_power"))

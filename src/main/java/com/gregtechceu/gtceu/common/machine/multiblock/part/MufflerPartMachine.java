@@ -68,7 +68,7 @@ public class MufflerPartMachine extends TieredPartMachine implements IMuiMachine
     }
 
     private boolean calculateChance() {
-        return recoveryChance >= 100 || recoveryChance >= GTValues.RNG.nextInt(100);
+        return recoveryChance >= 100 || recoveryChance >= GTValues.random().nextInt(100);
     }
 
     @Override
@@ -153,14 +153,15 @@ public class MufflerPartMachine extends TieredPartMachine implements IMuiMachine
             center = SableUtils.transformPositionAndNormal(center, normal);
         }
 
+        var random = GTValues.random();
         var offset = .75f;
-        var xPos = (float) (center.x + normal.x * offset + (GTValues.RNG.nextFloat() - .5f) * .35f);
-        var yPos = (float) (center.y + normal.y * offset + (GTValues.RNG.nextFloat() - .5f) * .35f);
-        var zPos = (float) (center.z + normal.z * offset + (GTValues.RNG.nextFloat() - .5f) * .35f);
+        var xPos = (float) (center.x + normal.x * offset + (random.nextFloat() - .5f) * .35f);
+        var yPos = (float) (center.y + normal.y * offset + (random.nextFloat() - .5f) * .35f);
+        var zPos = (float) (center.z + normal.z * offset + (random.nextFloat() - .5f) * .35f);
 
-        var ySpd = normal.y + (GTValues.RNG.nextFloat() - .15f) * .5f;
-        var xSpd = normal.x + (GTValues.RNG.nextFloat() - .5f) * .5f;
-        var zSpd = normal.z + (GTValues.RNG.nextFloat() - .5f) * .5f;
+        var ySpd = normal.y + (random.nextFloat() - .15f) * .5f;
+        var xSpd = normal.x + (random.nextFloat() - .5f) * .5f;
+        var zSpd = normal.z + (random.nextFloat() - .5f) * .5f;
 
         getLevel().addParticle(GTParticleTypes.MUFFLER_PARTICLE.get(),
                 xPos, yPos, zPos, xSpd, ySpd, zSpd);

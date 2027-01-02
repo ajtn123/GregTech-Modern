@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.gametest.framework.BeforeBatch;
 import com.gregtechceu.gtceu.gametest.framework.GameTest;
 import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
 import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
+import com.gregtechceu.gtceu.gametest.util.TestRecipeType;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
@@ -22,8 +23,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.testframework.annotation.TestHolder;
 
-import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLY_LINE_RECIPES;
-
 @PrefixGameTestTemplate(false)
 @GameTestHolder(GTCEu.MOD_ID)
 public class AssemblyLineTests {
@@ -32,7 +31,7 @@ public class AssemblyLineTests {
 
     @BeforeBatch(batch = "Assline")
     public static void prepare(ServerLevel level) {
-        ASSLINE_RECIPE_TYPE = TestUtils.createRecipeType("assline_tests", ASSEMBLY_LINE_RECIPES);
+        ASSLINE_RECIPE_TYPE = TestRecipeType.ASSLINE_TESTS.get();
         var assLineHandler = ASSLINE_RECIPE_TYPE.getAdditionHandler();
         assLineHandler.beginStaging();
 

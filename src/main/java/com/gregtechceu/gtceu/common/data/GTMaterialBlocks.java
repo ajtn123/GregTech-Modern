@@ -129,7 +129,7 @@ public class GTMaterialBlocks {
                         }
                         return oreType.stoneType().get().getBlock();
                     })
-                    .properties(properties -> GTBlocks.copy(oreType.template().get(), properties).noLootTable())
+                    .properties(properties -> oreType.properties().apply(properties).noLootTable())
                     .blockstate(NonNullBiConsumer.noop())
                     .tint(() -> MaterialBlock::tintedColor)
                     .transform(GTBlocks.unificationBlock(oreTag, material))

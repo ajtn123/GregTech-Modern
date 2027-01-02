@@ -3,8 +3,8 @@ package com.gregtechceu.gtceu.data;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
-import com.gregtechceu.gtceu.data.model.generator.ExistingFileHelper;
 
 import com.tterrag.registrate.providers.GeneratorType;
 import com.tterrag.registrate.providers.ProviderType;
@@ -26,7 +26,7 @@ public class GTProviderTypes {
      */
     public static final ProviderType<GTBlockstateProvider> GT_BLOCKSTATE = ProviderType
             .registerClientProvider("gt_blockstate", () -> c -> new GTBlockstateProvider(c.parent(), c.output(),
-                    new ExistingFileHelper(c.event()::getResourceManager, true)));
+                    GTRegistrate.dataFiles()));
 
     /**
      * GT's item models, run by {@link #GT_BLOCKSTATE}'s provider after the blocks, so block item models can extend

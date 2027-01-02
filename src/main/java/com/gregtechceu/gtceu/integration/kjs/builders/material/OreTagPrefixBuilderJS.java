@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.api.block.OreBlock;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconType;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
-import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTOreByProduct;
 
 import net.minecraft.resources.Identifier;
@@ -15,6 +14,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.Conditions.hasOreProperty;
 import static com.gregtechceu.gtceu.integration.kjs.Validator.*;
@@ -29,7 +29,7 @@ public class OreTagPrefixBuilderJS extends TagPrefixBuilderJS {
     @Setter
     public transient Identifier baseModelLocation;
     @Setter
-    public transient Supplier<BlockBehaviour.Properties> templateProperties;
+    public transient UnaryOperator<BlockBehaviour.Properties> templateProperties = UnaryOperator.identity();
     @Setter
     public transient boolean doubleDrops = false;
     @Setter
@@ -59,10 +59,6 @@ public class OreTagPrefixBuilderJS extends TagPrefixBuilderJS {
     public TagPrefix createObject() {
         validate(this.id,
                 errorIfNull(stateSupplier, "stateSupplier"),
-                onlySetDefault(templateProperties, () -> {
-                    templateProperties = () -> GTBlocks.copy(stateSupplier.get().getBlock().properties(),
-                            BlockBehaviour.Properties.of());
-                }),
                 errorIfNull(baseModelLocation, "baseModelLocation"));
 
         TagPrefix newPrefix = create(id);

@@ -71,7 +71,7 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
     @SaveField(nbtKey = "Fluids")
     private CustomFluidTank[] fluidTanks;
     private long timer = 0L;
-    private final int offset = GTValues.RNG.nextInt(20);
+    private final int offset = GTValues.random().nextInt(20);
 
     private TickableSubscription updateSubs;
 
@@ -136,7 +136,7 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
 
             boolean shouldDistribute = (oldLastReceivedFrom == lastReceivedFrom);
             int tanks = getNodeData().getChannels();
-            for (int i = 0, j = GTValues.RNG.nextInt(tanks); i < tanks; i++) {
+            for (int i = 0, j = GTValues.random().nextInt(tanks); i < tanks; i++) {
                 int index = (i + j) % tanks;
                 CustomFluidTank tank = getFluidTanks()[index];
                 FluidStack fluid = tank.getFluid();
@@ -164,7 +164,7 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
         var resource = FluidResource.of(fluid);
         double availableCapacity = 0;
 
-        for (byte i = 0, j = (byte) GTValues.RNG.nextInt(6); i < 6; i++) {
+        for (byte i = 0, j = (byte) GTValues.random().nextInt(6); i < 6; i++) {
             // Get a list of tanks accepting fluids, and what side they're on
             byte side = (byte) ((i + j) % 6);
             Direction facing = GTUtil.DIRECTIONS[side];
@@ -279,6 +279,7 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
 
     public void destroyPipe(FluidStack stack, boolean isBurning, boolean isLeaking, boolean isCorroding,
                             boolean isShattering, boolean isMelting) {
+        var random = GTValues.random();
         // prevent the sound from spamming when filled from anything not a pipe
         if (getOffsetTimer() % 10 == 0) {
             level.playSound(null, this.getBlockPos(), SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -286,7 +287,7 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
 
         if (isLeaking) {
             FluidPipeBlockEntity.spawnParticles(level, worldPosition, Direction.UP, ParticleTypes.SMOKE,
-                    7 + GTValues.RNG.nextInt(2));
+                    7 + random.nextInt(2));
 
             // voids 10%
             stack.setAmount(Math.max(0, stack.getAmount() * 9 / 10));
@@ -303,14 +304,14 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
             }
 
             // chance to do a small explosion
-            if (GTValues.RNG.nextInt(isBurning ? 3 : 7) == 0) {
-                this.doExplosion(1.0f + GTValues.RNG.nextFloat());
+            if (random.nextInt(isBurning ? 3 : 7) == 0) {
+                this.doExplosion(1.0f + random.nextFloat());
             }
         }
 
         if (isCorroding) {
             FluidPipeBlockEntity.spawnParticles(this.getLevel(), this.getBlockPos(), Direction.UP, ParticleTypes.CRIT,
-                    3 + GTValues.RNG.nextInt(2));
+                    3 + random.nextInt(2));
 
             // voids 25%
             stack.setAmount(Math.max(0, stack.getAmount() * 3 / 4));
@@ -325,7 +326,7 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
             }
 
             // 1/10 chance to void everything and destroy the pipe
-            if (GTValues.RNG.nextInt(10) == 0) {
+            if (random.nextInt(10) == 0) {
                 stack.setAmount(0);
                 level.removeBlock(this.getBlockPos(), false);
             }
@@ -333,13 +334,13 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
 
         if (isBurning || isMelting) {
             FluidPipeBlockEntity.spawnParticles(level, getBlockPos(), Direction.UP, ParticleTypes.FLAME,
-                    (isMelting ? 7 : 3) + GTValues.RNG.nextInt(2));
+                    (isMelting ? 7 : 3) + random.nextInt(2));
 
             // voids 75%
             stack.setAmount(Math.max(0, stack.getAmount() / 4));
 
             // 1/4 chance to burn everything around it
-            if (GTValues.RNG.nextInt(4) == 0) {
+            if (random.nextInt(4) == 0) {
                 FluidPipeBlockEntity.setNeighboursToFire(level, getBlockPos());
             }
 
@@ -355,7 +356,7 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
             }
 
             // 1/10 chance to void everything and burn the pipe
-            if (GTValues.RNG.nextInt(10) == 0) {
+            if (random.nextInt(10) == 0) {
                 stack.setAmount(0);
                 level.setBlockAndUpdate(getBlockPos(), Blocks.FIRE.defaultBlockState());
             }
@@ -363,7 +364,7 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
 
         if (isShattering) {
             FluidPipeBlockEntity.spawnParticles(level, getBlockPos(), Direction.UP, ParticleTypes.CLOUD,
-                    3 + GTValues.RNG.nextInt(2));
+                    3 + random.nextInt(2));
 
             // voids 75%
             stack.setAmount(Math.max(0, stack.getAmount() / 4));
@@ -380,7 +381,7 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
             }
 
             // 1/10 chance to void everything and freeze the pipe
-            if (GTValues.RNG.nextInt(10) == 0) {
+            if (random.nextInt(10) == 0) {
                 stack.setAmount(0);
                 level.removeBlock(getBlockPos(), false);
             }
@@ -464,21 +465,23 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
     public static void spawnParticles(Level worldIn, BlockPos pos, Direction direction, ParticleOptions particleType,
                                       int particleCount) {
         if (worldIn instanceof ServerLevel serverLevel) {
+            var random = GTValues.random();
             serverLevel.sendParticles(particleType,
                     pos.getX() + 0.5,
                     pos.getY() + 0.5,
                     pos.getZ() + 0.5,
                     particleCount,
-                    direction.getStepX() * 0.2 + GTValues.RNG.nextDouble() * 0.1,
-                    direction.getStepY() * 0.2 + GTValues.RNG.nextDouble() * 0.1,
-                    direction.getStepZ() * 0.2 + GTValues.RNG.nextDouble() * 0.1,
+                    direction.getStepX() * 0.2 + random.nextDouble() * 0.1,
+                    direction.getStepY() * 0.2 + random.nextDouble() * 0.1,
+                    direction.getStepZ() * 0.2 + random.nextDouble() * 0.1,
                     0.1);
         }
     }
 
     public static void setNeighboursToFire(Level world, BlockPos selfPos) {
+        var random = GTValues.random();
         for (Direction side : GTUtil.DIRECTIONS) {
-            if (!GTValues.RNG.nextBoolean()) continue;
+            if (!random.nextBoolean()) continue;
             BlockPos blockPos = selfPos.relative(side);
             BlockState blockState = world.getBlockState(blockPos);
             if (world.isEmptyBlock(blockPos) ||

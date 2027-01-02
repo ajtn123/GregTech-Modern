@@ -6,12 +6,12 @@ import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.common.data.GTItems;
-import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
 import com.gregtechceu.gtceu.gametest.framework.BeforeBatch;
 import com.gregtechceu.gtceu.gametest.framework.GameTest;
 import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
 import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
+import com.gregtechceu.gtceu.gametest.util.TestRecipeType;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
@@ -37,7 +37,7 @@ public class RecipeHandlerControlCoverTest {
 
     @BeforeBatch(batch = "RecipeHandling")
     public static void prepare(ServerLevel level) {
-        RECIPE_TYPE = TestUtils.createRecipeType("recipe_handling_test", GTRecipeTypes.LARGE_CHEMICAL_RECIPES);
+        RECIPE_TYPE = TestRecipeType.RECIPE_HANDLING_TEST.get();
         RECIPE_TYPE.getAdditionHandler().beginStaging();
         RECIPE_TYPE.getAdditionHandler().addStaging(RECIPE_TYPE
                 .recipeBuilder(GTCEu.id("test_recipe_handling"))

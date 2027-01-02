@@ -55,7 +55,7 @@ public abstract class PipeBlockEntity<PipeType extends Enum<PipeType> & IPipeTyp
                                      implements IPipeNode<PipeType, NodeDataType>, IToolGridHighlight,
                                      ICopyable {
 
-    private final long offset = GTValues.RNG.nextInt(20);
+    private final long offset = GTValues.random().nextInt(20);
 
     @Getter
     @SyncToClient

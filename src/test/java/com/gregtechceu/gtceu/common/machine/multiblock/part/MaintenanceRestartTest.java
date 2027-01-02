@@ -6,11 +6,11 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.common.data.GTMachines;
-import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.gametest.framework.BeforeBatch;
 import com.gregtechceu.gtceu.gametest.framework.GameTest;
 import com.gregtechceu.gtceu.gametest.framework.GameTestHolder;
 import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
+import com.gregtechceu.gtceu.gametest.util.TestRecipeType;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
@@ -34,7 +34,7 @@ public class MaintenanceRestartTest {
 
     @BeforeBatch(batch = "MaintenanceRestart")
     public static void prepare(ServerLevel level) {
-        TYPE = TestUtils.createRecipeType("maintenance_restart_test", GTRecipeTypes.LARGE_CHEMICAL_RECIPES);
+        TYPE = TestRecipeType.MAINTENANCE_RESTART_TEST.get();
         TYPE.getAdditionHandler().beginStaging();
         TYPE.getAdditionHandler().addStaging(TYPE.recipeBuilder(GTCEu.id("restart_cobblestone"))
                 .inputItems(new ItemStack(Blocks.COBBLESTONE))

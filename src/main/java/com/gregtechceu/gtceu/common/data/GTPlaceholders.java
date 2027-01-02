@@ -291,7 +291,7 @@ public class GTPlaceholders {
             public MultiLineComponent apply(PlaceholderContext ctx,
                                             List<MultiLineComponent> args) throws PlaceholderException {
                 PlaceholderUtils.checkArgs(args, 2);
-                return MultiLineComponent.literal(GTValues.RNG.nextIntBetweenInclusive(
+                return MultiLineComponent.literal(GTValues.random().nextIntBetweenInclusive(
                         PlaceholderUtils.toInt(args.getFirst()), PlaceholderUtils.toInt(args.get(1))));
             }
         });

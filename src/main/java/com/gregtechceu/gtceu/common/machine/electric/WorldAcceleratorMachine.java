@@ -118,20 +118,21 @@ public class WorldAcceleratorMachine extends TieredEnergyMachine implements ICon
                     getBlockPos().getX() - getTier(),
                     getBlockPos().getY() - getTier(),
                     getBlockPos().getZ() - getTier());
+            var random = GTValues.random();
             int attempts = successLimit * 3;
 
             for (int i = 0, j = 0; i < successLimit && j < attempts; j++) {
                 BlockPos randomPos = cornerPos.offset(
-                        GTValues.RNG.nextInt(randRange),
-                        GTValues.RNG.nextInt(randRange),
-                        GTValues.RNG.nextInt(randRange));
+                        random.nextInt(randRange),
+                        random.nextInt(randRange),
+                        random.nextInt(randRange));
                 if (randomPos.getY() > getLevel().getMaxY() + 1 ||
                         randomPos.getY() < getLevel().getMinY() || !getLevel().isLoaded(randomPos) ||
                         randomPos.equals(getBlockPos()))
                     continue;
                 if (getLevel().getBlockState(randomPos).isRandomlyTicking()) {
                     getLevel().getBlockState(randomPos).randomTick((ServerLevel) this.getLevel(), randomPos,
-                            GTValues.RNG);
+                            random);
                 }
                 i++;
             }

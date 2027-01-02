@@ -534,7 +534,7 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
          */
         public void attemptDamageHPCA() {
             // 1% chance each tick to damage a component if running too hot
-            if (GTValues.RNG.nextInt(200) == 0) {
+            if (GTValues.random().nextInt(200) == 0) {
                 // randomize which component is actually damaged
                 List<HPCAComponentTrait> candidates = new ArrayList<>();
                 for (var component : components) {
@@ -543,7 +543,7 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
                     }
                 }
                 if (!candidates.isEmpty()) {
-                    candidates.get(GTValues.RNG.nextInt(candidates.size())).setDamaged(true);
+                    candidates.get(GTValues.random().nextInt(candidates.size())).setDamaged(true);
                 }
             }
         }
