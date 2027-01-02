@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.common.data.GTAttachmentTypes;
 import com.gregtechceu.gtceu.utils.LevelAttached;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
@@ -70,19 +71,22 @@ public class BlockSpoilTicker {
 
     @ApiStatus.Internal
     public void scheduleInitialTick(BlockState state, BlockPos pos) {
-        // assume this method is only called on positions that are loaded because it's internal and all callers check the position is loaded
         if (!canAddBlockTicker(state)) return;
 
-        Block block = state.getBlock();
-        if (this.blockTicks.hasScheduledTick(pos, block)) {
-            return;
-        }
+        // A chunk ticket can outlive the chunk or precede its spoilage queue. Never load a chunk
+        // for a deferred placement. The start-ticking scan picks up any missing containers.
+        LevelChunk chunk = level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.getX()),
+                SectionPos.blockToSectionCoord(pos.getZ()));
+        if (chunk == null || !chunk.getBlockState(pos).is(state.getBlock())) return;
 
-        this.innerScheduleInitialTick(block, pos);
+        var ticks = chunk.getExistingDataOrNull(GTAttachmentTypes.SPOILAGE_CHUNK_TICKS);
+        if (ticks != null) scheduleInitialTick(ticks, state.getBlock(), pos);
     }
 
-    private void innerScheduleInitialTick(Block block, BlockPos pos) {
-        this.scheduleTick(block, pos, BlockSpoilTicker.INITIAL_TICK_DELAY, TickPriority.EXTREMELY_HIGH);
+    private void scheduleInitialTick(LevelChunkTicks<Block> ticks, Block block, BlockPos pos) {
+        if (!ticks.hasScheduledTick(pos, block)) {
+            ticks.schedule(createTick(block, pos, INITIAL_TICK_DELAY, TickPriority.EXTREMELY_HIGH));
+        }
     }
 
     @ApiStatus.Internal
@@ -130,14 +134,11 @@ public class BlockSpoilTicker {
 
     @ApiStatus.Internal
     public void unpackChunkTicks(LevelChunk chunk) {
-        chunk.getData(GTAttachmentTypes.SPOILAGE_CHUNK_TICKS).unpack(this.level.getGameTime());
+        var ticks = chunk.getData(GTAttachmentTypes.SPOILAGE_CHUNK_TICKS);
+        ticks.unpack(this.level.getGameTime());
 
-        // add any tickers we didn't previously know of
-        chunk.findBlocks(BlockSpoilTicker::canAddBlockTicker, (state, pos) -> {
-            return canAddBlockTicker(state) && !this.blockTicks.hasScheduledTick(pos, state.getBlock());
-        }, (pos, state) -> {
-            this.innerScheduleInitialTick(state.getBlock(), pos);
-        });
+        chunk.findBlocks(BlockSpoilTicker::canAddBlockTicker,
+                (pos, state) -> scheduleInitialTick(ticks, state.getBlock(), pos));
     }
 
     private boolean isPositionTickingWithEntitiesLoaded(long chunkPos) {

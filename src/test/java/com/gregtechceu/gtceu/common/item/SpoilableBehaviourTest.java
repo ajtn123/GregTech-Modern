@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.cover.filter.SimpleItemFilter;
+import com.gregtechceu.gtceu.api.item.spoilage.BlockSpoilTicker;
 import com.gregtechceu.gtceu.api.item.spoilage.ISpoilableItem;
 import com.gregtechceu.gtceu.api.item.spoilage.SpoilContext;
 import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
@@ -91,6 +92,30 @@ public class SpoilableBehaviourTest {
 
     private record BusHolder(ItemBusPartMachine inputBus1, ItemBusPartMachine inputBus2, ItemBusPartMachine outputBus1,
                              FluidHatchPartMachine outputHatch1, WorkableMultiblockMachine controller) {}
+
+    @GameTest(template = "empty_5x5", batch = "spoilageTests")
+    public static void deferredSpoilageTracksPlacedContainer(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var chest = helper.absolutePos(new BlockPos(1, 1, 1));
+        var removed = helper.absolutePos(new BlockPos(3, 1, 1));
+        // A nested server task defers the callbacks, as happens when chunks are populated.
+        server.schedule(server.wrapRunnable(() -> {
+            var cursor = chest.mutable();
+            level.setBlockAndUpdate(cursor, Blocks.CHEST.defaultBlockState());
+            cursor.set(removed);
+            level.setBlockAndUpdate(cursor, Blocks.BARREL.defaultBlockState());
+            level.setBlockAndUpdate(cursor, Blocks.AIR.defaultBlockState());
+        }));
+
+        var ticks = BlockSpoilTicker.get(level).getBlockTicks();
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(ticks.hasScheduledTick(chest, Blocks.CHEST), "chest missed its initial spoilage tick");
+            helper.assertFalse(ticks.hasScheduledTick(removed, Blocks.CHEST), "tick followed the mutable position");
+            helper.assertFalse(ticks.hasScheduledTick(removed, Blocks.BARREL), "removed barrel received a tick");
+            helper.succeed();
+        });
+    }
 
     @GameTest(template = "empty_5x5", batch = "spoilageTests")
     public static void itemSpoilsInChest(GameTestHelper helper) {
