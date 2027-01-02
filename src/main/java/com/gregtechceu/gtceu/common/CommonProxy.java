@@ -21,6 +21,7 @@ import com.gregtechceu.gtceu.api.events.ModifyMachineEvent;
 import com.gregtechceu.gtceu.api.events.RegisterSpoilablesEvent;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.IGTTool;
+import com.gregtechceu.gtceu.api.item.IItemDetails;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
 import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
@@ -101,8 +102,10 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.crafting.IntersectionIngredient;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.common.tooltip.TooltipLocation;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
+import net.neoforged.neoforge.event.RegisterTooltipAppendersEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.*;
 import net.neoforged.neoforge.fluids.crafting.SimpleFluidIngredient;
@@ -416,6 +419,18 @@ public class CommonProxy {
 
     @SubscribeEvent
     public static void loadComplete(FMLLoadCompleteEvent event) {}
+
+    @SubscribeEvent
+    public static void registerItemTooltips(RegisterTooltipAppendersEvent event) {
+        event.registerAppender(TooltipLocation.POST_CUSTOM, (stack, context, display, player, flag, lines) -> {
+            if (stack.getItem() instanceof IItemDetails item) {
+                item.appendItemDetails(stack, context, lines, flag);
+            } else if (stack.is(GTBlocks.BRITTLE_CHARCOAL.asItem())) {
+                lines.accept(Component.translatable("tile.gtceu.brittle_charcoal.tooltip.0"));
+                lines.accept(Component.translatable("tile.gtceu.brittle_charcoal.tooltip.1"));
+            }
+        });
+    }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {

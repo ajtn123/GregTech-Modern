@@ -20,7 +20,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.FuelValues;
 
@@ -30,7 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class TagPrefixItem extends Item {
+public class TagPrefixItem extends Item implements IItemDetails {
 
     public final TagPrefix tagPrefix;
     public final Material material;
@@ -54,8 +53,8 @@ public class TagPrefixItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
-                                Consumer<Component> tooltipAdder, TooltipFlag isAdvanced) {
+    public void appendItemDetails(ItemStack stack, Item.TooltipContext context, Consumer<Component> tooltipAdder,
+                                  TooltipFlag isAdvanced) {
         if (this.tagPrefix.tooltip() != null) {
             List<Component> tooltipComponents = new ArrayList<>();
             this.tagPrefix.tooltip().accept(material, tooltipComponents);

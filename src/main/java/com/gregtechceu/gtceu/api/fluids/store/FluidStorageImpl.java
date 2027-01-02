@@ -51,9 +51,7 @@ public class FluidStorageImpl implements FluidStorage {
         if (registered) {
             throw new IllegalArgumentException("FluidStorage has already been registered");
         }
-        FluidBuilder builder = toRegister.get(key);
-        return builder == null && key == FluidStorageKeys.MOLTEN ?
-                toRegister.get(FluidStorageKeys.LIQUID) : builder;
+        return toRegister.get(key);
     }
 
     /**
@@ -104,8 +102,7 @@ public class FluidStorageImpl implements FluidStorage {
     }
 
     public @Nullable FluidEntry getEntry(FluidStorageKey key) {
-        FluidEntry entry = map.get(key);
-        return entry == null && key == FluidStorageKeys.MOLTEN ? map.get(FluidStorageKeys.LIQUID) : entry;
+        return map.get(key);
     }
 
     /**

@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconType;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.fluids.FluidState;
-import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
 public final class FluidStorageKeys {
 
@@ -38,16 +37,6 @@ public final class FluidStorageKeys {
             m -> m.getName() + "_plasma",
             m -> "gtceu.fluid.plasma",
             FluidState.PLASMA, -1);
-
-    /**
-     * @deprecated Use {@link #LIQUID}. Addon Support will eventually be removed and forced to use liquid.
-     */
-    @Deprecated(forRemoval = true)
-    public static final FluidStorageKey MOLTEN = new FluidStorageKey(GTCEu.id("molten"), CustomTags.MOLTEN_FLUIDS,
-            MaterialIconType.molten,
-            m -> "molten_" + m.getName(),
-            m -> "gtceu.fluid.molten",
-            FluidState.LIQUID, -1);
 
     private FluidStorageKeys() {}
 

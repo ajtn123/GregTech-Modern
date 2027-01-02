@@ -16,7 +16,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.RegistryLayer;
@@ -83,8 +82,7 @@ public abstract class ReloadableServerResourcesMixin {
 
             @Override
             public Advancement.@NotNull Builder advancement() {
-                // noinspection removal
-                return Advancement.Builder.recipeAdvancement().parent(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT);
+                return GTDynamicDataPack.recipeAdvancement();
             }
 
             @Override

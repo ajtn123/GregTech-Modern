@@ -43,8 +43,9 @@ public final class SyncedKeyMappings {
             .registerGlobalListener((player, key, isDown) -> {
                 if (isDown) ToolSettings.onKey(player, player.isShiftKeyDown());
             });
+    public static final String MODULAR_ITEM_GUI_KEY = "gtceu.key.modular_item_gui";
     public static final SyncedKeyMapping MODULAR_ITEM_GUI = SyncedKeyMapping.createConfigurable(
-            "gtceu.key.modular_item_gui", KeyConflictContext.IN_GAME,
+            MODULAR_ITEM_GUI_KEY, KeyConflictContext.IN_GAME,
             InputConstants.KEY_V).registerGlobalListener((player, key, isDown) -> {
                 if (isDown && player.containerMenu == player.inventoryMenu) {
                     ModularArmorUIFactory.INSTANCE.open(player);

@@ -13,7 +13,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -22,7 +21,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.function.Consumer;
 
-public class PipeBlockItem extends BlockItem {
+public class PipeBlockItem extends BlockItem implements IItemDetails {
 
     public PipeBlockItem(PipeBlock block, Properties properties) {
         super(block, properties);
@@ -35,8 +34,8 @@ public class PipeBlockItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
-                                Consumer<Component> tooltipAdder, TooltipFlag isAdvanced) {
+    public void appendItemDetails(ItemStack stack, Item.TooltipContext context, Consumer<Component> tooltipAdder,
+                                  TooltipFlag isAdvanced) {
         if (GTUtil.isShiftDown()) {
             var tool = getBlock().getPipeTuneTool();
             tooltipAdder.accept(Component.translatable("gtceu.tool_action." + tool.name + ".connect"));

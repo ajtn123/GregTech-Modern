@@ -21,6 +21,7 @@ import com.gregtechceu.gtceu.common.data.GTSoundEntries;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.network.packets.prospecting.SPacketProspectBedrockFluid;
 import com.gregtechceu.gtceu.common.recipe.condition.DimensionCondition;
+import com.gregtechceu.gtceu.core.mixins.BlockPropertiesAccessor;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
@@ -172,12 +173,13 @@ public class PortableScannerBehavior implements IInteractionItem, IAddInformatio
                     DimensionCondition.getDimensionName(level.dimension()).copy()
                             .withStyle(ChatFormatting.AQUA)));
 
-            // Hardness and blast resistance
+            // Scanning shows the base values. There is no explosion context for a location-specific query.
+            var properties = (BlockPropertiesAccessor) block.properties();
             list.add(Component.translatable("behavior.portable_scanner.block_hardness",
                     Component.translatable(
                             FormattingUtil.formatNumbers(block.defaultDestroyTime()))
                             .withStyle(ChatFormatting.YELLOW),
-                    Component.translatable(FormattingUtil.formatNumbers(block.getExplosionResistance()))
+                    Component.translatable(FormattingUtil.formatNumbers(properties.getExplosionResistance()))
                             .withStyle(ChatFormatting.YELLOW)));
 
             // Possible block states

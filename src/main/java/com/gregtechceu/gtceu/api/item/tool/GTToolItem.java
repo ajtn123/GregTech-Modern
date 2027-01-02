@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
 import com.gregtechceu.gtceu.api.item.IGTTool;
+import com.gregtechceu.gtceu.api.item.IItemDetails;
 import com.gregtechceu.gtceu.api.sound.SoundEntry;
 import com.gregtechceu.gtceu.client.model.runtimegen.ToolItemModelGenerator;
 import com.gregtechceu.gtceu.common.item.tool.behavior.DisableShieldBehavior;
@@ -21,7 +22,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -38,7 +38,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class GTToolItem extends Item implements IGTTool {
+public class GTToolItem extends Item implements IGTTool, IItemDetails {
 
     @Getter
     protected final GTToolType toolType;
@@ -149,8 +149,8 @@ public class GTToolItem extends Item implements IGTTool {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
-                                Consumer<Component> tooltipAdder, TooltipFlag isAdvanced) {
+    public void appendItemDetails(ItemStack stack, Item.TooltipContext context, Consumer<Component> tooltipAdder,
+                                  TooltipFlag isAdvanced) {
         List<Component> tooltipComponents = new ArrayList<>();
         definition$appendHoverText(stack, context, tooltipComponents, isAdvanced);
         tooltipComponents.forEach(tooltipAdder);

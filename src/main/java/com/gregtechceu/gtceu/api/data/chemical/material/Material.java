@@ -361,25 +361,6 @@ public final class Material {
         return prop.getTier(this);
     }
 
-    /**
-     * Retains explicitly registered addon molten fluids, falling back to liquid when absent.
-     *
-     * @deprecated Use {@link #getFluid(FluidStorageKey)} with {@link FluidStorageKeys#LIQUID}.
-     */
-    @Deprecated(forRemoval = true)
-    public @Nullable Fluid getHotFluid() {
-        return hasProperty(PropertyKey.FLUID) ? getFluid(FluidStorageKeys.MOLTEN) : null;
-    }
-
-    /**
-     * @deprecated Use {@link #getFluid(FluidStorageKey, int)} with {@link FluidStorageKeys#LIQUID}.
-     */
-    @Deprecated(forRemoval = true)
-    public FluidStack getHotFluid(int amount) {
-        Fluid fluid = getHotFluid();
-        return fluid == null ? FluidStack.EMPTY : new FluidStack(fluid, amount);
-    }
-
     public Item getBucket() {
         Fluid fluid = getFluid();
         return Objects.requireNonNull(fluid, "Cannot get bucket for material without a fluid.").getBucket();

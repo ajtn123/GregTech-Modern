@@ -42,13 +42,11 @@ import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.Block;
@@ -83,7 +81,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.Optional;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
@@ -1107,16 +1104,7 @@ public class GTBlocks {
             .lang("Brittle Charcoal")
             .defaultBlockstate()
             .tag(BlockTags.MINEABLE_WITH_SHOVEL)
-            .item((b, p) -> new BlockItem(b, p) {
-
-                @Override
-                public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
-                                            Consumer<Component> tooltipAdder, TooltipFlag isAdvanced) {
-                    tooltipAdder.accept(Component.translatable("tile.gtceu.brittle_charcoal.tooltip.0"));
-                    tooltipAdder.accept(Component.translatable("tile.gtceu.brittle_charcoal.tooltip.1"));
-                }
-            })
-            .build()
+            .simpleItem()
             .register();
 
     public static void generateStoneBlocks() {

@@ -7,7 +7,10 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import net.minecraft.SharedConstants;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.criterion.ImpossibleTrigger;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
@@ -79,6 +82,18 @@ public class GTDynamicDataPack implements PackResources {
             writeJson(location, parent, data);
         }
         CONTENTS.addToData(location, data);
+    }
+
+    // Bind the root only when generating recipes, after the criterion triggers have been registered.
+    private static final class RecipeRoot {
+        private static final AdvancementHolder HOLDER = Advancement.Builder.recipeAdvancement()
+                .addCriterion("impossible",
+                        CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))
+                .build(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT);
+    }
+
+    public static Advancement.Builder recipeAdvancement() {
+        return Advancement.Builder.recipeAdvancement().parent(RecipeRoot.HOLDER);
     }
 
     public static void addRecipe(Identifier recipeId, Recipe<?> recipe, @Nullable AdvancementHolder advancement,

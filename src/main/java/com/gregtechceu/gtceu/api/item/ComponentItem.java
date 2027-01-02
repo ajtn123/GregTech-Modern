@@ -25,9 +25,7 @@ import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.ItemUseAnimation;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
@@ -45,7 +43,6 @@ import org.jspecify.annotations.NullMarked;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.function.Consumer;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -83,18 +80,6 @@ public class ComponentItem extends Item implements IComponentItem, IItemUIHolder
         }
         if (found) return;
         items.add(new ItemStack(this));
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
-                                Consumer<Component> tooltipAdder, TooltipFlag isAdvanced) {
-        List<Component> tooltipComponents = new ArrayList<>();
-        for (IItemComponent component : components) {
-            if (component instanceof IAddInformation addInformation) {
-                addInformation.appendHoverText(stack, context, tooltipComponents, isAdvanced);
-            }
-        }
-        tooltipComponents.forEach(tooltipAdder);
     }
 
     @Override

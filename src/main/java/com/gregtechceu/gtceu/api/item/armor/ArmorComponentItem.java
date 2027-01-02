@@ -20,7 +20,6 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -129,18 +128,6 @@ public class ArmorComponentItem extends BaseArmorItem implements IComponentItem 
         }
         if (found) return;
         items.add(new ItemStack(this));
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
-                                Consumer<Component> tooltipAdder, TooltipFlag isAdvanced) {
-        List<Component> tooltipComponents = new ArrayList<>();
-        for (IItemComponent component : components) {
-            if (component instanceof IAddInformation addInformation) {
-                addInformation.appendHoverText(stack, context, tooltipComponents, isAdvanced);
-            }
-        }
-        tooltipComponents.forEach(tooltipAdder);
     }
 
     @Override

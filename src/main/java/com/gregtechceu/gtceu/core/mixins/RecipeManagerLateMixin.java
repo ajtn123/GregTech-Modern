@@ -6,12 +6,12 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.lookup.MapIngredientPool;
 import com.gregtechceu.gtceu.api.recipe.lookup.RecipeManagerHandler;
 import com.gregtechceu.gtceu.common.data.GTRecipes;
+import com.gregtechceu.gtceu.data.pack.GTDynamicDataPack;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -65,11 +65,9 @@ public abstract class RecipeManagerLateMixin {
                         .onSave(gtRecipe.recipeType.getRecipeBuilder().onSave)
                         .save(new RecipeOutput() {
 
-                            @SuppressWarnings("removal")
                             @Override
                             public Advancement.@NotNull Builder advancement() {
-                                return Advancement.Builder.recipeAdvancement()
-                                        .parent(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT);
+                                return GTDynamicDataPack.recipeAdvancement();
                             }
 
                             @Override
