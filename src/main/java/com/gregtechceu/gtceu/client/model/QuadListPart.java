@@ -4,6 +4,7 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
+import net.minecraft.util.TriState;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -30,6 +31,18 @@ public record QuadListPart(Map<Direction, List<BakedQuad>> culled, List<BakedQua
     @Override
     public List<BakedQuad> getQuads(@Nullable Direction direction) {
         return direction == null ? unculled : culled.getOrDefault(direction, List.of());
+    }
+
+    @Override
+    public TriState ambientOcclusion() {
+        return useAmbientOcclusion ? TriState.DEFAULT : TriState.FALSE;
+    }
+
+    /** @deprecated Required by BlockStateModelPart. Use ambientOcclusion() instead. */
+    @Override
+    @Deprecated
+    public boolean useAmbientOcclusion() {
+        return useAmbientOcclusion;
     }
 
     @Override

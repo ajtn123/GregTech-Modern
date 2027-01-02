@@ -52,10 +52,10 @@ public class GTBlockStateModel implements DynamicBlockStateModel {
     }
 
     /**
-     * Without a level the model renders its block's default state (the default implementation asks for air).
+     * @deprecated Use the contextual overload. The legacy path needs the machine state even without a level.
      */
-    @SuppressWarnings("deprecation")
     @Override
+    @Deprecated
     public void collectParts(RandomSource random, List<BlockStateModelPart> parts) {
         parts.add(defaultPart(random));
     }
@@ -68,11 +68,17 @@ public class GTBlockStateModel implements DynamicBlockStateModel {
         return QuadListPart.collect(model, side -> {
             random.setSeed(seed);
             return model.getQuads(defaultState, side, random, ModelData.EMPTY, null);
-        }, particleMaterial());
+        }, defaultParticleMaterial());
     }
 
+    /** @deprecated Use the contextual overload for block entity particle data. */
     @Override
+    @Deprecated
     public Material.Baked particleMaterial() {
+        return defaultParticleMaterial();
+    }
+
+    private Material.Baked defaultParticleMaterial() {
         return new Material.Baked(model.getParticleIcon(), false);
     }
 
@@ -82,8 +88,14 @@ public class GTBlockStateModel implements DynamicBlockStateModel {
         return new Material.Baked(model.getParticleIcon(modelData), false);
     }
 
+    /** @deprecated Required by BlockStateModel. Use the contextual overload. */
     @Override
+    @Deprecated
     public int materialFlags() {
+        return defaultMaterialFlags();
+    }
+
+    private int defaultMaterialFlags() {
         if (defaultFlags == -1) {
             defaultFlags = defaultPart(RandomSource.create(42L)).materialFlags();
         }
@@ -92,6 +104,6 @@ public class GTBlockStateModel implements DynamicBlockStateModel {
 
     @Override
     public int materialFlags(BlockAndTintGetter level, BlockPos pos, BlockState state) {
-        return materialFlags();
+        return defaultMaterialFlags();
     }
 }

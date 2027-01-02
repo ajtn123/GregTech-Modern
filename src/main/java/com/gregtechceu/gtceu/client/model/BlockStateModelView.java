@@ -9,6 +9,7 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.model.data.ModelData;
 
@@ -21,10 +22,19 @@ import java.util.List;
  * A {@link GTBakedModel} view of any block state model. The level and position for its parts come from
  * {@link GTModelProperties#LEVEL} and {@link GTModelProperties#POS} in the model data, when present.
  */
-public record BlockStateModelView(BlockStateModel model) implements GTBakedModel {
+public record BlockStateModelView(BlockStateModel model, BlockState fallbackState) implements GTBakedModel {
+
+    /** Standalone, baked variants have no block owner. Use NeoForge's context-free default for those models. */
+    public BlockStateModelView(BlockStateModel model) {
+        this(model, Blocks.AIR.defaultBlockState());
+    }
 
     public static GTBakedModel of(BlockStateModel model) {
         return model instanceof GTBlockStateModel gtModel ? gtModel.getModel() : new BlockStateModelView(model);
+    }
+
+    public static GTBakedModel of(BlockStateModel model, BlockState fallbackState) {
+        return model instanceof GTBlockStateModel gtModel ? gtModel.getModel() : new BlockStateModelView(model, fallbackState);
     }
 
     @Override
@@ -36,7 +46,8 @@ public record BlockStateModelView(BlockStateModel model) implements GTBakedModel
         if (level != null && pos != null && state != null) {
             model.collectParts(level, pos, state, rand, parts);
         } else {
-            model.collectParts(rand, parts);
+            model.collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO,
+                    state != null ? state : fallbackState, rand, parts);
         }
 
         List<BakedQuad> quads = new ArrayList<>();
@@ -56,7 +67,7 @@ public record BlockStateModelView(BlockStateModel model) implements GTBakedModel
 
     @Override
     public TextureAtlasSprite getParticleIcon() {
-        return model.particleMaterial().sprite();
+        return model.particleMaterial(BlockAndTintGetter.EMPTY, BlockPos.ZERO, fallbackState).sprite();
     }
 
     @Override

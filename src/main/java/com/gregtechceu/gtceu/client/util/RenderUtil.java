@@ -270,7 +270,7 @@ public class RenderUtil {
      * @return the model of a block state, as a {@link GTBakedModel}
      */
     public static GTBakedModel getModelForState(BlockState state) {
-        return BlockStateModelView.of(getBlockStateModel(state));
+        return BlockStateModelView.of(getBlockStateModel(state), state);
     }
 
     /**
