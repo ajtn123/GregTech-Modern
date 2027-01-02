@@ -276,6 +276,8 @@ public class CommonEventListener {
     @SubscribeEvent
     public static void serverStarting(ServerStartingEvent event) {
         ServerLevel mainLevel = event.getServer().overworld();
+        // NeoForge also fires this event for registry-only servers with no loaded levels.
+        if (mainLevel == null) return;
         WorldIDSaveData.init(mainLevel);
         CapeRegistry.registerToServer(mainLevel);
     }

@@ -47,7 +47,6 @@ import java.util.function.Function;
 import static com.gregtechceu.gtceu.api.GTValues.*;
 
 // TODO: Make these static recipes
-@SuppressWarnings("deprecation")
 public enum BreweryLogic implements GTRecipeType.ICustomRecipeLogic {
 
     INSTANCE;
@@ -226,7 +225,7 @@ public enum BreweryLogic implements GTRecipeType.ICustomRecipeLogic {
 
     private static boolean testMixFluid(FluidStack fluidStack, FluidStack fromFluid) {
         var fromTag = FLUID_TAGS.apply(fromFluid.getFluid());
-        return (fluidStack.getFluid() == fromFluid.getFluid() || fluidStack.getFluid().is(fromTag)) &&
+        return (fluidStack.getFluid() == fromFluid.getFluid() || fluidStack.is(fromTag)) &&
                 Objects.equals(fromFluid.getComponents(), fluidStack.getComponents());
     }
 
@@ -238,7 +237,7 @@ public enum BreweryLogic implements GTRecipeType.ICustomRecipeLogic {
         if (output != PotionContents.EMPTY) {
             name = potionName(output.potion());
         } else {
-            name = toFluid.getFluid().builtInRegistryHolder().key().identifier().getPath();
+            name = BuiltInRegistries.FLUID.getKey(toFluid.getFluid()).getPath();
         }
 
         return GTRecipeTypes.BREWING_RECIPES.recipeBuilder("potion_forge_" + name)
@@ -319,7 +318,7 @@ public enum BreweryLogic implements GTRecipeType.ICustomRecipeLogic {
 
     private static void addRepresentative(String kind, String from, String to, Ingredient ingredient,
                                           SizedFluidIngredient fromFluid, FluidStack toFluid) {
-        String with = ingredient.items().findFirst().orElseThrow().getRegisteredName();
+        String with = SizedIngredientExtensions.itemHolders(ingredient).findFirst().orElseThrow().getRegisteredName();
         GTRecipe recipe = GTRecipeTypes.BREWING_RECIPES
                 .recipeBuilder("potion/" + kind + "/" + sanitize(to) + "_from_" + sanitize(from) + "_with_" +
                         sanitize(with))

@@ -3,7 +3,6 @@ package com.gregtechceu.gtceu.common.data;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
-import com.gregtechceu.gtceu.api.addon.AddonFinder;
 import com.gregtechceu.gtceu.api.addon.events.MaterialCasingCollectionEvent;
 import com.gregtechceu.gtceu.api.block.*;
 import com.gregtechceu.gtceu.api.data.chemical.material.ItemMaterialData;
@@ -63,6 +62,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePrope
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.neoforged.fml.ModLoader;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.datamaps.builtin.Compostable;
 import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
@@ -88,7 +88,7 @@ import static com.gregtechceu.gtceu.common.data.GCYMBlocks.*;
 import static com.gregtechceu.gtceu.common.data.models.GTModels.gtItemModel;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
-@SuppressWarnings({ "removal", "unchecked" })
+@SuppressWarnings("unchecked")
 public class GTBlocks {
 
     //////////////////////////////////////
@@ -219,8 +219,7 @@ public class GTBlocks {
         builder.put(GTMaterials.Stellite100, CASING_LARGE_SCALE_ASSEMBLING);
         builder.put(GTMaterials.HastelloyC276, CASING_SHOCK_PROOF);
 
-        MaterialCasingCollectionEvent event = new MaterialCasingCollectionEvent(builder);
-        AddonFinder.getAddonList().forEach(addon -> addon.collectMaterialCasings(event));
+        ModLoader.postEventWrapContainerInModOrder(new MaterialCasingCollectionEvent(builder));
 
         MATERIALS_TO_CASINGS = builder.build();
     }

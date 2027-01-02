@@ -2,8 +2,11 @@ package com.gregtechceu.gtceu.utils;
 
 import com.gregtechceu.gtceu.GTCEu;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -19,15 +22,21 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 public class TagUtil {
 
+    /** A data-generation lookup supplies named tag references without resolving their members. */
+    private static final class TagReferences {
+        static final HolderLookup.Provider LOOKUP = new RegistrySetBuilder()
+                .build(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+    }
+
     /**
      * The holder set of a tag in a built-in registry. Minecraft 26.1 no longer creates unbound tags on demand in
      * frozen registries, so a tag that is not loaded yet (datagen, static initialisers) gets an unbound named set.
      * It serialises as the tag, but its contents can only be read once the tag is loaded; code that runs during a
      * reload should take holder sets from the reload's {@link net.minecraft.core.HolderLookup.Provider} instead.
      */
-    @SuppressWarnings("deprecation")
     public static <T> HolderSet<T> holderSet(Registry<T> registry, TagKey<T> tag) {
-        return registry.get(tag).<HolderSet<T>>map(set -> set).orElseGet(() -> HolderSet.emptyNamed(registry, tag));
+        return registry.get(tag)
+                .orElseGet(() -> TagReferences.LOOKUP.lookupOrThrow(registry.key()).getOrThrow(tag));
     }
 
     /**

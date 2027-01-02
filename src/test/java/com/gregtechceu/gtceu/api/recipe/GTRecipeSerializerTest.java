@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.gametest.framework.PrefixGameTestTemplate;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -34,7 +35,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-@SuppressWarnings("deprecation")
 @PrefixGameTestTemplate(false)
 @GameTestHolder(GTCEu.MOD_ID)
 public class GTRecipeSerializerTest {
@@ -48,8 +48,9 @@ public class GTRecipeSerializerTest {
 
         // Create Fluid Condition based on fluidSetIn
         TagKey<Fluid> lavaTag = TagKey.create(Registries.FLUID, Identifier.fromNamespaceAndPath("c", "lava"));
-        HolderSet<Fluid> waterSet = HolderSet.direct(Fluids.WATER.builtInRegistryHolder(),
-                Fluids.FLOWING_WATER.builtInRegistryHolder());
+        HolderSet<Fluid> waterSet = HolderSet.direct(
+                BuiltInRegistries.FLUID.wrapAsHolder(Fluids.WATER),
+                BuiltInRegistries.FLUID.wrapAsHolder(Fluids.FLOWING_WATER));
         HolderSet<Fluid> lavaSet = helper.getLevel().registryAccess()
                 .lookupOrThrow(Registries.FLUID)
                 .getOrThrow(lavaTag);
@@ -58,8 +59,9 @@ public class GTRecipeSerializerTest {
 
         // Create Block Condition based on blockSetIn
         TagKey<Block> oreTag = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "ores"));
-        HolderSet<Block> blockSet = HolderSet.direct(Blocks.DIAMOND_BLOCK.builtInRegistryHolder(),
-                Blocks.GOLD_BLOCK.builtInRegistryHolder());
+        HolderSet<Block> blockSet = HolderSet.direct(
+                BuiltInRegistries.BLOCK.wrapAsHolder(Blocks.DIAMOND_BLOCK),
+                BuiltInRegistries.BLOCK.wrapAsHolder(Blocks.GOLD_BLOCK));
         HolderSet<Block> oreSet = helper.getLevel().registryAccess()
                 .lookupOrThrow(Registries.BLOCK)
                 .getOrThrow(oreTag);
@@ -112,8 +114,9 @@ public class GTRecipeSerializerTest {
     @GameTest(template = "empty_5x5")
     public static void testSerializingFluidCondition(GameTestHelper helper) {
         TagKey<Fluid> lavaTag = TagKey.create(Registries.FLUID, Identifier.fromNamespaceAndPath("c", "lava"));
-        HolderSet<Fluid> waterSet = HolderSet.direct(Fluids.WATER.builtInRegistryHolder(),
-                Fluids.FLOWING_WATER.builtInRegistryHolder());
+        HolderSet<Fluid> waterSet = HolderSet.direct(
+                BuiltInRegistries.FLUID.wrapAsHolder(Fluids.WATER),
+                BuiltInRegistries.FLUID.wrapAsHolder(Fluids.FLOWING_WATER));
         HolderSet<Fluid> lavaSet = helper.getLevel().registryAccess()
                 .lookupOrThrow(Registries.FLUID)
                 .getOrThrow(lavaTag);
@@ -139,8 +142,9 @@ public class GTRecipeSerializerTest {
     @GameTest(template = "empty_5x5")
     public static void testSerializingBlockCondition(GameTestHelper helper) {
         TagKey<Block> oreTag = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "ores"));
-        HolderSet<Block> blockSet = HolderSet.direct(Blocks.DIAMOND_BLOCK.builtInRegistryHolder(),
-                Blocks.GOLD_BLOCK.builtInRegistryHolder());
+        HolderSet<Block> blockSet = HolderSet.direct(
+                BuiltInRegistries.BLOCK.wrapAsHolder(Blocks.DIAMOND_BLOCK),
+                BuiltInRegistries.BLOCK.wrapAsHolder(Blocks.GOLD_BLOCK));
         HolderSet<Block> oreSet = helper.getLevel().registryAccess()
                 .lookupOrThrow(Registries.BLOCK)
                 .getOrThrow(oreTag);

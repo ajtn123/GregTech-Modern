@@ -38,7 +38,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Collections;
 import java.util.List;
 
-@SuppressWarnings("deprecation")
 public abstract class GTExplosiveBlock extends Block implements ITooltipBlock {
 
     private final boolean canRedstoneActivate;
@@ -67,7 +66,7 @@ public abstract class GTExplosiveBlock extends Block implements ITooltipBlock {
     }
 
     @Override
-    public boolean dropFromExplosion(Explosion explosion) {
+    public boolean canDropFromExplosion(BlockState state, BlockGetter level, BlockPos pos, Explosion explosion) {
         return false;
     }
 

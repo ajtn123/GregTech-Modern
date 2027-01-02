@@ -71,7 +71,6 @@ import java.util.function.Supplier;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
-@SuppressWarnings("deprecation")
 @ApiStatus.Internal
 public class MixinHelpers {
 
@@ -234,7 +233,7 @@ public class MixinHelpers {
 
                     TagLoader.EntryWithSource entry = makeFluidEntry(fluid);
 
-                    Identifier fluidIdTag = fluid.builtInRegistryHolder().key().identifier();
+                    Identifier fluidIdTag = BuiltInRegistries.FLUID.getResourceKey(fluid).orElseThrow().identifier();
                     fluidIdTag = Identifier.fromNamespaceAndPath("c", fluidIdTag.getPath());
                     tagMap.computeIfAbsent(fluidIdTag, path -> new ArrayList<>()).add(entry);
 
@@ -265,7 +264,7 @@ public class MixinHelpers {
     }
 
     public static TagLoader.EntryWithSource makeItemEntry(ItemLike item) {
-        return makeElementEntry(item.asItem().builtInRegistryHolder().key().identifier());
+        return makeElementEntry(BuiltInRegistries.ITEM.getResourceKey(item.asItem()).orElseThrow().identifier());
     }
 
     public static TagLoader.EntryWithSource makeBlockEntry(Supplier<? extends Block> block) {
@@ -273,11 +272,11 @@ public class MixinHelpers {
     }
 
     public static TagLoader.EntryWithSource makeBlockEntry(Block block) {
-        return makeElementEntry(block.builtInRegistryHolder().key().identifier());
+        return makeElementEntry(BuiltInRegistries.BLOCK.getResourceKey(block).orElseThrow().identifier());
     }
 
     public static TagLoader.EntryWithSource makeFluidEntry(Fluid fluid) {
-        return makeElementEntry(fluid.builtInRegistryHolder().key().identifier());
+        return makeElementEntry(BuiltInRegistries.FLUID.getResourceKey(fluid).orElseThrow().identifier());
     }
 
     public static TagLoader.EntryWithSource makeElementEntry(Identifier id) {
@@ -409,6 +408,8 @@ public class MixinHelpers {
 
     private static final class KJSCallWrapper {
 
+        // KubeJS edits the loaded ore registries after the normal register events.
+        @SuppressWarnings("deprecation")
         private static <T> void postEventWithRegistry(Consumer<WritableRegistry<T>> eventProvider,
                                                       Registry<T> registry) {
             if (registry instanceof MappedRegistry<T> writable) {
