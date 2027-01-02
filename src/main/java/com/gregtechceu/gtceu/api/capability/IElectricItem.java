@@ -18,7 +18,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.CuriosApi;
@@ -180,22 +181,30 @@ public interface IElectricItem {
             return chargeElectricItem(target, maxDischargeAmount, source, slotElectricItem);
         } else if (ConfigHolder.INSTANCE.compat.energy.nativeEUToFE) {
             var feEnergyItem = GTCapabilityHelper.getForgeEnergyItem(target);
-            if (feEnergyItem != null && feEnergyItem.canReceive() &&
-                    feEnergyItem.getEnergyStored() < feEnergyItem.getMaxEnergyStored()) {
-                return chargeForgeEnergyItem(maxDischargeAmount, source, feEnergyItem);
+            if (feEnergyItem != null) {
+                return chargeForgeEnergyItem(maxDischargeAmount, source, feEnergyItem, false, true, false);
             }
         }
         return 0;
     }
 
-    static long chargeForgeEnergyItem(long maxDischargeAmount, IElectricItem source, IEnergyStorage target) {
-        long maxDischarged = source.discharge(maxDischargeAmount, source.getTier(), false, true, true);
-        long received = FeCompat.insertEu(target, maxDischarged, false);
-        if (received > 0L) {
-            source.discharge(received, source.getTier(), false, true, false);
-            return received;
+    /** Keep the FE charge provisional until the source pays the quoted number of EU. */
+    static long chargeForgeEnergyItem(long budget, IElectricItem source, EnergyHandler target,
+                                      boolean ignoreTransferLimit, boolean externally, boolean simulate) {
+        int tier = source.getTier();
+        long available = source.discharge(budget, tier, ignoreTransferLimit, externally, true);
+        if (available <= 0) return 0;
+        try (var tx = Transaction.openRoot()) {
+            long accepted = FeCompat.insertEu(target, available, tx);
+            if (simulate || accepted == 0) return accepted;
+            long paid = source.discharge(accepted, tier, ignoreTransferLimit, externally, false);
+            if (paid != accepted) {
+                if (paid > 0) source.charge(paid, tier, true, false);
+                return 0;
+            }
+            tx.commit();
+            return paid;
         }
-        return 0L;
     }
 
     static void addCurrentChargeTooltip(List<Component> tooltip, long currentCharge, long maxCharge, int tier,

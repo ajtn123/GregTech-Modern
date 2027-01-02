@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.capability.GTCapability;
-import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.compat.EUToFEProvider;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
@@ -102,7 +101,6 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.crafting.IntersectionIngredient;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -443,12 +441,9 @@ public class CommonProxy {
                     event.isBlockRegistered(Capabilities.Energy.BLOCK, block)) {
                 event.registerBlock(GTCapability.CAPABILITY_ENERGY_CONTAINER,
                         (level, pos, state, blockEntity, side) -> {
-                            IEnergyStorage forgeEnergy = GTCapabilityHelper.asEnergyStorage(
-                                    level.getCapability(Capabilities.Energy.BLOCK, pos, state, blockEntity, side));
-                            if (forgeEnergy != null) {
-                                return new EUToFEProvider(forgeEnergy);
-                            }
-                            return null;
+                            var handler = level.getCapability(Capabilities.Energy.BLOCK, pos, state,
+                                    blockEntity, side);
+                            return handler == null ? null : new EUToFEProvider(handler);
                         }, block);
             }
 

@@ -17,7 +17,6 @@ import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.api.misc.EnergyInfoProviderList;
 import com.gregtechceu.gtceu.api.misc.LaserContainerList;
 import com.gregtechceu.gtceu.api.sync_system.managed.ManagedSyncEntityBlock;
-import com.gregtechceu.gtceu.api.transfer.resource.EnergyStorageEnergyHandler;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.NeighborUpdateSource;
@@ -57,7 +56,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 
 import appeng.api.AECapabilities;
 import appeng.api.networking.IInWorldGridNodeHost;
@@ -446,13 +445,12 @@ public class MetaMachineBlock extends Block implements ITooltipBlock, ManagedSyn
         }, this);
         event.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, blockEntity, side) -> {
             if (blockEntity instanceof MetaMachine machine) {
-                if (machine instanceof IEnergyStorage energyStorage) {
-                    return EnergyStorageEnergyHandler.of(energyStorage);
+                if (machine instanceof EnergyHandler handler) {
+                    return handler;
                 }
-                var list = machine.getTraitHolder().getTraitsWithCapability(IEnergyStorage.class, side);
+                var list = machine.getTraitHolder().getTraitsWithCapability(EnergyHandler.class, side);
                 if (!list.isEmpty()) {
-                    return EnergyStorageEnergyHandler.of(list.size() == 1 ? list.getFirst() :
-                            new EnergyStorageList(list));
+                    return list.size() == 1 ? list.getFirst() : new EnergyStorageList(list);
                 }
             }
             return null;

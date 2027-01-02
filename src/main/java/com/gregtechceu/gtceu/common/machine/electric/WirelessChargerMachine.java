@@ -126,8 +126,8 @@ public class WirelessChargerMachine extends TieredEnergyMachine {
         }
         if (!ConfigHolder.INSTANCE.compat.energy.nativeEUToFE) return;
         var forgeEnergyItem = GTCapabilityHelper.getForgeEnergyItem(stack);
-        if (forgeEnergyItem != null && forgeEnergyItem.canReceive()) {
-            energyContainer.changeEnergy(-FeCompat.insertEu(forgeEnergyItem, Math.min(available, Integer.MAX_VALUE / FeCompat.ratio(false)), false));
+        if (forgeEnergyItem != null) {
+            energyContainer.changeEnergy(-FeCompat.insertEu(forgeEnergyItem, available, null));
         }
     }
 

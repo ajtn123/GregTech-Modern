@@ -6,132 +6,66 @@ import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+
+import com.google.common.math.LongMath;
 
 public class EUToFEProvider implements IEnergyContainer {
 
-    /**
-     * Internally used FE Buffer so that a very large packet of EU is not partially destroyed
-     * on the conversion to FE. This is hidden from the player, but ensures that no energy
-     * is ever lost on conversion, no matter the voltage tier or FE storage abilities.
-     */
+    private final EnergyHandler energyStorage;
+    /** FE already paid for by a whole EU packet but not yet delivered to the receiver. */
     private long feBuffer;
 
-    private final IEnergyStorage energyStorage;
-
-    public EUToFEProvider(IEnergyStorage energyStorage) {
+    public EUToFEProvider(EnergyHandler energyStorage) {
         this.energyStorage = energyStorage;
     }
 
     @Override
     public long acceptEnergyFromNetwork(Direction facing, long voltage, long amperage) {
-        int receive = 0;
-
-        // Try to use the internal buffer before consuming a new packet
-        if (feBuffer > 0) {
-
-            receive = energyStorage.receiveEnergy(GTMath.saturatedCast(feBuffer), true);
-
-            if (receive == 0)
-                return 0;
-
-            // Internal Buffer could provide the max RF the consumer could consume
-            if (feBuffer > receive) {
-                feBuffer -= energyStorage.receiveEnergy(receive, false);
-                return 0;
-
-                // Buffer could not provide max value, save the remainder and continue processing
-            } else {
-                receive = GTMath.saturatedCast(feBuffer);
-            }
+        if (voltage <= 0 || amperage <= 0) return 0;
+        int ratio = FeCompat.ratio(false);
+        if (voltage > Long.MAX_VALUE / ratio) return 0; // a single packet must fit in the buffer
+        long packet = FeCompat.toFeLong(voltage, ratio);
+        long offered = LongMath.saturatedAdd(feBuffer, LongMath.saturatedMultiply(packet, amperage));
+        int accepted;
+        try (var tx = Transaction.openRoot()) {
+            accepted = energyStorage.insert(GTMath.saturatedCast(offered), tx);
+            if (accepted == 0) return 0;
+            tx.commit();
         }
 
-        long maxPacket = FeCompat.toFeLong(voltage, FeCompat.ratio(false));
-        long maximalValue = maxPacket * amperage;
-
-        // Try to consume our remainder buffer plus a fresh packet
-        if (receive != 0) {
-
-            int consumable = energyStorage.receiveEnergy(GTMath.saturatedCast(maximalValue + receive), true);
-
-            // Machine unable to consume any power
-            if (consumable == 0)
-                return 0;
-
-            consumable = energyStorage.receiveEnergy(consumable, false);
-
-            // Only able to consume less then our buffered amount
-            if (consumable <= receive) {
-                feBuffer = receive - consumable;
-                return 0;
-            }
-
-            long newPower = consumable - receive;
-
-            // Able to consume buffered amount plus an even amount of packets (no buffer needed)
-            if (newPower % maxPacket == 0) {
-                feBuffer = 0;
-                return newPower / maxPacket;
-            }
-
-            // Able to consume buffered amount plus some amount of power with a packet remainder
-            int ampsToConsume = GTMath.saturatedCast((newPower / maxPacket) + 1);
-            feBuffer = GTMath.saturatedCast((maxPacket * ampsToConsume) - newPower);
-            return ampsToConsume;
-
-            // Else try to draw 1 full packet
-        } else {
-
-            int consumable = energyStorage.receiveEnergy(GTMath.saturatedCast(maximalValue), true);
-
-            // Machine unable to consume any power
-            if (consumable == 0)
-                return 0;
-
-            consumable = energyStorage.receiveEnergy(consumable, false);
-
-            // Machine unable to actually consume any power
-            if (consumable == 0)
-                return 0;
-
-            // Able to consume an even amount of packets
-            if (consumable % maxPacket == 0) {
-                feBuffer = 0;
-                return consumable / maxPacket;
-            }
-
-            // Able to consume power with some amount of power remainder in the packet
-            int ampsToConsume = GTMath.saturatedCast((consumable / maxPacket) + 1);
-            feBuffer = GTMath.saturatedCast((maxPacket * ampsToConsume) - consumable);
-            return ampsToConsume;
+        // Spend the previous remainder first. A packet can be larger than a single int-sized FE transfer.
+        if (accepted <= feBuffer) {
+            feBuffer -= accepted;
+            return 0;
         }
+        long fresh = accepted - feBuffer;
+        long partial = fresh % packet;
+        feBuffer = partial == 0 ? 0 : packet - partial;
+        return Math.ceilDiv(fresh, packet);
     }
 
     @Override
     public long changeEnergy(long delta) {
-        if (delta == 0) return 0;
-        else if (delta < 0) return FeCompat.extractEu(energyStorage, -delta, false);
-        else return FeCompat.insertEu(energyStorage, delta, false);
+        if (delta < 0) {
+            long amount = delta == Long.MIN_VALUE ? Long.MAX_VALUE : -delta;
+            return -FeCompat.extractEu(energyStorage, amount, null);
+        }
+        return FeCompat.insertEu(energyStorage, delta, null);
     }
 
     @Override
     public long getEnergyCapacity() {
-        return FeCompat.toEu(energyStorage.getMaxEnergyStored(), FeCompat.ratio(false));
+        return FeCompat.toEu(energyStorage.getCapacityAsLong(), FeCompat.ratio(false));
     }
 
     @Override
     public long getEnergyStored() {
-        return FeCompat.toEu(energyStorage.getEnergyStored(), FeCompat.ratio(false));
+        return FeCompat.toEu(energyStorage.getAmountAsLong(), FeCompat.ratio(false));
     }
 
-    /**
-     * Most RF/FE cables blindly try to insert energy without checking if there is space, since the receiving
-     * IEnergyStorage should handle it.
-     * This simulates that behavior in most places by allowing our "is there space" checks to pass and letting the
-     * cable attempt to insert energy.
-     * If the wrapped BE actually cannot accept any more energy, the energy transfer will return 0 before any
-     * changes to our internal rf buffer.
-     */
+    /** An FE handler can accept energy even when its reported capacity suggests it is full. */
     @Override
     public long getEnergyCanBeInserted() {
         return Math.max(1, getEnergyCapacity() - getEnergyStored());
@@ -144,15 +78,17 @@ public class EUToFEProvider implements IEnergyContainer {
 
     @Override
     public long getInputVoltage() {
-        long maxInput = energyStorage.receiveEnergy(Integer.MAX_VALUE, true);
-
-        if (maxInput == 0) return 0;
-        return GTValues.V[GTUtil.getTierByVoltage(FeCompat.toEu(maxInput, FeCompat.ratio(false)))];
+        try (var probe = Transaction.openRoot()) {
+            int maxInput = energyStorage.insert(Integer.MAX_VALUE, probe);
+            if (maxInput == 0) return 0;
+            return GTValues.V[GTUtil.getTierByVoltage(FeCompat.toEu(maxInput, FeCompat.ratio(false)))];
+        }
     }
 
     @Override
     public boolean inputsEnergy(Direction facing) {
-        return energyStorage.canReceive();
+        // Keep a full receiver connected. Only an actual insertion determines how much it accepts.
+        return energyStorage.getCapacityAsLong() > 0;
     }
 
     /**

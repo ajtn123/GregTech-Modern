@@ -26,7 +26,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 
 import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.drawable.progress.ProgressDrawable;
@@ -187,11 +187,9 @@ public class BatteryBufferMachine extends TieredEnergyMachine
                     batteries.add(electricItem);
                 }
             } else if (ConfigHolder.INSTANCE.compat.energy.nativeEUToFE) {
-                IEnergyStorage energyStorage = GTCapabilityHelper.getForgeEnergyItem(batteryStack);
-                if (energyStorage != null) {
-                    if (energyStorage.getEnergyStored() < energyStorage.getMaxEnergyStored()) {
-                        batteries.add(energyStorage);
-                    }
+                EnergyHandler energyStorage = GTCapabilityHelper.getForgeEnergyItem(batteryStack);
+                if (energyStorage != null && energyStorage.getAmountAsLong() < energyStorage.getCapacityAsLong()) {
+                    batteries.add(energyStorage);
                 }
             }
         }
@@ -220,7 +218,7 @@ public class BatteryBufferMachine extends TieredEnergyMachine
             if (electricItem != null) {
                 batteries.add(electricItem);
             } else if (ConfigHolder.INSTANCE.compat.energy.nativeEUToFE) {
-                IEnergyStorage energyStorage = GTCapabilityHelper.getForgeEnergyItem(batteryStack);
+                EnergyHandler energyStorage = GTCapabilityHelper.getForgeEnergyItem(batteryStack);
                 if (energyStorage != null) {
                     batteries.add(energyStorage);
                 }
@@ -363,9 +361,9 @@ public class BatteryBufferMachine extends TieredEnergyMachine
                         long perItem = Math.max(GTValues.V[electricItem.getTier()] * inputAmpsPerItem,
                                 electricItem.getTransferLimit());
                         charged = electricItem.charge(Math.min(distributed, perItem), tier, true, false);
-                    } else if (item instanceof IEnergyStorage energyStorage) {
+                    } else if (item instanceof EnergyHandler energyStorage) {
                         charged = FeCompat.insertEu(energyStorage,
-                                Math.min(distributed, GTValues.V[tier] * inputAmpsPerItem), false);
+                                Math.min(distributed, GTValues.V[tier] * inputAmpsPerItem), null);
                     }
                     if (charged > 0) {
                         changed = true;
@@ -415,9 +413,9 @@ public class BatteryBufferMachine extends TieredEnergyMachine
             for (Object battery : getMachine().getAllBatteries()) {
                 if (battery instanceof IElectricItem electricItem) {
                     energyCapacity = LongMath.saturatedAdd(energyCapacity, electricItem.getMaxCharge());
-                } else if (battery instanceof IEnergyStorage energyStorage) {
+                } else if (battery instanceof EnergyHandler energyStorage) {
                     energyCapacity = LongMath.saturatedAdd(energyCapacity,
-                            FeCompat.toEu(energyStorage.getMaxEnergyStored(), FeCompat.ratio(false)));
+                            FeCompat.toEu(energyStorage.getCapacityAsLong(), FeCompat.ratio(false)));
                 }
             }
 
@@ -434,9 +432,9 @@ public class BatteryBufferMachine extends TieredEnergyMachine
             for (Object battery : getMachine().getAllBatteries()) {
                 if (battery instanceof IElectricItem electricItem) {
                     energyStored = LongMath.saturatedAdd(energyStored, electricItem.getCharge());
-                } else if (battery instanceof IEnergyStorage energyStorage) {
+                } else if (battery instanceof EnergyHandler energyStorage) {
                     energyStored = LongMath.saturatedAdd(energyStored,
-                            FeCompat.toEu(energyStorage.getEnergyStored(), FeCompat.ratio(false)));
+                            FeCompat.toEu(energyStorage.getAmountAsLong(), FeCompat.ratio(false)));
                 }
             }
 
@@ -464,10 +462,9 @@ public class BatteryBufferMachine extends TieredEnergyMachine
             for (Object battery : getMachine().getAllBatteries()) {
                 if (battery instanceof IElectricItem electricItem) {
                     space = LongMath.saturatedAdd(space, electricItem.getMaxCharge() - electricItem.getCharge());
-                } else if (battery instanceof IEnergyStorage energyStorage) {
-                    space = LongMath.saturatedAdd(space,
-                            FeCompat.toEu(energyStorage.getMaxEnergyStored() - energyStorage.getEnergyStored(),
-                                    FeCompat.ratio(false)));
+                } else if (battery instanceof EnergyHandler energyStorage) {
+                    long free = Math.max(0, energyStorage.getCapacityAsLong() - energyStorage.getAmountAsLong());
+                    space = LongMath.saturatedAdd(space, FeCompat.toEu(free, FeCompat.ratio(false)));
                 }
             }
             return space;

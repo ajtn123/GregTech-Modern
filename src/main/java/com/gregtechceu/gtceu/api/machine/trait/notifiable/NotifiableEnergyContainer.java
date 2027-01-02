@@ -21,8 +21,9 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -209,7 +210,7 @@ public class NotifiableEnergyContainer extends NotifiableRecipeHandlerTrait<Ener
                 return true;
             }
         } else if (ConfigHolder.INSTANCE.compat.energy.nativeEUToFE) {
-            IEnergyStorage energyStorage = GTCapabilityHelper.getForgeEnergyItem(stackInSlot);
+            EnergyHandler energyStorage = GTCapabilityHelper.getForgeEnergyItem(stackInSlot);
             if (energyStorage != null && handleForgeEnergyItem(energyStorage, simulate)) {
                 if (!simulate) {
                     itemHandler.setStackInSlot(slotIndex, stackInSlot);
@@ -250,18 +251,21 @@ public class NotifiableEnergyContainer extends NotifiableRecipeHandlerTrait<Ener
         return false;
     }
 
-    private boolean handleForgeEnergyItem(IEnergyStorage energyStorage, boolean simulate) {
+    private boolean handleForgeEnergyItem(EnergyHandler energyStorage, boolean simulate) {
         int machineTier = GTUtil.getTierByVoltage(Math.max(getInputVoltage(), getOutputVoltage()));
         double chargePercent = getEnergyStored() / (getEnergyCapacity() * 1.0);
 
-        if (chargePercent > 0.66) { // 2/3rds full
-            long chargedBy = FeCompat.insertEu(energyStorage, GTValues.V[machineTier], simulate);
+        if (chargePercent <= 0.66) return false;
+        try (var tx = Transaction.openRoot()) {
+            long available = Math.min(getEnergyStored(), GTValues.V[machineTier]);
+            long charged = FeCompat.insertEu(energyStorage, available, tx);
+            if (charged == 0) return false;
             if (!simulate) {
-                removeEnergy(chargedBy);
+                tx.commit();
+                removeEnergy(charged);
             }
-            return chargedBy > 0;
+            return true;
         }
-        return false;
     }
 
     @Override

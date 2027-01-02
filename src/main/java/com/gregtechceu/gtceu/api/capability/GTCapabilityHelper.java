@@ -17,7 +17,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
@@ -45,14 +44,9 @@ public class GTCapabilityHelper {
     }
 
     @Nullable
-    public static IEnergyStorage asEnergyStorage(@Nullable EnergyHandler handler) {
-        return handler == null ? null : IEnergyStorage.of(handler);
-    }
-
-    @Nullable
-    public static IEnergyStorage getForgeEnergyItem(ItemStack itemStack) {
+    public static EnergyHandler getForgeEnergyItem(ItemStack itemStack) {
         if (itemStack.isEmpty()) return null;
-        return asEnergyStorage(itemStack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(itemStack)));
+        return ItemAccess.forStack(itemStack).getCapability(Capabilities.Energy.ITEM);
     }
 
     /**
@@ -117,8 +111,8 @@ public class GTCapabilityHelper {
     }
 
     @Nullable
-    public static IEnergyStorage getForgeEnergy(Level level, BlockPos pos, @Nullable Direction side) {
-        return asEnergyStorage(level.getCapability(Capabilities.Energy.BLOCK, pos, side));
+    public static EnergyHandler getForgeEnergy(Level level, BlockPos pos, @Nullable Direction side) {
+        return level.getCapability(Capabilities.Energy.BLOCK, pos, side);
     }
 
     @Nullable

@@ -1,69 +1,59 @@
 package com.gregtechceu.gtceu.api.capability.compat;
 
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.TransferPreconditions;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-import lombok.RequiredArgsConstructor;
+import com.google.common.math.LongMath;
 
 import java.util.List;
 
-@RequiredArgsConstructor
-public class EnergyStorageList implements IEnergyStorage {
+/** The FE traits exposed on one side of a machine. They share the caller's transaction. */
+public class EnergyStorageList implements EnergyHandler {
 
-    public final IEnergyStorage[] storages;
+    private final List<EnergyHandler> storages;
 
-    public EnergyStorageList(List<IEnergyStorage> storages) {
-        this.storages = storages.toArray(IEnergyStorage[]::new);
+    public EnergyStorageList(List<? extends EnergyHandler> storages) {
+        this.storages = List.copyOf(storages);
     }
 
     @Override
-    public int receiveEnergy(int maxReceive, boolean simulate) {
-        int energyAdded = 0;
-        for (IEnergyStorage iEnergyContainer : storages) {
-            energyAdded += iEnergyContainer.receiveEnergy(maxReceive - energyAdded, simulate);
-            if (energyAdded == maxReceive) {
-                return energyAdded;
-            }
+    public int insert(int amount, TransactionContext transaction) {
+        TransferPreconditions.checkNonNegative(amount);
+        int inserted = 0;
+        for (var storage : storages) {
+            if (inserted == amount) break;
+            inserted += storage.insert(amount - inserted, transaction);
         }
-        return energyAdded;
+        return inserted;
     }
 
     @Override
-    public int extractEnergy(int maxExtract, boolean simulate) {
-        int energyRemoved = maxExtract;
-        for (IEnergyStorage iEnergyContainer : storages) {
-            energyRemoved -= iEnergyContainer.extractEnergy(energyRemoved, simulate);
-            if (energyRemoved == maxExtract) {
-                return energyRemoved;
-            }
+    public int extract(int amount, TransactionContext transaction) {
+        TransferPreconditions.checkNonNegative(amount);
+        int extracted = 0;
+        for (var storage : storages) {
+            if (extracted == amount) break;
+            extracted += storage.extract(amount - extracted, transaction);
         }
-        return energyRemoved;
+        return extracted;
     }
 
     @Override
-    public int getEnergyStored() {
-        int energyStored = 0;
-        for (IEnergyStorage energyStorage : storages) {
-            energyStored += energyStorage.getEnergyStored();
+    public long getAmountAsLong() {
+        long stored = 0;
+        for (var storage : storages) {
+            stored = LongMath.saturatedAdd(stored, storage.getAmountAsLong());
         }
-        return energyStored;
+        return stored;
     }
 
     @Override
-    public int getMaxEnergyStored() {
-        int maxEnergyStored = 0;
-        for (IEnergyStorage energyStorage : storages) {
-            maxEnergyStored += energyStorage.getMaxEnergyStored();
+    public long getCapacityAsLong() {
+        long capacity = 0;
+        for (var storage : storages) {
+            capacity = LongMath.saturatedAdd(capacity, storage.getCapacityAsLong());
         }
-        return maxEnergyStored;
-    }
-
-    @Override
-    public boolean canExtract() {
-        return true;
-    }
-
-    @Override
-    public boolean canReceive() {
-        return true;
+        return capacity;
     }
 }

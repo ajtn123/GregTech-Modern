@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
-import com.gregtechceu.gtceu.api.capability.compat.FeCompat;
 import com.gregtechceu.gtceu.api.item.module.IModularItem;
 import com.gregtechceu.gtceu.api.item.module.ModuleContext;
 import com.gregtechceu.gtceu.common.data.GTSoundEntries;
@@ -184,14 +183,8 @@ public class ArmorUtils {
         }
         if (ConfigHolder.INSTANCE.compat.energy.nativeEUToFE) {
             var targetFE = GTCapabilityHelper.getForgeEnergyItem(target);
-            if (targetFE != null && targetFE.canReceive()) {
-                long available = source.discharge(remaining, source.getTier(), true, false, true);
-                long accepted = FeCompat.insertEu(targetFE, available, true);
-                if (simulate) return accepted;
-                long extracted = source.discharge(accepted, source.getTier(), true, false, false);
-                long received = FeCompat.insertEu(targetFE, extracted, false);
-                if (received < extracted) source.charge(extracted - received, source.getTier(), true, false);
-                return received;
+            if (targetFE != null) {
+                return IElectricItem.chargeForgeEnergyItem(remaining, source, targetFE, true, false, simulate);
             }
         }
         return 0;

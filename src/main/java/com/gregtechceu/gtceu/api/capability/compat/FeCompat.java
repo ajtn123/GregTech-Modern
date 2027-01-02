@@ -3,7 +3,12 @@ package com.gregtechceu.gtceu.api.capability.compat;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTMath;
 
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+
+import com.google.common.math.LongMath;
+import org.jetbrains.annotations.Nullable;
 
 public class FeCompat {
 
@@ -31,7 +36,7 @@ public class FeCompat {
      * @return fe
      */
     public static long toFeLong(long eu, int ratio) {
-        return eu * ratio;
+        return LongMath.saturatedMultiply(eu, ratio);
     }
 
     /**
@@ -54,24 +59,44 @@ public class FeCompat {
     }
 
     /**
-     * Inserts energy to the storage. EU -> FE conversion is performed.
-     *
-     * @return amount of EU inserted
+     * Insert at most the given EU into an FE handler. Pass a transaction to include the charge in a larger
+     * operation, or null to commit it immediately. Returns the number of whole EU accepted.
      */
-    public static long insertEu(IEnergyStorage storage, long amountEU, boolean simulate) {
-        int euToFeRatio = ratio(false);
-        int feSent = storage.receiveEnergy(toFe(amountEU, euToFeRatio), true);
-        return toEu(storage.receiveEnergy(feSent - (feSent % euToFeRatio), simulate), euToFeRatio);
+    public static long insertEu(EnergyHandler storage, long amountEU, @Nullable TransactionContext parent) {
+        return transferEu(storage::insert, amountEU, parent);
     }
 
-    /**
-     * Extracts energy from the storage. EU -> FE conversion is performed.
-     *
-     * @return amount of EU extracted
-     */
-    public static long extractEu(IEnergyStorage storage, long amountEU, boolean simulate) {
-        int euToFeRatio = ratio(false);
-        int extract = storage.extractEnergy(toFe(amountEU, euToFeRatio), true);
-        return toEu(storage.extractEnergy(extract - (extract % euToFeRatio), simulate), euToFeRatio);
+    /** Withdraw whole EU at the same rate as insertion into the wrapped FE storage. */
+    public static long extractEu(EnergyHandler storage, long amountEU, @Nullable TransactionContext parent) {
+        return transferEu(storage::extract, amountEU, parent);
+    }
+
+    @FunctionalInterface
+    private interface Transfer {
+
+        int move(int amount, TransactionContext transaction);
+    }
+
+    private static long transferEu(Transfer transfer, long amountEU, @Nullable TransactionContext parent) {
+        if (amountEU <= 0) return 0;
+        int ratio = ratio(false);
+        int request = (int) Math.min(amountEU, Integer.MAX_VALUE / ratio) * ratio;
+        int whole;
+        try (var tx = Transaction.open(parent)) {
+            int moved = transfer.move(request, tx);
+            whole = moved - moved % ratio;
+            if (whole == 0) return 0;
+            if (moved == whole) {
+                tx.commit();
+                return whole / ratio;
+            }
+        }
+        // The first attempt moved a fractional EU and was rolled back. Some handlers only accept exact
+        // amounts, so verify the rounded retry before it can change the caller's transaction.
+        try (var tx = Transaction.open(parent)) {
+            if (transfer.move(whole, tx) != whole) return 0;
+            tx.commit();
+            return whole / ratio;
+        }
     }
 }
