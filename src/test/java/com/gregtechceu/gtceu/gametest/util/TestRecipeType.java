@@ -13,6 +13,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.Locale;
@@ -63,7 +66,20 @@ public enum TestRecipeType {
         properties.maxOutputs().put(FluidRecipeCapability.CAP, fluidOutputs);
     }
 
-    public static void register(RegisterEvent.RegisterHelper<RecipeType<?>> helper) {
+    // Keep these types out of standalone runs that include only the GameTest framework.
+    // The subscriber can load before GT binds its machine types at LOW. Only initialize the enum afterwards.
+    @EventBusSubscriber(modid = GTCEu.MOD_ID)
+    public static final class Registration {
+
+        private Registration() {}
+
+        @SubscribeEvent(priority = EventPriority.LOWEST)
+        public static void registerRecipeTypes(RegisterEvent event) {
+            event.register(Registries.RECIPE_TYPE, TestRecipeType::register);
+        }
+    }
+
+    private static void register(RegisterEvent.RegisterHelper<RecipeType<?>> helper) {
         for (var type : values()) {
             // GTRecipeType also registers its default category and serializer while registries are open.
             var id = type.key.identifier();

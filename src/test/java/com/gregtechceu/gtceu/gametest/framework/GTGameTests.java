@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.gametest.framework;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.gametest.util.TestRecipeType;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -13,7 +12,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Rotation;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -57,12 +55,6 @@ public final class GTGameTests {
     private static Map<String, List<Method>> afterBatch;
 
     private GTGameTests() {}
-
-    // GTRegistrate binds the machine recipe types at LOW. Read their slot counts after that.
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void registerRecipeTypes(RegisterEvent event) {
-        event.register(Registries.RECIPE_TYPE, TestRecipeType::register);
-    }
 
     @SubscribeEvent
     public static void register(RegisterEvent event) {
