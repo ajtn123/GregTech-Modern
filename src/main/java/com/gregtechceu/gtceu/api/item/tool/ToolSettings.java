@@ -100,7 +100,12 @@ public final class ToolSettings {
         }
     };
 
-    private static final List<Setting> ALL = List.of(MINING_AREA, WRENCH_MODE);
+    private static final List<Setting> ALL = new ArrayList<>(List.of(MINING_AREA, WRENCH_MODE));
+
+    /** Adds a setting for tools of other mods, before GregTech's own. Call it while mods are constructed. */
+    public static synchronized void register(Setting setting) {
+        ALL.addFirst(setting);
+    }
 
     /** The settings {@code stack} has, in key order. */
     public static List<Setting> of(ItemStack stack) {
