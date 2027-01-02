@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.client.model.machine.MachineModel;
 import com.gregtechceu.gtceu.client.renderer.cover.ICoverableRenderer;
 
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.*;
@@ -24,8 +25,8 @@ import org.jetbrains.annotations.ApiStatus;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
-@SuppressWarnings("deprecation")
 @UtilityClass
 @EventBusSubscriber(modid = GTCEu.MOD_ID, value = Dist.CLIENT)
 public class ModelEventHelper {
@@ -46,6 +47,16 @@ public class ModelEventHelper {
         registerAtlasStitchedEventListener(removeOnReload, event -> {
             if (event.getAtlas().location().equals(atlasLocation)) {
                 listener.accept(event);
+            }
+        });
+    }
+
+    public static void registerBlockAtlasListener(Consumer<TextureAtlas> listener) {
+        // Covers are registered before the registries used by Sheets are ready.
+        registerAtlasStitchedEventListener(false, event -> {
+            var atlas = event.getAtlas();
+            if (atlas.location().equals(Sheets.BLOCKS_MAPPER.sheet())) {
+                listener.accept(atlas);
             }
         });
     }
@@ -124,8 +135,7 @@ public class ModelEventHelper {
 
     @ApiStatus.Internal
     public static void initInternalAssetReloadListeners() {
-        registerAtlasStitchedEventListener(false, TextureAtlas.LOCATION_BLOCKS, event -> {
-            TextureAtlas atlas = event.getAtlas();
+        registerBlockAtlasListener(atlas -> {
             MachineModel.initSprites(atlas);
             ICoverableRenderer.initSprites(atlas);
         });

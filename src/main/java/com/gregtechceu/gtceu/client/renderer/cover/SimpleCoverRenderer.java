@@ -5,7 +5,6 @@ import com.gregtechceu.gtceu.client.model.FaceLayer;
 import com.gregtechceu.gtceu.client.model.quad.StaticFaceBakery;
 import com.gregtechceu.gtceu.client.util.ModelEventHelper;
 
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -31,9 +30,7 @@ public class SimpleCoverRenderer implements ICoverRenderer {
     }
 
     public SimpleCoverRenderer(Identifier texture, Identifier emissiveTexture) {
-        ModelEventHelper.registerAtlasStitchedEventListener(false, Sheets.BLOCKS_MAPPER.sheet(), event -> {
-            var atlas = event.getAtlas();
-
+        ModelEventHelper.registerBlockAtlasListener(atlas -> {
             sprite = atlas.getSprite(texture);
             if (emissiveTexture != null) {
                 emissiveSprite = atlas.getSprite(emissiveTexture);
