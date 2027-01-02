@@ -570,7 +570,7 @@ public class GTMultiMachines {
                             Component.translatable("gtceu.multiblock.%s_fusion_reactor.description"
                                     .formatted(VNL[tier])))
                     .appearanceBlock(() -> FusionReactorMachine.getCasingState(tier))
-                    .pattern((definition) -> {
+                    .pattern((MultiblockMachineDefinition definition) -> {
                         var casing = blocks(FusionReactorMachine.getCasingState(tier));
                         return MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
                                 .slice("###############", "######OGO######", "###############")

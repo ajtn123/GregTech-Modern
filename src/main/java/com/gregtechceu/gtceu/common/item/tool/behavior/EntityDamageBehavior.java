@@ -45,7 +45,7 @@ public class EntityDamageBehavior implements IToolBehavior<EntityDamageBehavior>
                     RegistryCodecs.homogeneousList(Registries.ENTITY_TYPE).fieldOf("entities"),
                     Codec.FLOAT.fieldOf("bonus")
             ).codec().listOf()
-            .xmap(list -> {
+            .xmap((List<Pair<HolderSet<EntityType<?>>, Float>> list) -> {
                 Object2FloatOpenHashMap<HolderSet<EntityType<?>>> map = new Object2FloatOpenHashMap<>();
                 for (var pair : list) {
                     map.put(pair.getFirst(), pair.getSecond().floatValue());
